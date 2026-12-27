@@ -1,0 +1,64 @@
+# Finance Wolf — Agent Instructions
+
+Personal project (not Otto). Do not apply Otto/Sparks conventions, skills or tooling here.
+
+## Product
+
+Installable PWA for two siblings (Carlos in Germany, sister in Argentina) to manage Argentine
+taxes/utilities, a shared account (legally the sister's, economically 50/50), reciprocal debts,
+monthly rental invoicing and documents. Runtime cost must stay $0/month.
+Source of truth: `docs/design.md`. Status: `KANBAN.md`.
+
+## Workflow
+
+- Always show proposed file changes and wait for approval before creating/editing files.
+- Work in small TDD slices: one kanban card = one testable change = one commit.
+- Never commit or push; at the end of a slice propose a commit message.
+- Before proposing a commit message, make sure `KANBAN.md` is current (move finished cards).
+- Ask when a domain rule is unclear; never invent tax/accounting rules.
+
+## Stack
+
+npm workspaces: `apps/web` (Vue 3, TS, Vite, vite-plugin-pwa, Pinia, TanStack Query, vue-i18n),
+`apps/api` (Hono on Cloudflare Workers, Drizzle, D1, R2), `packages/shared` (Zod schemas,
+money/date utils). One Worker serves web + API (same origin). Tests: Vitest, Playwright.
+TypeScript strict everywhere. Code, identifiers, comments and docs in English.
+
+## Invariants (never break)
+
+- Money: integer minor units + ISO currency code (`ARS`, `USD`, `EUR`). No floats.
+  FX rates stored as decimal strings, with source and date.
+- Ledger: double entry; every transaction sums to 0 per currency. Append-only:
+  corrections are reversal transactions, never in-place edits or deletes.
+- IOU (who owes whom) is derived, never stored by hand:
+  `ΔIOU(S owes C) = amount × (f_C − b_C)` per currency (see design §6).
+- Legal holder and economic owner are separate fields (e.g. pool money in the sister's account).
+- Time: instants in UTC; due dates as plain dates (`YYYY-MM-DD`) in
+  `America/Argentina/Buenos_Aires`; periods as `YYYY-MM`. Never use JS `Date` for date-only values.
+- Documents: write-once, keyed by content hash; soft delete only.
+- Valuation FX: dólar oficial (display only; the ledger keeps the real rate used).
+- UI: Spanish default, English available; all user-facing strings via vue-i18n.
+- Secrets: never store clave fiscal or bank passwords. Secrets only via Wrangler/GitHub secrets.
+- Free tier only: no paid services; Workers CPU is 10 ms/request → heavy work (PDF parsing) client-side.
+
+## Glossary
+
+| Term | Meaning |
+|------|---------|
+| Monotributo | Simplified Argentine tax regime; monthly payment, category by gross income |
+| ARBA (Impuesto Inmobiliario) | Buenos Aires province property tax |
+| Partida | Property tax account number (ARBA / municipality) |
+| Nomenclatura catastral | Cadastral identification of a property |
+| Tasa municipal / ABL | Municipal services charge |
+| ARCA (ex AFIP) | Federal tax agency; issues Factura C / CAE |
+| Factura C / CAE | Invoice type for monotributistas / its electronic authorization code |
+| Débito automático | Automatic bank debit |
+| Dólar oficial / MEP / blue | Official / stock-market / informal USD rates |
+| ICL / IPC | Rent adjustment indexes (BCRA / INDEC) |
+| Pool (P) | Shared 50/50 money held in the sister's account |
+| IOU | Net reciprocal debt between the siblings, per currency |
+| Obligation | Recurring bill/tax template; instance = one period's occurrence |
+
+## Commands
+
+Filled in by FW-010.

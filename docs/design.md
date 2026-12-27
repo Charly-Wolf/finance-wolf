@@ -22,7 +22,12 @@ to manage Argentine taxes/utilities, a shared account legally in the sister's na
 | D7  | Bought USD stay in the shared account (legally hers); a purchase may be shared or one-person-only                                     |
 | D8  | Invoicing: only Carlos's apartment, manual via ARCA in MVP                                                                            |
 | D9  | Import the full Excel history (multiple years)                                                                                        |
-| D10 | Local git only; GitHub usage still open (affects backups)                                                                             |
+| D10 | Git: personal identity (Charly-Wolf) via repo-local config and the github-charly SSH alias |
+| D11 | Personal GitHub (Charly-Wolf), private repos: CI on push + nightly encrypted D1 backup to a separate private repo `finance-wolf-backups` (backup option A) |
+| D12 | FX valuation source: dólar oficial (display only) |
+| D13 | UI: Spanish default + English (vue-i18n); code and docs in English |
+| D14 | Notifications: MVP = ICS calendar feed (fixed reminders); Web Push with paid/unpaid awareness after MVP |
+| D15 | Monorepo tool: npm workspaces |
 
 ## 3. Existing tools verdict
 
@@ -58,14 +63,14 @@ Phone input: Android Web Share Target; iOS Shortcut posting to the API; in-app u
 
 **MVP (Phase 1):** 2-user auth + audit log, property vault, obligation templates (monthly / annual /
 installments) + monthly instance generation, mark paid + receipts, transactions with funding source
-and split, ledger engine (IOU + pool), USD purchases (shared or Carlos-only), Pulse, ICS feed +
-Web Push reminders, invoice checklist + rental income booking, full Excel import, backups +
+and split, ledger engine (IOU + pool), USD purchases (shared or Carlos-only), Pulse, ICS feed
+reminders, invoice checklist + rental income booking, full Excel import, backups +
 CSV/Beancount export.
 
 **Phase 2 (automation):** share/Shortcut capture, per-biller PDF templates (pdf.js in browser) with
 Workers AI fallback, Galicia CSV + Mercado Pago API import with dedup/rules/obligation matching,
 reconciliation screen, anomaly checks, rent adjustment (ICL/IPC from BCRA / datos.gob.ar),
-Monotributo category tracker, dollar rates for valuation.
+Monotributo category tracker, dollar rates for valuation, Web Push reminders aware of paid/unpaid status.
 
 **Phase 3 (nice to have):** ARCA wsfev1 Factura C automation, Gmail + Apps Script ingestion, Dropbox
 backfill with local Ollama, annual export for German tax return (Anlage V/AUS — check with
@@ -131,7 +136,7 @@ Rules:
 
 ## 8. Architecture
 
-- pnpm monorepo: `apps/web` (Vue 3, Vite, vite-plugin-pwa, Pinia, TanStack Query, Tailwind),
+- npm workspaces monorepo: `apps/web` (Vue 3, Vite, vite-plugin-pwa, Pinia, TanStack Query, Tailwind),
   `apps/api` (Hono on Workers, Drizzle, D1), `packages/shared` (Zod schemas, money/date utils)
 - One Worker serves frontend + API (same origin, no CORS)
 - Auth: Cloudflare Access (Google / email OTP), Worker verifies Access JWT; fallback passkeys
@@ -169,9 +174,7 @@ Gotchas:
 
 ## 10. Open questions
 
-- GitHub usage (backup option A vs B, CI)
-- FX valuation rate source (MEP / oficial)
-- UI language (Spanish default? EN/DE?)
+- None currently.
 
 ## 11. Handoff gate → technical planning
 

@@ -9,21 +9,35 @@ Local-first workflow:
 - Keep at most one card in **In Progress**.
 - Keep each card small, testable, and suitable for one local commit.
 - Move a card to **Review** only when its acceptance criteria are satisfied.
-- No GitHub, CI, or remote-push work until FW-007 is decided.
+- Agents never push; the user pushes with their own scripts.
 - Link details to `docs/design.md`; keep this board focused on delivery status.
 
 ## Backlog
-
-### Handoff gate: decisions
-
-- **FW-007 — Decide GitHub usage (backup option A vs B, CI)**
-- **FW-008 — Decide FX valuation source and UI language**
 
 ### Handoff gate: technical planning
 
 - **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** (after FW-001..FW-008)
 
 ## Ready
+
+### Walking skeleton (local, no Cloudflare account needed)
+
+- **FW-010 — Scaffold npm-workspaces monorepo**
+  - AC: `apps/web`, `apps/api`, `packages/shared` exist; TS strict; ESLint + Prettier;
+    `npm test` and `npm run lint` pass with one shared-package test; AGENTS.md commands filled in.
+- **FW-011 — API health endpoint on local Workers runtime**
+  - AC: Hono `GET /api/health` returns `{ status: "ok" }`; tested with
+    `@cloudflare/vitest-pool-workers`; `npm run dev` serves it via Wrangler.
+- **FW-012 — Local D1 + Drizzle with first migration**
+  - AC: migration applies to local D1; `/api/health` reports `db: "ok"` via a real query; test covers it.
+- **FW-013 — Vue shell served by the same Worker, with vue-i18n**
+  - AC: the Worker serves the built web app; the page shows API health in Spanish (English toggle);
+    component test + Playwright smoke test pass.
+- **FW-014 — PWA installability**
+  - AC: manifest + icons + service worker via vite-plugin-pwa; Playwright verifies the manifest
+    and service worker registration; Lighthouse installable check passes locally.
+- **FW-015 — GitHub Actions CI**
+  - AC: on push, CI runs install, lint, test and build on the personal repo and passes.
 
 ### Handoff gate: spikes
 
@@ -45,3 +59,6 @@ Local-first workflow:
 ## Review
 
 ## Done
+
+- **FW-007 — Decide GitHub usage** → option A (CI + nightly encrypted backup to private repo)
+- **FW-008 — Decide FX valuation source and UI language** → dólar oficial; Spanish default + English
