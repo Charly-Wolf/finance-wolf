@@ -22,8 +22,6 @@ Local-first workflow:
 
 ### Handoff gate: spikes
 
-- **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`**
-  - AC: GitHub Actions cron dumps D1, encrypts with `age`, pushes; needs Cloudflare API token + `age` key as secrets (user steps).
 - **FW-003 — Spike: pdf.js extraction on 3 real bills (ARBA, Ezeiza municipal, cooperative)**
   - AC: amount, due date, partida extracted correctly by templates.
 - **FW-004 — Spike: ICS calendar feed in Google + Apple Calendar**
@@ -37,11 +35,12 @@ Local-first workflow:
 
 ## Review
 
-- **FW-002 — Spike: D1 dump + restore drill** → `npm run backup:export` + `npm run backup:drill`, see `docs/backup.md`. Remaining AC: user runs it once against the real D1 and confirms; encryption moves to FW-016
+- **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`** → workflow `.github/workflows/backup.yml` + setup in `docs/backup.md`. Remaining AC: user completes the one-time setup (repo, age key, token, deploy key, 4 secrets) and a manual "Run workflow" goes green with a `.age` file in the backups repo
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
 ## Done
 
+- **FW-002 — Spike: D1 dump + restore drill** → verified against the real D1: `Restore drill OK` (`app_meta` 0 rows, `d1_migrations` 1 row); see `docs/backup.md`. Encryption moved to FW-016
 - **FW-015 — GitHub Actions CI** → verified: first run green on GitHub
 - **FW-014 — PWA installability** → manifest + generated icons + Workbox service worker (app shell only, `/api/*` never cached); 3 Playwright PWA tests green. Lighthouse check dropped; real install is covered by FW-001
 - **FW-013 — Vue shell served by the same Worker, with vue-i18n** → 5 component tests + Playwright smoke test green; Worker serves `apps/web/dist` via static assets
