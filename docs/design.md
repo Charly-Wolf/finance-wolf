@@ -83,33 +83,33 @@ Outside the app: enable débito automático wherever possible; the app confirms 
 Two layers.
 
 **Layer A — double entry (money movement).** Every transaction balances to 0 per currency; accounts
-map to real places so they reconcile with statements. Owner prefixes: C (Carlos), S (sister),
+map to real places so they reconcile with statements. Owner prefixes: C (Carlos), D (Daniela),
 P (pool). Physical accounts may hold several owners' money via owner sub-accounts:
 
-- Assets: `C:Galicia`, `C:MercadoPago`, `C:EUR-Bank`, `P:Galicia-S:ARS`,
-  `Galicia-S:USD:Shared`, `Galicia-S:USD:Carlos`
-- Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient S, economic split 50/50)
+- Assets: `C:Galicia:ARS`, `C:Galicia:USD`, `C:MercadoPago:ARS`, `C:MercadoPago:USD`,
+  `P:BancoNacion:ARS`, `P:BancoNacion:USD:Shared`, `C:BancoNacion:USD:Carlos`
+- Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient D, economic split 50/50)
 - Expenses: `C:Tax:Monotributo`, `C:Ezeiza:Municipal`, `C:ARBA`, `P:Sierra:ARBA`, `P:Sierra:Muni`,
-  `P:Sierra:Coop-Electric`, `S:Personal:*`, `C:Personal:*`
+  `P:Sierra:Coop-Electric`, `D:Personal:*`, `C:Personal:*`
 
 **Layer B — economic allocation (fairness).** Each transaction has funding fractions `f`
-(pool = ½/½, C account = 1/0, S account = 0/1) and benefit fractions `b` (mine 1/0, hers 0/1,
+(pool = ½/½, C account = 1/0, D account = 0/1) and benefit fractions `b` (mine 1/0, hers 0/1,
 shared ½/½).
 
 ```
-ΔIOU(S owes C) = amount × (f_C − b_C), per currency
+ΔIOU(D owes C) = amount × (f_C − b_C), per currency
 ```
 
 | Case                                   | Postings                                                             | ΔIOU                   |
 | -------------------------------------- | -------------------------------------------------------------------- | ---------------------- |
-| Shared bill from pool                  | `P:Sierra:ARBA +100 / P:Galicia-S:ARS −100`                          | 0                      |
-| Her flight from pool                   | `S:Travel +300 / P:Galicia-S:ARS −300`                               | +150                   |
-| Carlos pays shared bill                | `P:Sierra:Muni +100 / C:Galicia −100`                                | +50                    |
-| Carlos pays her personal bill          | `S:Personal +100 / C:Galicia −100`                                   | +100                   |
-| Rent / pension into pool               | `P:Galicia-S:ARS +X / P:Income −X`                                   | 0                      |
-| Shared USD purchase                    | `Galicia-S:USD:Shared +Y USD / P:Galicia-S:ARS −X ARS` (rate stored) | 0                      |
-| Carlos-only USD purchase with pool ARS | `Galicia-S:USD:Carlos +Y USD / P:Galicia-S:ARS −X ARS`               | −X/2 ARS (Carlos owes) |
-| Settlement                             | `C:… +N / S:… −N` (type = settlement)                                | resets                 |
+| Shared bill from pool                  | `P:Sierra:ARBA +100 / P:BancoNacion:ARS −100`                          | 0                      |
+| Her flight from pool                   | `D:Travel +300 / P:BancoNacion:ARS −300`                               | +150                   |
+| Carlos pays shared bill               | `P:Sierra:Muni +100 / C:Galicia:ARS −100`                              | +50                    |
+| Carlos pays her personal bill         | `D:Personal +100 / C:Galicia:ARS −100`                                 | +100                   |
+| Rent / pension into pool              | `P:BancoNacion:ARS +X / P:Income −X`                                   | 0                      |
+| Shared USD purchase                   | `P:BancoNacion:USD:Shared +Y USD / P:BancoNacion:ARS −X ARS` (rate stored) | 0                   |
+| Carlos-only USD purchase with pool ARS | `C:BancoNacion:USD:Carlos +Y USD / P:BancoNacion:ARS −X ARS`           | −X/2 ARS (Carlos owes) |
+| Settlement                            | `C:… +N / D:… −N` (type = settlement)                                 | resets                 |
 
 Rules:
 

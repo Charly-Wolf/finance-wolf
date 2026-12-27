@@ -48,7 +48,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M1 — Ledger
 
-- **FW-020 — Migration: ledger tables, finalize/append-only triggers, chart of accounts**
 - **FW-021 — `POST/GET /api/transactions`, reversal, audit log**
 - **FW-022 — `GET /api/balances`**
 - **FW-023 — Web: quick add with presets**
@@ -71,6 +70,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 - **FW-018 — Access JWT middleware + `GET /api/me`** → implemented and tested; Carlos's `MEMBERS` mapping configured, sister access still pending
 - **FW-019 — Ledger core in `packages/shared`** → ledger validation, IOU deltas, pool rounding, reversals, and all eight presets implemented; §1.2 tables and odd-cent cases covered
+- **FW-020 — Migration: ledger tables, finalize/append-only triggers, chart of accounts** → D1 schema, append-only/finalization triggers, and confirmed bank/currency seed; 98 tests green
 - **FW-004 — Spike: ICS calendar feed (Google Calendar → Android)** → verified on Android: token URL served through an Access bypass on `api/calendar/*`, calendar synced; Google ignores the feed's alarm, so a default notification is set on the calendar in the app (findings in `docs/design.md` §8). Apple Calendar on iPhone deferred
 - **FW-005 — Spike: Android share target upload (iOS Shortcut deferred until the Android flow works)** → code done: manifest `share_target` + `POST /api/documents/inbox` (PDF magic-byte check, 10 MB cap, R2 `inbox/`), 4 Workers tests + 1 e2e green Verified on Android: shared PDF landed in R2 `inbox/`. iOS Shortcut still open (needs Daniela's iPhone)
 - **FW-003 — Spike: pdf.js extraction on real bills** → coopersive, Tornquist sanitario and ABL parsed correctly (parsers + 9 tests in `packages/shared/src/bills`, `npx tsx scripts/parse-bills.ts`); gotchas in `docs/design.md` §8 (owner confirmed; ARBA and Ezeiza municipal moved to FW-017)

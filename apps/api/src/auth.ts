@@ -2,7 +2,7 @@ import { createRemoteJWKSet, errors, jwtVerify } from 'jose'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 
-export type Person = 'C' | 'S'
+export type Person = 'C' | 'D'
 
 export type AuthBindings = {
   ACCESS_TEAM_DOMAIN?: string
@@ -42,7 +42,7 @@ function parseMembers(value?: string): Map<string, Person> | undefined {
 
     const members = new Map<string, Person>()
     for (const [email, person] of Object.entries(parsed)) {
-      if (person !== 'C' && person !== 'S') return undefined
+      if (person !== 'C' && person !== 'D') return undefined
       members.set(email.toLowerCase(), person)
     }
     return members

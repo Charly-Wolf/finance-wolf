@@ -14,7 +14,7 @@ import {
   type TransactionPresetInput,
 } from './ledger'
 
-const asset = (id: string, currency: Currency, owner: 'C' | 'S' | 'P'): LedgerAccount => ({
+const asset = (id: string, currency: Currency, owner: 'C' | 'D' | 'P'): LedgerAccount => ({
   id,
   currency,
   kind: 'asset',
@@ -30,10 +30,10 @@ const category = (
 const accounts = new Map<string, LedgerAccount>([
   ['c-ars', asset('c-ars', 'ARS', 'C')],
   ['c-ars-other', asset('c-ars-other', 'ARS', 'C')],
-  ['s-ars', asset('s-ars', 'ARS', 'S')],
+  ['d-ars', asset('d-ars', 'ARS', 'D')],
   ['pool-ars', asset('pool-ars', 'ARS', 'P')],
   ['c-usd', asset('c-usd', 'USD', 'C')],
-  ['s-usd', asset('s-usd', 'USD', 'S')],
+  ['d-usd', asset('d-usd', 'USD', 'D')],
   ['pool-usd', asset('pool-usd', 'USD', 'P')],
   ['expense-ars', category('expense-ars', 'ARS', 'expense')],
   ['s-expense-ars', category('s-expense-ars', 'ARS', 'expense')],
@@ -48,7 +48,7 @@ const posting = (
   currency: Currency = 'ARS',
 ): LedgerPosting => ({ accountId, amountMinor, currency })
 
-const allocation = (currency: Currency, person: 'C' | 'S', shareMinor: number): Allocation => ({
+const allocation = (currency: Currency, person: 'C' | 'D', shareMinor: number): Allocation => ({
   currency,
   person,
   shareMinor,
@@ -62,7 +62,7 @@ const transaction = (
 const iou = (ARS = 0, USD = 0, EUR = 0): IouDeltas => ({ ARS, USD, EUR })
 const split = (currency: Currency, carlos: number, sister: number) => [
   allocation(currency, 'C', carlos),
-  allocation(currency, 'S', sister),
+  allocation(currency, 'D', sister),
 ]
 
 const iouCases: {
@@ -120,7 +120,7 @@ const iouCases: {
   },
   {
     name: 'Carlos sends his sister 100 as a settlement',
-    transaction: transaction([posting('c-ars', -100), posting('s-ars', 100)]),
+    transaction: transaction([posting('c-ars', -100), posting('d-ars', 100)]),
     expected: iou(100),
   },
   {
@@ -147,7 +147,7 @@ const iouCases: {
   {
     name: "shared income 100 lands in his sister's account",
     transaction: transaction(
-      [posting('s-ars', 100), posting('income-ars', -100)],
+      [posting('d-ars', 100), posting('income-ars', -100)],
       split('ARS', -50, -50),
     ),
     expected: iou(50),
@@ -167,7 +167,7 @@ const iouCases: {
   },
   {
     name: 'his sister sends Carlos 100 as a settlement',
-    transaction: transaction([posting('s-ars', -100), posting('c-ars', 100)]),
+    transaction: transaction([posting('d-ars', -100), posting('c-ars', 100)]),
     expected: iou(-100),
   },
   {
@@ -255,7 +255,7 @@ describe('validateTransaction', () => {
   it('rejects duplicate allocations for one person and currency', () => {
     const entry = transaction(
       [posting('expense-ars', 100), posting('c-ars', -100)],
-      [allocation('ARS', 'C', 50), allocation('ARS', 'C', 0), allocation('ARS', 'S', 50)],
+      [allocation('ARS', 'C', 50), allocation('ARS', 'C', 0), allocation('ARS', 'D', 50)],
     )
 
     expect(() => validateTransaction(entry, accounts)).toThrow(/duplicate.*allocation/i)
@@ -358,9 +358,9 @@ describe('buildPreset', () => {
         amountMinor: 100,
         currency: 'ARS',
         poolAccountId: 'pool-ars',
-        recipientAccountId: 's-ars',
+        recipientAccountId: 'd-ars',
       },
-      expected: transaction([posting('pool-ars', -100), posting('s-ars', 100)]),
+      expected: transaction([posting('pool-ars', -100), posting('d-ars', 100)]),
     },
     {
       name: 'settlement',
@@ -369,9 +369,9 @@ describe('buildPreset', () => {
         amountMinor: 100,
         currency: 'ARS',
         fromAccountId: 'c-ars',
-        toAccountId: 's-ars',
+        toAccountId: 'd-ars',
       },
-      expected: transaction([posting('c-ars', -100), posting('s-ars', 100)]),
+      expected: transaction([posting('c-ars', -100), posting('d-ars', 100)]),
     },
     {
       name: 'usd-shared',

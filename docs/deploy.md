@@ -40,12 +40,12 @@ After creating or updating the Access application, set the member mapping as a W
 npx wrangler secret put MEMBERS --config apps/api/wrangler.jsonc
 ```
 
-Paste a JSON object mapping each allowed Access email to `C` or `S`, for example
-`{"<carlos-access-email>":"C","<sister-access-email>":"S"}`. Do not put this mapping in
+Paste a JSON object mapping each allowed Access email to `C` or `D`, for example
+`{"<carlos-access-email>":"C","<sister-access-email>":"D"}`. Do not put this mapping in
 `wrangler.jsonc` or commit real email addresses.
 
-Current setup: only Carlos is in `MEMBERS`; adding your sister's Access email as `D` (or S - let developer choose) is still
-pending before she can use the protected API.
+Current setup: only Carlos is in `MEMBERS`; adding Daniela's Access email as `D` is still pending
+before she can use the protected API.
 
 For local development only, put `ENVIRONMENT=development`, `DEV_AUTH_EMAIL=<your-access-email>`,
 and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUTH_EMAIL` is ignored

@@ -12,7 +12,7 @@ const memberEmail = 'carlos@example.test'
 const bindings = {
   ACCESS_TEAM_DOMAIN: teamDomain,
   ACCESS_AUD: audience,
-  MEMBERS: JSON.stringify({ [memberEmail]: 'C', 'sister@example.test': 'S' }),
+  MEMBERS: JSON.stringify({ [memberEmail]: 'C', 'sister@example.test': 'D' }),
 }
 
 let privateKey: CryptoKey
@@ -24,10 +24,11 @@ async function makeToken(
     iss?: string
     aud?: string
     exp?: number
+    email?: string
     key?: CryptoKey
   } = {},
 ): Promise<string> {
-  let token = new SignJWT({ email: memberEmail }).setProtectedHeader({
+  let token = new SignJWT({ email: options.email ?? memberEmail }).setProtectedHeader({
     alg: 'RS256',
     kid: 'test-key',
   })
@@ -168,6 +169,17 @@ describe('Cloudflare Access authentication', () => {
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ email: memberEmail, person: 'C' })
+  })
+
+  it('maps Daniela to person code D', async () => {
+    const response = await app.request(
+      '/api/me',
+      { headers: authHeader(await makeToken({ email: 'sister@example.test' })) },
+      bindings,
+    )
+
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ email: 'sister@example.test', person: 'D' })
   })
 
   it('exempts only the GET calendar feed route', async () => {

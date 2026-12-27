@@ -2,7 +2,7 @@ import type { Currency } from './money'
 
 export type { Currency } from './money'
 
-export type Person = 'C' | 'S'
+export type Person = 'C' | 'D'
 export type AccountOwner = Person | 'P'
 export type NonAssetAccountKind = 'income' | 'expense' | 'fx' | 'equity'
 
@@ -80,7 +80,7 @@ export type TransactionPresetInput =
     }
 
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
-const people: Person[] = ['C', 'S']
+const people: Person[] = ['C', 'D']
 
 function addSafe(total: number, amount: number, label: string): number {
   const result = total + amount
@@ -243,7 +243,7 @@ export function reverseTransaction(transaction: LedgerTransaction): LedgerTransa
 function splitAllocations(currency: Currency, carlosMinor: number, sisterMinor: number) {
   return [
     { currency, person: 'C' as const, shareMinor: carlosMinor },
-    { currency, person: 'S' as const, shareMinor: sisterMinor },
+    { currency, person: 'D' as const, shareMinor: sisterMinor },
   ]
 }
 

@@ -9,13 +9,13 @@ Design §6 stays the concept. Three refinements make it implementable without ro
 
 ### 1.1 Accounts own money, allocations own the economics
 
-- **Asset accounts** have an owner: `C`, `S` or `P` (pool, 50/50). The owner says whose money it is,
-  not whose name the bank account is in. Carlos-only USD held in Daniela's Galicia account is an
-  asset with owner `C` and institution `Galicia-S`.
+- **Asset accounts** have an owner: `C`, `D` or `P` (pool, 50/50). The owner says whose money it is,
+  not whose name the bank account is in. Carlos-only USD held in the shared Banco Nación account is
+  the ledger bucket `C:BancoNacion:USD:Carlos`; shared USD is `P:BancoNacion:USD:Shared`.
 - **Non-asset accounts** (income, expense, FX, equity) are only categories for reporting.
   `P:Sierra:Water` says "this is a Sierra water cost"; it does not say who bears it.
 - **Allocation** says who bears (expense) or is entitled to (income) the non-asset side:
-  one row per transaction, currency and person (`C` or `S`) with an integer `share_minor`.
+  one row per transaction, currency and person (`C` or `D`) with an integer `share_minor`.
   Shares add up to the sum of the non-asset postings in that currency.
 
 ### 1.2 One IOU formula, no special cases
@@ -24,7 +24,7 @@ Per transaction and currency, with `Δa_C` = change of Carlos's economic assets 
 plus half of every pool posting):
 
 ```
-ΔIOU(S owes C) = −Δa_C − share_C
+ΔIOU(D owes C) = −Δa_C − share_C
 ```
 
 | Case (design §6)                        | Δa_C   | share_C | ΔIOU   |
@@ -72,7 +72,7 @@ Rules:
   - A correction is a reversal: a new transaction with negated postings and shares, `reverses_id`
     unique, so a transaction can only be reversed once.
 - **Unknown funding** (Excel rows without a payment method): posts against `C:Unreconciled` or
-  `S:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
+  `D:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
 - Balances are labelled **provisional** until the history import is reconciled (flag in `app_meta`,
   set after FW-032). Recording a settlement stays possible, because a real transfer must be recorded.
 
