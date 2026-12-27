@@ -1,0 +1,179 @@
+# Finance Wolf — Design v0.1
+
+Status: design phase → next: handoff gate (see §11) → technical planning.
+Date: 2026-12-27
+
+## 1. Problem
+
+Replace a messy Excel + Dropbox setup used by two siblings (Carlos in Germany, Daniela (sister) in Argentina)
+to manage Argentine taxes/utilities, a shared account legally in the sister's name but economically
+50/50, reciprocal debts, monthly rental invoicing and document archiving. Runtime cost: $0/month.
+
+## 2. Decisions so far
+
+| #   | Decision                                                                                                                              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Form factor: installable PWA (no app-store fees; iOS native would need $99/yr)                                                        |
+| D2  | Stack: Vue 3 + TS PWA, Hono API on Cloudflare Workers, D1 (SQLite), R2 (files), Cloudflare Access (auth)                              |
+| D3  | No chat bots (WhatsApp business-initiated messages are paid). Reminders: ICS calendar feed (primary), Web Push, optional email digest |
+| D4  | IOU kept per currency (ARS, USD separately); settle often                                                                             |
+| D5  | Sister is a full user (records payments, uploads receipts)                                                                            |
+| D6  | Sister's Monotributo is out of scope for now                                                                                          |
+| D7  | Bought USD stay in the shared account (legally hers); a purchase may be shared or one-person-only                                     |
+| D8  | Invoicing: only Carlos's apartment, manual via ARCA in MVP                                                                            |
+| D9  | Import the full Excel history (multiple years)                                                                                        |
+| D10 | Local git only; GitHub usage still open (affects backups)                                                                             |
+
+## 3. Existing tools verdict
+
+No tool covers the core concept "legally hers, economically 50/50" + Argentine obligation calendar +
+documents linked to payments. Best off-the-shelf hybrid (Sheets + Apps Script + Drive) ≈ 65–70%.
+Build custom, borrow ideas:
+
+- Spliit / Splitwise: split-entry UX
+- Firefly III: rules engine for imports
+- Beancount: plain-text export format (human-readable backup)
+- Paperless-ngx: document model (correspondent / type / tags)
+
+No reverse engineering: Galicia → CSV export; Mercado Pago → official API.
+
+## 4. UX — core screens
+
+1. Pulse (5-second check): month status (paid / due ≤7d / overdue), IOU per currency, pool balance
+   ARS/USD with last-reconciled date, next 3 due items (portal link + copy partida), inbox count,
+   invoice status.
+2. Obligations (calendar/list per month, filter by property, assigned payer)
+3. Mark paid (amount, date, funding account, receipt) — ~3 taps
+4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her
+5. Balances & settle-up
+6. Property vault (partida, nomenclatura catastral, account numbers, portal links, contracts, tenant,
+   rent-adjustment clause)
+7. Documents inbox + archive
+8. Invoices (monthly checklist, record number + PDF)
+9. Settings (accounts, categories, rotation, notifications, export)
+
+Phone input: Android Web Share Target; iOS Shortcut posting to the API; in-app upload.
+
+## 5. Feature phases
+
+**MVP (Phase 1):** 2-user auth + audit log, property vault, obligation templates (monthly / annual /
+installments) + monthly instance generation, mark paid + receipts, transactions with funding source
+and split, ledger engine (IOU + pool), USD purchases (shared or Carlos-only), Pulse, ICS feed +
+Web Push reminders, invoice checklist + rental income booking, full Excel import, backups +
+CSV/Beancount export.
+
+**Phase 2 (automation):** share/Shortcut capture, per-biller PDF templates (pdf.js in browser) with
+Workers AI fallback, Galicia CSV + Mercado Pago API import with dedup/rules/obligation matching,
+reconciliation screen, anomaly checks, rent adjustment (ICL/IPC from BCRA / datos.gob.ar),
+Monotributo category tracker, dollar rates for valuation.
+
+**Phase 3 (nice to have):** ARCA wsfev1 Factura C automation, Gmail + Apps Script ingestion, Dropbox
+backfill with local Ollama, annual export for German tax return (Anlage V/AUS — check with
+Steuerberater), ES/EN/DE UI, offline write queue.
+
+Outside the app: enable débito automático wherever possible; the app confirms via statements.
+
+## 6. Ledger model
+
+Two layers.
+
+**Layer A — double entry (money movement).** Every transaction balances to 0 per currency; accounts
+map to real places so they reconcile with statements. Owner prefixes: C (Carlos), S (sister),
+P (pool). Physical accounts may hold several owners' money via owner sub-accounts:
+
+- Assets: `C:Galicia`, `C:MercadoPago`, `C:EUR-Bank`, `P:Galicia-S:ARS`,
+  `Galicia-S:USD:Shared`, `Galicia-S:USD:Carlos`
+- Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient S, economic split 50/50)
+- Expenses: `C:Tax:Monotributo`, `C:Ezeiza:Municipal`, `C:ARBA`, `P:Sierra:ARBA`, `P:Sierra:Muni`,
+  `P:Sierra:Coop-Electric`, `S:Personal:*`, `C:Personal:*`
+
+**Layer B — economic allocation (fairness).** Each transaction has funding fractions `f`
+(pool = ½/½, C account = 1/0, S account = 0/1) and benefit fractions `b` (mine 1/0, hers 0/1,
+shared ½/½).
+
+```
+ΔIOU(S owes C) = amount × (f_C − b_C), per currency
+```
+
+| Case                                   | Postings                                                             | ΔIOU                   |
+| -------------------------------------- | -------------------------------------------------------------------- | ---------------------- |
+| Shared bill from pool                  | `P:Sierra:ARBA +100 / P:Galicia-S:ARS −100`                          | 0                      |
+| Her flight from pool                   | `S:Travel +300 / P:Galicia-S:ARS −300`                               | +150                   |
+| Carlos pays shared bill                | `P:Sierra:Muni +100 / C:Galicia −100`                                | +50                    |
+| Carlos pays her personal bill          | `S:Personal +100 / C:Galicia −100`                                   | +100                   |
+| Rent / pension into pool               | `P:Galicia-S:ARS +X / P:Income −X`                                   | 0                      |
+| Shared USD purchase                    | `Galicia-S:USD:Shared +Y USD / P:Galicia-S:ARS −X ARS` (rate stored) | 0                      |
+| Carlos-only USD purchase with pool ARS | `Galicia-S:USD:Carlos +Y USD / P:Galicia-S:ARS −X ARS`               | −X/2 ARS (Carlos owes) |
+| Settlement                             | `C:… +N / S:… −N` (type = settlement)                                | resets                 |
+
+Rules:
+
+- The month rotation is only a suggested payer; the ledger is the truth.
+- The ledger is append-only; corrections are reversals.
+- Money as integer minor units + currency; FX rates as decimal strings.
+
+**Documents & invoicing:**
+
+- ObligationTemplate: property, authority, account/partida, portal URL, schedule, default payer
+- ObligationInstance: period (`YYYY-MM`), due date, expected/actual amount, status, docs, payment tx
+- Document: type, property, period, content hash, storage key (write-once, soft delete)
+- RentInvoice: obligation instance of type invoice → number/CAE + PDF + income transaction
+
+## 7. Automation & AI
+
+- Deterministic first: ~8 recurring billers → pdf.js text extraction in the browser + per-biller
+  regex templates. Matching, duplicates, missing receipts, due dates, IPC-adjusted amount anomalies,
+  IOU thresholds and Monotributo limits are all rules.
+- Workers AI (free daily allocation, no training on data): fallback for scans / unknown billers.
+- Gemini free tier: avoid for tax docs (free-tier content may be used by Google).
+- Local Ollama on Mac: one-time Dropbox backfill.
+- AI only proposes; a human confirms in the inbox; it never posts directly to the ledger.
+
+## 8. Architecture
+
+- pnpm monorepo: `apps/web` (Vue 3, Vite, vite-plugin-pwa, Pinia, TanStack Query, Tailwind),
+  `apps/api` (Hono on Workers, Drizzle, D1), `packages/shared` (Zod schemas, money/date utils)
+- One Worker serves frontend + API (same origin, no CORS)
+- Auth: Cloudflare Access (Google / email OTP), Worker verifies Access JWT; fallback passkeys
+- ICS feed: secret-token URL excluded from Access
+- Cron Triggers: monthly instance generation, reminders, backups
+- Tests: Vitest, Playwright
+
+Free limits (verify at spike): Workers 100k req/day, 10 ms CPU/request; D1 5 GB total,
+5M reads + 100k writes/day; R2 10 GB, free egress; Workers AI 10k neurons/day.
+
+Why not Spring/Kotlin: no reliable free JVM hosting (sleeping / cold starts, or self-managed VM).
+Why not Supabase: free projects pause after 7 days of low activity.
+
+Gotchas:
+
+- Time: store instants in UTC; due dates as plain dates in `America/Argentina/Buenos_Aires`;
+  periods as `YYYY-MM`; no JS `Date` for date-only fields; reminders at 09:00 AR (DE is +4h/+5h).
+- Workers 10 ms CPU → parse PDFs client-side.
+- Access session expiry breaks background fetches → long session + clean re-login UX.
+- Email ingestion via Cloudflare needs a paid domain → use Apps Script instead (Phase 3).
+- iOS PWA: push only when installed, no share target, storage may be evicted.
+- Never store clave fiscal or bank passwords; ARCA cert only in secrets.
+
+## 9. Backups (3-2-1)
+
+1. D1 Time Travel (point-in-time restore; free retention to verify)
+2. Nightly logical dump, encrypted with `age`:
+   - Option A (GitHub allowed): GitHub Actions → `wrangler d1 export` → private backup repo
+   - Option B (no GitHub): cron Worker → JSONL dump to R2 → weekly rclone from Mac to
+     Google Drive / Backblaze B2
+3. Weekly R2 documents copy to Backblaze B2 or Google Drive
+4. Automated restore drill: load dump into SQLite, check row counts and Σ postings = 0 per currency
+5. Human-readable CSV + Beancount export
+6. All infra as config → rebuild in < 1 hour
+
+## 10. Open questions
+
+- GitHub usage (backup option A vs B, CI)
+- FX valuation rate source (MEP / oficial)
+- UI language (Spanish default? EN/DE?)
+
+## 11. Handoff gate → technical planning
+
+Spikes FW-001..FW-006 done, open questions answered, decisions recorded.
+Output of technical planning: ERD, API contract, thin TDD slice backlog.
