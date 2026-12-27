@@ -8,9 +8,10 @@ function mountApp() {
 }
 
 function stubHealth(response: Response | Error) {
-  const fetchMock = vi.fn(() =>
-    response instanceof Error ? Promise.reject(response) : Promise.resolve(response),
-  )
+  const fetchMock = vi.fn((url: string | URL | Request) => {
+    if (String(url) === '/api/accounts') return Promise.resolve(Response.json([]))
+    return response instanceof Error ? Promise.reject(response) : Promise.resolve(response.clone())
+  })
   vi.stubGlobal('fetch', fetchMock)
 }
 

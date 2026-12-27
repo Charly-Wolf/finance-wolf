@@ -9,5 +9,50 @@
   "language": {
     "es": "Español",
     "en": "English"
+  },
+  "quickAdd": {
+    "heading": "Nuevo movimiento",
+    "amount": "Importe",
+    "description": "Descripción",
+    "date": "Fecha",
+    "category": "Categoría",
+    "forWhom": "¿Para quién es?",
+    "funding": "¿Quién pagó / desde dónde?",
+    "poolAccount": "Desde el fondo común",
+    "recipientAccount": "Cuenta destino",
+    "select": "Seleccionar",
+    "save": "Guardar movimiento",
+    "saving": "Guardando…",
+    "saved": "Movimiento guardado",
+    "saveError": "No se pudo guardar el movimiento",
+    "loadError": "No se pudieron cargar las cuentas",
+    "presets": {
+      "mine": "Mío",
+      "hers": "De Daniela",
+      "shared": "Compartido",
+      "pool-to-me": "Fondo a Carlos",
+      "pool-to-her": "Fondo a Daniela"
+    },
+    "presetDetails": {
+      "mine": "Carlos 100%",
+      "hers": "Daniela 100%",
+      "shared": "50 / 50",
+      "pool-to-me": "desde el fondo",
+      "pool-to-her": "desde el fondo"
+    },
+    "accounts": {
+      "galicia": "Mi Galicia",
+      "mercadoPago": "Mi Mercado Pago",
+      "shared": "Cuenta común",
+      "daniela": "Daniela",
+      "bancoNacion": "Mi Banco Nación"
+    },
+    "effects": {
+      "mine": "La deuda recíproca tendrá en cuenta que el gasto es de Carlos.",
+      "hers": "La deuda recíproca tendrá en cuenta que el gasto es de Daniela.",
+      "shared": "Compartido 50/50: el gasto se dividirá entre Carlos y Daniela.",
+      "pool-to-me": "Transferencia del fondo común a una cuenta de Carlos.",
+      "pool-to-her": "Transferencia del fondo común a una cuenta de Daniela."
+    }
   }
 }

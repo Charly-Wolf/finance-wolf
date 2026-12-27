@@ -9,5 +9,50 @@
   "language": {
     "es": "Español",
     "en": "English"
+  },
+  "quickAdd": {
+    "heading": "New transaction",
+    "amount": "Amount",
+    "description": "Description",
+    "date": "Date",
+    "category": "Category",
+    "forWhom": "Who is it for?",
+    "funding": "Who paid / from where?",
+    "poolAccount": "From the shared pool",
+    "recipientAccount": "Destination account",
+    "select": "Select",
+    "save": "Save transaction",
+    "saving": "Saving…",
+    "saved": "Transaction saved",
+    "saveError": "Could not save the transaction",
+    "loadError": "Could not load the accounts",
+    "presets": {
+      "mine": "Mine",
+      "hers": "Daniela's",
+      "shared": "Shared",
+      "pool-to-me": "Pool to Carlos",
+      "pool-to-her": "Pool to Daniela"
+    },
+    "presetDetails": {
+      "mine": "Carlos 100%",
+      "hers": "Daniela 100%",
+      "shared": "50 / 50",
+      "pool-to-me": "from the pool",
+      "pool-to-her": "from the pool"
+    },
+    "accounts": {
+      "galicia": "My Galicia",
+      "mercadoPago": "My Mercado Pago",
+      "shared": "Shared account",
+      "daniela": "Daniela",
+      "bancoNacion": "My Banco Nación"
+    },
+    "effects": {
+      "mine": "The reciprocal debt will account for this as Carlos's expense.",
+      "hers": "The reciprocal debt will account for this as Daniela's expense.",
+      "shared": "Shared 50/50: the expense will be split between Carlos and Daniela.",
+      "pool-to-me": "Transfer from the shared pool to a Carlos account.",
+      "pool-to-her": "Transfer from the shared pool to a Daniela account."
+    }
   }
 }

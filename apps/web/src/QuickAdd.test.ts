@@ -1,0 +1,149 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import QuickAdd from './QuickAdd.vue'
+import { createI18nInstance } from './i18n'
+
+const accounts = [
+  {
+    id: '00000000-0000-4000-8000-000000000001',
+    code: 'P:Sierra:ARBA',
+    kind: 'expense',
+    owner: null,
+    currency: 'ARS',
+    archived: false,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002',
+    code: 'P:BancoNacion:ARS',
+    kind: 'asset',
+    owner: 'P',
+    currency: 'ARS',
+    archived: false,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003',
+    code: 'C:Galicia:ARS',
+    kind: 'asset',
+    owner: 'C',
+    currency: 'ARS',
+    archived: false,
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004',
+    code: 'D:Unreconciled:ARS',
+    kind: 'asset',
+    owner: 'D',
+    currency: 'ARS',
+    archived: false,
+  },
+] as const
+
+function stubApi(postStatus = 201) {
+  const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+    void init
+    if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+    return Promise.resolve(Response.json({}, { status: postStatus }))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function mountForm() {
+  return mount(QuickAdd, { global: { plugins: [createI18nInstance()] } })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
+
+describe('QuickAdd', () => {
+  it('submits a shared expense with integer minor units', async () => {
+    const fetchMock = stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('85000.25')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Arreglo techo Sierra')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([url]) => String(url) === '/api/transactions')
+    expect(post).toBeDefined()
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      date: '2026-12-28',
+      description: 'Arreglo techo Sierra',
+      preset: 'shared',
+      amountMinor: 8_500_025,
+      currency: 'ARS',
+      fundingAccountId: accounts[1].id,
+      categoryAccountId: accounts[0].id,
+    })
+    expect(wrapper.text()).toContain('Movimiento guardado')
+  })
+
+  it('switches to pool-to-Daniela and uses pool and Daniela accounts', async () => {
+    const fetchMock = stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Transferencia')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([url]) => String(url) === '/api/transactions')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      preset: 'pool-to-her',
+      poolAccountId: accounts[1].id,
+      recipientAccountId: accounts[3].id,
+    })
+  })
+
+  it('shows an explicit API error without clearing the form', async () => {
+    stubApi(400)
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('No se pudo guardar el movimiento')
+    expect(
+      (wrapper.get('[data-testid="quick-add-amount"]').element as HTMLInputElement).value,
+    ).toBe('10')
+  })
+
+  it('reuses the transaction ID when retrying the same failed request', async () => {
+    let attempts = 0
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      void init
+      if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      attempts += 1
+      return Promise.resolve(Response.json({}, { status: attempts === 1 ? 503 : 201 }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Reintento')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    const posts = fetchMock.mock.calls.filter(([url]) => String(url) === '/api/transactions')
+    const first = JSON.parse(String(posts[0]?.[1]?.body)) as { id: string }
+    const second = JSON.parse(String(posts[1]?.[1]?.body)) as { id: string }
+    expect(first.id).toBe(second.id)
+    expect(wrapper.text()).toContain('Movimiento guardado')
+  })
+})
