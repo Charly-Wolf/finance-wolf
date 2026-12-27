@@ -70,6 +70,7 @@ export function buildIcs(events: CalendarEvent[], now: Date): string {
       `DTSTAMP:${stamp(now)}`,
       `DTSTART;VALUE=DATE:${compactDate(event.date)}`,
       `DTEND;VALUE=DATE:${compactDate(nextDay(event.date))}`,
+      'TRANSP:TRANSPARENT',
       `SUMMARY:${escapeText(event.summary)}`,
     )
     if (event.description) lines.push(`DESCRIPTION:${escapeText(event.description)}`)

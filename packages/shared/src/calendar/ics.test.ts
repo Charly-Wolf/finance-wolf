@@ -29,6 +29,7 @@ describe('buildIcs', () => {
         'DTSTAMP:20261227T210000Z',
         'DTSTART;VALUE=DATE:20261228',
         'DTEND;VALUE=DATE:20261229',
+        'TRANSP:TRANSPARENT',
         'SUMMARY:Pagar luz',
         'DESCRIPTION:Partida 123',
         'BEGIN:VALARM',

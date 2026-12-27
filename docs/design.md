@@ -173,6 +173,17 @@ Gotchas:
     revoke sessions in Zero Trust if a device is lost). A server-verified passkey (WebAuthn)
     step-up is planned for Phase 2; a client-only biometric lock is rejected (no real security).
   - Still open: iPhone and the sister's email (no device available yet).
+- FW-004 (ICS feed), 2026-12-27, Android + Google Calendar:
+  - `GET /api/calendar/<token>.ics` works behind a second Access application on path `api/calendar/*`
+    with a Bypass policy (Everyone); the rest of the app still asks for login. Wrong token → 404.
+  - Google Calendar subscribed by URL and synced to the Android app.
+  - Finding: Google **ignores the VALARM** of a subscribed feed (no notification until added by hand).
+    Decision: set a default notification on the subscribed calendar in the Google Calendar app
+    (Settings → the calendar → Event notifications, e.g. 1 day before at 09:00). One-time, per device.
+    The VALARM stays in the feed for Apple Calendar, which honours it (to verify on the iPhone).
+  - Events are marked `TRANSP:TRANSPARENT` so they do not show the user as busy.
+  - Still open: Apple Calendar on the iPhone; Google's refresh interval for subscribed feeds
+    (hours, not controllable) means the feed is for reminders, not live status.
 - FW-003 (bill extraction), 2026-12-27, on real Sierra de la Ventana bills (coopersive electricity,
   Tornquist sanitario and ABL):
   - All three PDFs have a text layer; pdf.js (`pdfjs-dist`) extracts it and small per-biller

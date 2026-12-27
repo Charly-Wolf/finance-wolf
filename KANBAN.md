@@ -29,12 +29,12 @@ Local-first workflow:
 
 ## Review
 
-- **FW-004 — Spike: ICS calendar feed (Google Calendar → Android)** → code done: `GET /api/calendar/<token>.ics` (secret Worker token, fake test event for tomorrow with a 09:00-the-day-before alarm), `buildIcs` in `packages/shared` (4 tests) + 3 API tests green. Remaining AC: set `CALENDAR_TOKEN`, add the Access bypass, deploy, subscribe in Google Calendar, see the event on the phone and whether the reminder fires (steps in `docs/deploy.md`). iPhone/Apple Calendar deferred
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
 ## Done
 
+- **FW-004 — Spike: ICS calendar feed (Google Calendar → Android)** → verified on Android: token URL served through an Access bypass on `api/calendar/*`, calendar synced; Google ignores the feed's alarm, so a default notification is set on the calendar in the app (findings in `docs/design.md` §8). Apple Calendar on iPhone deferred
 - **FW-005 — Spike: Android share target upload (iOS Shortcut deferred until the Android flow works)** → code done: manifest `share_target` + `POST /api/documents/inbox` (PDF magic-byte check, 10 MB cap, R2 `inbox/`), 4 Workers tests + 1 e2e green Verified on Android: shared PDF landed in R2 `inbox/`. iOS Shortcut still open (needs Daniela's iPhone)
 - **FW-003 — Spike: pdf.js extraction on real bills** → coopersive, Tornquist sanitario and ABL parsed correctly (parsers + 9 tests in `packages/shared/src/bills`, `npx tsx scripts/parse-bills.ts`); gotchas in `docs/design.md` §8 (owner confirmed; ARBA and Ezeiza municipal moved to FW-017)
 - **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`** → verified: manual workflow run green, `.age` file pushed. Uses age v1.4.0 release (post-quantum key); setup + restore in `docs/backup.md`
