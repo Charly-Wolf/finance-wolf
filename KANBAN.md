@@ -20,11 +20,6 @@ Local-first workflow:
 
 ## Ready
 
-### Walking skeleton (local, no Cloudflare account needed)
-
-- **FW-015 — GitHub Actions CI**
-  - AC: on push, CI runs install, lint, test and build on the personal repo and passes.
-
 ### Handoff gate: spikes
 
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android**
@@ -43,6 +38,8 @@ Local-first workflow:
 ## In Progress
 
 ## Review
+
+- **FW-015 — GitHub Actions CI** → `.github/workflows/ci.yml` (lint, typecheck, test, build, e2e) written and YAML-validated locally; awaiting the first green run on GitHub after push
 
 ## Done
 

@@ -61,6 +61,8 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 
 ## Commands
 
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, web build and e2e on every push to `main` and on pull requests. Keep it green; Node version comes from `.nvmrc`.
+
 ```bash
 npm install
 npm test            # vitest: shared (Node) + api (Workers runtime)
