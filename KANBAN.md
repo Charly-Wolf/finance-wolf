@@ -50,19 +50,11 @@ Local-first workflow:
 
 ## In Progress
 
-- **FW-011 — API health endpoint on local Workers runtime**
-  - AC: Hono `GET /api/health` returns `{ status: "ok" }`; tested with
-    `@cloudflare/vitest-plugin` (replaces the deprecated pool-workers); `npm run dev` serves it via Wrangler.
-  - Status: tests/lint/typecheck pass. Waiting for the user to confirm `npm run dev -w @finance-wolf/api`
-    + `curl http://localhost:8787/api/health` (agent sandbox cannot write Wrangler's config dir).
-
 ## Review
-
-- **FW-010 — Scaffold npm-workspaces monorepo**
-  - AC: `apps/web`, `apps/api`, `packages/shared` exist; TS strict; ESLint + Prettier;
-    `npm test` and `npm run lint` pass with one shared-package test; AGENTS.md commands filled in.
 
 ## Done
 
+- **FW-010 — Scaffold npm-workspaces monorepo** → commit 7cf1522
+- **FW-011 — API health endpoint on local Workers runtime** → commit d1587b2; verified live: `GET /api/health` → `{"status":"ok"}`
 - **FW-007 — Decide GitHub usage** → option A (CI + nightly encrypted backup to private repo)
 - **FW-008 — Decide FX valuation source and UI language** → dólar oficial; Spanish default + English
