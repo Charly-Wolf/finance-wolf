@@ -44,6 +44,9 @@ Paste a JSON object mapping each allowed Access email to `C` or `S`, for example
 `{"<carlos-access-email>":"C","<sister-access-email>":"S"}`. Do not put this mapping in
 `wrangler.jsonc` or commit real email addresses.
 
+Current setup: only Carlos is in `MEMBERS`; adding your sister's Access email as `D` (or S - let developer choose) is still
+pending before she can use the protected API.
+
 For local development only, put `ENVIRONMENT=development`, `DEV_AUTH_EMAIL=<your-access-email>`,
 and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUTH_EMAIL` is ignored
 unless `ENVIRONMENT` is exactly `development` and is never deployed.

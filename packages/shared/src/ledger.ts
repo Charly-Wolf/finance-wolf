@@ -1,0 +1,343 @@
+import type { Currency } from './money'
+
+export type { Currency } from './money'
+
+export type Person = 'C' | 'S'
+export type AccountOwner = Person | 'P'
+export type NonAssetAccountKind = 'income' | 'expense' | 'fx' | 'equity'
+
+export type LedgerAccount =
+  | {
+      readonly id: string
+      readonly currency: Currency
+      readonly kind: 'asset'
+      readonly owner: AccountOwner
+    }
+  | {
+      readonly id: string
+      readonly currency: Currency
+      readonly kind: NonAssetAccountKind
+    }
+
+export interface LedgerPosting {
+  readonly accountId: string
+  readonly amountMinor: number
+  readonly currency: Currency
+}
+
+export interface Allocation {
+  readonly currency: Currency
+  readonly person: Person
+  readonly shareMinor: number
+}
+
+export interface LedgerTransaction {
+  readonly postings: readonly LedgerPosting[]
+  readonly allocations: readonly Allocation[]
+}
+
+export type IouDeltas = Record<Currency, number>
+
+export type TransactionPresetInput =
+  | {
+      readonly preset: 'mine' | 'hers' | 'shared'
+      readonly amountMinor: number
+      readonly currency: Currency
+      readonly fundingAccountId: string
+      readonly categoryAccountId: string
+    }
+  | {
+      readonly preset: 'pool-to-me' | 'pool-to-her'
+      readonly amountMinor: number
+      readonly currency: Currency
+      readonly poolAccountId: string
+      readonly recipientAccountId: string
+    }
+  | {
+      readonly preset: 'settlement'
+      readonly amountMinor: number
+      readonly currency: Currency
+      readonly fromAccountId: string
+      readonly toAccountId: string
+    }
+  | {
+      readonly preset: 'usd-shared'
+      readonly arsMinor: number
+      readonly usdMinor: number
+      readonly poolArsAccountId: string
+      readonly poolUsdAccountId: string
+      readonly fxArsAccountId: string
+      readonly fxUsdAccountId: string
+    }
+  | {
+      readonly preset: 'usd-carlos'
+      readonly arsMinor: number
+      readonly usdMinor: number
+      readonly poolArsAccountId: string
+      readonly carlosUsdAccountId: string
+      readonly fxArsAccountId: string
+      readonly fxUsdAccountId: string
+    }
+
+const currencies: Currency[] = ['ARS', 'USD', 'EUR']
+const people: Person[] = ['C', 'S']
+
+function addSafe(total: number, amount: number, label: string): number {
+  const result = total + amount
+  if (!Number.isSafeInteger(result)) {
+    throw new Error(`${label} exceeds the safe integer range`)
+  }
+  return result === 0 ? 0 : result
+}
+
+export function splitPoolAmount(amountMinor: number): {
+  carlosMinor: number
+  sisterMinor: number
+} {
+  if (!Number.isSafeInteger(amountMinor)) {
+    throw new Error(`Pool amount must be a safe integer, got ${amountMinor}`)
+  }
+
+  const carlosMinor = Math.sign(amountMinor) * Math.ceil(Math.abs(amountMinor) / 2)
+  return { carlosMinor, sisterMinor: amountMinor - carlosMinor }
+}
+
+export function validateTransaction(
+  transaction: LedgerTransaction,
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): void {
+  if (transaction.postings.length === 0) {
+    throw new Error('A transaction must contain at least one posting')
+  }
+
+  const postingTotals = new Map<Currency, number>()
+  const nonAssetTotals = new Map<Currency, number>()
+
+  for (const posting of transaction.postings) {
+    if (!Number.isSafeInteger(posting.amountMinor)) {
+      throw new Error(`Posting amount must be a safe integer for ${posting.currency}`)
+    }
+
+    const account = accounts.get(posting.accountId)
+    if (!account) throw new Error(`Unknown account ${posting.accountId}`)
+    if (account.currency !== posting.currency) {
+      throw new Error(`Posting currency does not match account currency for ${posting.accountId}`)
+    }
+
+    postingTotals.set(
+      posting.currency,
+      addSafe(postingTotals.get(posting.currency) ?? 0, posting.amountMinor, 'Posting total'),
+    )
+
+    if (account.kind !== 'asset') {
+      nonAssetTotals.set(
+        posting.currency,
+        addSafe(
+          nonAssetTotals.get(posting.currency) ?? 0,
+          posting.amountMinor,
+          'Non-asset posting total',
+        ),
+      )
+    }
+  }
+
+  for (const [currency, total] of postingTotals) {
+    if (total !== 0) throw new Error(`Posting amounts must sum to zero for ${currency}`)
+  }
+
+  const allocationTotals = new Map<Currency, number>()
+  const seenAllocations = new Set<string>()
+
+  for (const allocation of transaction.allocations) {
+    if (!Number.isSafeInteger(allocation.shareMinor)) {
+      throw new Error(`Allocation share must be a safe integer for ${allocation.currency}`)
+    }
+    if (!nonAssetTotals.has(allocation.currency)) {
+      throw new Error(`Allocation has no non-asset postings for ${allocation.currency}`)
+    }
+
+    const key = `${allocation.currency}:${allocation.person}`
+    if (seenAllocations.has(key)) {
+      throw new Error(`Duplicate allocation for ${allocation.person} in ${allocation.currency}`)
+    }
+    seenAllocations.add(key)
+    allocationTotals.set(
+      allocation.currency,
+      addSafe(
+        allocationTotals.get(allocation.currency) ?? 0,
+        allocation.shareMinor,
+        'Allocation total',
+      ),
+    )
+  }
+
+  for (const [currency, total] of nonAssetTotals) {
+    for (const person of people) {
+      if (!seenAllocations.has(`${currency}:${person}`)) {
+        throw new Error(`Missing ${person} allocation for ${currency}`)
+      }
+    }
+    if (allocationTotals.get(currency) !== total) {
+      throw new Error(`Allocation shares must match non-asset postings for ${currency}`)
+    }
+  }
+}
+
+export function calculateIouDeltas(
+  transaction: LedgerTransaction,
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): IouDeltas {
+  validateTransaction(transaction, accounts)
+
+  const assetChanges: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
+  const carlosShares: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
+
+  for (const posting of transaction.postings) {
+    const account = accounts.get(posting.accountId)
+    if (!account) throw new Error(`Unknown account ${posting.accountId}`)
+    if (account.kind !== 'asset') continue
+
+    const change =
+      account.owner === 'C'
+        ? posting.amountMinor
+        : account.owner === 'P'
+          ? splitPoolAmount(posting.amountMinor).carlosMinor
+          : 0
+    assetChanges[posting.currency] = addSafe(
+      assetChanges[posting.currency],
+      change,
+      'Carlos asset change',
+    )
+  }
+
+  for (const allocation of transaction.allocations) {
+    if (allocation.person === 'C') {
+      carlosShares[allocation.currency] = addSafe(
+        carlosShares[allocation.currency],
+        allocation.shareMinor,
+        'Carlos allocation',
+      )
+    }
+  }
+
+  const deltas: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
+  for (const currency of currencies) {
+    deltas[currency] = addSafe(-assetChanges[currency], -carlosShares[currency], 'IOU delta')
+  }
+  return deltas
+}
+
+export function reverseTransaction(transaction: LedgerTransaction): LedgerTransaction {
+  return {
+    postings: transaction.postings.map((posting) => ({
+      ...posting,
+      amountMinor: -posting.amountMinor,
+    })),
+    allocations: transaction.allocations.map((allocation) => ({
+      ...allocation,
+      shareMinor: -allocation.shareMinor,
+    })),
+  }
+}
+
+function splitAllocations(currency: Currency, carlosMinor: number, sisterMinor: number) {
+  return [
+    { currency, person: 'C' as const, shareMinor: carlosMinor },
+    { currency, person: 'S' as const, shareMinor: sisterMinor },
+  ]
+}
+
+export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
+  switch (input.preset) {
+    case 'mine':
+    case 'hers':
+    case 'shared': {
+      const shares =
+        input.preset === 'mine'
+          ? splitAllocations(input.currency, input.amountMinor, 0)
+          : input.preset === 'hers'
+            ? splitAllocations(input.currency, 0, input.amountMinor)
+            : (() => {
+                const split = splitPoolAmount(input.amountMinor)
+                return splitAllocations(input.currency, split.carlosMinor, split.sisterMinor)
+              })()
+      return {
+        postings: [
+          {
+            accountId: input.categoryAccountId,
+            amountMinor: input.amountMinor,
+            currency: input.currency,
+          },
+          {
+            accountId: input.fundingAccountId,
+            amountMinor: -input.amountMinor,
+            currency: input.currency,
+          },
+        ],
+        allocations: shares,
+      }
+    }
+    case 'pool-to-me':
+    case 'pool-to-her':
+      return {
+        postings: [
+          {
+            accountId: input.poolAccountId,
+            amountMinor: -input.amountMinor,
+            currency: input.currency,
+          },
+          {
+            accountId: input.recipientAccountId,
+            amountMinor: input.amountMinor,
+            currency: input.currency,
+          },
+        ],
+        allocations: [],
+      }
+    case 'settlement':
+      return {
+        postings: [
+          {
+            accountId: input.fromAccountId,
+            amountMinor: -input.amountMinor,
+            currency: input.currency,
+          },
+          {
+            accountId: input.toAccountId,
+            amountMinor: input.amountMinor,
+            currency: input.currency,
+          },
+        ],
+        allocations: [],
+      }
+    case 'usd-shared': {
+      const arsSplit = splitPoolAmount(input.arsMinor)
+      const usdSplit = splitPoolAmount(-input.usdMinor)
+      return {
+        postings: [
+          { accountId: input.poolArsAccountId, amountMinor: -input.arsMinor, currency: 'ARS' },
+          { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
+          { accountId: input.poolUsdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
+          { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
+        ],
+        allocations: [
+          ...splitAllocations('ARS', arsSplit.carlosMinor, arsSplit.sisterMinor),
+          ...splitAllocations('USD', usdSplit.carlosMinor, usdSplit.sisterMinor),
+        ],
+      }
+    }
+    case 'usd-carlos':
+      return {
+        postings: [
+          { accountId: input.poolArsAccountId, amountMinor: -input.arsMinor, currency: 'ARS' },
+          { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
+          { accountId: input.carlosUsdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
+          { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
+        ],
+        allocations: [
+          ...splitAllocations('ARS', input.arsMinor, 0),
+          ...splitAllocations('USD', -input.usdMinor, 0),
+        ],
+      }
+  }
+}
