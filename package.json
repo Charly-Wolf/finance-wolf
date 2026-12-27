@@ -15,6 +15,8 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b && npm run typecheck -w @finance-wolf/web",
     "test:e2e": "playwright test",
+    "backup:export": "mkdir -p backups && npx wrangler d1 export finance-wolf --remote --output backups/finance-wolf.sql --config apps/api/wrangler.jsonc",
+    "backup:drill": "node scripts/restore-drill.ts backups/finance-wolf.sql",
     "deploy": "npm run lint && npm run typecheck && npm test && npm run build -w @finance-wolf/web && npm run db:migrate:remote -w @finance-wolf/api && npm run deploy -w @finance-wolf/api"
   },
   "devDependencies": {
