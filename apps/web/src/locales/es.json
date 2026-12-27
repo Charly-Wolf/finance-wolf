@@ -1,0 +1,13 @@
+{
+  "title": "Finance Wolf",
+  "health": {
+    "heading": "Estado del sistema",
+    "api": "API: {status}",
+    "db": "Base de datos: {status}",
+    "unreachable": "No se pudo contactar la API"
+  },
+  "language": {
+    "es": "Español",
+    "en": "English"
+  }
+}

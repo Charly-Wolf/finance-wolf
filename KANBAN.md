@@ -22,9 +22,6 @@ Local-first workflow:
 
 ### Walking skeleton (local, no Cloudflare account needed)
 
-- **FW-013 — Vue shell served by the same Worker, with vue-i18n**
-  - AC: the Worker serves the built web app; the page shows API health in Spanish (English toggle);
-    component test + Playwright smoke test pass.
 - **FW-014 — PWA installability**
   - AC: manifest + icons + service worker via vite-plugin-pwa; Playwright verifies the manifest
     and service worker registration; Lighthouse installable check passes locally.
@@ -50,10 +47,10 @@ Local-first workflow:
 
 ## Review
 
-- **FW-012 — Local D1 + Drizzle with first migration** → tests/lint/typecheck green; awaiting live check: `npm run db:migrate:local -w @finance-wolf/api`, `npm run dev -w @finance-wolf/api`, `GET /api/health` → `{"status":"ok","db":"ok"}`
-
 ## Done
 
+- **FW-013 — Vue shell served by the same Worker, with vue-i18n** → 5 component tests + Playwright smoke test green; Worker serves `apps/web/dist` via static assets
+- **FW-012 — Local D1 + Drizzle with first migration** → verified live: `GET /api/health` → `{"status":"ok","db":"ok"}`
 - **FW-010 — Scaffold npm-workspaces monorepo** → commit 7cf1522
 - **FW-011 — API health endpoint on local Workers runtime** → commit d1587b2; verified live: `GET /api/health` → `{"status":"ok"}`
 - **FW-007 — Decide GitHub usage** → option A (CI + nightly encrypted backup to private repo)

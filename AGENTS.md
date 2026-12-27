@@ -71,4 +71,7 @@ npm run dev -w @finance-wolf/api     # API on http://localhost:8787
 npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in apps/api/drizzle after editing src/db/schema.ts
 npm run db:migrate:local -w @finance-wolf/api  # apply migrations to the local D1 used by `dev`
+npm run build -w @finance-wolf/web   # build the PWA into apps/web/dist (served by the Worker as static assets)
+npm run dev -w @finance-wolf/web     # Vite dev server with hot reload; proxies /api to :8787
+npm run test:e2e                     # Playwright smoke test (builds web, migrates, starts the Worker)
 ```
