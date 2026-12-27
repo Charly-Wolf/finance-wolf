@@ -173,7 +173,7 @@ Notes:
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
-| `GET /api/balances`                         | IOU per currency, pool per currency, balance per account      | FW-022 |
+| `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
 | `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
 | `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |
 | `POST /api/obligations/:id/pay`             | txn id, date, amount(s), funding account, shown allocation → txn + resolution | FW-027 |
@@ -181,6 +181,12 @@ Notes:
 | `GET /api/pulse`                            | 5-second check payload; M2 = obligations, IOU, pool; inbox and invoice fields added in FW-033 and FW-037 | FW-029 |
 | `GET /api/documents?status=inbox`           | inbox list                                                    | FW-033 |
 | `POST /api/documents/:id/file`              | link to instance/txn/property, move R2 key to the convention  | FW-034 |
+
+`GET /api/balances` returns `{ provisional, iou, pool, accounts }`. `iou` and `pool` contain
+`{ currency, minor }` entries for ARS, EUR and USD, including zero balances. `accounts` contains
+each asset account with its ID, code, owner, currency and minor-unit balance. Positive IOU means
+Daniela owes Carlos. Only finalized transactions count; balances stay provisional unless
+`app_meta.balances_reconciled` has the value `"true"`.
 
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
 `pool-to-her`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in

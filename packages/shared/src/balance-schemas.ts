@@ -1,0 +1,27 @@
+import { z } from 'zod'
+
+const currencySchema = z.enum(['ARS', 'USD', 'EUR'])
+const ownerSchema = z.enum(['C', 'D', 'P'])
+const safeIntegerSchema = z.number().refine(Number.isSafeInteger, 'Expected a safe integer')
+
+const currencyBalanceSchema = z.object({
+  currency: currencySchema,
+  minor: safeIntegerSchema,
+})
+
+const accountBalanceSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().min(1),
+  owner: ownerSchema,
+  currency: currencySchema,
+  minor: safeIntegerSchema,
+})
+
+export const balancesResponseSchema = z.object({
+  provisional: z.boolean(),
+  iou: z.array(currencyBalanceSchema),
+  pool: z.array(currencyBalanceSchema),
+  accounts: z.array(accountBalanceSchema),
+})
+
+export type BalancesResponse = z.infer<typeof balancesResponseSchema>
