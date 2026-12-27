@@ -173,6 +173,24 @@ Gotchas:
     revoke sessions in Zero Trust if a device is lost). A server-verified passkey (WebAuthn)
     step-up is planned for Phase 2; a client-only biometric lock is rejected (no real security).
   - Still open: iPhone and the sister's email (no device available yet).
+- FW-003 (bill extraction), 2026-12-27, on real Sierra de la Ventana bills (coopersive electricity,
+  Tornquist sanitario and ABL):
+  - All three PDFs have a text layer; pdf.js (`pdfjs-dist`) extracts it and small per-biller
+    parsers (`packages/shared/src/bills/`) read amount, period, due date and partida/supply.
+    Values matched the paper bills. No OCR or AI needed for these. Parsers fail loudly on an
+    unknown layout and check that principal + interest + extras = total.
+  - Gotcha 1: Tornquist vouchers are generated on demand. The "due date" is the generation date
+    and interest is already included. Store principal and interest separately; the real due date
+    comes from the biller schedule, not the voucher.
+  - Gotcha 2: Coopersive shows two dues (1st and surcharged 2nd). Use the 1st as the bill amount
+    and keep the 2nd as a note.
+  - Gotcha 3: period formats differ (`11/2026` vs `2026-12`); normalise to `YYYY-MM`. Coopersive
+    bills the previous month's consumption.
+  - Not yet tested: ARBA and Ezeiza municipal bills (card FW-017).
+  - Document storage key convention (R2): `bills/{property}/{biller}/{YYYY}/{YYYY-MM}/{file}.pdf`.
+    This is only a browsing convention; the database row (period, biller, property, partida,
+    amount, due date, status, R2 key) is the source of truth.
+  - Real bills live in `docs/private/` (git-ignored), never in git or in test fixtures.
 
 ## 9. Backups (3-2-1)
 

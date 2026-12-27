@@ -22,8 +22,8 @@ Local-first workflow:
 
 ### Handoff gate: spikes
 
-- **FW-003 — Spike: pdf.js extraction on 3 real bills (ARBA, Ezeiza municipal, cooperative)**
-  - AC: amount, due date, partida extracted correctly by templates.
+- **FW-017 — Spike: pdf.js templates for ARBA and Ezeiza municipal bills**
+  - AC: amount, due date, partida extracted correctly from one real bill of each (owner has no copies yet).
 - **FW-004 — Spike: ICS calendar feed in Google + Apple Calendar**
   - AC: token URL subscribed on both phones; event alert fires.
 - **FW-005 — Spike: iOS Shortcut + Android share target upload**
@@ -33,6 +33,7 @@ Local-first workflow:
 
 ## Review
 
+- **FW-003 — Spike: pdf.js extraction on real bills** → coopersive, Tornquist sanitario and ABL parsed correctly (parsers + 9 tests in `packages/shared/src/bills`, `npx tsx scripts/parse-bills.ts`); gotchas in `docs/design.md` §8. Remaining AC: owner confirms the values; ARBA and Ezeiza municipal moved to FW-017
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 

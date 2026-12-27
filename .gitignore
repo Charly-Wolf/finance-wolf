@@ -1,5 +1,6 @@
 node_modules
 backups
+docs/private
 dist
 .wrangler
 .env*
