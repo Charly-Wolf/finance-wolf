@@ -28,13 +28,12 @@ Local-first workflow:
   - AC: token URL subscribed on both phones; event alert fires.
 - **FW-005 — Spike: iOS Shortcut + Android share target upload**
   - AC: a PDF shared from each phone lands in a test Worker/R2.
-- **FW-006 — Spike: Excel history mapping**
-  - AC: every tab/column mapped to the ledger model; ambiguous rows listed for review.
 
 ## In Progress
 
 ## Review
 
+- **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
 ## Done
