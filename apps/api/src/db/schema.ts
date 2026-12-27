@@ -14,6 +14,20 @@ export const appMeta = sqliteTable('app_meta', {
   value: text('value').notNull(),
 })
 
+export const auditLog = sqliteTable(
+  'audit_log',
+  {
+    id: text('id').primaryKey(),
+    at: text('at').notNull(),
+    actorEmail: text('actor_email').notNull(),
+    action: text('action').notNull(),
+    entity: text('entity').notNull(),
+    entityId: text('entity_id').notNull(),
+    data: text('data').notNull(),
+  },
+  (table) => [index('audit_log_entity_id_idx').on(table.entityId)],
+)
+
 export const account = sqliteTable(
   'account',
   {

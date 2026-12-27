@@ -1,0 +1,591 @@
+import {
+  buildPreset,
+  createTransactionRequestSchema,
+  reverseTransaction,
+  reversalRequestSchema,
+  transactionListQuerySchema,
+  validateTransaction,
+  type Allocation,
+  type Currency,
+  type CreateTransactionRequest,
+  type LedgerAccount,
+  type LedgerPosting,
+  type LedgerTransaction,
+  type PresetTransactionRequest,
+  type TransactionPresetInput,
+} from '@finance-wolf/shared'
+import { Hono, type Context } from 'hono'
+import type { AuthBindings, AuthVariables } from './auth'
+
+type RouteEnv = {
+  Bindings: Env & AuthBindings
+  Variables: AuthVariables
+}
+
+type AccountRow = {
+  id: string
+  code: string
+  kind: 'asset' | 'income' | 'expense' | 'fx' | 'equity'
+  owner: 'C' | 'D' | 'P' | null
+  currency: Currency
+  archived: number
+}
+
+type LedgerAccountRow = {
+  id: string
+  kind: AccountRow['kind']
+  owner: AccountRow['owner']
+  currency: Currency
+}
+
+type TransactionRow = {
+  id: string
+  date: string
+  kind: 'expense' | 'income' | 'transfer' | 'fx' | 'settlement' | 'reversal' | 'opening'
+  description: string
+  fx_rate: string | null
+  fx_source: string | null
+  instance_id: string | null
+  reverses_id: string | null
+  finalized: number
+  created_by: string
+  created_at: string
+}
+
+type TransactionState = {
+  request_hash: string | null
+  finalized: number
+}
+
+type PostingRow = {
+  txn_id: string
+  account_id: string
+  amount_minor: number
+  currency: Currency
+}
+
+type AllocationRow = {
+  txn_id: string
+  currency: Currency
+  person: 'C' | 'D'
+  share_minor: number
+}
+
+type TransactionResult = {
+  id: string
+  date: string
+  kind: TransactionRow['kind']
+  description: string
+  fxRate: string | null
+  fxSource: string | null
+  instanceId: string | null
+  reversesId: string | null
+  finalized: boolean
+  createdBy: string
+  createdAt: string
+  postings: LedgerPosting[]
+  allocations: Allocation[]
+}
+
+type WriteTransaction = {
+  id: string
+  date: string
+  kind: TransactionRow['kind']
+  description: string
+  fxRate?: string
+  fxSource?: string
+  instanceId?: string
+  reversesId?: string
+  requestHash: string
+  createdBy: string
+  createdAt: string
+  transaction: LedgerTransaction
+  auditAction: string
+  auditData: Record<string, string>
+}
+
+const routes = new Hono<RouteEnv>()
+
+function validationError(c: Context<RouteEnv>, message: string) {
+  return c.json({ error: { code: 'validation_error', message } }, 400)
+}
+
+function conflictError(c: Context<RouteEnv>) {
+  return c.json(
+    { error: { code: 'conflict', message: 'The transaction conflicts with an existing record' } },
+    409,
+  )
+}
+
+function issueMessage(
+  issues: readonly { path: readonly PropertyKey[]; message: string }[],
+): string {
+  return issues
+    .map((issue) => `${issue.path.map(String).join('.') || 'request'}: ${issue.message}`)
+    .join('; ')
+}
+
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(',')}]`
+  }
+  if (value !== null && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    const entries = Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+    return `{${entries.join(',')}}`
+  }
+  const serialized = JSON.stringify(value)
+  if (serialized === undefined) throw new Error('Request payload cannot be serialized')
+  return serialized
+}
+
+async function hashPayload(value: unknown): Promise<string> {
+  const bytes = new TextEncoder().encode(canonicalJson(value))
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+async function loadLedgerAccounts(
+  db: D1Database,
+  includeArchived = false,
+): Promise<Map<string, LedgerAccount>> {
+  const query = `SELECT id, kind, owner, currency FROM account${includeArchived ? '' : ' WHERE archived = 0'}`
+  const result = await db.prepare(query).all<LedgerAccountRow>()
+  const accounts = new Map<string, LedgerAccount>()
+
+  for (const row of result.results) {
+    if (row.kind === 'asset') {
+      if (!row.owner) throw new Error(`Asset account ${row.id} has no owner`)
+      accounts.set(row.id, {
+        id: row.id,
+        kind: 'asset',
+        owner: row.owner,
+        currency: row.currency,
+      })
+    } else {
+      accounts.set(row.id, { id: row.id, kind: row.kind, currency: row.currency })
+    }
+  }
+
+  return accounts
+}
+
+function presetKind(preset: PresetTransactionRequest['preset']): TransactionRow['kind'] {
+  switch (preset) {
+    case 'mine':
+    case 'hers':
+    case 'shared':
+      return 'expense'
+    case 'pool-to-me':
+    case 'pool-to-her':
+      return 'transfer'
+    case 'settlement':
+      return 'settlement'
+    case 'usd-shared':
+    case 'usd-carlos':
+      return 'fx'
+  }
+}
+
+function toPresetInput(request: PresetTransactionRequest): TransactionPresetInput {
+  switch (request.preset) {
+    case 'mine':
+    case 'hers':
+    case 'shared':
+      return {
+        preset: request.preset,
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+        fundingAccountId: request.fundingAccountId,
+        categoryAccountId: request.categoryAccountId,
+      }
+    case 'pool-to-me':
+    case 'pool-to-her':
+      return {
+        preset: request.preset,
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+        poolAccountId: request.poolAccountId,
+        recipientAccountId: request.recipientAccountId,
+      }
+    case 'settlement':
+      return {
+        preset: request.preset,
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+        fromAccountId: request.fromAccountId,
+        toAccountId: request.toAccountId,
+      }
+    case 'usd-shared':
+      return {
+        preset: request.preset,
+        arsMinor: request.arsMinor,
+        usdMinor: request.usdMinor,
+        poolArsAccountId: request.poolArsAccountId,
+        poolUsdAccountId: request.poolUsdAccountId,
+        fxArsAccountId: request.fxArsAccountId,
+        fxUsdAccountId: request.fxUsdAccountId,
+      }
+    case 'usd-carlos':
+      return {
+        preset: request.preset,
+        arsMinor: request.arsMinor,
+        usdMinor: request.usdMinor,
+        poolArsAccountId: request.poolArsAccountId,
+        carlosUsdAccountId: request.carlosUsdAccountId,
+        fxArsAccountId: request.fxArsAccountId,
+        fxUsdAccountId: request.fxUsdAccountId,
+      }
+  }
+}
+
+function transactionValues(request: CreateTransactionRequest): {
+  kind: TransactionRow['kind']
+  transaction: LedgerTransaction
+  fxRate?: string
+  fxSource?: string
+  instanceId?: string
+} {
+  if ('preset' in request) {
+    return {
+      kind: presetKind(request.preset),
+      transaction: buildPreset(toPresetInput(request)),
+      ...(request.fxRate === undefined ? {} : { fxRate: request.fxRate }),
+      ...(request.fxSource === undefined ? {} : { fxSource: request.fxSource }),
+    }
+  }
+
+  return {
+    kind: request.kind,
+    transaction: { postings: request.postings, allocations: request.allocations },
+    ...(request.fxRate === undefined ? {} : { fxRate: request.fxRate }),
+    ...(request.fxSource === undefined ? {} : { fxSource: request.fxSource }),
+    ...(request.instanceId === undefined ? {} : { instanceId: request.instanceId }),
+  }
+}
+
+async function readTransactionState(db: D1Database, id: string): Promise<TransactionState | null> {
+  return db
+    .prepare('SELECT request_hash, finalized FROM txn WHERE id = ?')
+    .bind(id)
+    .first<TransactionState>()
+}
+
+async function readTransactions(
+  db: D1Database,
+  where: string,
+  bindings: (string | number)[],
+): Promise<TransactionResult[]> {
+  const [transactions, postings, allocations] = await Promise.all([
+    db
+      .prepare(
+        `SELECT t.id, t.date, t.kind, t.description, t.fx_rate, t.fx_source, t.instance_id,
+                t.reverses_id, t.finalized, t.created_by, t.created_at
+         FROM txn t WHERE ${where}
+         ORDER BY t.date DESC, t.created_at DESC, t.id DESC`,
+      )
+      .bind(...bindings)
+      .all<TransactionRow>(),
+    db
+      .prepare(
+        `SELECT p.txn_id, p.account_id, p.amount_minor, p.currency
+         FROM posting p JOIN txn t ON t.id = p.txn_id
+         WHERE ${where}
+         ORDER BY t.date DESC, t.created_at DESC, t.id DESC, p.rowid`,
+      )
+      .bind(...bindings)
+      .all<PostingRow>(),
+    db
+      .prepare(
+        `SELECT a.txn_id, a.currency, a.person, a.share_minor
+         FROM allocation a JOIN txn t ON t.id = a.txn_id
+         WHERE ${where}
+         ORDER BY t.date DESC, t.created_at DESC, t.id DESC, a.currency, a.person`,
+      )
+      .bind(...bindings)
+      .all<AllocationRow>(),
+  ])
+
+  const postingsByTransaction = new Map<string, LedgerPosting[]>()
+  for (const row of postings.results) {
+    const items = postingsByTransaction.get(row.txn_id) ?? []
+    items.push({
+      accountId: row.account_id,
+      amountMinor: row.amount_minor,
+      currency: row.currency,
+    })
+    postingsByTransaction.set(row.txn_id, items)
+  }
+
+  const allocationsByTransaction = new Map<string, Allocation[]>()
+  for (const row of allocations.results) {
+    const items = allocationsByTransaction.get(row.txn_id) ?? []
+    items.push({ currency: row.currency, person: row.person, shareMinor: row.share_minor })
+    allocationsByTransaction.set(row.txn_id, items)
+  }
+
+  return transactions.results.map((row) => ({
+    id: row.id,
+    date: row.date,
+    kind: row.kind,
+    description: row.description,
+    fxRate: row.fx_rate,
+    fxSource: row.fx_source,
+    instanceId: row.instance_id,
+    reversesId: row.reverses_id,
+    finalized: row.finalized === 1,
+    createdBy: row.created_by,
+    createdAt: row.created_at,
+    postings: postingsByTransaction.get(row.id) ?? [],
+    allocations: allocationsByTransaction.get(row.id) ?? [],
+  }))
+}
+
+async function readTransaction(db: D1Database, id: string): Promise<TransactionResult | null> {
+  const transactions = await readTransactions(db, 't.id = ? AND t.finalized = 1', [id])
+  return transactions[0] ?? null
+}
+
+async function existingResponse(
+  c: Context<RouteEnv>,
+  id: string,
+  requestHash: string,
+): Promise<Response | null> {
+  const state = await readTransactionState(c.env.DB, id)
+  if (!state) return null
+  if (state.request_hash !== requestHash || state.finalized !== 1) return conflictError(c)
+
+  const transaction = await readTransaction(c.env.DB, id)
+  if (!transaction) throw new Error(`Finalized transaction ${id} could not be read`)
+  return c.json(transaction, 200)
+}
+
+async function writeTransaction(db: D1Database, input: WriteTransaction): Promise<void> {
+  const statements: D1PreparedStatement[] = [
+    db
+      .prepare(
+        `INSERT INTO txn (id, date, kind, description, fx_rate, fx_source, instance_id,
+                          reverses_id, request_hash, finalized, created_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+      )
+      .bind(
+        input.id,
+        input.date,
+        input.kind,
+        input.description,
+        input.fxRate ?? null,
+        input.fxSource ?? null,
+        input.instanceId ?? null,
+        input.reversesId ?? null,
+        input.requestHash,
+        input.createdBy,
+        input.createdAt,
+      ),
+    ...input.transaction.postings.map((posting) =>
+      db
+        .prepare(
+          'INSERT INTO posting (txn_id, account_id, amount_minor, currency) VALUES (?, ?, ?, ?)',
+        )
+        .bind(input.id, posting.accountId, posting.amountMinor, posting.currency),
+    ),
+    ...input.transaction.allocations.map((allocation) =>
+      db
+        .prepare(
+          'INSERT INTO allocation (txn_id, currency, person, share_minor) VALUES (?, ?, ?, ?)',
+        )
+        .bind(input.id, allocation.currency, allocation.person, allocation.shareMinor),
+    ),
+    db.prepare('UPDATE txn SET finalized = 1 WHERE id = ?').bind(input.id),
+    db
+      .prepare(
+        `INSERT INTO audit_log (id, at, actor_email, action, entity, entity_id, data)
+         VALUES (?, ?, ?, ?, 'transaction', ?, ?)`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        input.createdAt,
+        input.createdBy,
+        input.auditAction,
+        input.id,
+        JSON.stringify(input.auditData),
+      ),
+  ]
+
+  await db.batch(statements)
+}
+
+routes.get('/api/accounts', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT id, code, kind, owner, currency, archived FROM account ORDER BY code',
+  ).all<AccountRow>()
+
+  return c.json(
+    result.results.map((row) => ({
+      id: row.id,
+      code: row.code,
+      kind: row.kind,
+      owner: row.owner,
+      currency: row.currency,
+      archived: row.archived === 1,
+    })),
+  )
+})
+
+routes.post('/api/transactions', async (c) => {
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch (error) {
+    if (error instanceof SyntaxError) return validationError(c, 'Body must be valid JSON')
+    throw error
+  }
+
+  const parsed = createTransactionRequestSchema.safeParse(body)
+  if (!parsed.success) return validationError(c, issueMessage(parsed.error.issues))
+  const request = parsed.data
+  const requestHash = await hashPayload(request)
+  const replay = await existingResponse(c, request.id, requestHash)
+  if (replay) return replay
+
+  const { kind, transaction, fxRate, fxSource, instanceId } = transactionValues(request)
+  const accounts = await loadLedgerAccounts(c.env.DB)
+  try {
+    validateTransaction(transaction, accounts)
+  } catch (error) {
+    if (error instanceof Error) return validationError(c, error.message)
+    throw error
+  }
+
+  const createdBy = c.get('member').email
+  const createdAt = new Date().toISOString()
+  try {
+    await writeTransaction(c.env.DB, {
+      id: request.id,
+      date: request.date,
+      kind,
+      description: request.description,
+      ...(fxRate === undefined ? {} : { fxRate }),
+      ...(fxSource === undefined ? {} : { fxSource }),
+      ...(instanceId === undefined ? {} : { instanceId }),
+      requestHash,
+      createdBy,
+      createdAt,
+      transaction,
+      auditAction: 'transaction.created',
+      auditData: { date: request.date, kind },
+    })
+  } catch (error) {
+    const racedReplay = await existingResponse(c, request.id, requestHash)
+    if (racedReplay) return racedReplay
+    throw error
+  }
+
+  const result = await readTransaction(c.env.DB, request.id)
+  if (!result) throw new Error(`Created transaction ${request.id} could not be read`)
+  return c.json(result, 201)
+})
+
+routes.get('/api/transactions', async (c) => {
+  const parsed = transactionListQuerySchema.safeParse({
+    from: c.req.query('from'),
+    to: c.req.query('to'),
+    account: c.req.query('account'),
+  })
+  if (!parsed.success) return validationError(c, issueMessage(parsed.error.issues))
+
+  const where = ['t.finalized = 1']
+  const bindings: (string | number)[] = []
+  if (parsed.data.from) {
+    where.push('t.date >= ?')
+    bindings.push(parsed.data.from)
+  }
+  if (parsed.data.to) {
+    where.push('t.date <= ?')
+    bindings.push(parsed.data.to)
+  }
+  if (parsed.data.account) {
+    where.push(
+      'EXISTS (SELECT 1 FROM posting filter_posting WHERE filter_posting.txn_id = t.id AND filter_posting.account_id = ?)',
+    )
+    bindings.push(parsed.data.account)
+  }
+
+  return c.json(await readTransactions(c.env.DB, where.join(' AND '), bindings))
+})
+
+routes.post('/api/transactions/:id/reverse', async (c) => {
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch (error) {
+    if (error instanceof SyntaxError) return validationError(c, 'Body must be valid JSON')
+    throw error
+  }
+
+  const parsed = reversalRequestSchema.safeParse(body)
+  if (!parsed.success) return validationError(c, issueMessage(parsed.error.issues))
+  const originalId = c.req.param('id')
+  const request = parsed.data
+  const requestHash = await hashPayload({ originalId, request })
+  const replay = await existingResponse(c, request.id, requestHash)
+  if (replay) return replay
+
+  const original = await readTransaction(c.env.DB, originalId)
+  if (!original) {
+    return c.json({ error: { code: 'not_found', message: 'Transaction not found' } }, 404)
+  }
+
+  const existingReversal = await c.env.DB.prepare('SELECT id FROM txn WHERE reverses_id = ?')
+    .bind(originalId)
+    .first<{ id: string }>()
+  if (existingReversal) return conflictError(c)
+
+  const transaction = reverseTransaction({
+    postings: original.postings,
+    allocations: original.allocations,
+  })
+  const accounts = await loadLedgerAccounts(c.env.DB, true)
+  try {
+    validateTransaction(transaction, accounts)
+  } catch (error) {
+    if (error instanceof Error) return validationError(c, error.message)
+    throw error
+  }
+
+  const createdBy = c.get('member').email
+  const createdAt = new Date().toISOString()
+  try {
+    await writeTransaction(c.env.DB, {
+      id: request.id,
+      date: request.date,
+      kind: 'reversal',
+      description: `Reversal of ${original.id}`,
+      ...(original.fxRate === null ? {} : { fxRate: original.fxRate }),
+      ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
+      ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
+      reversesId: original.id,
+      requestHash,
+      createdBy,
+      createdAt,
+      transaction,
+      auditAction: 'transaction.reversed',
+      auditData: { originalId, date: request.date },
+    })
+  } catch (error) {
+    const racedReplay = await existingResponse(c, request.id, requestHash)
+    if (racedReplay) return racedReplay
+    const racedReversal = await c.env.DB.prepare('SELECT id FROM txn WHERE reverses_id = ?')
+      .bind(originalId)
+      .first<{ id: string }>()
+    if (racedReversal) return conflictError(c)
+    throw error
+  }
+
+  const result = await readTransaction(c.env.DB, request.id)
+  if (!result) throw new Error(`Reversal ${request.id} could not be read`)
+  return c.json(result, 201)
+})
+
+export { routes as transactionRoutes }

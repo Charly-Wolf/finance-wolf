@@ -1,0 +1,175 @@
+import { z } from 'zod'
+
+const currencySchema = z.enum(['ARS', 'USD', 'EUR'])
+const personSchema = z.enum(['C', 'D'])
+const accountIdSchema = z.string().uuid()
+const safeIntegerSchema = z.number().refine(Number.isSafeInteger, 'Expected a safe integer')
+const descriptionSchema = z.string().trim().min(1).max(500)
+const fxRateSchema = z
+  .string()
+  .regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/)
+  .refine((value) => /[1-9]/.test(value), 'FX rate must be greater than zero')
+const fxSourceSchema = z.string().trim().min(1).max(200)
+
+function isDateOnly(value: string): boolean {
+  if (value.length !== 10) return false
+  const year = Number(value.slice(0, 4))
+  const month = Number(value.slice(5, 7))
+  const day = Number(value.slice(8, 10))
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return false
+  if (year < 1 || month < 1 || month > 12) return false
+
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+  const maximumDay = daysInMonth[month - 1]
+  return maximumDay !== undefined && day >= 1 && day <= maximumDay
+}
+
+export const dateOnlySchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isDateOnly, 'Expected a valid YYYY-MM-DD date')
+
+const requestMetadata = {
+  id: z.string().uuid(),
+  date: dateOnlySchema,
+  description: descriptionSchema,
+  fxRate: fxRateSchema.optional(),
+  fxSource: fxSourceSchema.optional(),
+}
+
+const postingSchema = z
+  .object({
+    accountId: accountIdSchema,
+    amountMinor: safeIntegerSchema,
+    currency: currencySchema,
+  })
+  .strict()
+
+const allocationSchema = z
+  .object({
+    currency: currencySchema,
+    person: personSchema,
+    shareMinor: safeIntegerSchema,
+  })
+  .strict()
+
+const manualTransactionSchema = z
+  .object({
+    ...requestMetadata,
+    kind: z.enum(['expense', 'income', 'transfer', 'fx', 'settlement', 'opening']),
+    postings: z.array(postingSchema).min(1),
+    allocations: z.array(allocationSchema),
+    instanceId: z.string().uuid().optional(),
+  })
+  .strict()
+
+const presetBase = z.object(requestMetadata)
+
+const presetTransactionSchema = z.discriminatedUnion('preset', [
+  presetBase
+    .extend({
+      preset: z.enum(['mine', 'hers', 'shared']),
+      amountMinor: safeIntegerSchema,
+      currency: currencySchema,
+      fundingAccountId: accountIdSchema,
+      categoryAccountId: accountIdSchema,
+    })
+    .strict(),
+  presetBase
+    .extend({
+      preset: z.enum(['pool-to-me', 'pool-to-her']),
+      amountMinor: safeIntegerSchema,
+      currency: currencySchema,
+      poolAccountId: accountIdSchema,
+      recipientAccountId: accountIdSchema,
+    })
+    .strict(),
+  presetBase
+    .extend({
+      preset: z.literal('settlement'),
+      amountMinor: safeIntegerSchema,
+      currency: currencySchema,
+      fromAccountId: accountIdSchema,
+      toAccountId: accountIdSchema,
+    })
+    .strict(),
+  presetBase
+    .extend({
+      preset: z.literal('usd-shared'),
+      arsMinor: safeIntegerSchema,
+      usdMinor: safeIntegerSchema,
+      poolArsAccountId: accountIdSchema,
+      poolUsdAccountId: accountIdSchema,
+      fxArsAccountId: accountIdSchema,
+      fxUsdAccountId: accountIdSchema,
+    })
+    .strict(),
+  presetBase
+    .extend({
+      preset: z.literal('usd-carlos'),
+      arsMinor: safeIntegerSchema,
+      usdMinor: safeIntegerSchema,
+      poolArsAccountId: accountIdSchema,
+      carlosUsdAccountId: accountIdSchema,
+      fxArsAccountId: accountIdSchema,
+      fxUsdAccountId: accountIdSchema,
+    })
+    .strict(),
+])
+
+export type PresetTransactionRequest = z.infer<typeof presetTransactionSchema>
+
+export const createTransactionRequestSchema = z
+  .union([manualTransactionSchema, presetTransactionSchema])
+  .superRefine((request, context) => {
+    const isFx =
+      ('preset' in request && request.preset.startsWith('usd-')) ||
+      ('kind' in request && request.kind === 'fx')
+    if (isFx) {
+      if (!request.fxRate) {
+        context.addIssue({ code: 'custom', path: ['fxRate'], message: 'FX rate is required' })
+      }
+      if (!request.fxSource) {
+        context.addIssue({ code: 'custom', path: ['fxSource'], message: 'FX source is required' })
+      }
+      return
+    }
+
+    if (request.fxRate || request.fxSource) {
+      context.addIssue({
+        code: 'custom',
+        path: ['fxRate'],
+        message: 'FX metadata is only valid for FX transactions',
+      })
+    }
+  })
+
+export const reversalRequestSchema = z
+  .object({
+    id: z.string().uuid(),
+    date: dateOnlySchema,
+  })
+  .strict()
+
+export type CreateTransactionRequest = z.infer<typeof createTransactionRequestSchema>
+export type ReversalRequest = z.infer<typeof reversalRequestSchema>
+
+export const transactionListQuerySchema = z
+  .object({
+    from: dateOnlySchema.optional(),
+    to: dateOnlySchema.optional(),
+    account: accountIdSchema.optional(),
+  })
+  .strict()
+  .superRefine((query, context) => {
+    if (query.from && query.to && query.from > query.to) {
+      context.addIssue({
+        code: 'custom',
+        path: ['from'],
+        message: 'The from date must not be after the to date',
+      })
+    }
+  })
+
+export type TransactionListQuery = z.infer<typeof transactionListQuerySchema>
