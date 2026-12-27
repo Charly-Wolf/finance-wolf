@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc -b && npm run typecheck -w @finance-wolf/web",
     "test:e2e": "playwright test",
-    "deploy": "npm run build -w @finance-wolf/web && npm run db:migrate:remote -w @finance-wolf/api && npm run deploy -w @finance-wolf/api"
+    "deploy": "npm run lint && npm run typecheck && npm test && npm run build -w @finance-wolf/web && npm run db:migrate:remote -w @finance-wolf/api && npm run deploy -w @finance-wolf/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
