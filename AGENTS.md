@@ -77,4 +77,5 @@ npm run build -w @finance-wolf/web   # build the PWA into apps/web/dist (served 
 npm run dev -w @finance-wolf/web     # Vite dev server with hot reload; proxies /api to :8787
 npm run test:e2e                     # Playwright (builds web, migrates, starts the Worker; if one is already on :8787 it is reused WITHOUT rebuilding, so run the web build first)
 npm run icons -w @finance-wolf/web   # regenerate PWA icons from apps/web/public/icon.svg
+npm run deploy                       # manual: build web, migrate remote D1, deploy Worker (needs `wrangler login`); no CI deploy, so Cloudflare Access is never bypassed
 ```

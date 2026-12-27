@@ -7,7 +7,9 @@
     "test": "vitest run",
     "types": "wrangler types src/worker-configuration.d.ts",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 migrations apply finance-wolf --local"
+    "db:migrate:local": "wrangler d1 migrations apply finance-wolf --local",
+    "db:migrate:remote": "wrangler d1 migrations apply finance-wolf --remote",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

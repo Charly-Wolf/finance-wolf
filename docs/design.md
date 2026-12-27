@@ -160,6 +160,20 @@ Gotchas:
 - iOS PWA: push only when installed, no share target, storage may be evicted.
 - Never store clave fiscal or bank passwords; ARCA cert only in secrets.
 
+### Spike results
+
+- FW-001 (Cloudflare Access + PWA install), 2026-12-27:
+  - Deployed to `https://finance-wolf.cardan1990.workers.dev`, D1 `finance-wolf` (region WEUR),
+    protected by Access (policy "Allow Carlos", login via One-time PIN).
+  - Android (Chrome): emailed code arrives, install works, installed app opens without a re-login.
+  - Session is the `CF_Authorization` cookie; logout at `/cdn-cgi/access/logout`.
+  - The Cloudflare-account login method is also offered when logged in to the dashboard;
+    One-time PIN has to be added under Zero Trust → Settings → Authentication → Login methods.
+  - Decision: Access session duration 30 days (phone screen lock is the first biometric layer;
+    revoke sessions in Zero Trust if a device is lost). A server-verified passkey (WebAuthn)
+    step-up is planned for Phase 2; a client-only biometric lock is rejected (no real security).
+  - Still open: iPhone and the sister's email (no device available yet).
+
 ## 9. Backups (3-2-1)
 
 1. D1 Time Travel (point-in-time restore; free retention to verify)

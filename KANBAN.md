@@ -22,8 +22,6 @@ Local-first workflow:
 
 ### Handoff gate: spikes
 
-- **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android**
-  - AC: both users log in; app installs; session length and re-login behavior documented.
 - **FW-002 — Spike: D1 dump + restore drill**
   - AC: dump encrypted, restored into SQLite locally, row counts verified.
 - **FW-003 — Spike: pdf.js extraction on 3 real bills (ARBA, Ezeiza municipal, cooperative)**
@@ -39,10 +37,11 @@ Local-first workflow:
 
 ## Review
 
-- **FW-015 — GitHub Actions CI** → `.github/workflows/ci.yml` (lint, typecheck, test, build, e2e) written and YAML-validated locally; awaiting the first green run on GitHub after push
+- **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
 ## Done
 
+- **FW-015 — GitHub Actions CI** → verified: first run green on GitHub
 - **FW-014 — PWA installability** → manifest + generated icons + Workbox service worker (app shell only, `/api/*` never cached); 3 Playwright PWA tests green. Lighthouse check dropped; real install is covered by FW-001
 - **FW-013 — Vue shell served by the same Worker, with vue-i18n** → 5 component tests + Playwright smoke test green; Worker serves `apps/web/dist` via static assets
 - **FW-012 — Local D1 + Drizzle with first migration** → verified live: `GET /api/health` → `{"status":"ok","db":"ok"}`
