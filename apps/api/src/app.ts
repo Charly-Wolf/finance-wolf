@@ -1,8 +1,41 @@
 import { drizzle } from 'drizzle-orm/d1'
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { buildIcs, type CalendarEvent } from '@finance-wolf/shared'
 
-export const app = new Hono<{ Bindings: Env }>()
+export const app = new Hono<{ Bindings: Env & { CALENDAR_TOKEN?: string } }>()
+
+function constantTimeEqual(a: string, b: string): boolean {
+  const x = new TextEncoder().encode(a)
+  const y = new TextEncoder().encode(b)
+  let diff = x.length ^ y.length
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0)
+  return diff === 0
+}
+
+// Spike: fake events. Public to Google Calendar, so the secret token in the URL is the only protection.
+app.get('/api/calendar/:file', (c) => {
+  const file = c.req.param('file')
+  const token = file.endsWith('.ics') ? file.slice(0, -4) : ''
+  const expected = c.env.CALENDAR_TOKEN
+  if (!expected || !constantTimeEqual(token, expected)) return c.notFound()
+
+  const now = new Date()
+  const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000)
+  const date = tomorrow.toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' })
+  const events: CalendarEvent[] = [
+    {
+      uid: 'spike-test@finance-wolf',
+      date,
+      summary: 'Finance Wolf: test reminder',
+      description: 'FW-004 spike event',
+    },
+  ]
+  return c.body(buildIcs(events, now), 200, {
+    'content-type': 'text/calendar; charset=utf-8',
+    'cache-control': 'no-store',
+  })
+})
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024
 

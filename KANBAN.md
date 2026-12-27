@@ -24,13 +24,12 @@ Local-first workflow:
 
 - **FW-017 — Spike: pdf.js templates for ARBA and Ezeiza municipal bills**
   - AC: amount, due date, partida extracted correctly from one real bill of each (owner has no copies yet).
-- **FW-004 — Spike: ICS calendar feed in Google + Apple Calendar**
-  - AC: token URL subscribed on both phones; event alert fires.
 
 ## In Progress
 
 ## Review
 
+- **FW-004 — Spike: ICS calendar feed (Google Calendar → Android)** → code done: `GET /api/calendar/<token>.ics` (secret Worker token, fake test event for tomorrow with a 09:00-the-day-before alarm), `buildIcs` in `packages/shared` (4 tests) + 3 API tests green. Remaining AC: set `CALENDAR_TOKEN`, add the Access bypass, deploy, subscribe in Google Calendar, see the event on the phone and whether the reminder fires (steps in `docs/deploy.md`). iPhone/Apple Calendar deferred
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 

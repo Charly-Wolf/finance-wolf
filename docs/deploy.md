@@ -28,6 +28,18 @@ Always run it from the repo root. Inside `apps/api` the script only runs `wrangl
 
 Live URL: `https://finance-wolf.cardan1990.workers.dev`
 
+## Calendar feed (ICS)
+
+`GET /api/calendar/<token>.ics` is read by Google Calendar, which cannot log in, so it must bypass Access. The secret token in the URL is its only protection (wrong token → 404).
+
+One-time setup:
+
+1. Generate a token and store it as a Worker secret (never in git): `openssl rand -hex 24`, then `npx wrangler secret put CALENDAR_TOKEN --config apps/api/wrangler.jsonc` and paste it.
+2. Zero Trust → Access → Applications → add a second self-hosted application for `finance-wolf.cardan1990.workers.dev` with path `/api/calendar`, policy action **Bypass**, include **Everyone**. A more specific path takes precedence over the main application.
+3. Subscribe in Google Calendar on the web: Other calendars → From URL → `https://finance-wolf.cardan1990.workers.dev/api/calendar/<token>.ics`. It then syncs to the Android Calendar app.
+
+If the token leaks, run step 1 again with a new value and re-subscribe.
+
 ## Where things are configured
 
 | What | Where |
