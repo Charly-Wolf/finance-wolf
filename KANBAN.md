@@ -22,9 +22,6 @@ Local-first workflow:
 
 ### Walking skeleton (local, no Cloudflare account needed)
 
-- **FW-014 — PWA installability**
-  - AC: manifest + icons + service worker via vite-plugin-pwa; Playwright verifies the manifest
-    and service worker registration; Lighthouse installable check passes locally.
 - **FW-015 — GitHub Actions CI**
   - AC: on push, CI runs install, lint, test and build on the personal repo and passes.
 
@@ -49,6 +46,7 @@ Local-first workflow:
 
 ## Done
 
+- **FW-014 — PWA installability** → manifest + generated icons + Workbox service worker (app shell only, `/api/*` never cached); 3 Playwright PWA tests green. Lighthouse check dropped; real install is covered by FW-001
 - **FW-013 — Vue shell served by the same Worker, with vue-i18n** → 5 component tests + Playwright smoke test green; Worker serves `apps/web/dist` via static assets
 - **FW-012 — Local D1 + Drizzle with first migration** → verified live: `GET /api/health` → `{"status":"ok","db":"ok"}`
 - **FW-010 — Scaffold npm-workspaces monorepo** → commit 7cf1522

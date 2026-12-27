@@ -1,8 +1,36 @@
 import vue from '@vitejs/plugin-vue'
+import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png'],
+      manifest: {
+        name: 'Finance Wolf',
+        short_name: 'Finance Wolf',
+        lang: 'es',
+        display: 'standalone',
+        start_url: '/',
+        theme_color: '#1f2937',
+        background_color: '#1f2937',
+        icons: [
+          { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'maskable-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: { navigateFallbackDenylist: [/^\/api\//] },
+    }),
+  ],
   server: { proxy: { '/api': 'http://localhost:8787' } },
   test: { environment: 'happy-dom' },
 })
