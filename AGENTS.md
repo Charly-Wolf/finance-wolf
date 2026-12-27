@@ -61,4 +61,10 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 
 ## Commands
 
-Filled in by FW-010.
+```bash
+npm install
+npm test            # vitest (all workspaces)
+npm run lint        # eslint + prettier --check
+npm run format      # prettier --write
+npm run typecheck   # tsc -b
+```

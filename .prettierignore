@@ -1,0 +1,8 @@
+node_modules
+dist
+.wrangler
+coverage
+package-lock.json
+docs
+KANBAN.md
+AGENTS.md

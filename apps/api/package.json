@@ -1,0 +1,5 @@
+{
+  "name": "@finance-wolf/api",
+  "private": true,
+  "type": "module"
+}

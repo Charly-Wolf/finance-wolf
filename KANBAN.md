@@ -22,9 +22,6 @@ Local-first workflow:
 
 ### Walking skeleton (local, no Cloudflare account needed)
 
-- **FW-010 — Scaffold npm-workspaces monorepo**
-  - AC: `apps/web`, `apps/api`, `packages/shared` exist; TS strict; ESLint + Prettier;
-    `npm test` and `npm run lint` pass with one shared-package test; AGENTS.md commands filled in.
 - **FW-011 — API health endpoint on local Workers runtime**
   - AC: Hono `GET /api/health` returns `{ status: "ok" }`; tested with
     `@cloudflare/vitest-pool-workers`; `npm run dev` serves it via Wrangler.
@@ -57,6 +54,10 @@ Local-first workflow:
 ## In Progress
 
 ## Review
+
+- **FW-010 — Scaffold npm-workspaces monorepo**
+  - AC: `apps/web`, `apps/api`, `packages/shared` exist; TS strict; ESLint + Prettier;
+    `npm test` and `npm run lint` pass with one shared-package test; AGENTS.md commands filled in.
 
 ## Done
 
