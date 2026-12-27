@@ -28,6 +28,26 @@ Always run it from the repo root. Inside `apps/api` the script only runs `wrangl
 
 Live URL: `https://finance-wolf.cardan1990.workers.dev`
 
+## Cloudflare Access JWT authentication
+
+The Worker verifies the Cloudflare Access JWT on every `/api/*` request except
+`GET /api/calendar/<token>.ics`. The non-secret team domain and application AUD tag are configured
+as `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `apps/api/wrangler.jsonc`.
+
+After creating or updating the Access application, set the member mapping as a Worker secret:
+
+```bash
+npx wrangler secret put MEMBERS --config apps/api/wrangler.jsonc
+```
+
+Paste a JSON object mapping each allowed Access email to `C` or `S`, for example
+`{"<carlos-access-email>":"C","<sister-access-email>":"S"}`. Do not put this mapping in
+`wrangler.jsonc` or commit real email addresses.
+
+For local development only, put `ENVIRONMENT=development`, `DEV_AUTH_EMAIL=<your-access-email>`,
+and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUTH_EMAIL` is ignored
+unless `ENVIRONMENT` is exactly `development` and is never deployed.
+
 ## Calendar feed (ICS)
 
 `GET /api/calendar/<token>.ics` is read by Google Calendar, which cannot log in, so it must bypass Access. The secret token in the URL is its only protection (wrong token → 404).

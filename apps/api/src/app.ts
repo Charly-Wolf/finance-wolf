@@ -2,8 +2,13 @@ import { drizzle } from 'drizzle-orm/d1'
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { buildIcs, type CalendarEvent } from '@finance-wolf/shared'
+import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 
-export const app = new Hono<{ Bindings: Env & { CALENDAR_TOKEN?: string } }>()
+type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
+
+export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>()
+
+app.use('/api/*', accessAuth)
 
 function constantTimeEqual(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a)
@@ -38,6 +43,8 @@ app.get('/api/calendar/:file', (c) => {
 })
 
 const MAX_PDF_BYTES = 10 * 1024 * 1024
+
+app.get('/api/me', (c) => c.json(c.get('member')))
 
 // Target of the PWA share_target: Android posts shared files here as multipart/form-data.
 app.post('/api/documents/inbox', async (c) => {

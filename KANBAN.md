@@ -48,7 +48,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M1 — Ledger
 
-- **FW-018 — Access JWT middleware + `GET /api/me`** (fail closed; secret `MEMBERS`)
 - **FW-019 — Ledger core in `packages/shared`** (tests = `docs/technical-plan.md` §1.2 tables)
 - **FW-020 — Migration: ledger tables, finalize/append-only triggers, chart of accounts**
 - **FW-021 — `POST/GET /api/transactions`, reversal, audit log**
@@ -65,6 +64,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-018 — Access JWT middleware + `GET /api/me`** → implemented and tested; production activation awaits the `MEMBERS` Worker secret
 - **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** → `docs/technical-plan.md`, reviewed by a rubber-duck agent (5 issues folded in); UI mockups of 5 core screens in `docs/mockups/` (open `index.html`). Remaining AC: owner reads and approves
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)

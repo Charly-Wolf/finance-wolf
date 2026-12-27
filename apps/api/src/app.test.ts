@@ -1,10 +1,19 @@
-import { env, exports } from 'cloudflare:workers'
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { app } from './app'
 
 describe('GET /api/health', () => {
   it('reports ok with a working database', async () => {
-    const response = await exports.default.fetch('http://localhost/api/health')
+    const response = await app.request(
+      '/api/health',
+      {},
+      {
+        ...env,
+        ENVIRONMENT: 'development',
+        DEV_AUTH_EMAIL: 'carlos@example.test',
+        MEMBERS: JSON.stringify({ 'carlos@example.test': 'C' }),
+      },
+    )
 
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ status: 'ok', db: 'ok' })
@@ -25,14 +34,33 @@ describe('GET /api/health', () => {
       },
     } as unknown as D1Database
 
-    const response = await app.request('/api/health', {}, { DB: brokenDb })
+    const response = await app.request(
+      '/api/health',
+      {},
+      {
+        ...env,
+        DB: brokenDb,
+        ENVIRONMENT: 'development',
+        DEV_AUTH_EMAIL: 'carlos@example.test',
+        MEMBERS: JSON.stringify({ 'carlos@example.test': 'C' }),
+      },
+    )
 
     expect(response.status).toBe(503)
     expect(await response.json()).toEqual({ status: 'ok', db: 'error' })
   })
 
   it('returns 404 for unknown routes', async () => {
-    const response = await exports.default.fetch('http://localhost/api/nope')
+    const response = await app.request(
+      '/api/nope',
+      {},
+      {
+        ...env,
+        ENVIRONMENT: 'development',
+        DEV_AUTH_EMAIL: 'carlos@example.test',
+        MEMBERS: JSON.stringify({ 'carlos@example.test': 'C' }),
+      },
+    )
 
     expect(response.status).toBe(404)
   })

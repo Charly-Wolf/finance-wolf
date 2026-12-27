@@ -3,6 +3,10 @@
   "name": "finance-wolf",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "blue-thunder-06c6.cloudflareaccess.com",
+    "ACCESS_AUD": "dd052e91acd636ca070b37cde72b871a9184dd692765a963107b728861dd0fbe",
+  },
   "assets": {
     "directory": "../web/dist",
     "not_found_handling": "single-page-application",

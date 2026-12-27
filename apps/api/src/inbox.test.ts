@@ -1,16 +1,22 @@
-import { env, exports } from 'cloudflare:workers'
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { app } from './app'
 
 const pdfBytes = (extra = '') => new TextEncoder().encode(`%PDF-1.4\n${extra}\n%%EOF`)
 
 function upload(file: File | undefined) {
   const form = new FormData()
   if (file) form.append('files', file)
-  return exports.default.fetch('http://localhost/api/documents/inbox', {
-    method: 'POST',
-    body: form,
-    redirect: 'manual',
-  })
+  return app.request(
+    '/api/documents/inbox',
+    { method: 'POST', body: form, redirect: 'manual' },
+    {
+      ...env,
+      ENVIRONMENT: 'development',
+      DEV_AUTH_EMAIL: 'carlos@example.test',
+      MEMBERS: JSON.stringify({ 'carlos@example.test': 'C' }),
+    },
+  )
 }
 
 describe('POST /api/documents/inbox', () => {
