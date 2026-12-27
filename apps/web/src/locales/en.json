@@ -10,6 +10,10 @@
     "es": "Español",
     "en": "English"
   },
+  "navigation": {
+    "quickAdd": "Quick add",
+    "balances": "Balances"
+  },
   "quickAdd": {
     "heading": "New transaction",
     "amount": "Amount",
@@ -53,6 +57,40 @@
       "shared": "Shared 50/50: the expense will be split between Carlos and Daniela.",
       "pool-to-me": "Transfer from the shared pool to a Carlos account.",
       "pool-to-her": "Transfer from the shared pool to a Daniela account."
+    }
+  },
+  "balances": {
+    "heading": "Balances",
+    "subtitle": "Between Carlos and Daniela",
+    "provisional": "Provisional until the Excel history has been imported.",
+    "loadError": "Could not load balances",
+    "danielaOwes": "Daniela owes you",
+    "carlosOwes": "You owe Daniela",
+    "settled": "Zero balance",
+    "upToDate": "Up to date",
+    "recordPayment": "Record a payment between us",
+    "poolHeading": "Shared account",
+    "accountsHeading": "Accounts",
+    "settlementHeading": "Record a payment between us",
+    "danielaPaysCarlos": "Daniela paid Carlos.",
+    "carlosPaysDaniela": "Carlos paid Daniela.",
+    "amount": "Amount",
+    "date": "Date",
+    "carlosAccount": "Carlos account",
+    "danielaAccount": "Daniela account",
+    "select": "Select",
+    "settlementDescription": "Payment between Carlos and Daniela",
+    "save": "Save payment",
+    "saving": "Saving…",
+    "saved": "Payment recorded",
+    "saveError": "Could not record the payment",
+    "accounts": {
+      "galicia": "My Galicia",
+      "mercadoPago": "My Mercado Pago",
+      "shared": "Shared account",
+      "bancoNacion": "My Banco Nación",
+      "danielaUnreconciled": "Daniela unreconciled account",
+      "carlosUnreconciled": "Carlos unreconciled account"
     }
   }
 }

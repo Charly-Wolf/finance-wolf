@@ -1,4 +1,9 @@
-import type { Currency, PresetTransactionRequest } from '@finance-wolf/shared'
+import {
+  balancesResponseSchema,
+  type BalancesResponse,
+  type Currency,
+  type PresetTransactionRequest,
+} from '@finance-wolf/shared'
 
 export type AccountKind = 'asset' | 'income' | 'expense' | 'fx' | 'equity'
 export type AccountOwner = 'C' | 'D' | 'P' | null
@@ -48,4 +53,11 @@ export async function postTransaction(request: PresetTransactionRequest): Promis
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(request),
   })
+}
+
+export async function fetchBalances(): Promise<BalancesResponse> {
+  const body = await requestJson('/api/balances')
+  const parsed = balancesResponseSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid balance response')
+  return parsed.data
 }

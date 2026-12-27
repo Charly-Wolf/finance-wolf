@@ -48,8 +48,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M1 — Ledger
 
-- **FW-024 — Web: balances and settle-up**
-
 ### Handoff gate: spikes
 
 - **FW-017 — Spike: pdf.js templates for ARBA and Ezeiza municipal bills**
@@ -65,6 +63,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-024 — Web: balances and settle-up** → bilingual balance screen with provisional IOU/pool/account totals, integer-safe money display, and retry-safe settlement recording using existing asset accounts
 - **FW-023 — Web: quick add with presets** → mobile quick-add form for mine, Daniela, shared, pool-to-Carlos, and pool-to-Daniela presets; integer amount parsing, typed API calls, bilingual UI, and E2E submission coverage
 - **FW-018 — Access JWT middleware + `GET /api/me`** → implemented and tested; Carlos's `MEMBERS` mapping configured, sister access still pending
 - **FW-019 — Ledger core in `packages/shared`** → ledger validation, IOU deltas, pool rounding, reversals, and all eight presets implemented; §1.2 tables and odd-cent cases covered

@@ -4,10 +4,12 @@ import { useI18n } from 'vue-i18n'
 import { fetchHealth, type Health } from './health'
 import { locales, type Locale } from './i18n'
 import QuickAdd from './QuickAdd.vue'
+import BalanceScreen from './BalanceScreen.vue'
 
 const { t, locale } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
+const screen = ref<'quick-add' | 'balances'>('quick-add')
 
 onMounted(async () => {
   try {
@@ -37,7 +39,24 @@ function setLocale(next: Locale) {
         {{ t(`language.${code}`) }}
       </button>
     </nav>
-    <QuickAdd />
+    <nav class="screen-nav">
+      <button
+        data-testid="screen-quick-add"
+        :aria-pressed="screen === 'quick-add'"
+        @click="screen = 'quick-add'"
+      >
+        {{ t('navigation.quickAdd') }}
+      </button>
+      <button
+        data-testid="screen-balances"
+        :aria-pressed="screen === 'balances'"
+        @click="screen = 'balances'"
+      >
+        {{ t('navigation.balances') }}
+      </button>
+    </nav>
+    <QuickAdd v-if="screen === 'quick-add'" />
+    <BalanceScreen v-else />
     <section class="health">
       <h2>{{ t('health.heading') }}</h2>
       <p v-if="unreachable">{{ t('health.unreachable') }}</p>
@@ -83,6 +102,16 @@ nav button {
   padding: 6px 10px;
   font: inherit;
   color: #596273;
+}
+
+.screen-nav {
+  margin-top: -8px;
+}
+
+.screen-nav button[aria-pressed='true'] {
+  border-color: #0d7a69;
+  background: #e3f3ef;
+  color: #0b5d50;
 }
 
 .health {

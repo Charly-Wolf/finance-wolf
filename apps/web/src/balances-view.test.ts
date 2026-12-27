@@ -1,0 +1,104 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import BalanceScreen from './BalanceScreen.vue'
+import { createI18nInstance } from './i18n'
+
+const balances = {
+  provisional: true,
+  iou: [
+    { currency: 'ARS', minor: 4_832_000 },
+    { currency: 'USD', minor: 0 },
+    { currency: 'EUR', minor: -250 },
+  ],
+  pool: [
+    { currency: 'ARS', minor: 124_530_050 },
+    { currency: 'USD', minor: 240_000 },
+    { currency: 'EUR', minor: 0 },
+  ],
+  accounts: [
+    {
+      id: '00000000-0000-4000-8000-000000000301',
+      code: 'P:BancoNacion:ARS',
+      owner: 'P',
+      currency: 'ARS',
+      minor: 124_530_050,
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000302',
+      code: 'C:Galicia:ARS',
+      owner: 'C',
+      currency: 'ARS',
+      minor: 100,
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000303',
+      code: 'D:Unreconciled:ARS',
+      owner: 'D',
+      currency: 'ARS',
+      minor: -100,
+    },
+  ],
+} as const
+
+function stubApi(postStatus = 201) {
+  const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+    void init
+    if (String(url) === '/api/balances') return Promise.resolve(Response.json(balances))
+    return Promise.resolve(Response.json({}, { status: postStatus }))
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+
+function mountView() {
+  return mount(BalanceScreen, { global: { plugins: [createI18nInstance()] } })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
+
+describe('Balances', () => {
+  it('shows provisional IOU, pool, and account balances in Spanish', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Provisorio')
+    expect(wrapper.text()).toContain('Daniela te debe')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 48.320,00')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 1.245.300,50')
+    expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
+  })
+
+  it('records a settlement from Daniela to Carlos with the displayed IOU', async () => {
+    const fetchMock = stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+    await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([url]) => String(url) === '/api/transactions')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      preset: 'settlement',
+      amountMinor: 4_832_000,
+      currency: 'ARS',
+      fromAccountId: '00000000-0000-4000-8000-000000000303',
+      toAccountId: '00000000-0000-4000-8000-000000000302',
+    })
+    expect(wrapper.text()).toContain('Pago registrado')
+  })
+
+  it('shows an explicit load error', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('No se pudieron cargar los saldos')
+  })
+})

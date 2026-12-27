@@ -23,3 +23,23 @@ test('adds a shared expense from the quick-add form', async ({ page }) => {
 
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 })
+
+test('shows balances and records a settlement', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByTestId('preset-hers').click()
+  await page.getByTestId('quick-add-amount').fill('10')
+  await page.getByTestId('quick-add-description').fill('E2E Daniela expense paid by Carlos')
+  await page.getByTestId('quick-add-date').fill('2026-12-28')
+  await page.getByText('Mi Galicia').click()
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await expect(page.getByRole('heading', { name: 'Saldos' })).toBeVisible()
+  await page.getByTestId('balance-settle-ARS').click()
+  await page.getByTestId('settlement-date').fill('2026-12-28')
+  await page.getByTestId('settlement-submit').click()
+
+  await expect(page.getByText('Pago registrado')).toBeVisible()
+})

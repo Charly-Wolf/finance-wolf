@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchAccounts, postTransaction } from './api'
+import { fetchAccounts, fetchBalances, postTransaction } from './api'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -50,6 +50,34 @@ describe('postTransaction', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(request),
+    })
+  })
+
+  describe('fetchBalances', () => {
+    it('returns a valid typed balance summary', async () => {
+      const summary = {
+        provisional: true,
+        iou: [{ currency: 'ARS', minor: 100 }],
+        pool: [{ currency: 'ARS', minor: 200 }],
+        accounts: [
+          {
+            id: '00000000-0000-4000-8000-000000000001',
+            code: 'C:Galicia:ARS',
+            owner: 'C',
+            currency: 'ARS',
+            minor: 200,
+          },
+        ],
+      }
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(summary)))
+
+      await expect(fetchBalances()).resolves.toEqual(summary)
+    })
+
+    it('rejects an invalid balance response', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ provisional: true })))
+
+      await expect(fetchBalances()).rejects.toThrow('Invalid balance response')
     })
   })
 })

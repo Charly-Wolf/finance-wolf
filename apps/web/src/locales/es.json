@@ -10,6 +10,10 @@
     "es": "Español",
     "en": "English"
   },
+  "navigation": {
+    "quickAdd": "Carga rápida",
+    "balances": "Saldos"
+  },
   "quickAdd": {
     "heading": "Nuevo movimiento",
     "amount": "Importe",
@@ -53,6 +57,40 @@
       "shared": "Compartido 50/50: el gasto se dividirá entre Carlos y Daniela.",
       "pool-to-me": "Transferencia del fondo común a una cuenta de Carlos.",
       "pool-to-her": "Transferencia del fondo común a una cuenta de Daniela."
+    }
+  },
+  "balances": {
+    "heading": "Saldos",
+    "subtitle": "Entre Carlos y Daniela",
+    "provisional": "Provisorio hasta importar el historial del Excel.",
+    "loadError": "No se pudieron cargar los saldos",
+    "danielaOwes": "Daniela te debe",
+    "carlosOwes": "Debes a Daniela",
+    "settled": "Saldo en cero",
+    "upToDate": "Al día",
+    "recordPayment": "Registrar pago entre nosotros",
+    "poolHeading": "Cuenta común",
+    "accountsHeading": "Cuentas",
+    "settlementHeading": "Registrar pago entre nosotros",
+    "danielaPaysCarlos": "Daniela pagó a Carlos.",
+    "carlosPaysDaniela": "Carlos pagó a Daniela.",
+    "amount": "Importe",
+    "date": "Fecha",
+    "carlosAccount": "Cuenta de Carlos",
+    "danielaAccount": "Cuenta de Daniela",
+    "select": "Seleccionar",
+    "settlementDescription": "Pago entre Carlos y Daniela",
+    "save": "Guardar pago",
+    "saving": "Guardando…",
+    "saved": "Pago registrado",
+    "saveError": "No se pudo registrar el pago",
+    "accounts": {
+      "galicia": "Mi Galicia",
+      "mercadoPago": "Mi Mercado Pago",
+      "shared": "Cuenta común",
+      "bancoNacion": "Mi Banco Nación",
+      "danielaUnreconciled": "Cuenta por conciliar de Daniela",
+      "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     }
   }
 }
