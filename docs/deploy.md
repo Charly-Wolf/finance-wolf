@@ -5,6 +5,12 @@ behind Cloudflare Access. Deploys are manual: CI never deploys.
 
 ## Deploy
 
+One-time, before the first deploy that has the `DOCS` binding (R2 must be enabled in the Cloudflare dashboard first; it asks for a payment method, free tier is 10 GB):
+
+```bash
+npx wrangler r2 bucket create finance-wolf-docs
+```
+
 From the repo root, after CI is green on the commit you want to ship:
 
 ```bash
@@ -26,7 +32,7 @@ Live URL: `https://finance-wolf.cardan1990.workers.dev`
 
 | What | Where |
 |------|-------|
-| Worker, static assets, D1 binding | `apps/api/wrangler.jsonc` (`DB` binding, `database_id`) |
+| Worker, static assets, D1 and R2 bindings | `apps/api/wrangler.jsonc` (`DB` binding with `database_id`, `DOCS` binding to bucket `finance-wolf-docs`) |
 | Schema and migrations | `apps/api/src/db/schema.ts`, `apps/api/drizzle/` |
 | Login (Cloudflare Access) | Cloudflare dashboard → Zero Trust → Access → Applications → `finance-wolf` |
 | Allowed users | Access policy "Allow Carlos" (add the sister's email as a second Include value) |

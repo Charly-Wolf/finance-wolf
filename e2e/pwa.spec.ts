@@ -24,6 +24,17 @@ test.describe('PWA', () => {
     }
   })
 
+  test('declares a share target that posts PDFs to the inbox', async ({ request }) => {
+    const manifest = await (await request.get('/manifest.webmanifest')).json()
+
+    expect(manifest.share_target).toEqual({
+      action: '/api/documents/inbox',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { files: [{ name: 'files', accept: ['application/pdf', '.pdf'] }] },
+    })
+  })
+
   test('registers an active service worker', async ({ page }) => {
     await page.goto('/')
 

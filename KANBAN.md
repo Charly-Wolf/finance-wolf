@@ -26,13 +26,12 @@ Local-first workflow:
   - AC: amount, due date, partida extracted correctly from one real bill of each (owner has no copies yet).
 - **FW-004 — Spike: ICS calendar feed in Google + Apple Calendar**
   - AC: token URL subscribed on both phones; event alert fires.
-- **FW-005 — Spike: iOS Shortcut + Android share target upload**
-  - AC: a PDF shared from each phone lands in a test Worker/R2.
 
 ## In Progress
 
 ## Review
 
+- **FW-005 — Spike: Android share target upload (iOS Shortcut deferred until the Android flow works)** → code done: manifest `share_target` + `POST /api/documents/inbox` (PDF magic-byte check, 10 MB cap, R2 `inbox/`), 4 Workers tests + 1 e2e green. Remaining AC: create R2 bucket, deploy, reinstall the PWA on Android, share a PDF and see it in R2
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
