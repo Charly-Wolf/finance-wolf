@@ -22,9 +22,6 @@ Local-first workflow:
 
 ### Walking skeleton (local, no Cloudflare account needed)
 
-- **FW-011 — API health endpoint on local Workers runtime**
-  - AC: Hono `GET /api/health` returns `{ status: "ok" }`; tested with
-    `@cloudflare/vitest-pool-workers`; `npm run dev` serves it via Wrangler.
 - **FW-012 — Local D1 + Drizzle with first migration**
   - AC: migration applies to local D1; `/api/health` reports `db: "ok"` via a real query; test covers it.
 - **FW-013 — Vue shell served by the same Worker, with vue-i18n**
@@ -52,6 +49,12 @@ Local-first workflow:
   - AC: every tab/column mapped to the ledger model; ambiguous rows listed for review.
 
 ## In Progress
+
+- **FW-011 — API health endpoint on local Workers runtime**
+  - AC: Hono `GET /api/health` returns `{ status: "ok" }`; tested with
+    `@cloudflare/vitest-plugin` (replaces the deprecated pool-workers); `npm run dev` serves it via Wrangler.
+  - Status: tests/lint/typecheck pass. Waiting for the user to confirm `npm run dev -w @finance-wolf/api`
+    + `curl http://localhost:8787/api/health` (agent sandbox cannot write Wrangler's config dir).
 
 ## Review
 

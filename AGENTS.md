@@ -63,8 +63,10 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 
 ```bash
 npm install
-npm test            # vitest (all workspaces)
+npm test            # vitest: shared (Node) + api (Workers runtime)
 npm run lint        # eslint + prettier --check
 npm run format      # prettier --write
 npm run typecheck   # tsc -b
+npm run dev -w @finance-wolf/api     # API on http://localhost:8787
+npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 ```
