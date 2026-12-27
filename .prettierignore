@@ -4,6 +4,7 @@ dist
 coverage
 package-lock.json
 worker-configuration.d.ts
+apps/api/drizzle
 docs
 KANBAN.md
 AGENTS.md

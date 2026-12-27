@@ -22,8 +22,6 @@ Local-first workflow:
 
 ### Walking skeleton (local, no Cloudflare account needed)
 
-- **FW-012 — Local D1 + Drizzle with first migration**
-  - AC: migration applies to local D1; `/api/health` reports `db: "ok"` via a real query; test covers it.
 - **FW-013 — Vue shell served by the same Worker, with vue-i18n**
   - AC: the Worker serves the built web app; the page shows API health in Spanish (English toggle);
     component test + Playwright smoke test pass.
@@ -51,6 +49,8 @@ Local-first workflow:
 ## In Progress
 
 ## Review
+
+- **FW-012 — Local D1 + Drizzle with first migration** → tests/lint/typecheck green; awaiting live check: `npm run db:migrate:local -w @finance-wolf/api`, `npm run dev -w @finance-wolf/api`, `GET /api/health` → `{"status":"ok","db":"ok"}`
 
 ## Done
 

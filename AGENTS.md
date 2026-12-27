@@ -69,4 +69,6 @@ npm run format      # prettier --write
 npm run typecheck   # tsc -b
 npm run dev -w @finance-wolf/api     # API on http://localhost:8787
 npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
+npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in apps/api/drizzle after editing src/db/schema.ts
+npm run db:migrate:local -w @finance-wolf/api  # apply migrations to the local D1 used by `dev`
 ```

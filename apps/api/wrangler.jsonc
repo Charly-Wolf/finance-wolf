@@ -3,4 +3,12 @@
   "name": "finance-wolf",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-17",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "finance-wolf",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle",
+    },
+  ],
 }
