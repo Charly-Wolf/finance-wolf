@@ -35,11 +35,11 @@ Local-first workflow:
 
 ## Review
 
-- **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`** → workflow `.github/workflows/backup.yml` + setup in `docs/backup.md`. Remaining AC: user completes the one-time setup (repo, age key, token, deploy key, 4 secrets) and a manual "Run workflow" goes green with a `.age` file in the backups repo
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 
 ## Done
 
+- **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`** → verified: manual workflow run green, `.age` file pushed. Uses age v1.4.0 release (post-quantum key); setup + restore in `docs/backup.md`
 - **FW-002 — Spike: D1 dump + restore drill** → verified against the real D1: `Restore drill OK` (`app_meta` 0 rows, `d1_migrations` 1 row); see `docs/backup.md`. Encryption moved to FW-016
 - **FW-015 — GitHub Actions CI** → verified: first run green on GitHub
 - **FW-014 — PWA installability** → manifest + generated icons + Workbox service worker (app shell only, `/api/*` never cached); 3 Playwright PWA tests green. Lighthouse check dropped; real install is covered by FW-001
