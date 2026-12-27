@@ -1,0 +1,282 @@
+# Finance Wolf — Technical plan (FW-009)
+
+Status: draft for owner review. Date: 2026-12-27.
+Inputs: `docs/design.md` (D1–D15, §6 ledger, §8 spike results), `docs/excel-mapping.md`.
+
+## 1. Ledger model, refined
+
+Design §6 stays the concept. Three refinements make it implementable without rounding or special cases.
+
+### 1.1 Accounts own money, allocations own the economics
+
+- **Asset accounts** have an owner: `C`, `S` or `P` (pool, 50/50). The owner says whose money it is,
+  not whose name the bank account is in. Carlos-only USD held in Daniela's Galicia account is an
+  asset with owner `C` and institution `Galicia-S`.
+- **Non-asset accounts** (income, expense, FX, equity) are only categories for reporting.
+  `P:Sierra:Water` says "this is a Sierra water cost"; it does not say who bears it.
+- **Allocation** says who bears (expense) or is entitled to (income) the non-asset side:
+  one row per transaction, currency and person (`C` or `S`) with an integer `share_minor`.
+  Shares add up to the sum of the non-asset postings in that currency.
+
+### 1.2 One IOU formula, no special cases
+
+Per transaction and currency, with `Δa_C` = change of Carlos's economic assets (his own accounts
+plus half of every pool posting):
+
+```
+ΔIOU(S owes C) = −Δa_C − share_C
+```
+
+| Case (design §6)                        | Δa_C   | share_C | ΔIOU   |
+| --------------------------------------- | ------ | ------- | ------ |
+| Shared bill 100 from pool               | −50    | 50      | 0      |
+| Her flight 300 from pool                | −150   | 0       | +150   |
+| Carlos pays shared bill 100             | −100   | 50      | +50    |
+| Carlos pays her bill 100                | −100   | 0       | +100   |
+| Rotation bill 100, Carlos's month, pool | −50    | 100     | −50    |
+| Rent 1000 into pool                     | +500   | −500    | 0      |
+| Settlement: Carlos sends her N          | −N     | 0       | +N     |
+| Carlos-only USD with pool ARS X (ARS)   | −X/2   | X       | −X/2   |
+| same, USD leg Y                         | +Y     | −Y      | 0      |
+
+Extra cases the tests must cover:
+
+| Case                                         | Δa_C | share_C | ΔIOU |
+| -------------------------------------------- | ---- | ------- | ---- |
+| Shared income 100 lands in Carlos's account  | +100 | −50     | −50  |
+| Shared income 100 lands in Daniela's account | 0    | −50     | +50  |
+| Carlos's own income 100 into his account     | +100 | −100    | 0    |
+| Transfer between Carlos's own accounts       | 0    | 0       | 0    |
+| Settlement: Daniela sends Carlos N           | +N   | 0       | −N   |
+| Shared USD purchase, both legs               | —    | 50/50   | 0    |
+| Any transaction followed by its reversal     | —    | —       | 0    |
+
+Both tables become the test table of the ledger core (FW-019).
+
+Rules:
+
+- Splits are stored as integer shares, not fractions. A `39400 / 3` split stores the real amounts.
+- Rounding: a pool posting `x` splits as `C = sign(x) × ceil(|x| / 2)`, `S = x − C`. The two halves
+  always add up to `x` (no lost centavo), and a reversal (`−x`) produces exactly the negated halves.
+  Split shares are stored as integers, so they have no rounding at read time.
+- **FX** goes through trading accounts `FX:ARS` and `FX:USD`, so every currency still sums to 0.
+  The rate (decimal string) and the source are stored on the transaction.
+- **Append-only, enforced in SQLite** (triggers, so the import SQL cannot bypass it either):
+  - `txn` is inserted with `finalized = 0`, then postings and allocations, then
+    `UPDATE txn SET finalized = 1` as the last statement of the same batch.
+  - The finalize trigger aborts unless postings sum to 0 per currency, allocation shares match the
+    non-asset postings per currency, and each posting's currency equals its account's currency.
+  - Inserts into a finalized transaction's postings/allocations abort; no UPDATE (except
+    `finalized` 0 → 1) or DELETE on `txn`, `posting`, `allocation`.
+  - `account.owner`, `kind` and `currency` cannot change once the account has postings.
+  - A correction is a reversal: a new transaction with negated postings and shares, `reverses_id`
+    unique, so a transaction can only be reversed once.
+- **Unknown funding** (Excel rows without a payment method): posts against `C:Unreconciled` or
+  `S:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
+- Balances are labelled **provisional** until the history import is reconciled (flag in `app_meta`,
+  set after FW-032). Recording a settlement stays possible, because a real transfer must be recorded.
+
+### 1.3 Obligations and rotation
+
+- Rotation is data: table `rotation(period, responsible)`, generated forward from the current order,
+  editable per month.
+- An obligation template has an allocation rule: `rotation`, `shared` (50/50), `split` (fixed shares),
+  `carlos`, `daniela`.
+- **Responsible ≠ payer.** For `rotation`, the month's responsible person bears 100% (share), whoever
+  actually pays (funding account). The rotation is a suggestion for who should pay; the allocation is
+  what counts. The responsible person is copied onto the instance when it is generated, so a later
+  rotation edit only affects instances generated after the edit.
+- **Allocation is frozen at payment:** the pay screen computes the allocation with the shared pure
+  function, shows it, and sends it. The server re-validates totals and posts exactly what was shown.
+- Status is derived at read time from the Buenos Aires date: `paid`, `skipped`, `overdue`,
+  `due-soon` (≤ 7 days), `open`. Paid and skipped come from `obligation_resolution`.
+
+## 2. Data model
+
+```mermaid
+erDiagram
+  account ||--o{ posting : ""
+  txn ||--|{ posting : ""
+  txn ||--|{ allocation : ""
+  txn |o--o| txn : reverses
+  property ||--o{ obligation_template : ""
+  biller ||--o{ obligation_template : ""
+  account ||--o{ obligation_template : "default expense"
+  obligation_template ||--o{ obligation_instance : ""
+  obligation_instance ||--o| obligation_resolution : ""
+  txn ||--o| obligation_resolution : ""
+  obligation_instance ||--o{ txn : "history"
+  obligation_instance ||--o| rent_invoice : ""
+  txn |o--o| rent_invoice : "income"
+  document }o--o| obligation_instance : ""
+  document }o--o| txn : ""
+  document }o--o| property : ""
+```
+
+| Table                 | Key columns                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/S/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived |
+| `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, finalized, created_by, created_at |
+| `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
+| `allocation`          | txn_id, currency, person (C/S), share_minor                                                                        |
+| `property`            | id, code, name, owner (C/P), partida, nomenclatura, supply/account numbers (JSON), notes                           |
+| `biller`              | id, code, name, portal_url, parser_key                                                                             |
+| `obligation_template` | id, property_id, biller_id, kind (payment/invoice), label, reference (partida, supply no.), schedule (JSON), allocation_rule, split (JSON), expense_account_id, currency, active_from, active_to |
+| `rotation`            | period (PK), responsible (C/S)                                                                                     |
+| `obligation_instance` | id, template_id, period, due_date, expected_minor, responsible, flags (JSON), note, import_event_id; unique (template_id, period) |
+| `obligation_resolution` | instance_id (PK), kind (paid/skipped), txn_id (unique, null when skipped), resolved_by, resolved_at              |
+| `document`            | id, r2_key, sha256 (unique), original_name, size, type (bill/receipt/invoice/contract/other), status (inbox/filed/deleted), property_id, biller_id, period, instance_id, txn_id, extracted (JSON), uploaded_by, created_at |
+| `rent_invoice`        | instance_id (PK), number, cae, issued_on, amount_minor, document_id, income_txn_id                                 |
+| `audit_log`           | id, at (UTC), actor_email, action, entity, entity_id, data (JSON)                                                  |
+
+Notes:
+
+- `obligation_resolution` makes pay and skip safe against a double tap, both siblings acting at once,
+  or pay racing skip: the primary key rejects the second resolution and the whole D1 batch rolls back
+  (→ 409). Reversing the payment transaction deletes only the resolution that points to that
+  transaction, in the same batch; `txn.instance_id` keeps the history. Un-skipping deletes a
+  `skipped` resolution. One payment per instance in the MVP; principal and interest are two postings
+  in that one transaction.
+- Schedules (Zod-validated JSON): `monthly { dueDay }`, `bimonthly { dueDay, startMonth }`,
+  `annual { dueMonth, dueDay }`, `installments { dueDates[] }`. Monthly vs annual Ezeiza municipal is
+  two templates with different active ranges.
+- Members are not a table: the Worker secret `MEMBERS` maps email → `C`/`S`, so emails stay out of git.
+- Real identifiers (partida, supply numbers, portal links) are loaded from a private seed file
+  `docs/private/seed.sql` (git-ignored) and later edited in the vault screen.
+- IDs are UUIDs generated by the client. Retry rule: same id + same payload (`request_hash`) →
+  return the existing result; same id + different payload → 409.
+- D1 has no interactive transactions: validate in pure code, then write with one `db.batch()`.
+  Every rule that must hold under concurrency is a constraint or trigger inside the batch
+  (primary keys, unique indexes, finalize trigger), never a read done before the batch.
+
+## 3. API contract
+
+- Hono routes under `/api`, request/response schemas in `packages/shared` (Zod). The web app uses
+  Hono's typed client (`hono/client`), so there is no OpenAPI tooling to maintain.
+- **Auth middleware**, fail closed, on every `/api/*` route except exactly `GET /api/calendar/:token.ics`:
+  verify the `Cf-Access-Jwt-Assertion` header with `jose` against the Access JWKS of the team domain,
+  pinning issuer (team domain), audience (app AUD tag), algorithm (RS256) and expiry. Only after
+  verification map the email through `MEMBERS`, else 403. Today the Worker trusts the network edge
+  only; if the Access app is ever misconfigured, the API is open.
+- Local dev: `DEV_AUTH_EMAIL` exists only in `.dev.vars` (git-ignored, never deployed). A test asserts
+  that `wrangler.jsonc` defines no such var, and the middleware ignores it unless
+  `ENVIRONMENT = "development"` (also only in `.dev.vars`).
+- Tests: missing, expired, wrong-issuer, wrong-audience, wrong-key token, non-member, valid member.
+- Errors: `{ error: { code, message } }`; 400 validation, 403 not a member, 404, 409 conflict.
+- Money in JSON: `{ "minor": 1234500, "currency": "ARS" }`. Dates `YYYY-MM-DD`, periods `YYYY-MM`.
+
+| Endpoint                                    | Purpose                                                       | Slice  |
+| ------------------------------------------- | ------------------------------------------------------------- | ------ |
+| `GET /api/me`                               | email + person (C/S)                                          | FW-018 |
+| `GET /api/accounts`                         | chart of accounts                                             | FW-021 |
+| `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
+| `GET /api/transactions?from&to&account`     | list                                                          | FW-021 |
+| `POST /api/transactions/:id/reverse`        | reversal                                                      | FW-021 |
+| `GET /api/balances`                         | IOU per currency, pool per currency, balance per account      | FW-022 |
+| `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
+| `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |
+| `POST /api/obligations/:id/pay`             | txn id, date, amount(s), funding account, shown allocation → txn + resolution | FW-027 |
+| `POST /api/obligations/:id/skip`            | mark not applicable (and `DELETE` to undo)                    | FW-027 |
+| `GET /api/pulse`                            | 5-second check payload; M2 = obligations, IOU, pool; inbox and invoice fields added in FW-033 and FW-037 | FW-029 |
+| `GET /api/documents?status=inbox`           | inbox list                                                    | FW-033 |
+| `POST /api/documents/:id/file`              | link to instance/txn/property, move R2 key to the convention  | FW-034 |
+
+Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
+`pool-to-her`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
+`packages/shared` that expand to postings + allocation; the server validates the result the same way
+as a hand-built transaction.
+
+## 4. Excel import (M3)
+
+- Script `scripts/import-excel.ts` (Node, `npx tsx`, reads the xlsx with `exceljs`). Real data never
+  enters git: input path is an argument, output goes to `$TMPDIR` or `docs/private/`.
+
+Two steps, with a human review in between:
+
+1. **Stage (FW-031):** read all tabs into canonical events, each with a stable event id and the source
+   rows it came from (tab + row are provenance only, not the id). Write a manifest
+   (`docs/private/import-manifest.json`) and a report: counts per tab, skipped rows with the reason,
+   flagged rows (`FALTA COMPROBANTE`, `CHEQUEAR`, missing amount/date), unresolved rows, and the
+   resulting IOU per currency.
+2. **Apply (FW-032):** after the owner approves the manifest, generate a SQL file and run it with
+   `wrangler d1 execute --remote --file` (Workers have a 10 ms CPU limit, so no bulk import through
+   the API). Each event is one finalized transaction, so the same triggers validate it as the API.
+   `import_event_id` is unique; re-applying the manifest skips existing events.
+
+**Risk: double counting.** A Sierra row may hold the full amount while an IOU-tab line holds only a
+share of the same payment; missing dates, settlement sheets and arrears make simple matching fail.
+So the stage step:
+
+- links Sierra rows and IOU-tab rows that describe the same event (amount or share, concept, date
+  window) and compares gross amount, share and IOU effect separately;
+- treats an IOU-tab row with no match as **unresolved**, not as a separate event, until the owner
+  decides in the manifest;
+- computes the "VIEJO" tab's final balance; if it is not 0, the owner decides on an opening entry
+  instead of silently zeroing it.
+
+Payment-method → asset-account mapping lives in a small config in the script
+(payer + method → account; unknown → `X:Unreconciled`).
+
+## 5. Delivery plan
+
+Each card is one test-first slice and one commit. Go-live (stop adding new rows to the Excel) is
+after M2; the history import (M3) follows.
+
+### M1 — Ledger
+
+- **FW-018** Access JWT middleware + `GET /api/me` (secret `MEMBERS`, deploy doc update)
+- **FW-019** Ledger core in `packages/shared`: validate transaction (Σ = 0 per currency, shares add up),
+  IOU delta, pool split, reversal, presets. Tests = both tables in §1.2 + odd-cent cases
+- **FW-020** Migration: ledger tables, finalize and append-only triggers, chart-of-accounts seed
+- **FW-021** `POST/GET /api/transactions`, reversal, audit log
+- **FW-022** `GET /api/balances`
+- **FW-023** Web: quick add with presets
+- **FW-024** Web: balances and settle-up
+
+### M2 — Obligations (go-live after this)
+
+- **FW-025** Migration: property, biller, template, rotation, instance, resolution; private seed
+- **FW-026** Schedule → instances (pure function) + monthly cron + `POST /api/obligations/generate`
+- **FW-027** `GET /api/obligations`, pay, skip
+- **FW-028** Web: obligations month view + mark paid (portal link, copy partida)
+- **FW-029** `GET /api/pulse` + Pulse screen
+- **FW-030** ICS feed from open instances (replaces the spike's fake event)
+
+### M3 — Excel history
+
+- **FW-031** Import stage: manifest + report (owner reviews)
+- **FW-032** Import apply from the approved manifest; set "balances reconciled" flag
+
+### M4 — Documents
+
+- **FW-033** Inbox writes a `document` row (sha256 dedup) + inbox list + `?shared=` banner
+- **FW-034** File a document (link + R2 key convention)
+- **FW-035** In-browser bill parsing prefills "mark paid"
+
+### M5 — Vault, invoice, export
+
+- **FW-036** Property vault screen
+- **FW-037** Rent invoice checklist + income booking
+- **FW-038** CSV + Beancount export
+- **FW-039** Restore drill checks Σ postings = 0 per currency
+- **FW-040** R2 documents backup
+
+## 6. Test strategy
+
+- Pure logic (`packages/shared`): table-driven Vitest; the §1.2 table and the schedule rules.
+- API: Vitest in the Workers runtime with real D1 migrations (existing `apply-migrations.ts`);
+  each route test covers success, validation error, auth failure, and for writes the idempotent retry.
+- Database invariants tested at the SQL level: finalize/append-only triggers, account immutability,
+  pay-vs-pay and pay-vs-skip races on `obligation_resolution`, idempotent retry vs 409.
+- Web: component tests for forms and presets; one Playwright happy path per milestone.
+
+## 7. Risks
+
+| Risk                                   | Mitigation                                                         |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Import double counts IOU               | staged manifest, unmatched = unresolved, owner approves (§4)       |
+| Wrong allocation rule on a template    | allocation shown on the pay screen, editable, frozen when posted   |
+| Access misconfiguration exposes API    | fail-closed JWT verification in the Worker (FW-018)                |
+| Two users edit at once                 | append-only ledger, client UUIDs, resolution primary key           |
+| Balances trusted before history is in  | "provisional" label until FW-032 reconciles                        |
+| Free-tier limits                       | expected load is < 1% of D1/Workers limits; R2 docs ≈ 100 MB/year  |

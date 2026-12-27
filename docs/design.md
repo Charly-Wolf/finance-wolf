@@ -113,6 +113,8 @@ shared ½/½).
 
 Rules:
 
+- Refined in `docs/technical-plan.md` §1: fractions became integer shares per person
+  (`ΔIOU = −Δa_C − share_C`), FX uses trading accounts, append-only is enforced by SQLite triggers.
 - The month rotation is only a suggested payer; the ledger is the truth.
 - The ledger is append-only; corrections are reversals.
 - Money as integer minor units + currency; FX rates as decimal strings.
@@ -222,4 +224,4 @@ Gotchas:
 ## 11. Handoff gate → technical planning
 
 Spikes FW-001..FW-006 done, open questions answered, decisions recorded.
-Output of technical planning: ERD, API contract, thin TDD slice backlog.
+Output of technical planning: ERD, API contract, thin TDD slice backlog → `docs/technical-plan.md` (FW-009).

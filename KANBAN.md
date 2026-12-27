@@ -14,11 +14,47 @@ Local-first workflow:
 
 ## Backlog
 
-### Handoff gate: technical planning
+Details per card: `docs/technical-plan.md` §5.
 
-- **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** (after FW-001..FW-008)
+### M2 — Obligations (go-live after this)
+
+- **FW-025 — Migration: property, biller, template, rotation, instance, resolution; private seed**
+- **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`**
+- **FW-027 — `GET /api/obligations`, pay, skip**
+- **FW-028 — Web: obligations month view + mark paid**
+- **FW-029 — `GET /api/pulse` + Pulse screen**
+- **FW-030 — ICS feed from open instances**
+
+### M3 — Excel history
+
+- **FW-031 — Import stage: manifest + report**
+- **FW-032 — Import apply from the approved manifest**
+
+### M4 — Documents
+
+- **FW-033 — Inbox writes a document row + inbox list + `?shared=` banner**
+- **FW-034 — File a document (link + R2 key convention)**
+- **FW-035 — In-browser bill parsing prefills "mark paid"**
+
+### M5 — Vault, invoice, export
+
+- **FW-036 — Property vault screen**
+- **FW-037 — Rent invoice checklist + income booking**
+- **FW-038 — CSV + Beancount export**
+- **FW-039 — Restore drill checks Σ postings = 0 per currency**
+- **FW-040 — R2 documents backup**
 
 ## Ready
+
+### M1 — Ledger
+
+- **FW-018 — Access JWT middleware + `GET /api/me`** (fail closed; secret `MEMBERS`)
+- **FW-019 — Ledger core in `packages/shared`** (tests = `docs/technical-plan.md` §1.2 tables)
+- **FW-020 — Migration: ledger tables, finalize/append-only triggers, chart of accounts**
+- **FW-021 — `POST/GET /api/transactions`, reversal, audit log**
+- **FW-022 — `GET /api/balances`**
+- **FW-023 — Web: quick add with presets**
+- **FW-024 — Web: balances and settle-up**
 
 ### Handoff gate: spikes
 
@@ -29,6 +65,7 @@ Local-first workflow:
 
 ## Review
 
+- **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** → `docs/technical-plan.md`, reviewed by a rubber-duck agent (5 issues folded in); UI mockups of 5 core screens in `docs/mockups/` (open `index.html`). Remaining AC: owner reads and approves
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
 

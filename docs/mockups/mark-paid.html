@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412" />
+  <title>Marcar pagado — Finance Wolf mockup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
+  <div class="appbar">
+    <div><h1>Obligaciones</h1><div class="sub">9 este mes · 6 pagadas</div></div>
+    <div class="avatar c">C</div>
+  </div>
+  <div class="content">
+    <div class="segmented"><span>Nov</span><span class="on">Dic 2026</span><span>Ene</span><span>Feb</span></div>
+    <div class="card" style="height: 220px"></div>
+  </div>
+
+  <div class="scrim"></div>
+
+  <div class="sheet">
+    <div class="grabber"></div>
+
+    <div class="row">
+      <div class="icon-tile water"><svg class="i"><use href="#drop"/></svg></div>
+      <div class="grow">
+        <div class="bold" style="font-size: 17px">Sanitario · Sierra</div>
+        <div class="small muted">Diciembre 2026 · vence 29 dic</div>
+      </div>
+      <svg class="i faint"><use href="#x"/></svg>
+    </div>
+
+    <div class="row" style="gap: 8px">
+      <span class="btn"><svg class="i sm"><use href="#external"/></svg>Portal Tornquist</span>
+      <span class="btn"><svg class="i sm"><use href="#copy"/></svg>Partida 12345</span>
+    </div>
+
+    <div class="field">
+      <label>Monto</label>
+      <div class="input focus">
+        <span class="num bold" style="font-size: 22px">$ 18.798,43</span>
+        <span class="pill brand xs"><svg class="i sm"><use href="#sparkle"/></svg>leído del PDF</span>
+      </div>
+      <div class="xs muted">Capital $ 18.512,10 + intereses $ 286,33</div>
+    </div>
+
+    <div class="row" style="gap: 10px">
+      <div class="field grow">
+        <label>Fecha de pago</label>
+        <div class="input"><span>27/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div>
+      </div>
+      <div class="field grow">
+        <label>Le toca a</label>
+        <div class="input"><span class="carlos bold">Carlos</span><span class="xs muted">rotación</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>¿Desde qué cuenta?</label>
+      <div class="options">
+        <div class="option">Mi Galicia<span class="xs">Carlos</span></div>
+        <div class="option">Mi Mercado Pago<span class="xs">Carlos</span></div>
+        <div class="option on">Cuenta común<span class="xs">Galicia Daniela · 50/50</span></div>
+        <div class="option">Cuenta de Daniela<span class="xs">Daniela</span></div>
+      </div>
+    </div>
+
+    <div class="effect">
+      <svg class="i warn"><use href="#swap"/></svg>
+      <div class="grow">
+        <div>Carlos asume el 100% (su mes) y la cuenta común pagó la mitad de Daniela.</div>
+        <div class="bold" style="margin-top: 3px"><span class="carlos">Carlos</span> le debe <span class="num">$ 9.399,21</span> a <span class="dani">Daniela</span></div>
+      </div>
+    </div>
+
+    <div class="input" style="border-style: dashed">
+      <span class="row small" style="gap: 8px"><svg class="i sm ok"><use href="#clip"/></svg>comprobante_pago.pdf</span>
+      <span class="xs ok bold">adjunto</span>
+    </div>
+
+    <div class="btn primary block">Confirmar pago</div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>
