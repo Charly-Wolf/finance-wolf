@@ -87,7 +87,7 @@ type TransactionResult = {
   allocations: Allocation[]
 }
 
-type WriteTransaction = {
+export type WriteTransaction = {
   id: string
   date: string
   kind: TransactionRow['kind']
@@ -141,13 +141,13 @@ function canonicalJson(value: unknown): string {
   return serialized
 }
 
-async function hashPayload(value: unknown): Promise<string> {
+export async function hashPayload(value: unknown): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalJson(value))
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
-async function loadLedgerAccounts(
+export async function loadLedgerAccounts(
   db: D1Database,
   includeArchived = false,
 ): Promise<Map<string, LedgerAccount>> {
@@ -343,7 +343,10 @@ async function readTransactions(
   }))
 }
 
-async function readTransaction(db: D1Database, id: string): Promise<TransactionResult | null> {
+export async function readTransaction(
+  db: D1Database,
+  id: string,
+): Promise<TransactionResult | null> {
   const transactions = await readTransactions(db, 't.id = ? AND t.finalized = 1', [id])
   return transactions[0] ?? null
 }
@@ -362,8 +365,11 @@ async function existingResponse(
   return c.json(transaction, 200)
 }
 
-async function writeTransaction(db: D1Database, input: WriteTransaction): Promise<void> {
-  const statements: D1PreparedStatement[] = [
+export function transactionWriteStatements(
+  db: D1Database,
+  input: WriteTransaction,
+): D1PreparedStatement[] {
+  return [
     db
       .prepare(
         `INSERT INTO txn (id, date, kind, description, fx_rate, fx_source, instance_id,
@@ -412,8 +418,17 @@ async function writeTransaction(db: D1Database, input: WriteTransaction): Promis
         JSON.stringify(input.auditData),
       ),
   ]
+}
 
-  await db.batch(statements)
+export async function writeTransaction(
+  db: D1Database,
+  input: WriteTransaction,
+  extraStatements: D1PreparedStatement[] = [],
+): Promise<void> {
+  const statements = transactionWriteStatements(db, input)
+  const audit = statements.pop()
+  if (!audit) throw new Error('Transaction write is missing its audit statement')
+  await db.batch([...statements, ...extraStatements, audit])
 }
 
 routes.get('/api/accounts', async (c) => {
@@ -557,22 +572,30 @@ routes.post('/api/transactions/:id/reverse', async (c) => {
   const createdBy = c.get('member').email
   const createdAt = new Date().toISOString()
   try {
-    await writeTransaction(c.env.DB, {
-      id: request.id,
-      date: request.date,
-      kind: 'reversal',
-      description: `Reversal of ${original.id}`,
-      ...(original.fxRate === null ? {} : { fxRate: original.fxRate }),
-      ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
-      ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
-      reversesId: original.id,
-      requestHash,
-      createdBy,
-      createdAt,
-      transaction,
-      auditAction: 'transaction.reversed',
-      auditData: { originalId, date: request.date },
-    })
+    await writeTransaction(
+      c.env.DB,
+      {
+        id: request.id,
+        date: request.date,
+        kind: 'reversal',
+        description: `Reversal of ${original.id}`,
+        ...(original.fxRate === null ? {} : { fxRate: original.fxRate }),
+        ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
+        ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
+        reversesId: original.id,
+        requestHash,
+        createdBy,
+        createdAt,
+        transaction,
+        auditAction: 'transaction.reversed',
+        auditData: { originalId, date: request.date },
+      },
+      [
+        c.env.DB.prepare(
+          "DELETE FROM obligation_resolution WHERE txn_id = ? AND kind = 'paid'",
+        ).bind(original.id),
+      ],
+    )
   } catch (error) {
     const racedReplay = await existingResponse(c, request.id, requestHash)
     if (racedReplay) return racedReplay

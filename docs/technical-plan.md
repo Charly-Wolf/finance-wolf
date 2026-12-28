@@ -195,6 +195,15 @@ each asset account with its ID, code, owner, currency and minor-unit balance. Po
 Daniela owes Carlos. Only finalized transactions count; balances stay provisional unless
 `app_meta.balances_reconciled` has the value `"true"`.
 
+`GET /api/obligations?period=YYYY-MM` returns generated instances with joined property/biller
+metadata, expected amount, frozen responsible person, suggested integer allocation, and the
+derived status. `POST /api/obligations/:id/pay` requires a client transaction UUID, date, funding
+asset account, positive principal/interest/extra components, and explicit C/D shares shown to the
+user. The components and allocations must both equal the same total. The server writes the
+finalized expense transaction and paid resolution in one D1 batch. `POST /api/obligations/:id/skip`
+is idempotent by its client UUID; `DELETE` removes only a skipped resolution. Reversing a payment
+removes its paid resolution in the reversal batch.
+
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
 `pool-to-her`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way

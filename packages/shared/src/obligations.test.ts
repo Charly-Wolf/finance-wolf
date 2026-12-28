@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { generateObligationOccurrences, responsibleForPeriod, scheduleSchema } from './obligations'
+import {
+  calculateObligationAllocation,
+  generateObligationOccurrences,
+  payObligationRequestSchema,
+  responsibleForPeriod,
+  scheduleSchema,
+  skipObligationRequestSchema,
+} from './obligations'
 
 describe('scheduleSchema', () => {
   it.each([
@@ -99,5 +106,76 @@ describe('responsibleForPeriod', () => {
 
   it('uses an explicit frozen rotation row when present', () => {
     expect(responsibleForPeriod('2027-01', '2026-12', 'D', { '2027-01': 'D' })).toBe('D')
+  })
+})
+
+describe('calculateObligationAllocation', () => {
+  it.each([
+    ['shared', 10_001, { C: 5_001, D: 5_000 }, 'C'],
+    ['carlos', 10_001, { C: 10_001, D: 0 }, 'C'],
+    ['daniela', 10_001, { C: 0, D: 10_001 }, 'C'],
+    ['rotation', 10_001, { C: 10_001, D: 0 }, 'C'],
+    ['rotation', 10_001, { C: 0, D: 10_001 }, 'D'],
+  ] as const)('calculates %s allocation', (rule, total, expected, responsible) => {
+    expect(calculateObligationAllocation(total, rule, responsible, null)).toEqual(expected)
+  })
+
+  it('uses fixed integer shares for split templates', () => {
+    expect(
+      calculateObligationAllocation(10_000, 'split', 'C', {
+        C: 2_500,
+        D: 7_500,
+      }),
+    ).toEqual({ C: 2_500, D: 7_500 })
+  })
+})
+
+describe('payObligationRequestSchema', () => {
+  const request = {
+    id: '00000000-0000-4000-8000-000000000400',
+    date: '2026-12-28',
+    description: 'Sierra water',
+    fundingAccountId: '00000000-0000-4000-8000-000000000401',
+    amounts: [
+      { kind: 'principal', amountMinor: 1_872_354 },
+      { kind: 'interest', amountMinor: 7_489 },
+    ],
+    allocations: [
+      { person: 'C', shareMinor: 939_922 },
+      { person: 'D', shareMinor: 939_921 },
+    ],
+  }
+
+  it('accepts the shown allocation and positive components', () => {
+    expect(payObligationRequestSchema.safeParse(request).success).toBe(true)
+  })
+
+  it('rejects an allocation that does not match the components', () => {
+    expect(
+      payObligationRequestSchema.safeParse({
+        ...request,
+        allocations: [
+          { person: 'C', shareMinor: 939_922 },
+          { person: 'D', shareMinor: 939_920 },
+        ],
+      }).success,
+    ).toBe(false)
+  })
+})
+
+describe('skipObligationRequestSchema', () => {
+  it('accepts an optional note and rejects unknown fields', () => {
+    expect(
+      skipObligationRequestSchema.safeParse({
+        id: '00000000-0000-4000-8000-000000000450',
+        note: 'Duplicate',
+      }).success,
+    ).toBe(true)
+    expect(
+      skipObligationRequestSchema.safeParse({
+        id: '00000000-0000-4000-8000-000000000451',
+        unknown: true,
+      }).success,
+    ).toBe(false)
   })
 })

@@ -41,6 +41,18 @@ async function insertFixtureTemplate() {
   return templateId
 }
 
+async function insertFixtureInstance(templateId: string, period = '2026-12') {
+  const instanceId = crypto.randomUUID()
+  await env.DB.prepare(
+    `INSERT INTO obligation_instance
+      (id, template_id, period, due_date, expected_minor, responsible)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(instanceId, templateId, period, `${period}-15`, 10_001, 'C')
+    .run()
+  return instanceId
+}
+
 async function setRotation() {
   await env.DB.prepare(
     "INSERT INTO rotation (period, responsible) VALUES ('2026-12', 'D') ON CONFLICT(period) DO UPDATE SET responsible = excluded.responsible",
@@ -146,5 +158,251 @@ describe('obligationGenerationPeriod', () => {
 
   it('still uses the prior Buenos Aires month before local midnight', () => {
     expect(obligationGenerationPeriod(Date.parse('2026-03-01T02:59:59.000Z'))).toBe('2026-03')
+  })
+})
+
+describe('GET /api/obligations', () => {
+  it('returns period instances with derived status and suggested allocation', async () => {
+    const templateId = await insertFixtureTemplate()
+    await insertFixtureInstance(templateId)
+
+    const response = await app.request('/api/obligations?period=2026-12', {}, testBindings)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual([
+      expect.objectContaining({
+        period: '2026-12',
+        dueDate: '2026-12-15',
+        responsible: 'C',
+        currency: 'ARS',
+        status: expect.stringMatching(/paid|skipped|overdue|due-soon|open/),
+        suggestedAllocation: { C: 5_001, D: 5_000 },
+      }),
+    ])
+  })
+
+  it('rejects an invalid period', async () => {
+    const response = await app.request('/api/obligations?period=2026-13', {}, testBindings)
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('obligation resolution routes', () => {
+  it('pays an obligation with component postings and one resolution', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const funding = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:BancoNacion:ARS'",
+    ).first<{ id: string }>()
+    if (!funding) throw new Error('Missing shared funding account')
+    const id = crypto.randomUUID()
+    const body = {
+      id,
+      date: '2026-12-28',
+      fundingAccountId: funding.id,
+      amounts: [
+        { kind: 'principal', amountMinor: 10_000 },
+        { kind: 'interest', amountMinor: 1 },
+      ],
+      allocations: [
+        { person: 'C', shareMinor: 5_001 },
+        { person: 'D', shareMinor: 5_000 },
+      ],
+    }
+
+    const response = await app.request(
+      `/api/obligations/${instanceId}/pay`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      testBindings,
+    )
+    expect(response.status).toBe(201)
+    const postings = await env.DB.prepare(
+      'SELECT amount_minor, currency FROM posting WHERE txn_id = ? ORDER BY amount_minor',
+    )
+      .bind(id)
+      .all<{ amount_minor: number; currency: string }>()
+    expect(postings.results).toEqual([
+      { amount_minor: -10_001, currency: 'ARS' },
+      { amount_minor: 1, currency: 'ARS' },
+      { amount_minor: 10_000, currency: 'ARS' },
+    ])
+    await expect(
+      env.DB.prepare('SELECT kind, txn_id FROM obligation_resolution WHERE instance_id = ?')
+        .bind(instanceId)
+        .first(),
+    ).resolves.toEqual({ kind: 'paid', txn_id: id })
+  })
+
+  it('replays the same payment and conflicts on a changed payload', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const funding = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:BancoNacion:ARS'",
+    ).first<{ id: string }>()
+    if (!funding) throw new Error('Missing shared funding account')
+    const body = {
+      id: crypto.randomUUID(),
+      date: '2026-12-28',
+      fundingAccountId: funding.id,
+      amounts: [{ kind: 'principal', amountMinor: 10_001 }],
+      allocations: [
+        { person: 'C', shareMinor: 5_001 },
+        { person: 'D', shareMinor: 5_000 },
+      ],
+    }
+
+    const request = () =>
+      app.request(
+        `/api/obligations/${instanceId}/pay`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        testBindings,
+      )
+    expect((await request()).status).toBe(201)
+    expect((await request()).status).toBe(200)
+    expect(
+      (
+        await app.request(
+          `/api/obligations/${instanceId}/pay`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ ...body, date: '2026-12-29' }),
+          },
+          testBindings,
+        )
+      ).status,
+    ).toBe(409)
+  })
+
+  it('skips once and can undo a skipped resolution', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const body = { id: crypto.randomUUID(), note: 'No bill this month' }
+    const request = () =>
+      app.request(
+        `/api/obligations/${instanceId}/skip`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        testBindings,
+      )
+
+    expect((await request()).status).toBe(201)
+    expect((await request()).status).toBe(200)
+    expect(
+      (await app.request(`/api/obligations/${instanceId}/skip`, { method: 'DELETE' }, testBindings))
+        .status,
+    ).toBe(204)
+    expect(
+      await env.DB.prepare('SELECT kind FROM obligation_resolution WHERE instance_id = ?')
+        .bind(instanceId)
+        .first(),
+    ).toBeNull()
+  })
+
+  it('returns 409 when pay races skip', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const funding = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:BancoNacion:ARS'",
+    ).first<{ id: string }>()
+    if (!funding) throw new Error('Missing shared funding account')
+
+    const [pay, skip] = await Promise.all([
+      app.request(
+        `/api/obligations/${instanceId}/pay`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            id: crypto.randomUUID(),
+            date: '2026-12-28',
+            fundingAccountId: funding.id,
+            amounts: [{ kind: 'principal', amountMinor: 10_001 }],
+            allocations: [
+              { person: 'C', shareMinor: 5_001 },
+              { person: 'D', shareMinor: 5_000 },
+            ],
+          }),
+        },
+        testBindings,
+      ),
+      app.request(
+        `/api/obligations/${instanceId}/skip`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id: crypto.randomUUID() }),
+        },
+        testBindings,
+      ),
+    ])
+    expect([pay.status, skip.status].sort()).toEqual([201, 409])
+  })
+
+  it('clears the paid resolution when the payment transaction is reversed', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const funding = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:BancoNacion:ARS'",
+    ).first<{ id: string }>()
+    if (!funding) throw new Error('Missing shared funding account')
+    const paymentId = crypto.randomUUID()
+    const body = {
+      id: paymentId,
+      date: '2026-12-28',
+      fundingAccountId: funding.id,
+      amounts: [{ kind: 'principal', amountMinor: 10_001 }],
+      allocations: [
+        { person: 'C', shareMinor: 5_001 },
+        { person: 'D', shareMinor: 5_000 },
+      ],
+    }
+    const payment = await app.request(
+      `/api/obligations/${instanceId}/pay`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      testBindings,
+    )
+    expect(payment.status).toBe(201)
+
+    const reversal = await app.request(
+      `/api/transactions/${paymentId}/reverse`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: crypto.randomUUID(), date: '2026-12-29' }),
+      },
+      testBindings,
+    )
+    expect(reversal.status).toBe(201)
+    expect(
+      await env.DB.prepare('SELECT kind FROM obligation_resolution WHERE instance_id = ?')
+        .bind(instanceId)
+        .first(),
+    ).toBeNull()
+
+    const retry = await app.request(
+      `/api/obligations/${instanceId}/pay`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      testBindings,
+    )
+    expect(retry.status).toBe(409)
   })
 })

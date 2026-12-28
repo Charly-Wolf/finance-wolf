@@ -1,8 +1,10 @@
 import { z } from 'zod'
+import { splitPoolAmount } from './ledger'
 import { dateOnlySchema } from './transaction-schemas'
 
 export type ObligationPeriod = string
 export type ObligationResponsible = 'C' | 'D'
+export type ObligationAllocationRule = 'rotation' | 'shared' | 'split' | 'carlos' | 'daniela'
 
 export const periodSchema = z
   .string()
@@ -128,3 +130,141 @@ export function responsibleForPeriod(
   if (distance % 2 === 0) return anchorResponsible
   return anchorResponsible === 'C' ? 'D' : 'C'
 }
+
+const safeIntegerSchema = z.number().refine(Number.isSafeInteger, 'Expected a safe integer')
+const positiveMinorSchema = safeIntegerSchema.refine(
+  (value) => value > 0,
+  'Expected a positive amount',
+)
+const personSchema = z.enum(['C', 'D'])
+
+export const splitSchema = z
+  .object({
+    C: safeIntegerSchema,
+    D: safeIntegerSchema,
+  })
+  .strict()
+
+export function calculateObligationAllocation(
+  totalMinor: number,
+  rule: ObligationAllocationRule,
+  responsible: ObligationResponsible,
+  split: z.infer<typeof splitSchema> | null,
+): { C: number; D: number } {
+  if (!Number.isSafeInteger(totalMinor) || totalMinor < 0) {
+    throw new Error('Obligation total must be a non-negative safe integer')
+  }
+
+  switch (rule) {
+    case 'shared': {
+      const { carlosMinor, sisterMinor } = splitPoolAmount(totalMinor)
+      return { C: carlosMinor, D: sisterMinor }
+    }
+    case 'carlos':
+      return { C: totalMinor, D: 0 }
+    case 'daniela':
+      return { C: 0, D: totalMinor }
+    case 'rotation':
+      return responsible === 'C' ? { C: totalMinor, D: 0 } : { C: 0, D: totalMinor }
+    case 'split': {
+      const parsed = splitSchema.safeParse(split)
+      if (!parsed.success || parsed.data.C + parsed.data.D !== totalMinor) {
+        throw new Error('Obligation split must add up to the total')
+      }
+      return parsed.data
+    }
+  }
+}
+
+const allocationSchema = z
+  .object({
+    person: personSchema,
+    shareMinor: safeIntegerSchema.nonnegative(),
+  })
+  .strict()
+
+const payAmountSchema = z
+  .object({
+    kind: z.enum(['principal', 'interest', 'extra']),
+    amountMinor: positiveMinorSchema,
+  })
+  .strict()
+
+export const payObligationRequestSchema = z
+  .object({
+    id: z.string().uuid(),
+    date: dateOnlySchema,
+    description: z.string().trim().min(1).max(500).optional(),
+    fundingAccountId: z.string().uuid(),
+    amounts: z.array(payAmountSchema).min(1),
+    allocations: z
+      .array(allocationSchema)
+      .length(2)
+      .superRefine((allocations, context) => {
+        if (
+          allocations.filter(({ person }) => person === 'C').length !== 1 ||
+          allocations.filter(({ person }) => person === 'D').length !== 1
+        ) {
+          context.addIssue({
+            code: 'custom',
+            message: 'Expected exactly one C and one D allocation',
+          })
+        }
+      }),
+  })
+  .strict()
+  .superRefine((request, context) => {
+    const amount = request.amounts.reduce((total, item) => total + item.amountMinor, 0)
+    const allocated = request.allocations.reduce(
+      (total, allocation) => total + allocation.shareMinor,
+      0,
+    )
+    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(allocated) || amount !== allocated) {
+      context.addIssue({
+        code: 'custom',
+        path: ['allocations'],
+        message: 'Allocation shares must match payment components',
+      })
+    }
+  })
+
+export type PayObligationRequest = z.infer<typeof payObligationRequestSchema>
+
+export const skipObligationRequestSchema = z
+  .object({
+    id: z.string().uuid(),
+    note: z.string().trim().min(1).max(500).optional(),
+  })
+  .strict()
+
+export type SkipObligationRequest = z.infer<typeof skipObligationRequestSchema>
+
+export const obligationListItemSchema = z.object({
+  id: z.string().uuid(),
+  period: periodSchema,
+  dueDate: dateOnlySchema,
+  expectedMinor: safeIntegerSchema.nullable(),
+  currency: z.enum(['ARS', 'USD', 'EUR']),
+  responsible: personSchema,
+  note: z.string().nullable(),
+  property: z.object({ code: z.string(), name: z.string() }).strict(),
+  biller: z
+    .object({
+      code: z.string(),
+      name: z.string(),
+      portalUrl: z.string().nullable(),
+    })
+    .strict(),
+  label: z.string(),
+  reference: z.string().nullable(),
+  suggestedAllocation: splitSchema.nullable(),
+  status: z.enum(['paid', 'skipped', 'overdue', 'due-soon', 'open']),
+  resolution: z
+    .object({
+      kind: z.enum(['paid', 'skipped']),
+      transactionId: z.string().nullable(),
+    })
+    .nullable(),
+})
+
+export type ObligationListItem = z.infer<typeof obligationListItemSchema>
