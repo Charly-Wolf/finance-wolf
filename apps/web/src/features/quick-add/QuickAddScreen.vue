@@ -2,10 +2,13 @@
 import type { Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AccountTiles from '../../components/AccountTiles.vue'
+import IouEffect from '../../components/IouEffect.vue'
 import { accountKey } from '../../lib/accounts'
 import { fetchAccounts, postTransaction, type Account } from '../../lib/api'
 import { todayInBuenosAires } from '../../lib/dates'
-import { parseAmountMinor } from '../../lib/money'
+import { presetIouDelta } from '../../lib/iouEffect'
+import { formatMoney, parseAmountMinor } from '../../lib/money'
 import { createRetryId } from '../../lib/retryId'
 import { buildQuickAddPreset, type QuickAddPreset, type QuickAddPresetInput } from './quickAdd'
 
@@ -87,10 +90,36 @@ function accountLabel(account: Account): string {
   return key && key !== 'carlosUnreconciled' ? t(`quickAdd.accounts.${key}`) : account.code
 }
 
-function effectMessage(): string {
-  const key = `quickAdd.effects.${preset.value}`
-  return t(key)
+function tiles(list: Account[]) {
+  return list.map((account) => ({ id: account.id, label: accountLabel(account) }))
 }
+
+const effectLabel = computed(() => {
+  const amountMinor = parseAmountMinor(amount.value)
+  if (amountMinor === undefined) return undefined
+  const common = { amountMinor, currency: currency.value }
+  const delta = presetIouDelta(
+    preset.value === 'pool-to-me' || preset.value === 'pool-to-her'
+      ? {
+          ...common,
+          preset: preset.value,
+          poolAccountId: poolAccountId.value,
+          recipientAccountId: recipientAccountId.value,
+        }
+      : {
+          ...common,
+          preset: preset.value,
+          fundingAccountId: fundingAccountId.value,
+          categoryAccountId: categoryAccountId.value,
+        },
+    accounts.value,
+  )
+  if (delta === undefined) return undefined
+  if (delta === 0) return t('quickAdd.effect.none')
+  return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+    amount: formatMoney(Math.abs(delta), currency.value),
+  })
+})
 
 async function submit() {
   saved.value = false
@@ -155,10 +184,6 @@ async function submit() {
 
 <template>
   <section class="quick-add" :aria-busy="loadingAccounts">
-    <header class="quick-add__header">
-      <h2>{{ t('quickAdd.heading') }}</h2>
-    </header>
-
     <form class="quick-add__form" @submit.prevent="submit">
       <div class="segmented" role="group" aria-label="currency">
         <button
@@ -179,6 +204,8 @@ async function submit() {
           <span>{{ currency === 'USD' ? 'US$' : currency === 'EUR' ? '€' : '$' }}</span>
           <input
             v-model="amount"
+            :style="{ width: `${Math.max(amount.length, 4) + 0.5}ch` }"
+            placeholder="0,00"
             data-testid="quick-add-amount"
             inputmode="decimal"
             autocomplete="off"
@@ -213,7 +240,7 @@ async function submit() {
         </label>
       </div>
 
-      <fieldset>
+      <fieldset class="presets">
         <legend>{{ t('quickAdd.forWhom') }}</legend>
         <div class="preset-grid">
           <button
@@ -231,44 +258,29 @@ async function submit() {
         </div>
       </fieldset>
 
-      <fieldset v-if="!isPoolTransfer">
-        <legend>{{ t('quickAdd.funding') }}</legend>
-        <div class="chips">
-          <button
-            v-for="account in fundingAccounts"
-            :key="account.id"
-            type="button"
-            :class="{ selected: fundingAccountId === account.id }"
-            :aria-pressed="fundingAccountId === account.id"
-            @click="fundingAccountId = account.id"
-          >
-            {{ accountLabel(account) }}
-          </button>
-        </div>
-      </fieldset>
+      <AccountTiles
+        v-if="!isPoolTransfer"
+        v-model="fundingAccountId"
+        name="quick-add-funding"
+        :legend="t('quickAdd.funding')"
+        :options="tiles(fundingAccounts)"
+      />
+      <template v-else>
+        <AccountTiles
+          v-model="poolAccountId"
+          name="quick-add-pool"
+          :legend="t('quickAdd.poolAccount')"
+          :options="tiles(poolAccounts)"
+        />
+        <AccountTiles
+          v-model="recipientAccountId"
+          name="quick-add-recipient"
+          :legend="t('quickAdd.recipientAccount')"
+          :options="tiles(recipientAccounts)"
+        />
+      </template>
 
-      <div v-else class="field-row">
-        <label class="field">
-          <span>{{ t('quickAdd.poolAccount') }}</span>
-          <select v-model="poolAccountId" required>
-            <option value="" disabled>{{ t('quickAdd.select') }}</option>
-            <option v-for="account in poolAccounts" :key="account.id" :value="account.id">
-              {{ accountLabel(account) }}
-            </option>
-          </select>
-        </label>
-        <label class="field">
-          <span>{{ t('quickAdd.recipientAccount') }}</span>
-          <select v-model="recipientAccountId" required>
-            <option value="" disabled>{{ t('quickAdd.select') }}</option>
-            <option v-for="account in recipientAccounts" :key="account.id" :value="account.id">
-              {{ accountLabel(account) }}
-            </option>
-          </select>
-        </label>
-      </div>
-
-      <p class="effect">{{ effectMessage() }}</p>
+      <IouEffect v-if="effectLabel" data-testid="quick-add-effect">{{ effectLabel }}</IouEffect>
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
       <p v-if="formError" class="message error">{{ t('quickAdd.saveError') }}</p>
       <p v-if="saved" class="message success">{{ t('quickAdd.saved') }}</p>
@@ -284,42 +296,28 @@ async function submit() {
 .quick-add {
   width: min(100%, 560px);
   margin: 0 auto;
-  color: #14171c;
-}
-
-.quick-add__header {
-  text-align: center;
-}
-
-h2 {
-  margin: 0 0 16px;
-  font-size: 1.25rem;
+  color: var(--text);
 }
 
 .quick-add__form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .segmented,
-.chips,
-.field-row,
-.preset-grid {
+.field-row {
   display: flex;
   gap: 8px;
 }
 
 .segmented {
   align-self: center;
-  width: 220px;
-  padding: 4px;
+  width: 200px;
+  gap: 0;
+  padding: 3px;
   border-radius: 12px;
   background: #e9ebef;
-}
-
-.segmented button {
-  flex: 1;
 }
 
 button,
@@ -329,18 +327,11 @@ select {
 }
 
 button {
-  border: 1px solid #e2e5e9;
-  border-radius: 12px;
-  background: #fff;
-  color: #596273;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--text);
   cursor: pointer;
-}
-
-button.selected {
-  border-color: #0d7a69;
-  background: #e3f3ef;
-  color: #0b5d50;
-  box-shadow: inset 0 0 0 1px #0d7a69;
 }
 
 button:disabled {
@@ -349,42 +340,52 @@ button:disabled {
 }
 
 .segmented button {
-  padding: 7px;
+  flex: 1;
   border: 0;
+  border-radius: 9px;
+  background: transparent;
+  padding: 7px 0;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .segmented button.selected {
-  background: #fff;
-  color: #14171c;
-  box-shadow: 0 1px 4px rgb(16 24 40 / 10%);
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 .amount-field {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 2px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 13px;
 }
 
 .amount-field__value {
   display: flex;
+  max-width: 100%;
   align-items: baseline;
-  gap: 5px;
-  color: #14171c;
-  font-size: 1.8rem;
+  gap: 6px;
+  color: var(--text);
+  font-size: 44px;
   font-weight: 700;
+  letter-spacing: -0.03em;
 }
 
 .amount-field input {
-  width: 250px;
+  min-width: 0;
+  max-width: 100%;
   border: 0;
+  border-radius: 8px;
   background: transparent;
+  padding: 0;
   color: inherit;
-  font-size: 2.5rem;
-  font-weight: 700;
-  text-align: left;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .field {
@@ -394,7 +395,7 @@ button:disabled {
   gap: 6px;
   min-width: 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
@@ -402,94 +403,80 @@ button:disabled {
 .field select {
   width: 100%;
   min-height: 46px;
-  border: 1px solid #e2e5e9;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   padding: 10px 12px;
-  color: #14171c;
+  color: var(--text);
+  font-size: 15px;
 }
 
-fieldset {
+fieldset.presets {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-legend {
-  margin-bottom: 7px;
+.presets legend {
+  margin-bottom: 6px;
+  padding: 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 12.5px;
   font-weight: 600;
 }
 
 .preset-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .preset-grid button {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 2px;
-  padding: 10px;
+  padding: 10px 11px;
   text-align: left;
+  font-size: 13px;
+}
+
+.preset-grid button.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
 }
 
 .preset-grid small {
   color: var(--muted);
-}
-
-.chips {
-  flex-wrap: wrap;
-}
-
-.chips button {
-  padding: 8px 12px;
-}
-
-.effect {
-  margin: 0;
-  border: 1px dashed #cfd5dc;
-  border-radius: 14px;
-  background: #f7f8fa;
-  padding: 12px;
-  color: #4b5563;
-  font-size: 0.9rem;
+  font-size: 11.5px;
 }
 
 .message {
   margin: 0;
   border-radius: 12px;
   padding: 10px 12px;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
 
 .error {
-  background: #fdeaea;
+  background: var(--bad-soft);
   color: #a31d26;
 }
 
 .success {
-  background: #e7f5ec;
-  color: #147537;
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 
 .submit {
   width: 100%;
-  border-color: #0d7a69;
-  background: #0d7a69;
-  padding: 13px;
+  border-color: var(--brand);
+  border-radius: 14px;
+  background: var(--brand);
+  padding: 14px;
   color: #fff;
+  font-size: 15px;
   font-weight: 700;
-}
-
-@media (max-width: 480px) {
-  .field-row {
-    flex-direction: column;
-  }
-
-  .preset-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 </style>

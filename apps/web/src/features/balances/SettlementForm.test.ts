@@ -44,6 +44,19 @@ describe('SettlementForm', () => {
     })
   })
 
+  it('shows the balance left after the payment', async () => {
+    const wrapper = mountForm()
+    const effect = () => wrapper.find('[data-testid="settlement-effect"]')
+
+    expect(effect().text()).toContain('quedan al día')
+
+    await wrapper.get('input[inputmode="decimal"]').setValue('20')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('le debes $ 30,00 a Daniela')
+
+    await wrapper.get('input[inputmode="decimal"]').setValue('50.01')
+    expect(effect().exists()).toBe(false)
+  })
+
   it('shows an error instead of emitting more than is owed', async () => {
     const wrapper = mountForm()
     await wrapper.get('input[inputmode="decimal"]').setValue('50.01')

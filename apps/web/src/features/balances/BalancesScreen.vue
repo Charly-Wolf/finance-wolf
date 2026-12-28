@@ -24,6 +24,8 @@ const selectedIou = computed(
   () =>
     summary.value?.iou.find((balance) => balance.currency === selectedCurrency.value)?.minor ?? 0,
 )
+const mainBalance = computed(() => summary.value?.iou.find((b) => b.currency === 'ARS'))
+const otherBalances = computed(() => summary.value?.iou.filter((b) => b.currency !== 'ARS') ?? [])
 const selectedAccounts = computed(
   () =>
     summary.value?.accounts.filter((account) => account.currency === selectedCurrency.value) ?? [],
@@ -80,46 +82,70 @@ onMounted(load)
 
 <template>
   <section class="balances" :aria-busy="loading">
-    <header>
-      <div>
-        <h2>{{ t('balances.heading') }}</h2>
-        <p>{{ t('balances.subtitle') }}</p>
-      </div>
-    </header>
-
     <p v-if="loadFailed" class="banner error">{{ t('balances.loadError') }}</p>
     <template v-else-if="summary">
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
-      <div class="iou-grid">
-        <article v-for="balance in summary.iou" :key="balance.currency" class="iou-card">
-          <span>{{ iouText(balance.minor) }}</span>
-          <strong :class="{ negative: balance.minor < 0 }">
-            {{ money(Math.abs(balance.minor), balance.currency) }}
-          </strong>
-          <button
-            v-if="balance.minor !== 0"
-            type="button"
-            class="primary"
-            :data-testid="`balance-settle-${balance.currency}`"
-            @click="openSettlement(balance.currency)"
-          >
-            {{ t('balances.recordPayment') }}
-          </button>
-          <span v-else class="settled">{{ t('balances.upToDate') }}</span>
-        </article>
-      </div>
+      <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
+        <div v-if="mainBalance.minor !== 0" class="direction" aria-hidden="true">
+          <span :class="['avatar', mainBalance.minor > 0 ? 'daniela' : 'carlos']">
+            {{ mainBalance.minor > 0 ? 'D' : 'C' }}
+          </span>
+          <span class="arrow">›</span>
+          <span :class="['avatar', mainBalance.minor > 0 ? 'carlos' : 'daniela']">
+            {{ mainBalance.minor > 0 ? 'C' : 'D' }}
+          </span>
+        </div>
+        <span>{{ iouText(mainBalance.minor) }}</span>
+        <strong :class="{ negative: mainBalance.minor < 0 }">
+          {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
+        </strong>
+        <div class="others">
+          <template v-for="balance in otherBalances" :key="balance.currency">
+            <span v-if="balance.minor === 0" class="pill">
+              {{ balance.currency }} · {{ t('balances.upToDate') }}
+            </span>
+          </template>
+        </div>
+        <button
+          v-if="mainBalance.minor !== 0"
+          type="button"
+          class="primary"
+          :data-testid="`balance-settle-${mainBalance.currency}`"
+          @click="openSettlement(mainBalance.currency)"
+        >
+          {{ t('balances.recordPayment') }}
+        </button>
+        <template v-for="balance in otherBalances" :key="balance.currency">
+          <div v-if="balance.minor !== 0" class="other">
+            <span>
+              {{ iouText(balance.minor) }}
+              <b>{{ money(Math.abs(balance.minor), balance.currency) }}</b>
+            </span>
+            <button
+              type="button"
+              :aria-label="`${t('balances.recordPayment')} (${balance.currency})`"
+              :data-testid="`balance-settle-${balance.currency}`"
+              @click="openSettlement(balance.currency)"
+            >
+              {{ t('balances.settle') }}
+            </button>
+          </div>
+        </template>
+      </article>
 
       <article class="card">
-        <h3>{{ t('balances.poolHeading') }}</h3>
+        <h2>
+          {{ t('balances.poolHeading') }} <small>{{ t('balances.poolHolder') }}</small>
+        </h2>
         <div v-for="balance in summary.pool" :key="balance.currency" class="balance-row">
-          <span>{{ balance.currency }}</span>
+          <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
           <strong>{{ money(balance.minor, balance.currency) }}</strong>
         </div>
       </article>
 
       <article class="card">
-        <h3>{{ t('balances.accountsHeading') }}</h3>
+        <h2>{{ t('balances.accountsHeading') }}</h2>
         <div v-for="account in summary.accounts" :key="account.id" class="balance-row">
           <span>{{ accountLabel(t, account.code) }}</span>
           <strong>{{ money(account.minor, account.currency) }}</strong>
@@ -149,83 +175,139 @@ onMounted(load)
 .balances {
   width: min(100%, 560px);
   margin: 0 auto;
-  color: #14171c;
-}
-
-header {
-  margin-bottom: 14px;
-}
-
-h2 {
-  margin-top: 0;
-  margin-bottom: 2px;
-  font-size: 1.25rem;
-}
-
-header p {
-  margin-bottom: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+  color: var(--text);
 }
 
 .warning {
-  background: #fdf2e1;
+  background: var(--warn-soft);
   color: #8a4207;
 }
 
 .success {
-  background: #e7f5ec;
-  color: #147537;
+  background: var(--ok-soft);
+  color: var(--ok);
 }
 
-.iou-grid {
-  display: grid;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.iou-card,
 .card {
-  border: 1px solid #e2e5e9;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 1px 6px rgb(16 24 40 / 5%);
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 16px;
+  box-shadow: var(--shadow);
 }
 
-.iou-card {
+.main-balance {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 16px;
+  gap: 6px;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 13px;
+  text-align: center;
 }
 
-.iou-card strong {
-  color: #15803d;
-  font-size: 1.8rem;
+.direction,
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
-.iou-card strong.negative {
-  color: #c0262d;
+.avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.settled {
+.avatar.carlos {
+  background: var(--carlos-soft);
+  color: var(--carlos);
+}
+
+.avatar.daniela {
+  background: #f3e8fd;
+  color: #7e22ce;
+}
+
+.arrow {
+  font-size: 22px;
+}
+
+.main-balance strong {
+  color: var(--ok);
+  font-size: 38px;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.main-balance strong.negative {
+  color: var(--bad);
+}
+
+.pill {
+  border-radius: 999px;
+  background: #eef0f3;
+  padding: 4px 9px;
+  color: #4b5563;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.main-balance > button {
+  width: 100%;
+  margin-top: 10px;
+  border-radius: 14px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.other {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+  padding-top: 10px;
+  text-align: left;
+}
+
+.other b {
+  display: block;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.other button {
+  min-height: 40px;
+}
+
+.card h2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 6px;
   color: var(--muted);
-}
-
-.card {
-  margin-top: 12px;
-  padding: 16px;
-}
-
-.card h3 {
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.card h2 small {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .balance-row {
@@ -233,17 +315,11 @@ header p {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #eef0f3;
-  font-size: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
 }
 
 .balance-row:last-child {
   border-bottom: 0;
-}
-
-@media (min-width: 520px) {
-  .iou-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
 }
 </style>

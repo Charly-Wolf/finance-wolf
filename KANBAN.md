@@ -18,7 +18,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
-- **FW-029C — Mockup parity: Balances + Quick Add screens**
 - **FW-030 — ICS feed from open instances**
 
 ### M3 — Excel history
@@ -59,6 +58,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-029C — Mockup parity: Balances + Quick Add screens** → one main ARS balance, pool holder shown, settlement in a bottom sheet with the balance left after paying; Quick Add with account tiles and the real IOU change; `BottomSheet`, `AccountTiles`, `IouEffect` and `lib/iouEffect.ts` shared with Mark Paid; the Quick Add button is visible again on its own screen. Left out: balance-changing movements list (overlaps FW-050), other split, USD purchase, attach receipt. Remaining AC: CI green after push
 - **FW-054 — Web refactor: split Pulse, Quick Add, Balances** → `features/pulse/` (with `PulseDueCard`), `features/quick-add/` and `features/balances/` (with `SettlementForm`); no behavior changes (20 local screenshots identical before and after). Remaining AC: CI green after push
 - **FW-053 — Web refactor: split Obligations** → `features/obligations/` with screen, `ObligationRow`, `PaymentSheet`, labels and payment logic; no behavior changes (Android screenshots identical; desktop differs by 9 anti-aliasing pixels on the frame corner). Remaining AC: CI green after push
 - **FW-052 — Web refactor: shared `composables/` and `lib/`** → date, money, account, icon, retry-ID and API helpers in `lib/`; `useLoad` and `useSession` in `composables/`; no behavior or visual changes (12 local screenshots identical before and after). Remaining AC: CI green after push

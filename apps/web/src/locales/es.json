@@ -71,7 +71,6 @@
     "funding": "¿Quién pagó / desde dónde?",
     "poolAccount": "Desde el fondo común",
     "recipientAccount": "Cuenta destino",
-    "select": "Seleccionar",
     "save": "Guardar movimiento",
     "saving": "Guardando…",
     "saved": "Movimiento guardado",
@@ -98,12 +97,10 @@
       "daniela": "Daniela",
       "bancoNacion": "Mi Banco Nación"
     },
-    "effects": {
-      "mine": "La deuda recíproca tendrá en cuenta que el gasto es de Carlos.",
-      "hers": "La deuda recíproca tendrá en cuenta que el gasto es de Daniela.",
-      "shared": "Compartido 50/50: el gasto se dividirá entre Carlos y Daniela.",
-      "pool-to-me": "Transferencia del fondo común a una cuenta de Carlos.",
-      "pool-to-her": "Transferencia del fondo común a una cuenta de Daniela."
+    "effect": {
+      "none": "No cambia la deuda entre ustedes.",
+      "danielaOwes": "Con este movimiento, Daniela le debe {amount} más a Carlos.",
+      "carlosOwes": "Con este movimiento, Carlos le debe {amount} más a Daniela."
     }
   },
   "balances": {
@@ -117,7 +114,6 @@
     "upToDate": "Al día",
     "recordPayment": "Registrar pago entre nosotros",
     "poolHeading": "Cuenta común",
-    "accountsHeading": "Cuentas",
     "settlementHeading": "Registrar pago entre nosotros",
     "danielaPaysCarlos": "Daniela pagó a Carlos.",
     "carlosPaysDaniela": "Carlos pagó a Daniela.",
@@ -125,7 +121,6 @@
     "date": "Fecha",
     "carlosAccount": "Cuenta de Carlos",
     "danielaAccount": "Cuenta de Daniela",
-    "select": "Seleccionar",
     "settlementDescription": "Pago entre Carlos y Daniela",
     "save": "Guardar pago",
     "saving": "Guardando…",
@@ -138,7 +133,21 @@
       "bancoNacion": "Mi Banco Nación",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
-    }
+    },
+    "accountsHeading": "Cuentas",
+    "poolHolder": "Banco Nación · titular Daniela",
+    "poolCurrencies": {
+      "ARS": "Pesos (50/50)",
+      "USD": "Dólares (50/50)",
+      "EUR": "Euros (50/50)"
+    },
+    "close": "Cerrar",
+    "after": {
+      "settled": "Con este pago quedan al día.",
+      "danielaOwes": "Después de este pago, Daniela te debe {amount}.",
+      "carlosOwes": "Después de este pago, le debes {amount} a Daniela."
+    },
+    "settle": "Saldar"
   },
   "obligations": {
     "heading": "Obligaciones",

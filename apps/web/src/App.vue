@@ -37,6 +37,7 @@ const subtitle = computed(() => {
     return t('app.pulseSubtitle', { day })
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
+  if (screen.value === 'balances') return t('balances.subtitle')
   if (screen.value === 'obligations' && obligationSummary.value) {
     return t('obligations.summary', obligationSummary.value)
   }

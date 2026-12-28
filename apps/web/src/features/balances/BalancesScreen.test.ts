@@ -84,6 +84,20 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
   })
 
+  it('shows ARS as the main balance and the other currencies compactly', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="balance-main"]').text().replace(/\s/g, ' ')).toContain(
+      '$ 48.320,00',
+    )
+    expect(wrapper.text()).toContain('USD · Al día')
+    expect(wrapper.find('[data-testid="balance-settle-USD"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="balance-settle-EUR"]').exists()).toBe(true)
+    expect(wrapper.text()).toContain('Banco Nación · titular Daniela')
+  })
+
   it('records a settlement from Daniela to Carlos with the displayed IOU', async () => {
     const fetchMock = stubApi()
     const wrapper = mountView()

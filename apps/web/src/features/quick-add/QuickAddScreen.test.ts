@@ -170,6 +170,21 @@ describe('QuickAddScreen', () => {
     expect(wrapper.text()).toContain('Movimiento guardado')
   })
 
+  it('shows how the movement changes the debt once the amount is valid', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    const effect = () => wrapper.find('[data-testid="quick-add-effect"]')
+
+    expect(effect().exists()).toBe(false)
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    expect(effect().text()).toContain('No cambia la deuda')
+
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    await wrapper.get('input[type="radio"][value="' + accounts[2].id + '"]').setValue()
+    expect(effect().text().replace(/\s/g, ' ')).toContain('Daniela le debe $ 100,00 más')
+  })
+
   it('labels each funding account', async () => {
     const funding = labelledCodes.map((code, index) => ({
       id: `00000000-0000-4000-8000-00000000070${index}`,
@@ -183,7 +198,7 @@ describe('QuickAddScreen', () => {
     const wrapper = mountForm()
     await flushPromises()
 
-    expect(wrapper.findAll('.chips button').map((chip) => chip.text())).toEqual([
+    expect(wrapper.findAll('.option span').map((tile) => tile.text())).toEqual([
       'Mi Galicia',
       'Mi Mercado Pago',
       'Mi Banco Nación',

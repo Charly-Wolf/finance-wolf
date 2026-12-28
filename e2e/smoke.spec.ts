@@ -32,7 +32,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await page.getByTestId('quick-add-amount').fill('10')
   await page.getByTestId('quick-add-description').fill('E2E Daniela expense paid by Carlos')
   await page.getByTestId('quick-add-date').fill('2026-12-28')
-  await page.getByText('Mi Galicia').click()
+  await page.getByRole('radio', { name: 'Mi Galicia' }).check()
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 

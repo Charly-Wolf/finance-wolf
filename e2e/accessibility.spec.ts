@@ -45,6 +45,23 @@ test('Balances has no accessibility violations', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('The settlement sheet has no accessibility violations', async ({ page }) => {
+  // Make sure there is a debt to settle, whatever ran before.
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('preset-hers').click()
+  await page.getByTestId('quick-add-amount').fill('10000')
+  await page.getByTestId('quick-add-description').fill('E2E debt for accessibility')
+  await page.getByRole('radio', { name: 'Mi Galicia' }).check()
+  await expectNoViolations(page)
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('balance-settle-ARS').click()
+  await expect(page.getByTestId('settlement-submit')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('More has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-more').click()
   await expect(page.getByText('API: ok')).toBeVisible()

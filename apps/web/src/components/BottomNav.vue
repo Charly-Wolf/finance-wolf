@@ -93,7 +93,8 @@ const { t } = useI18n()
   color: var(--brand);
 }
 
-.bottom-nav .quick-add-fab {
+.bottom-nav .quick-add-fab,
+.bottom-nav .quick-add-fab[aria-pressed='true'] {
   width: 54px;
   height: 54px;
   justify-content: center;
