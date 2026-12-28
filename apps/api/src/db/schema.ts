@@ -29,6 +29,25 @@ export const auditLog = sqliteTable(
   (table) => [index('audit_log_entity_id_idx').on(table.entityId)],
 )
 
+export const category = sqliteTable(
+  'category',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    group: text('category_group', { enum: ['sierra', 'ezeiza', 'other'] }).notNull(),
+    icon: text('icon').notNull().default('more'),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+  },
+  (table) => [
+    // Names are compared without case by the migration (COLLATE NOCASE).
+    uniqueIndex('category_group_name_unique')
+      .on(table.group, table.name)
+      .where(sql`${table.archived} = 0`),
+    check('category_group_check', sql`${table.group} IN ('sierra', 'ezeiza', 'other')`),
+    check('category_archived_check', sql`${table.archived} IN (0, 1)`),
+  ],
+)
+
 export const account = sqliteTable(
   'account',
   {
@@ -39,8 +58,16 @@ export const account = sqliteTable(
     currency: text('currency', { enum: ['ARS', 'USD', 'EUR'] }).notNull(),
     statementKey: text('statement_key'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    categoryId: text('category_id').references(() => category.id, { onDelete: 'restrict' }),
   },
   (table) => [
+    uniqueIndex('account_category_currency_unique')
+      .on(table.categoryId, table.currency)
+      .where(sql`${table.categoryId} IS NOT NULL`),
+    check(
+      'account_category_expense_check',
+      sql`${table.categoryId} IS NULL OR ${table.kind} = 'expense'`,
+    ),
     check(
       'account_kind_owner_check',
       sql`(${table.kind} = 'asset' AND ${table.owner} IS NOT NULL) OR (${table.kind} <> 'asset' AND ${table.owner} IS NULL)`,

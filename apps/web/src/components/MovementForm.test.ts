@@ -16,8 +16,16 @@ const account = (number: number, code: string, extra: Partial<Account> = {}): Ac
   ...extra,
 })
 const accounts: Account[] = [
-  account(1, 'P:Sierra:ARBA', { kind: 'expense', owner: null }),
-  account(2, 'P:Sierra:Water', { kind: 'expense', owner: null }),
+  account(1, 'P:Sierra:ARBA', {
+    kind: 'expense',
+    owner: null,
+    category: { name: 'ARBA', group: 'sierra' },
+  }),
+  account(2, 'P:Sierra:Water', {
+    kind: 'expense',
+    owner: null,
+    category: { name: 'Agua', group: 'sierra' },
+  }),
   account(3, 'P:BancoNacion:ARS'),
   account(4, 'C:Galicia:ARS', { owner: 'C' }),
   account(5, 'C:MercadoPago:ARS', { owner: 'C' }),
@@ -354,5 +362,84 @@ describe('MovementForm for a Sierra expense', () => {
     expect(read()).toEqual(initial)
     expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(false)
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('MovementForm categories', () => {
+  const category = (
+    number: number,
+    name: string,
+    group: 'sierra' | 'ezeiza' | 'other',
+    currency: 'ARS' | 'USD',
+  ) =>
+    account(number, `Expense:${number}`, {
+      kind: 'expense',
+      owner: null,
+      currency,
+      category: { name, group },
+    })
+  const all: Account[] = [
+    ...accounts.filter((item) => item.kind === 'asset'),
+    category(20, 'ARBA', 'ezeiza', 'ARS'),
+    category(21, 'Viajes', 'other', 'ARS'),
+    category(22, 'ARBA', 'sierra', 'ARS'),
+    category(23, 'Viajes', 'other', 'USD'),
+    category(24, 'ARBA', 'ezeiza', 'USD'),
+  ]
+  const select = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
+    wrapper.get('[data-testid="quick-add-category"]')
+
+  it('groups them by name, telling apart a name used twice', () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+
+    const groups = select(wrapper)
+      .findAll('optgroup')
+      .map((group) => [
+        group.attributes('label'),
+        ...group.findAll('option').map((option) => option.text()),
+      ])
+
+    expect(groups).toEqual([
+      ['Sierra', 'ARBA · Sierra'],
+      ['Ezeiza', 'ARBA · Ezeiza'],
+      ['Otros', 'Viajes'],
+    ])
+  })
+
+  it('keeps the category when the currency changes', async () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+    await select(wrapper).setValue(id(21))
+
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'USD')!
+      .trigger('click')
+
+    expect((select(wrapper).element as HTMLSelectElement).value).toBe(id(23))
+  })
+
+  it('keeps the category through a currency that has none', async () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+    const currency = (code: string) =>
+      wrapper
+        .findAll('button')
+        .find((button) => button.text() === code)!
+        .trigger('click')
+    await select(wrapper).setValue(id(20))
+
+    await currency('EUR')
+    await currency('USD')
+
+    expect((select(wrapper).element as HTMLSelectElement).value).toBe(id(24))
+  })
+
+  it('takes the Sierra turn from the group of the category', async () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+
+    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(false)
+    await select(wrapper).setValue(id(22))
+    await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
+
+    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(true)
   })
 })

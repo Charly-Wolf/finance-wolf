@@ -4,6 +4,7 @@ import { Hono } from 'hono'
 import { buildIcs, type CalendarEvent } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
+import { categoryRoutes } from './categories'
 import { obligationRoutes } from './obligations'
 import { pulseRoutes } from './pulse'
 import { transactionRoutes } from './transactions'
@@ -14,6 +15,7 @@ export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>
 
 app.use('/api/*', accessAuth)
 app.route('/', balanceRoutes)
+app.route('/', categoryRoutes)
 app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', pulseRoutes)

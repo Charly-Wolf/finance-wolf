@@ -96,7 +96,7 @@ describe('GET /api/balances', () => {
     const poolExpense = await createTransaction({
       amountMinor: 5,
       assetCode: 'P:BancoNacion:ARS',
-      categoryCode: 'D:Personal:Other',
+      categoryCode: 'C:Personal:Other',
       allocations: [{ person: 'D', shareMinor: 5 }],
     })
     expect(poolExpense.status).toBe(201)
@@ -207,7 +207,7 @@ describe('GET /api/balances', () => {
     const response = await createTransaction({
       amountMinor: 5,
       assetCode: 'P:BancoNacion:ARS',
-      categoryCode: 'D:Personal:Other',
+      categoryCode: 'C:Personal:Other',
       allocations: [{ person: 'D', shareMinor: 5 }],
     })
     expect(response.status).toBe(201)

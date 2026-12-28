@@ -24,6 +24,14 @@ describe('MoreScreen', () => {
     expect(wrapper.emitted('open')).toEqual([['opening']])
   })
 
+  it('opens the expense categories', async () => {
+    const wrapper = mountMore({ health: null, unreachable: false })
+
+    await wrapper.get('[data-testid="open-categories"]').trigger('click')
+
+    expect(wrapper.emitted('open')).toEqual([['categories']])
+  })
+
   it('says when the API is unreachable', () => {
     const wrapper = mountMore({ health: null, unreachable: true })
 

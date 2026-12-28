@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import { categoryGroups, type Category, type CategoryGroup } from '@finance-wolf/shared'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import AppIcon from '../../components/AppIcon.vue'
+import BottomSheet from '../../components/BottomSheet.vue'
+
+// `category` is read once; without it the sheet creates one.
+const props = defineProps<{
+  category?: Category | undefined
+  submitting: boolean
+  error: string
+}>()
+const emit = defineEmits<{
+  close: []
+  save: [values: { name: string; group: CategoryGroup }]
+  archive: []
+  remove: []
+}>()
+const { t } = useI18n()
+const name = ref(props.category?.name ?? '')
+const group = ref<CategoryGroup>(props.category?.group ?? 'other')
+
+/** What the second button does; a category a bill uses has none. */
+const retire = computed(() => {
+  if (!props.category || props.category.billed) return undefined
+  return props.category.used ? 'archive' : 'delete'
+})
+
+function save() {
+  const trimmed = name.value.trim()
+  if (trimmed && !props.submitting) emit('save', { name: trimmed, group: group.value })
+}
+</script>
+
+<template>
+  <BottomSheet labelledby="category-title" @close="emit('close')" @submit="save">
+    <div class="heading">
+      <h3 id="category-title">
+        {{ t(category ? 'categories.editTitle' : 'categories.newTitle') }}
+      </h3>
+      <button
+        type="button"
+        class="close"
+        :aria-label="t('categories.close')"
+        @click="emit('close')"
+      >
+        <AppIcon name="close" />
+      </button>
+    </div>
+    <label>
+      <span>{{ t('categories.name') }}</span>
+      <input
+        v-model="name"
+        data-testid="category-name"
+        maxlength="60"
+        autocomplete="off"
+        required
+      />
+    </label>
+    <label>
+      <span>{{ t('categories.group') }}</span>
+      <select v-model="group" data-testid="category-group">
+        <option v-for="option in categoryGroups" :key="option" :value="option">
+          {{ t(`categories.groups.${option}`) }}
+        </option>
+      </select>
+    </label>
+    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <button class="confirm" data-testid="category-save" :disabled="submitting">
+      {{ submitting ? t('categories.saving') : t('categories.save') }}
+    </button>
+    <button
+      v-if="retire"
+      type="button"
+      class="retire"
+      :data-testid="`category-${retire}`"
+      :disabled="submitting"
+      @click="retire === 'archive' ? emit('archive') : emit('remove')"
+    >
+      {{ t(`categories.${retire}`) }}
+    </button>
+    <p v-if="retire" class="hint">{{ t(`categories.${retire}Hint`) }}</p>
+    <p v-else-if="category?.billed" class="hint">{{ t('categories.billedHint') }}</p>
+  </BottomSheet>
+</template>
+
+<style scoped>
+h3,
+p {
+  margin: 0;
+}
+
+h3 {
+  font-size: 17px;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.close {
+  display: flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.error {
+  border-radius: 12px;
+  background: var(--bad-soft);
+  padding: 10px 12px;
+  color: #a31d26;
+  font-size: 14px;
+}
+
+.confirm,
+.retire {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.confirm {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+.retire {
+  color: var(--bad);
+}
+</style>

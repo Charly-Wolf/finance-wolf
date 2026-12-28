@@ -7,6 +7,7 @@ import BottomNav from './components/BottomNav.vue'
 import type { Screen } from './components/screen'
 import SessionGate from './components/SessionGate.vue'
 import BalancesScreen from './features/balances/BalancesScreen.vue'
+import CategoriesScreen from './features/categories/CategoriesScreen.vue'
 import HistoryScreen from './features/history/HistoryScreen.vue'
 import MoreScreen from './features/more/MoreScreen.vue'
 import { fetchHealth, type Health } from './lib/health'
@@ -33,6 +34,7 @@ const title = computed(() => {
   if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
   if (screen.value === 'opening') return t('opening.heading')
+  if (screen.value === 'categories') return t('categories.heading')
   return t('quickAdd.heading')
 })
 const subtitle = computed(() => {
@@ -48,6 +50,7 @@ const subtitle = computed(() => {
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
   if (screen.value === 'opening') return t('opening.subtitle')
+  if (screen.value === 'categories') return t('categories.subtitle')
   return ''
 })
 
@@ -88,13 +91,20 @@ onMounted(checkSession)
         <HistoryScreen v-else-if="screen === 'history'" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
         <OpeningScreen v-else-if="screen === 'opening'" @open="screen = $event" />
+        <CategoriesScreen v-else-if="screen === 'categories'" />
         <MoreScreen v-else :health="health" :unreachable="unreachable" @open="screen = $event" />
       </div>
 
-      <!-- Movimientos is part of Cuentas and the opening of Más, so those tabs stay selected. -->
+      <!-- Movimientos is part of Cuentas; the opening and categories of Más. -->
       <BottomNav
         v-if="session === 'signed-in'"
-        :model-value="screen === 'history' ? 'balances' : screen === 'opening' ? 'more' : screen"
+        :model-value="
+          screen === 'history'
+            ? 'balances'
+            : screen === 'opening' || screen === 'categories'
+              ? 'more'
+              : screen
+        "
         @update:model-value="screen = $event"
       />
     </main>

@@ -206,3 +206,30 @@ test('loads the opening balances once', async ({ page }, testInfo) => {
 
   await voidLiveOpening()
 })
+
+test('creates a category, offers it in dollars and deletes it', async ({ page }, testInfo) => {
+  // All devices share one database, so each needs its own name.
+  const name = `E2E ${testInfo.project.name} ${testInfo.retry}`
+  const openCategories = async () => {
+    await page.getByTestId('screen-more').click()
+    await page.getByTestId('open-categories').click()
+  }
+
+  await page.goto('/')
+  await openCategories()
+  await page.getByTestId('category-new').click()
+  await page.getByTestId('category-name').fill(name)
+  await page.getByTestId('category-save').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByRole('button', { name: 'USD', exact: true }).click()
+  await expect(
+    page.getByTestId('quick-add-category').getByRole('option', { name, exact: true }),
+  ).toHaveCount(1)
+
+  await openCategories()
+  await page.getByRole('button', { name: `Editar ${name}` }).click()
+  await page.getByTestId('category-delete').click()
+  await expect(page.getByRole('button', { name: `Editar ${name}` })).toHaveCount(0)
+})

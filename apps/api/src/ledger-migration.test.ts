@@ -44,6 +44,26 @@ const expectedAccounts: AccountSeed[] = [
   { code: 'P:Sierra:Coop-Electric', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'P:Sierra:Muni', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'P:Sierra:Water', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'C:ARBA:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'C:Ezeiza:Municipal:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'C:Personal:Other:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'C:Tax:Monotributo:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'P:Sierra:ARBA:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'P:Sierra:Coop-Electric:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'P:Sierra:Muni:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'P:Sierra:Water:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Repairs', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Repairs:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Legal', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Legal:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Phone', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Phone:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Travel', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Travel:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Gifts', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Gifts:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:Other', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:Other:USD', kind: 'expense', owner: null, currency: 'USD' },
 ]
 
 async function accountId(code: string): Promise<string> {
@@ -121,6 +141,9 @@ async function insertSharedExpense(): Promise<string> {
   await finalize(txnId)
   return txnId
 }
+
+// SQLite's default order is by bytes, the same as comparing the strings.
+expectedAccounts.sort((a, b) => (a.code < b.code ? -1 : 1))
 
 describe('ledger migration chart of accounts', () => {
   it('seeds the approved account codes, owners, kinds, and currencies', async () => {

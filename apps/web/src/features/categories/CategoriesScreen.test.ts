@@ -1,0 +1,150 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Category } from '@finance-wolf/shared'
+import { createI18nInstance } from '../../i18n'
+import CategoriesScreen from './CategoriesScreen.vue'
+
+const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
+const category = (number: number, name: string, extra: Partial<Category> = {}): Category => ({
+  id: id(number),
+  name,
+  group: 'other',
+  icon: 'more',
+  archived: false,
+  used: false,
+  billed: false,
+  accounts: { ARS: id(number + 100), USD: id(number + 200) },
+  ...extra,
+})
+
+/** Each write takes the next status; the list is what the server would return. */
+function stubApi(categories: Category[], answers: { status: number; code?: string }[] = []) {
+  const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+    if (!init?.method) return Promise.resolve(Response.json(categories))
+    const answer = answers.shift() ?? { status: 204 }
+    return Promise.resolve(
+      answer.status === 204
+        ? new Response(null, { status: 204 })
+        : Response.json({ error: { code: answer.code } }, { status: answer.status }),
+    )
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const writes = () =>
+    fetchMock.mock.calls
+      .filter(([, init]) => init?.method)
+      .map(([url, init]) => ({
+        url: String(url),
+        method: init?.method,
+        body: init?.body ? (JSON.parse(String(init.body)) as unknown) : undefined,
+      }))
+  return { writes }
+}
+
+async function mountScreen() {
+  const wrapper = mount(CategoriesScreen, { global: { plugins: [createI18nInstance()] } })
+  await flushPromises()
+  return wrapper
+}
+
+type Screen = Awaited<ReturnType<typeof mountScreen>>
+const click = async (wrapper: Screen, testId: string) => {
+  await wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+  await flushPromises()
+}
+const save = async (wrapper: Screen) => {
+  await wrapper.get('form').trigger('submit')
+  await flushPromises()
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('CategoriesScreen', () => {
+  it('lists the live categories by group', async () => {
+    stubApi([
+      category(1, 'Agua', { group: 'sierra' }),
+      category(2, 'Viajes'),
+      category(3, 'Vieja', { archived: true }),
+    ])
+
+    const wrapper = await mountScreen()
+
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Sierra', 'Otros'])
+    expect(wrapper.text()).toContain('Agua')
+    expect(wrapper.text()).not.toContain('Vieja')
+  })
+
+  it('creates one', async () => {
+    const api = stubApi([], [{ status: 204 }])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, 'category-new')
+    await wrapper.get('[data-testid="category-name"]').setValue(' Jardín ')
+    await wrapper.get('[data-testid="category-group"]').setValue('sierra')
+    await save(wrapper)
+
+    expect(api.writes()).toMatchObject([
+      { url: '/api/categories', method: 'POST', body: { name: 'Jardín', group: 'sierra' } },
+    ])
+    expect(wrapper.find('form').exists()).toBe(false)
+  })
+
+  it('renames one', async () => {
+    const api = stubApi([category(2, 'Viajes')])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    await wrapper.get('[data-testid="category-name"]').setValue('Vacaciones')
+    await save(wrapper)
+
+    expect(api.writes()).toEqual([
+      {
+        url: `/api/categories/${id(2)}`,
+        method: 'PATCH',
+        body: { name: 'Vacaciones', group: 'other' },
+      },
+    ])
+  })
+
+  it('deletes one that was never used', async () => {
+    const api = stubApi([category(2, 'Viajes')])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    expect(wrapper.find('[data-testid="category-archive"]').exists()).toBe(false)
+    await click(wrapper, 'category-delete')
+
+    expect(api.writes()).toMatchObject([{ method: 'DELETE' }])
+  })
+
+  it('archives one with movements', async () => {
+    const api = stubApi([category(2, 'Viajes', { used: true })])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    expect(wrapper.find('[data-testid="category-delete"]').exists()).toBe(false)
+    await click(wrapper, 'category-archive')
+
+    expect(api.writes()).toMatchObject([{ method: 'PATCH', body: { archived: true } }])
+  })
+
+  it('offers neither for one a bill uses', async () => {
+    stubApi([category(2, 'Agua', { billed: true })])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+
+    expect(wrapper.find('[data-testid="category-delete"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="category-archive"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('la usa una factura')
+  })
+
+  it('says when the name is taken and keeps the sheet open', async () => {
+    stubApi([category(2, 'Viajes')], [{ status: 409, code: 'duplicate_name' }])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    await save(wrapper)
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Ya hay una categoría')
+  })
+})

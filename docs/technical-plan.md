@@ -109,7 +109,7 @@ Rules:
   not depend on the account. History rows of the parked import keep what the Excel says; whether this
   rule applies to them is open.
 - **Where it is suggested:** Mark Paid for `rotation` templates, with the instance's responsible as
-  the turn; Quick Add for `P:Sierra:*` categories, with the stored turn of the entry date's month
+  the turn; Quick Add for categories of the Sierra group, with the stored turn of the entry date's month
   (`GET /api/rotation`). An edited split stands until the turn changes.
 - **Allocation is frozen at payment:** the pay screen computes the allocation with the shared pure
   function, shows it, and sends it. The server re-validates totals and posts exactly what was shown.
@@ -170,7 +170,9 @@ Notes:
   category is two accounts. Existing expense accounts are reused for ARS where they match; a category
   does not say who bears the cost (the allocation does), so `C:`/`D:` personal become one "Personal".
   A category is deleted only if neither account has postings nor a template points to it; otherwise
-  it is archived. The exact columns are confirmed when FW-064 starts.
+  it is archived. A category a template points to can be neither deleted nor archived, because paying
+  the bill would fail. Columns: id, name, category_group, icon (not editable), archived; names are unique
+  per group among live ones.
 - Members are not a table: the Worker secret `MEMBERS` maps email → `C`/`D`, so emails stay out of git.
 - Real identifiers (partida, supply numbers, portal links) are loaded from a private seed file
   `docs/private/seed.sql` (git-ignored) and later edited in the vault screen. After local migrations,
@@ -209,7 +211,7 @@ Notes:
 | `GET /api/login`                            | redirects to `/`; lets Access ask for the code outside the cached app | FW-045 |
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
-| `GET /api/categories`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename or archive, delete (409 if used) | FW-064 |
+| `GET /api/categories`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename, move or archive (409 if a bill uses it), delete (409 if used) | FW-064 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated; each entry has `reversedById` | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |

@@ -472,8 +472,11 @@ export async function writeTransaction(
 
 routes.get('/api/accounts', async (c) => {
   const result = await c.env.DB.prepare(
-    'SELECT id, code, kind, owner, currency, archived FROM account ORDER BY code',
-  ).all<AccountRow>()
+    `SELECT a.id, a.code, a.kind, a.owner, a.currency, a.archived,
+            c.name AS categoryName, c.category_group AS categoryGroup
+     FROM account a LEFT JOIN category c ON c.id = a.category_id
+     ORDER BY a.code`,
+  ).all<AccountRow & { categoryName: string | null; categoryGroup: string | null }>()
 
   return c.json(
     result.results.map((row) => ({
@@ -483,6 +486,9 @@ routes.get('/api/accounts', async (c) => {
       owner: row.owner,
       currency: row.currency,
       archived: row.archived === 1,
+      ...(row.categoryName === null
+        ? {}
+        : { category: { name: row.categoryName, group: row.categoryGroup } }),
     })),
   )
 })

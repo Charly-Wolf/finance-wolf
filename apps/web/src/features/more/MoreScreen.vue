@@ -20,6 +20,14 @@ const { t } = useI18n()
       >
         {{ t('opening.heading') }}
       </button>
+      <button
+        type="button"
+        class="row-action"
+        data-testid="open-categories"
+        @click="emit('open', 'categories')"
+      >
+        {{ t('categories.heading') }}
+      </button>
     </article>
     <article class="mockup-card session">
       <h2>{{ t('session.heading') }}</h2>
@@ -77,6 +85,10 @@ p {
   font-weight: 650;
   text-align: left;
   cursor: pointer;
+}
+
+.row-action + .row-action {
+  margin-top: 8px;
 }
 
 .session {

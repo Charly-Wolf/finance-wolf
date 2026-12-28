@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-063 (suggested split) on top of commit `4a28ccb`. Verify against Git before relying on it.
+Snapshot: 2026-12-29, FW-064 (expense categories) on top of commit `cc914c3`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -151,8 +151,14 @@ FW-063: `suggestRotationSplit` and `rotationBearer` in `packages/shared/src/obli
 `PaymentSheet` and `MovementForm`. In `MovementForm` account defaults now follow a preset only when the
 user taps it and has not picked an account. In Review, commit and CI run pending.
 
+FW-064: migration `0007_categories.sql` (hand-written: drizzle-kit wanted to rebuild `account`, which
+would drop its trigger); `apps/api/src/categories.ts`; `features/categories/`. A category a bill uses
+cannot be archived or deleted (409). Archived ones are hidden and cannot be restored yet. Sierra is now
+the category group, not the code prefix. `D:Personal:Other` is archived. In Review, commit, CI run and
+deploy pending.
+
 ## 8. Next work queue
-1. FW-064 (categories), then FW-065.
+1. FW-065 (hide EUR).
 2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a
    design first: the live FW-059 opening blocks entries dated on or before it, and history on top
    would double count. Facturas and FW-030 are parked; FW-017 is blocked on real bills.
@@ -240,6 +246,7 @@ At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no
 At FW-031B3: lint, typecheck and 769 tests passed; web build and e2e not run (no web change).
 At FW-062: lint, typecheck, 784 tests, web build (inside e2e) and e2e passed.
 At FW-063: lint, typecheck, 809 tests, web build and 71 e2e tests (2 skipped on purpose) passed.
+At FW-064: see the card report; lint, typecheck, tests, web build and e2e passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

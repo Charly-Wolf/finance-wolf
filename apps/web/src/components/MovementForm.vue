@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { rotationBearer, type Currency } from '@finance-wolf/shared'
+import { categoryGroups, rotationBearer, type Currency } from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountKey } from '../lib/accounts'
@@ -67,6 +67,27 @@ const eligibleAccounts = computed(() =>
 const categoryAccounts = computed(() =>
   eligibleAccounts.value.filter((account) => account.kind === 'expense'),
 )
+const categoryGroupOptions = computed(() => {
+  const all = categoryAccounts.value
+  const name = (account: Account) => account.category?.name ?? account.code
+  return categoryGroups
+    .map((group) => ({
+      group,
+      options: all
+        .filter((account) => account.category?.group === group)
+        .map((account) => {
+          // The closed list shows no group, so a name used twice carries it.
+          const twice = all.some(
+            (other) => other.id !== account.id && other.category?.name === account.category?.name,
+          )
+          const suffix = twice ? ` · ${t(`categories.groups.${group}`)}` : ''
+          return { id: account.id, label: `${name(account)}${suffix}` }
+        })
+        .sort((a, b) => a.label.localeCompare(b.label, 'es')),
+    }))
+    .filter((entry) => entry.options.length > 0)
+})
+const uncategorised = computed(() => categoryAccounts.value.filter((account) => !account.category))
 // Only income that belongs to both: the household's own concepts.
 const incomeAccounts = computed(() =>
   eligibleAccounts.value.filter(
@@ -175,11 +196,26 @@ const needsAccount = computed(() => {
   return fields.some(([original, selected]) => !selected && isArchived(original))
 })
 
+let chosenCategory: Account['category']
+
 watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previous]) => {
   if (initial) return keepValid()
   const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
   if (kindChanged) return fillMissing()
-  if (nextCurrency !== previousCurrency) selectDefaults()
+  if (nextCurrency !== previousCurrency) {
+    // A category is one account per currency, so the choice carries over.
+    const current = props.accounts.find((account) => account.id === categoryAccountId.value)
+    // Kept while passing through a currency without categories.
+    chosenCategory = current?.category ?? chosenCategory
+    selectDefaults()
+    const twin = categoryAccounts.value.find(
+      (account) =>
+        chosenCategory &&
+        account.category?.group === chosenCategory?.group &&
+        account.category?.name === chosenCategory?.name,
+    )
+    if (twin) categoryAccountId.value = twin.id
+  }
 })
 // Accounts may arrive after the form is shown.
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
@@ -191,7 +227,7 @@ const isSierra = computed(
     !isIncome.value &&
     !isPoolTransfer.value &&
     categoryAccounts.value.some(
-      (account) => account.id === categoryAccountId.value && account.code.startsWith('P:Sierra:'),
+      (account) => account.id === categoryAccountId.value && account.category?.group === 'sierra',
     ),
 )
 const month = computed(() => date.value.slice(0, 7))
@@ -425,7 +461,16 @@ defineExpose({ read, clear })
         <span>{{ t('quickAdd.category') }}</span>
         <select v-model="categoryAccountId" data-testid="quick-add-category" required>
           <option value="" disabled>{{ t('quickAdd.select') }}</option>
-          <option v-for="account in categoryAccounts" :key="account.id" :value="account.id">
+          <optgroup
+            v-for="entry in categoryGroupOptions"
+            :key="entry.group"
+            :label="t(`categories.groups.${entry.group}`)"
+          >
+            <option v-for="option in entry.options" :key="option.id" :value="option.id">
+              {{ option.label }}
+            </option>
+          </optgroup>
+          <option v-for="account in uncategorised" :key="account.id" :value="account.id">
             {{ accountLabel(account) }}
           </option>
         </select>

@@ -16,11 +16,10 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-064, FW-065.
+Order of the next work: FW-065.
 
 ### Cuentas — balance per person (current focus)
 
-- **FW-064 — Editable expense categories in ARS and USD** (migration 0007)
 - **FW-065 — Hide EUR**
 
 ### Parked
@@ -55,8 +54,10 @@ Balances stay provisional until the opening balances are entered.
 ## In Progress
 
 
+
 ## Review
 
+- **FW-064 — Editable expense categories in ARS and USD** → migration `0007_categories.sql` (14 categories, one expense account per currency); `GET/POST/PATCH/DELETE /api/categories`; "Categorías de gasto" under Más; Quick Add groups them by name. Remaining AC: CI green after push; `npm run deploy` (applies 0007); owner checks it on Android
 - **FW-063 — Suggest the split from the paying account** → `suggestRotationSplit` in shared; `allocationRule` on `/api/obligations` and new `GET /api/rotation`; "Turno" on Mark Paid and, for Sierra categories, on Quick Add; picking a split no longer resets category or a chosen account. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-062 — "Tu saldo" and Daniela's balance** → `calculatePersonBalances` in shared; `people` in `/api/balances` and `/api/pulse`; Saldos and Pulso follow the mockups; "Provisorio" goes away while an opening is live. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-061 — Plan balance per person, split by account and categories** → `design.md`, `technical-plan.md` and mockups (new `categories.html`); no app code. Remaining AC: owner reviews the mockups

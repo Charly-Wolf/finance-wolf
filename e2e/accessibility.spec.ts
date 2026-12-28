@@ -135,3 +135,17 @@ test('Opening balances and its review have no accessibility violations', async (
   await expect(page.getByTestId('opening-confirm')).toBeVisible()
   await expectNoViolations(page)
 })
+
+test('Categories and its sheet have no accessibility violations', async ({ page }, testInfo) => {
+  await page.goto('/')
+  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-categories').click()
+  await expect(page.getByRole('button', { name: 'Editar Agua' })).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('categories.png') })
+  await expectNoViolations(page)
+
+  await page.getByRole('button', { name: 'Editar Agua' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('category-sheet.png') })
+  await expectNoViolations(page)
+})

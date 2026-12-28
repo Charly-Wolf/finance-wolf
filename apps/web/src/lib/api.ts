@@ -1,10 +1,15 @@
 import {
   balancesResponseSchema,
+  categoryGroupSchema,
+  categoryListSchema,
   obligationListItemSchema,
   pulseResponseSchema,
   rotationTurnSchema,
   transactionListSchema,
   type BalancesResponse,
+  type Category,
+  type CategoryGroup,
+  type CreateCategoryRequest,
   type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
@@ -15,6 +20,7 @@ import {
   type ReplaceTransactionRequest,
   type ReversalRequest,
   type SkipObligationRequest,
+  type UpdateCategoryRequest,
 } from '@finance-wolf/shared'
 import { apiFetch } from './apiFetch'
 
@@ -28,6 +34,8 @@ export type Account = {
   owner: AccountOwner
   currency: Currency
   archived: boolean
+  /** Only on expense accounts that belong to a category. */
+  category?: { name: string; group: CategoryGroup } | undefined
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -42,7 +50,11 @@ function isAccount(value: unknown): value is Account {
     ['asset', 'income', 'expense', 'fx', 'equity'].includes(String(value.kind)) &&
     [null, 'C', 'D', 'P'].includes(value.owner as AccountOwner) &&
     ['ARS', 'USD', 'EUR'].includes(String(value.currency)) &&
-    typeof value.archived === 'boolean'
+    typeof value.archived === 'boolean' &&
+    (value.category === undefined ||
+      (isRecord(value.category) &&
+        typeof value.category.name === 'string' &&
+        categoryGroupSchema.safeParse(value.category.group).success))
   )
 }
 
@@ -82,6 +94,30 @@ export async function fetchAccounts(): Promise<Account[]> {
   }
   return body
 }
+
+export async function fetchCategories(): Promise<Category[]> {
+  const parsed = categoryListSchema.safeParse(await requestJson('/api/categories'))
+  if (!parsed.success) throw new Error('Invalid category response')
+  return parsed.data
+}
+
+async function writeCategory(url: string, method: string, body?: unknown): Promise<void> {
+  const response = await apiFetch(url, {
+    method,
+    ...(body === undefined
+      ? {}
+      : { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+  })
+  if (!response.ok) throw new RequestError(response.status, await errorCode(response))
+}
+
+export const createCategory = (request: CreateCategoryRequest) =>
+  writeCategory('/api/categories', 'POST', request)
+
+export const updateCategory = (id: string, request: UpdateCategoryRequest) =>
+  writeCategory(`/api/categories/${id}`, 'PATCH', request)
+
+export const deleteCategory = (id: string) => writeCategory(`/api/categories/${id}`, 'DELETE')
 
 export async function postTransaction(request: CreateTransactionRequest): Promise<void> {
   await requestJson('/api/transactions', {
