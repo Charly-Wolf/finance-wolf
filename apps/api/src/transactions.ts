@@ -1,6 +1,7 @@
 import {
   buildPreset,
   createTransactionRequestSchema,
+  replaceTransactionRequestSchema,
   reverseTransaction,
   reversalRequestSchema,
   transactionListQuerySchema,
@@ -448,6 +449,59 @@ routes.get('/api/accounts', async (c) => {
   )
 })
 
+function reversalWrite(
+  original: TransactionResult,
+  reversal: Pick<WriteTransaction, 'id' | 'date' | 'requestHash' | 'createdBy' | 'createdAt'> & {
+    auditData?: Record<string, string>
+  },
+): WriteTransaction {
+  return {
+    id: reversal.id,
+    date: reversal.date,
+    kind: 'reversal',
+    description: `Reversal of ${original.id}`,
+    ...(original.fxRate === null ? {} : { fxRate: original.fxRate }),
+    ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
+    ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
+    reversesId: original.id,
+    requestHash: reversal.requestHash,
+    createdBy: reversal.createdBy,
+    createdAt: reversal.createdAt,
+    transaction: reverseTransaction({
+      postings: original.postings,
+      allocations: original.allocations,
+    }),
+    auditAction: 'transaction.reversed',
+    auditData: { originalId: original.id, date: reversal.date, ...reversal.auditData },
+  }
+}
+
+async function findReversal(db: D1Database, originalId: string) {
+  return db.prepare('SELECT id FROM txn WHERE reverses_id = ?').bind(originalId).first()
+}
+
+async function replacementResponse(
+  c: Context<RouteEnv>,
+  reversalId: string,
+  transactionId: string,
+  requestHash: string,
+  status: 200 | 201,
+): Promise<Response | null> {
+  const states = await Promise.all(
+    [reversalId, transactionId].map((id) => readTransactionState(c.env.DB, id)),
+  )
+  if (states.every((state) => !state)) return null
+  if (states.some((state) => state?.request_hash !== requestHash || state.finalized !== 1)) {
+    return conflictError(c)
+  }
+
+  const [reversal, transaction] = await Promise.all(
+    [reversalId, transactionId].map((id) => readTransaction(c.env.DB, id)),
+  )
+  if (!reversal || !transaction) throw new Error(`Replacement ${transactionId} could not be read`)
+  return c.json({ reversal, transaction }, status)
+}
+
 routes.post('/api/transactions', async (c) => {
   let body: unknown
   try {
@@ -552,63 +606,113 @@ routes.post('/api/transactions/:id/reverse', async (c) => {
     return c.json({ error: { code: 'not_found', message: 'Transaction not found' } }, 404)
   }
 
-  const existingReversal = await c.env.DB.prepare('SELECT id FROM txn WHERE reverses_id = ?')
-    .bind(originalId)
-    .first<{ id: string }>()
-  if (existingReversal) return conflictError(c)
+  if (await findReversal(c.env.DB, originalId)) return conflictError(c)
 
-  const transaction = reverseTransaction({
-    postings: original.postings,
-    allocations: original.allocations,
+  const write = reversalWrite(original, {
+    id: request.id,
+    date: request.date,
+    requestHash,
+    createdBy: c.get('member').email,
+    createdAt: new Date().toISOString(),
   })
   const accounts = await loadLedgerAccounts(c.env.DB, true)
   try {
-    validateTransaction(transaction, accounts)
+    validateTransaction(write.transaction, accounts)
   } catch (error) {
     if (error instanceof Error) return validationError(c, error.message)
     throw error
   }
 
-  const createdBy = c.get('member').email
-  const createdAt = new Date().toISOString()
   try {
-    await writeTransaction(
-      c.env.DB,
-      {
-        id: request.id,
-        date: request.date,
-        kind: 'reversal',
-        description: `Reversal of ${original.id}`,
-        ...(original.fxRate === null ? {} : { fxRate: original.fxRate }),
-        ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
-        ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
-        reversesId: original.id,
-        requestHash,
-        createdBy,
-        createdAt,
-        transaction,
-        auditAction: 'transaction.reversed',
-        auditData: { originalId, date: request.date },
-      },
-      [
-        c.env.DB.prepare(
-          "DELETE FROM obligation_resolution WHERE txn_id = ? AND kind = 'paid'",
-        ).bind(original.id),
-      ],
-    )
+    await writeTransaction(c.env.DB, write, [
+      c.env.DB.prepare("DELETE FROM obligation_resolution WHERE txn_id = ? AND kind = 'paid'").bind(
+        original.id,
+      ),
+    ])
   } catch (error) {
     const racedReplay = await existingResponse(c, request.id, requestHash)
     if (racedReplay) return racedReplay
-    const racedReversal = await c.env.DB.prepare('SELECT id FROM txn WHERE reverses_id = ?')
-      .bind(originalId)
-      .first<{ id: string }>()
-    if (racedReversal) return conflictError(c)
+    if (await findReversal(c.env.DB, originalId)) return conflictError(c)
     throw error
   }
 
   const result = await readTransaction(c.env.DB, request.id)
   if (!result) throw new Error(`Reversal ${request.id} could not be read`)
   return c.json(result, 201)
+})
+
+routes.post('/api/transactions/:id/replace', async (c) => {
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch (error) {
+    if (error instanceof SyntaxError) return validationError(c, 'Body must be valid JSON')
+    throw error
+  }
+
+  const parsed = replaceTransactionRequestSchema.safeParse(body)
+  if (!parsed.success) return validationError(c, issueMessage(parsed.error.issues))
+  const originalId = c.req.param('id')
+  const { reversalId, transaction: request } = parsed.data
+  const requestHash = await hashPayload({ originalId, request: parsed.data })
+  const replay = await replacementResponse(c, reversalId, request.id, requestHash, 200)
+  if (replay) return replay
+
+  const original = await readTransaction(c.env.DB, originalId)
+  if (!original) {
+    return c.json({ error: { code: 'not_found', message: 'Transaction not found' } }, 404)
+  }
+  // Reversals and obligation payments are undone, not edited.
+  if (original.kind === 'reversal' || original.instanceId !== null) return conflictError(c)
+  if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+
+  const createdBy = c.get('member').email
+  const createdAt = new Date().toISOString()
+  const reversal = reversalWrite(original, {
+    id: reversalId,
+    date: original.date,
+    requestHash,
+    createdBy,
+    createdAt,
+    auditData: { replacedById: request.id },
+  })
+  const { kind, transaction, fxRate, fxSource } = transactionValues(request)
+  try {
+    validateTransaction(reversal.transaction, await loadLedgerAccounts(c.env.DB, true))
+    validateTransaction(transaction, await loadLedgerAccounts(c.env.DB))
+  } catch (error) {
+    if (error instanceof Error) return validationError(c, error.message)
+    throw error
+  }
+
+  try {
+    await c.env.DB.batch([
+      ...transactionWriteStatements(c.env.DB, reversal),
+      ...transactionWriteStatements(c.env.DB, {
+        id: request.id,
+        date: request.date,
+        kind,
+        description: request.description,
+        ...(fxRate === undefined ? {} : { fxRate }),
+        ...(fxSource === undefined ? {} : { fxSource }),
+        requestHash,
+        createdBy,
+        createdAt,
+        transaction,
+        auditAction: 'transaction.created',
+        auditData: { date: request.date, kind, replacesId: originalId },
+      }),
+    ])
+  } catch (error) {
+    const racedReplay = await replacementResponse(c, reversalId, request.id, requestHash, 200)
+    if (racedReplay) return racedReplay
+    if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+    throw error
+  }
+
+  const result = await replacementResponse(c, reversalId, request.id, requestHash, 201)
+  if (!result) throw new Error(`Replacement ${request.id} could not be read`)
+  return result
 })
 
 export { routes as transactionRoutes }

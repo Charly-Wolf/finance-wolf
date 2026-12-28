@@ -244,3 +244,264 @@ describe('POST /api/transactions/:id/reverse', () => {
     })
   })
 })
+
+const sisterEmail = 'daniela@example.test'
+const sisterBindings = {
+  ...testBindings,
+  DEV_AUTH_EMAIL: sisterEmail,
+  MEMBERS: JSON.stringify({ [actorEmail]: 'C', [sisterEmail]: 'D' }),
+}
+
+type ReplaceResult = {
+  reversal: {
+    id: string
+    date: string
+    kind: string
+    reversesId: string
+    fxRate: string | null
+    fxSource: string | null
+    createdBy: string
+  }
+  transaction: { id: string; date: string; reversesId: string | null; createdBy: string }
+}
+
+async function post(path: string, body: unknown, bindings = testBindings) {
+  return app.request(
+    path,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    bindings,
+  )
+}
+
+async function sharedPreset(amountMinor: number, fundingCode: string, date = '2026-12-27') {
+  return {
+    id: crypto.randomUUID(),
+    date,
+    description: 'Shared property expense',
+    preset: 'shared',
+    amountMinor,
+    currency: 'ARS',
+    fundingAccountId: await accountId(fundingCode),
+    categoryAccountId: await accountId('P:Sierra:ARBA'),
+  }
+}
+
+async function createdOriginal() {
+  const original = await rawTransaction()
+  expect((await createTransaction(original)).status).toBe(201)
+  return original
+}
+
+async function replacement(date = '2026-12-28') {
+  return {
+    reversalId: crypto.randomUUID(),
+    transaction: await sharedPreset(75, 'C:Galicia:ARS', date),
+  }
+}
+
+async function replace(originalId: string, body: unknown, bindings = testBindings) {
+  return post(`/api/transactions/${originalId}/replace`, body, bindings)
+}
+
+async function rowCounts() {
+  return env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM txn) AS txn,
+            (SELECT COUNT(*) FROM posting) AS posting,
+            (SELECT COUNT(*) FROM allocation) AS allocation,
+            (SELECT COUNT(*) FROM audit_log) AS audit`,
+  ).first()
+}
+
+async function arsTotals() {
+  const response = await app.request('/api/balances', {}, testBindings)
+  const balances = (await response.json()) as {
+    iou: { currency: string; minor: number }[]
+    pool: { currency: string; minor: number }[]
+  }
+  const ars = (items: { currency: string; minor: number }[]) =>
+    items.find(({ currency }) => currency === 'ARS')?.minor ?? 0
+  return { iou: ars(balances.iou), pool: ars(balances.pool) }
+}
+
+describe('POST /api/transactions/:id/replace', () => {
+  it('leaves only the effect of the corrected entry on the pool and the IOU', async () => {
+    const before = await arsTotals()
+    const original = await sharedPreset(101, 'P:BancoNacion:ARS')
+    expect((await createTransaction(original)).status).toBe(201)
+
+    expect((await replace(original.id, await replacement())).status).toBe(201)
+
+    const after = await arsTotals()
+    expect(after.pool - before.pool).toBe(0)
+    expect(after.iou - before.iou).toBe(37)
+  })
+
+  it('dates the reversal as the original and audits both entries', async () => {
+    const original = await createdOriginal()
+    const body = await replacement('2027-01-05')
+    const response = await replace(original.id, body)
+
+    expect(response.status).toBe(201)
+    const result = (await response.json()) as ReplaceResult
+    expect(result.reversal).toMatchObject({
+      id: body.reversalId,
+      date: original.date,
+      kind: 'reversal',
+      reversesId: original.id,
+    })
+    expect(result.transaction).toMatchObject({
+      id: body.transaction.id,
+      date: '2027-01-05',
+      reversesId: null,
+    })
+
+    const audit = await env.DB.prepare(
+      'SELECT action, entity_id, data FROM audit_log WHERE entity_id IN (?, ?) ORDER BY action',
+    )
+      .bind(body.reversalId, body.transaction.id)
+      .all<{ action: string; entity_id: string; data: string }>()
+    expect(audit.results.map((row) => ({ ...row, data: JSON.parse(row.data) as unknown }))).toEqual(
+      [
+        {
+          action: 'transaction.created',
+          entity_id: body.transaction.id,
+          data: { date: '2027-01-05', kind: 'expense', replacesId: original.id },
+        },
+        {
+          action: 'transaction.reversed',
+          entity_id: body.reversalId,
+          data: { originalId: original.id, date: original.date, replacedById: body.transaction.id },
+        },
+      ],
+    )
+  })
+
+  it('keeps the FX rate and source of the original on the reversal', async () => {
+    const original = {
+      id: crypto.randomUUID(),
+      date: '2026-12-27',
+      description: 'USD purchase',
+      preset: 'usd-carlos',
+      arsMinor: 1000,
+      usdMinor: 10,
+      poolArsAccountId: await accountId('P:BancoNacion:ARS'),
+      carlosUsdAccountId: await accountId('C:BancoNacion:USD:Carlos'),
+      fxArsAccountId: await accountId('FX:ARS'),
+      fxUsdAccountId: await accountId('FX:USD'),
+      fxRate: '100',
+      fxSource: 'bank',
+    }
+    expect((await createTransaction(original)).status).toBe(201)
+
+    const response = await replace(original.id, await replacement())
+
+    expect(response.status).toBe(201)
+    const result = (await response.json()) as ReplaceResult
+    expect(result.reversal).toMatchObject({ fxRate: '100', fxSource: 'bank' })
+  })
+
+  it('replays the same request without writing and conflicts on a changed one', async () => {
+    const original = await createdOriginal()
+    const body = await replacement()
+    const first = await replace(original.id, body)
+    const counts = await rowCounts()
+
+    const replay = await replace(original.id, body)
+
+    expect(replay.status).toBe(200)
+    expect(await replay.json()).toEqual(await first.json())
+    const changed = { ...body, transaction: { ...body.transaction, amountMinor: 80 } }
+    expect((await replace(original.id, changed)).status).toBe(409)
+    expect((await replace(original.id, await replacement())).status).toBe(409)
+    expect(await rowCounts()).toEqual(counts)
+  })
+
+  it('conflicts on an already reversed original and on a reversal', async () => {
+    const original = await createdOriginal()
+    const reversalId = crypto.randomUUID()
+    const reversed = await post(`/api/transactions/${original.id}/reverse`, {
+      id: reversalId,
+      date: '2026-12-28',
+    })
+    expect(reversed.status).toBe(201)
+
+    expect((await replace(original.id, await replacement())).status).toBe(409)
+    expect((await replace(reversalId, await replacement())).status).toBe(409)
+  })
+
+  it('conflicts on a used ID and writes nothing', async () => {
+    const original = await createdOriginal()
+    const other = await createdOriginal()
+    const counts = await rowCounts()
+    const body = await replacement()
+
+    expect((await replace(original.id, { ...body, reversalId: other.id })).status).toBe(409)
+    const usedEntryId = { ...body, transaction: { ...body.transaction, id: other.id } }
+    expect((await replace(original.id, usedEntryId)).status).toBe(409)
+    expect(await rowCounts()).toEqual(counts)
+  })
+
+  it('rolls back the reversal when the corrected entry fails inside the batch', async () => {
+    const original = await createdOriginal()
+    const body = await replacement()
+    body.transaction.description = 'Forced failure'
+    const counts = await rowCounts()
+    await env.DB.prepare(
+      `CREATE TRIGGER test_forced_failure BEFORE INSERT ON txn
+       WHEN NEW.description = 'Forced failure'
+       BEGIN SELECT RAISE(ABORT, 'forced failure'); END`,
+    ).run()
+
+    try {
+      expect((await replace(original.id, body)).status).toBe(500)
+    } finally {
+      await env.DB.prepare('DROP TRIGGER test_forced_failure').run()
+    }
+    expect(await rowCounts()).toEqual(counts)
+  })
+
+  it('accepts only one of two simultaneous replacements', async () => {
+    const original = await createdOriginal()
+    const [first, second] = await Promise.all([
+      replace(original.id, await replacement()),
+      replace(original.id, await replacement()),
+    ])
+
+    expect([first.status, second.status].sort()).toEqual([201, 409])
+  })
+
+  it('lets the other member correct an entry, including a corrected one', async () => {
+    const original = await createdOriginal()
+    const body = await replacement()
+    const response = await replace(original.id, body, sisterBindings)
+
+    expect(response.status).toBe(201)
+    const result = (await response.json()) as ReplaceResult
+    expect(result.reversal.createdBy).toBe(sisterEmail)
+    expect(result.transaction.createdBy).toBe(sisterEmail)
+    expect((await replace(body.transaction.id, await replacement())).status).toBe(201)
+  })
+
+  it('rejects an unknown original and an archived account in the corrected entry', async () => {
+    expect((await replace(crypto.randomUUID(), await replacement())).status).toBe(404)
+
+    const original = await createdOriginal()
+    const body = await replacement()
+    const counts = await rowCounts()
+    await env.DB.prepare('UPDATE account SET archived = 1 WHERE id = ?')
+      .bind(body.transaction.fundingAccountId)
+      .run()
+    try {
+      expect((await replace(original.id, body)).status).toBe(400)
+    } finally {
+      await env.DB.prepare('UPDATE account SET archived = 0 WHERE id = ?')
+        .bind(body.transaction.fundingAccountId)
+        .run()
+    }
+    expect(await rowCounts()).toEqual(counts)
+  })
+})

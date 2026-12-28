@@ -181,6 +181,7 @@ Notes:
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
+| `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |
 | `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
 | `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
 | `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |
@@ -219,6 +220,13 @@ Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `poo
 as a hand-built transaction. The same client ID and payload replays the existing result; reusing an
 ID with a different payload returns 409. A reversal negates the original postings and allocations;
 its date and UUID are supplied by the client. Each create and reversal writes an immutable audit row.
+
+`POST /api/transactions/:id/replace` takes `{ reversalId, transaction }`, where `transaction` is a
+create body with a new ID, and returns `{ reversal, transaction }`. The reversal takes the date of
+the original; both entries are written in one D1 batch. Reversals, already reversed entries and
+obligation payments return 409 (undo and pay again). The corrected entry cannot set `instanceId`.
+The link between the original and the corrected entry is kept only in the audit log
+(`replacesId`, `replacedById`).
 
 ## 4. Excel import (M3)
 
@@ -266,6 +274,7 @@ after M2; the history import (M3) follows.
 - **FW-022** `GET /api/balances`
 - **FW-023** Web: quick add with presets
 - **FW-024** Web: balances and settle-up
+- **FW-049** `POST /api/transactions/:id/replace`: correct an entry (reversal + new entry, one batch)
 
 ### M2 — Obligations (go-live after this)
 

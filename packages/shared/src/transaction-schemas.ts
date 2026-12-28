@@ -152,7 +152,31 @@ export const reversalRequestSchema = z
   })
   .strict()
 
+export const replaceTransactionRequestSchema = z
+  .object({
+    reversalId: z.string().uuid(),
+    transaction: createTransactionRequestSchema,
+  })
+  .strict()
+  .superRefine(({ reversalId, transaction }, context) => {
+    if (reversalId === transaction.id) {
+      context.addIssue({
+        code: 'custom',
+        path: ['reversalId'],
+        message: 'The reversal and the corrected entry need different IDs',
+      })
+    }
+    if ('instanceId' in transaction && transaction.instanceId !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['transaction', 'instanceId'],
+        message: 'A corrected entry cannot be linked to an obligation',
+      })
+    }
+  })
+
 export type CreateTransactionRequest = z.infer<typeof createTransactionRequestSchema>
+export type ReplaceTransactionRequest = z.infer<typeof replaceTransactionRequestSchema>
 export type ReversalRequest = z.infer<typeof reversalRequestSchema>
 
 export const transactionListQuerySchema = z

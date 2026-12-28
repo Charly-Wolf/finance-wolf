@@ -405,4 +405,59 @@ describe('obligation resolution routes', () => {
     )
     expect(retry.status).toBe(409)
   })
+
+  it('refuses to replace a payment and keeps the obligation paid', async () => {
+    const templateId = await insertFixtureTemplate()
+    const instanceId = await insertFixtureInstance(templateId)
+    const funding = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:BancoNacion:ARS'",
+    ).first<{ id: string }>()
+    const category = await env.DB.prepare(
+      "SELECT id FROM account WHERE code = 'P:Sierra:Water'",
+    ).first<{ id: string }>()
+    if (!funding || !category) throw new Error('Missing seeded accounts')
+    const post = (path: string, body: unknown) =>
+      app.request(
+        path,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        testBindings,
+      )
+    const paymentId = crypto.randomUUID()
+    const payment = await post(`/api/obligations/${instanceId}/pay`, {
+      id: paymentId,
+      date: '2026-12-28',
+      fundingAccountId: funding.id,
+      amounts: [{ kind: 'principal', amountMinor: 100 }],
+      allocations: [
+        { person: 'C', shareMinor: 50 },
+        { person: 'D', shareMinor: 50 },
+      ],
+    })
+    expect(payment.status).toBe(201)
+
+    const response = await post(`/api/transactions/${paymentId}/replace`, {
+      reversalId: crypto.randomUUID(),
+      transaction: {
+        id: crypto.randomUUID(),
+        date: '2026-12-28',
+        description: 'Corrected payment',
+        preset: 'shared',
+        amountMinor: 80,
+        currency: 'ARS',
+        fundingAccountId: funding.id,
+        categoryAccountId: category.id,
+      },
+    })
+
+    expect(response.status).toBe(409)
+    expect(
+      await env.DB.prepare('SELECT txn_id FROM obligation_resolution WHERE instance_id = ?')
+        .bind(instanceId)
+        .first(),
+    ).toEqual({ txn_id: paymentId })
+  })
 })

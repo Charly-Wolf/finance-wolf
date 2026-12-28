@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   createTransactionRequestSchema,
+  replaceTransactionRequestSchema,
   reversalRequestSchema,
   transactionListQuerySchema,
 } from './transaction-schemas'
@@ -97,5 +98,37 @@ describe('reversalRequestSchema', () => {
         transactionListQuerySchema.safeParse({ from: '2026-12-28', to: '2026-12-27' }).success,
       ).toBe(false)
     })
+  })
+})
+
+describe('replaceTransactionRequestSchema', () => {
+  const preset = () => ({
+    id: uuid(),
+    date: '2026-12-28',
+    description: 'Corrected entry',
+    preset: 'mine',
+    amountMinor: 75,
+    currency: 'ARS',
+    fundingAccountId: uuid(),
+    categoryAccountId: uuid(),
+  })
+  const accepts = (value: unknown) => replaceTransactionRequestSchema.safeParse(value).success
+
+  it('accepts a preset or manual corrected entry', () => {
+    expect(accepts({ reversalId: uuid(), transaction: preset() })).toBe(true)
+    expect(accepts({ reversalId: uuid(), transaction: manualTransaction() })).toBe(true)
+  })
+
+  it('rejects equal IDs, an instance link and unknown fields', () => {
+    const transaction = preset()
+
+    expect(accepts({ reversalId: transaction.id, transaction })).toBe(false)
+    expect(
+      accepts({
+        reversalId: uuid(),
+        transaction: { ...manualTransaction(), instanceId: uuid() },
+      }),
+    ).toBe(false)
+    expect(accepts({ reversalId: uuid(), transaction, date: '2026-12-28' })).toBe(false)
   })
 })
