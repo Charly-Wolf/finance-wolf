@@ -1,0 +1,1056 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "0eed5741-8e41-40df-a5bf-9bf40206e93a",
+  "prevId": "cae476e9-e6bf-4915-a16f-8ca7d64c8003",
+  "tables": {
+    "account": {
+      "name": "account",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner": {
+          "name": "owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "statement_key": {
+          "name": "statement_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "archived": {
+          "name": "archived",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "account_code_unique": {
+          "name": "account_code_unique",
+          "columns": [
+            "code"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "account_kind_owner_check": {
+          "name": "account_kind_owner_check",
+          "value": "(\"account\".\"kind\" = 'asset' AND \"account\".\"owner\" IS NOT NULL) OR (\"account\".\"kind\" <> 'asset' AND \"account\".\"owner\" IS NULL)"
+        },
+        "account_owner_check": {
+          "name": "account_owner_check",
+          "value": "\"account\".\"owner\" IS NULL OR \"account\".\"owner\" IN ('C', 'D', 'P')"
+        },
+        "account_kind_check": {
+          "name": "account_kind_check",
+          "value": "\"account\".\"kind\" IN ('asset', 'income', 'expense', 'fx', 'equity')"
+        },
+        "account_currency_check": {
+          "name": "account_currency_check",
+          "value": "\"account\".\"currency\" IN ('ARS', 'USD', 'EUR')"
+        },
+        "account_archived_check": {
+          "name": "account_archived_check",
+          "value": "\"account\".\"archived\" IN (0, 1)"
+        }
+      }
+    },
+    "allocation": {
+      "name": "allocation",
+      "columns": {
+        "txn_id": {
+          "name": "txn_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "person": {
+          "name": "person",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "share_minor": {
+          "name": "share_minor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "allocation_txn_id_txn_id_fk": {
+          "name": "allocation_txn_id_txn_id_fk",
+          "tableFrom": "allocation",
+          "tableTo": "txn",
+          "columnsFrom": [
+            "txn_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "allocation_txn_id_currency_person_pk": {
+          "columns": [
+            "txn_id",
+            "currency",
+            "person"
+          ],
+          "name": "allocation_txn_id_currency_person_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "allocation_currency_check": {
+          "name": "allocation_currency_check",
+          "value": "\"allocation\".\"currency\" IN ('ARS', 'USD', 'EUR')"
+        },
+        "allocation_person_check": {
+          "name": "allocation_person_check",
+          "value": "\"allocation\".\"person\" IN ('C', 'D')"
+        },
+        "allocation_share_integer_check": {
+          "name": "allocation_share_integer_check",
+          "value": "typeof(\"allocation\".\"share_minor\") = 'integer'"
+        }
+      }
+    },
+    "app_meta": {
+      "name": "app_meta",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "audit_log": {
+      "name": "audit_log",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "at": {
+          "name": "at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actor_email": {
+          "name": "actor_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity": {
+          "name": "entity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entity_id": {
+          "name": "entity_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "data": {
+          "name": "data",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "audit_log_entity_id_idx": {
+          "name": "audit_log_entity_id_idx",
+          "columns": [
+            "entity_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "biller": {
+      "name": "biller",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "portal_url": {
+          "name": "portal_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "parser_key": {
+          "name": "parser_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "biller_code_unique": {
+          "name": "biller_code_unique",
+          "columns": [
+            "code"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "obligation_instance": {
+      "name": "obligation_instance",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "template_id": {
+          "name": "template_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due_date": {
+          "name": "due_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expected_minor": {
+          "name": "expected_minor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "responsible": {
+          "name": "responsible",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "flags": {
+          "name": "flags",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'{}'"
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "import_event_id": {
+          "name": "import_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "obligation_instance_import_event_id_unique": {
+          "name": "obligation_instance_import_event_id_unique",
+          "columns": [
+            "import_event_id"
+          ],
+          "isUnique": true
+        },
+        "obligation_instance_template_period_unique": {
+          "name": "obligation_instance_template_period_unique",
+          "columns": [
+            "template_id",
+            "period"
+          ],
+          "isUnique": true
+        },
+        "obligation_instance_due_date_idx": {
+          "name": "obligation_instance_due_date_idx",
+          "columns": [
+            "due_date"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "obligation_instance_template_id_obligation_template_id_fk": {
+          "name": "obligation_instance_template_id_obligation_template_id_fk",
+          "tableFrom": "obligation_instance",
+          "tableTo": "obligation_template",
+          "columnsFrom": [
+            "template_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "obligation_instance_responsible_check": {
+          "name": "obligation_instance_responsible_check",
+          "value": "\"obligation_instance\".\"responsible\" IN ('C', 'D')"
+        },
+        "obligation_instance_expected_minor_check": {
+          "name": "obligation_instance_expected_minor_check",
+          "value": "\"obligation_instance\".\"expected_minor\" IS NULL OR typeof(\"obligation_instance\".\"expected_minor\") = 'integer'"
+        }
+      }
+    },
+    "obligation_resolution": {
+      "name": "obligation_resolution",
+      "columns": {
+        "instance_id": {
+          "name": "instance_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "txn_id": {
+          "name": "txn_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "resolved_by": {
+          "name": "resolved_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "obligation_resolution_txn_id_unique": {
+          "name": "obligation_resolution_txn_id_unique",
+          "columns": [
+            "txn_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "obligation_resolution_instance_id_obligation_instance_id_fk": {
+          "name": "obligation_resolution_instance_id_obligation_instance_id_fk",
+          "tableFrom": "obligation_resolution",
+          "tableTo": "obligation_instance",
+          "columnsFrom": [
+            "instance_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "obligation_resolution_txn_id_txn_id_fk": {
+          "name": "obligation_resolution_txn_id_txn_id_fk",
+          "tableFrom": "obligation_resolution",
+          "tableTo": "txn",
+          "columnsFrom": [
+            "txn_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "obligation_resolution_kind_check": {
+          "name": "obligation_resolution_kind_check",
+          "value": "\"obligation_resolution\".\"kind\" IN ('paid', 'skipped')"
+        },
+        "obligation_resolution_transaction_check": {
+          "name": "obligation_resolution_transaction_check",
+          "value": "(\"obligation_resolution\".\"kind\" = 'paid' AND \"obligation_resolution\".\"txn_id\" IS NOT NULL) OR (\"obligation_resolution\".\"kind\" = 'skipped' AND \"obligation_resolution\".\"txn_id\" IS NULL)"
+        }
+      }
+    },
+    "obligation_template": {
+      "name": "obligation_template",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "biller_id": {
+          "name": "biller_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "schedule": {
+          "name": "schedule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "allocation_rule": {
+          "name": "allocation_rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "split": {
+          "name": "split",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expense_account_id": {
+          "name": "expense_account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "active_from": {
+          "name": "active_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "active_to": {
+          "name": "active_to",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "obligation_template_property_id_idx": {
+          "name": "obligation_template_property_id_idx",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": false
+        },
+        "obligation_template_biller_id_idx": {
+          "name": "obligation_template_biller_id_idx",
+          "columns": [
+            "biller_id"
+          ],
+          "isUnique": false
+        },
+        "obligation_template_expense_account_id_idx": {
+          "name": "obligation_template_expense_account_id_idx",
+          "columns": [
+            "expense_account_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "obligation_template_property_id_property_id_fk": {
+          "name": "obligation_template_property_id_property_id_fk",
+          "tableFrom": "obligation_template",
+          "tableTo": "property",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "obligation_template_biller_id_biller_id_fk": {
+          "name": "obligation_template_biller_id_biller_id_fk",
+          "tableFrom": "obligation_template",
+          "tableTo": "biller",
+          "columnsFrom": [
+            "biller_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "obligation_template_expense_account_id_account_id_fk": {
+          "name": "obligation_template_expense_account_id_account_id_fk",
+          "tableFrom": "obligation_template",
+          "tableTo": "account",
+          "columnsFrom": [
+            "expense_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "obligation_template_kind_check": {
+          "name": "obligation_template_kind_check",
+          "value": "\"obligation_template\".\"kind\" IN ('payment', 'invoice')"
+        },
+        "obligation_template_allocation_rule_check": {
+          "name": "obligation_template_allocation_rule_check",
+          "value": "\"obligation_template\".\"allocation_rule\" IN ('rotation', 'shared', 'split', 'carlos', 'daniela')"
+        },
+        "obligation_template_split_check": {
+          "name": "obligation_template_split_check",
+          "value": "(\"obligation_template\".\"allocation_rule\" = 'split' AND \"obligation_template\".\"split\" IS NOT NULL) OR (\"obligation_template\".\"allocation_rule\" <> 'split' AND \"obligation_template\".\"split\" IS NULL)"
+        },
+        "obligation_template_currency_check": {
+          "name": "obligation_template_currency_check",
+          "value": "\"obligation_template\".\"currency\" IN ('ARS', 'USD', 'EUR')"
+        },
+        "obligation_template_active_range_check": {
+          "name": "obligation_template_active_range_check",
+          "value": "\"obligation_template\".\"active_to\" IS NULL OR \"obligation_template\".\"active_from\" IS NULL OR \"obligation_template\".\"active_to\" >= \"obligation_template\".\"active_from\""
+        }
+      }
+    },
+    "posting": {
+      "name": "posting",
+      "columns": {
+        "txn_id": {
+          "name": "txn_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "amount_minor": {
+          "name": "amount_minor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "posting_txn_id_idx": {
+          "name": "posting_txn_id_idx",
+          "columns": [
+            "txn_id"
+          ],
+          "isUnique": false
+        },
+        "posting_account_id_idx": {
+          "name": "posting_account_id_idx",
+          "columns": [
+            "account_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "posting_txn_id_txn_id_fk": {
+          "name": "posting_txn_id_txn_id_fk",
+          "tableFrom": "posting",
+          "tableTo": "txn",
+          "columnsFrom": [
+            "txn_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "posting_account_id_account_id_fk": {
+          "name": "posting_account_id_account_id_fk",
+          "tableFrom": "posting",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "posting_currency_check": {
+          "name": "posting_currency_check",
+          "value": "\"posting\".\"currency\" IN ('ARS', 'USD', 'EUR')"
+        },
+        "posting_amount_integer_check": {
+          "name": "posting_amount_integer_check",
+          "value": "typeof(\"posting\".\"amount_minor\") = 'integer'"
+        }
+      }
+    },
+    "property": {
+      "name": "property",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner": {
+          "name": "owner",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "partida": {
+          "name": "partida",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "nomenclatura": {
+          "name": "nomenclatura",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "identifiers": {
+          "name": "identifiers",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'{}'"
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "property_code_unique": {
+          "name": "property_code_unique",
+          "columns": [
+            "code"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "property_owner_check": {
+          "name": "property_owner_check",
+          "value": "\"property\".\"owner\" IN ('C', 'P')"
+        }
+      }
+    },
+    "rotation": {
+      "name": "rotation",
+      "columns": {
+        "period": {
+          "name": "period",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "responsible": {
+          "name": "responsible",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "rotation_responsible_check": {
+          "name": "rotation_responsible_check",
+          "value": "\"rotation\".\"responsible\" IN ('C', 'D')"
+        }
+      }
+    },
+    "txn": {
+      "name": "txn",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "date": {
+          "name": "date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fx_rate": {
+          "name": "fx_rate",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fx_source": {
+          "name": "fx_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "instance_id": {
+          "name": "instance_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "reverses_id": {
+          "name": "reverses_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "import_event_id": {
+          "name": "import_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "request_hash": {
+          "name": "request_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "finalized": {
+          "name": "finalized",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "txn_reverses_id_unique": {
+          "name": "txn_reverses_id_unique",
+          "columns": [
+            "reverses_id"
+          ],
+          "isUnique": true
+        },
+        "txn_import_event_id_unique": {
+          "name": "txn_import_event_id_unique",
+          "columns": [
+            "import_event_id"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "txn_reverses_id_fk": {
+          "name": "txn_reverses_id_fk",
+          "tableFrom": "txn",
+          "tableTo": "txn",
+          "columnsFrom": [
+            "reverses_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "txn_kind_check": {
+          "name": "txn_kind_check",
+          "value": "\"txn\".\"kind\" IN ('expense', 'income', 'transfer', 'fx', 'settlement', 'reversal', 'opening')"
+        },
+        "txn_finalized_check": {
+          "name": "txn_finalized_check",
+          "value": "\"txn\".\"finalized\" IN (0, 1)"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

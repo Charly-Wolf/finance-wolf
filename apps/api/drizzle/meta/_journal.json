@@ -22,6 +22,20 @@
       "when": 1798413336786,
       "tag": "0002_flawless_zodiak",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798416252483,
+      "tag": "0003_happy_the_renegades",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798428000000,
+      "tag": "0004_seed_sierra_water",
+      "breakpoints": true
     }
   ]
 }

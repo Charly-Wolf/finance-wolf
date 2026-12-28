@@ -39,6 +39,7 @@ const expectedAccounts: AccountSeed[] = [
   { code: 'P:Sierra:ARBA', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'P:Sierra:Coop-Electric', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'P:Sierra:Muni', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'P:Sierra:Water', kind: 'expense', owner: null, currency: 'ARS' },
 ]
 
 async function accountId(code: string): Promise<string> {

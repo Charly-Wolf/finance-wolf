@@ -7,6 +7,7 @@ import {
   primaryKey,
   sqliteTable,
   text,
+  uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 
 export const appMeta = sqliteTable('app_meta', {
@@ -122,5 +123,131 @@ export const allocation = sqliteTable(
     check('allocation_currency_check', sql`${table.currency} IN ('ARS', 'USD', 'EUR')`),
     check('allocation_person_check', sql`${table.person} IN ('C', 'D')`),
     check('allocation_share_integer_check', sql`typeof(${table.shareMinor}) = 'integer'`),
+  ],
+)
+
+export const property = sqliteTable(
+  'property',
+  {
+    id: text('id').primaryKey(),
+    code: text('code').notNull().unique(),
+    name: text('name').notNull(),
+    owner: text('owner', { enum: ['C', 'P'] }).notNull(),
+    partida: text('partida'),
+    nomenclatura: text('nomenclatura'),
+    identifiers: text('identifiers').notNull().default('{}'),
+    notes: text('notes'),
+  },
+  (table) => [check('property_owner_check', sql`${table.owner} IN ('C', 'P')`)],
+)
+
+export const biller = sqliteTable('biller', {
+  id: text('id').primaryKey(),
+  code: text('code').notNull().unique(),
+  name: text('name').notNull(),
+  portalUrl: text('portal_url'),
+  parserKey: text('parser_key'),
+})
+
+export const obligationTemplate = sqliteTable(
+  'obligation_template',
+  {
+    id: text('id').primaryKey(),
+    propertyId: text('property_id')
+      .notNull()
+      .references(() => property.id, { onDelete: 'restrict' }),
+    billerId: text('biller_id')
+      .notNull()
+      .references(() => biller.id, { onDelete: 'restrict' }),
+    kind: text('kind', { enum: ['payment', 'invoice'] }).notNull(),
+    label: text('label').notNull(),
+    reference: text('reference'),
+    schedule: text('schedule').notNull(),
+    allocationRule: text('allocation_rule', {
+      enum: ['rotation', 'shared', 'split', 'carlos', 'daniela'],
+    }).notNull(),
+    split: text('split'),
+    expenseAccountId: text('expense_account_id')
+      .notNull()
+      .references(() => account.id, { onDelete: 'restrict' }),
+    currency: text('currency', { enum: ['ARS', 'USD', 'EUR'] }).notNull(),
+    activeFrom: text('active_from'),
+    activeTo: text('active_to'),
+  },
+  (table) => [
+    index('obligation_template_property_id_idx').on(table.propertyId),
+    index('obligation_template_biller_id_idx').on(table.billerId),
+    index('obligation_template_expense_account_id_idx').on(table.expenseAccountId),
+    check('obligation_template_kind_check', sql`${table.kind} IN ('payment', 'invoice')`),
+    check(
+      'obligation_template_allocation_rule_check',
+      sql`${table.allocationRule} IN ('rotation', 'shared', 'split', 'carlos', 'daniela')`,
+    ),
+    check(
+      'obligation_template_split_check',
+      sql`(${table.allocationRule} = 'split' AND ${table.split} IS NOT NULL) OR (${table.allocationRule} <> 'split' AND ${table.split} IS NULL)`,
+    ),
+    check('obligation_template_currency_check', sql`${table.currency} IN ('ARS', 'USD', 'EUR')`),
+    check(
+      'obligation_template_active_range_check',
+      sql`${table.activeTo} IS NULL OR ${table.activeFrom} IS NULL OR ${table.activeTo} >= ${table.activeFrom}`,
+    ),
+  ],
+)
+
+export const rotation = sqliteTable(
+  'rotation',
+  {
+    period: text('period').primaryKey(),
+    responsible: text('responsible', { enum: ['C', 'D'] }).notNull(),
+  },
+  (table) => [check('rotation_responsible_check', sql`${table.responsible} IN ('C', 'D')`)],
+)
+
+export const obligationInstance = sqliteTable(
+  'obligation_instance',
+  {
+    id: text('id').primaryKey(),
+    templateId: text('template_id')
+      .notNull()
+      .references(() => obligationTemplate.id, { onDelete: 'restrict' }),
+    period: text('period').notNull(),
+    dueDate: text('due_date').notNull(),
+    expectedMinor: integer('expected_minor'),
+    responsible: text('responsible', { enum: ['C', 'D'] }).notNull(),
+    flags: text('flags').notNull().default('{}'),
+    note: text('note'),
+    importEventId: text('import_event_id').unique(),
+  },
+  (table) => [
+    uniqueIndex('obligation_instance_template_period_unique').on(table.templateId, table.period),
+    index('obligation_instance_due_date_idx').on(table.dueDate),
+    check('obligation_instance_responsible_check', sql`${table.responsible} IN ('C', 'D')`),
+    check(
+      'obligation_instance_expected_minor_check',
+      sql`${table.expectedMinor} IS NULL OR typeof(${table.expectedMinor}) = 'integer'`,
+    ),
+  ],
+)
+
+export const obligationResolution = sqliteTable(
+  'obligation_resolution',
+  {
+    instanceId: text('instance_id')
+      .primaryKey()
+      .references(() => obligationInstance.id, { onDelete: 'restrict' }),
+    kind: text('kind', { enum: ['paid', 'skipped'] }).notNull(),
+    txnId: text('txn_id')
+      .unique()
+      .references(() => txn.id, { onDelete: 'restrict' }),
+    resolvedBy: text('resolved_by').notNull(),
+    resolvedAt: text('resolved_at').notNull(),
+  },
+  (table) => [
+    check('obligation_resolution_kind_check', sql`${table.kind} IN ('paid', 'skipped')`),
+    check(
+      'obligation_resolution_transaction_check',
+      sql`(${table.kind} = 'paid' AND ${table.txnId} IS NOT NULL) OR (${table.kind} = 'skipped' AND ${table.txnId} IS NULL)`,
+    ),
   ],
 )
