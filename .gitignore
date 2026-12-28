@@ -8,3 +8,24 @@ coverage
 test-results
 playwright-report
 *.tsbuildinfo
+
+# Local secrets
+.dev.vars*
+*.pem
+*.key
+age-key*
+deploy_key*
+
+# Local Claude and MCP state
+.claude/settings.local.json
+.claude/*.log
+.claude/worktrees/
+.playwright-mcp/
+
+# Private data and local databases
+*.age
+*.sqlite
+*.sqlite-*
+*.xlsx
+*.log
+.DS_Store

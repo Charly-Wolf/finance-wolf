@@ -18,6 +18,8 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
+- **FW-029B — Mockup parity: Obligations + Mark Paid screens**
+- **FW-029C — Mockup parity: Balances + Quick Add screens**
 - **FW-030 — ICS feed from open instances**
 
 ### M3 — Excel history
@@ -41,6 +43,12 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Ready
 
+### Claude Code continuity
+
+- **FW-042 — Claude instructions + handoff** → `CLAUDE.md`, `CLAUDE_HANDOFF.md`
+- **FW-043 — Project skills** → slice, ledger and web-mockup `SKILL.md` files
+- **FW-044 — Accessibility + core-flow e2e checks** → axe on the five screens (desktop, Android, iPhone); pay, skip and undo e2e, including the list hidden after paying
+
 ### M1 — Ledger
 
 ### Handoff gate: spikes
@@ -58,6 +66,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-041 — Isolate local Claude configuration** → ignore rules for secrets, local state and private data; shared `.claude/settings.json` asks before Cloudflare account access and denies Supabase, private files, commit, push, deploy and secrets
 - **FW-029A — Mockup parity: app shell + Pulse screen** → 412px desktop phone canvas, full-screen mobile shell, mockup app bar/bottom nav/FAB/More panel, and Pulse card/icon/status visual parity
 - **FW-029 — `GET /api/pulse` + Pulse screen** → authenticated M2 snapshot with Buenos Aires month status, derived IOU/pool totals, cross-month next-three obligations, and bilingual Pulse-first PWA navigation
 - **FW-028 — Web: obligations month view + mark paid** → bilingual month navigation/filtering, portal/reference actions, shown-allocation payment sheet, retry-safe pay, and skip/undo UI backed by typed API schemas
