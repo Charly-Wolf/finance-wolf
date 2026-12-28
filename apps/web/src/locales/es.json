@@ -11,9 +11,35 @@
     "en": "English"
   },
   "navigation": {
+    "pulse": "Pulso",
     "quickAdd": "Carga rápida",
     "balances": "Saldos",
     "obligations": "Obligaciones"
+  },
+  "pulse": {
+    "heading": "Pulso",
+    "loading": "Cargando resumen…",
+    "loadError": "No se pudo cargar el pulso",
+    "refresh": "Actualizar",
+    "monthStatus": "Estado del mes",
+    "provisional": "Provisorio",
+    "paidSummary": "{paid} / {total} pagadas",
+    "paidCount": "{count} pagadas",
+    "dueSoonCount": "{count} por vencer",
+    "overdueCount": "{count} vencidas",
+    "betweenUs": "Saldo entre nosotros",
+    "pool": "Cuenta común",
+    "danielaOwes": "Daniela te debe",
+    "carlosOwes": "Debes a Daniela",
+    "settled": "Saldo en cero",
+    "nextDue": "Próximos vencimientos",
+    "viewAll": "Ver todo",
+    "noneDue": "No hay vencimientos pendientes este mes.",
+    "amountPending": "Importe pendiente",
+    "portal": "Portal",
+    "copyReference": "Copiar referencia",
+    "copyError": "No se pudo copiar la referencia",
+    "pay": "Pagar"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",

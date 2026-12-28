@@ -18,7 +18,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
-- **FW-029 — `GET /api/pulse` + Pulse screen**
 - **FW-030 — ICS feed from open instances**
 
 ### M3 — Excel history
@@ -59,6 +58,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-029 — `GET /api/pulse` + Pulse screen** → authenticated M2 snapshot with Buenos Aires month status, derived IOU/pool totals, cross-month next-three obligations, and bilingual Pulse-first PWA navigation
 - **FW-028 — Web: obligations month view + mark paid** → bilingual month navigation/filtering, portal/reference actions, shown-allocation payment sheet, retry-safe pay, and skip/undo UI backed by typed API schemas
 - **FW-027 — `GET /api/obligations`, pay, skip** → typed obligation listing/status, allocation suggestions, atomic component-based payment/resolution writes, idempotent skip/unskip, and payment-reversal resolution cleanup
 - **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`** → strict schedule/rotation helpers, idempotent instance generation, authenticated endpoint, and monthly Buenos Aires cron with frozen responsibility

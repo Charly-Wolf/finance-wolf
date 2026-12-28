@@ -16,6 +16,7 @@ test('shows system health in Spanish, then English', async ({ page }) => {
 test('adds a shared expense from the quick-add form', async ({ page }) => {
   await page.goto('/')
 
+  await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('12.34')
   await page.getByTestId('quick-add-description').fill('E2E shared expense')
   await page.getByTestId('quick-add-date').fill('2026-12-28')
@@ -27,6 +28,7 @@ test('adds a shared expense from the quick-add form', async ({ page }) => {
 test('shows balances and records a settlement', async ({ page }) => {
   await page.goto('/')
 
+  await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('preset-hers').click()
   await page.getByTestId('quick-add-amount').fill('10')
   await page.getByTestId('quick-add-description').fill('E2E Daniela expense paid by Carlos')
@@ -50,4 +52,11 @@ test('shows obligations for the selected month', async ({ page }) => {
   await page.getByTestId('screen-obligations').click()
   await expect(page.getByRole('heading', { name: 'Obligaciones' })).toBeVisible()
   await expect(page.getByTestId('obligations-month')).toBeVisible()
+})
+
+test('shows the Pulse dashboard by default', async ({ page }) => {
+  await page.goto('/')
+
+  await expect(page.getByTestId('pulse-heading')).toHaveText('Pulso')
+  await expect(page.getByTestId('pulse-summary')).toBeVisible()
 })

@@ -55,8 +55,7 @@ function addSafe(current: number, amount: number): number {
 
 export const balanceRoutes = new Hono<RouteEnv>()
 
-balanceRoutes.get('/api/balances', async (c) => {
-  const db = c.env.DB
+export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
   const [accountsResult, postingsResult, allocationsResult, reconciliation] = await Promise.all([
     db
       .prepare(
@@ -159,7 +158,7 @@ balanceRoutes.get('/api/balances', async (c) => {
     }
   }
 
-  const result: BalancesResponse = balancesResponseSchema.parse({
+  return balancesResponseSchema.parse({
     provisional: reconciliation?.value !== 'true',
     iou: currencies.map((currency) => ({
       currency,
@@ -171,6 +170,8 @@ balanceRoutes.get('/api/balances', async (c) => {
     })),
     accounts: accountBalances,
   })
+}
 
-  return c.json(result)
+balanceRoutes.get('/api/balances', async (c) => {
+  return c.json(await loadBalances(c.env.DB))
 })

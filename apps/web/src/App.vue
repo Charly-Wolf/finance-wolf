@@ -6,11 +6,12 @@ import { locales, type Locale } from './i18n'
 import QuickAdd from './QuickAdd.vue'
 import BalanceScreen from './BalanceScreen.vue'
 import ObligationsScreen from './ObligationsScreen.vue'
+import PulseScreen from './PulseScreen.vue'
 
 const { t, locale } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
-const screen = ref<'quick-add' | 'balances' | 'obligations'>('quick-add')
+const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations'>('pulse')
 
 onMounted(async () => {
   try {
@@ -42,6 +43,13 @@ function setLocale(next: Locale) {
     </nav>
     <nav class="screen-nav">
       <button
+        data-testid="screen-pulse"
+        :aria-pressed="screen === 'pulse'"
+        @click="screen = 'pulse'"
+      >
+        {{ t('navigation.pulse') }}
+      </button>
+      <button
         data-testid="screen-quick-add"
         :aria-pressed="screen === 'quick-add'"
         @click="screen = 'quick-add'"
@@ -63,7 +71,8 @@ function setLocale(next: Locale) {
         {{ t('navigation.balances') }}
       </button>
     </nav>
-    <QuickAdd v-if="screen === 'quick-add'" />
+    <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
+    <QuickAdd v-else-if="screen === 'quick-add'" />
     <BalanceScreen v-else-if="screen === 'balances'" />
     <ObligationsScreen v-else />
     <section class="health">

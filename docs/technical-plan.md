@@ -204,6 +204,14 @@ finalized expense transaction and paid resolution in one D1 batch. `POST /api/ob
 is idempotent by its client UUID; `DELETE` removes only a skipped resolution. Reversing a payment
 removes its paid resolution in the reversal batch.
 
+`GET /api/pulse` returns
+`{ period, month, balances, nextDue }`. `period` is the current
+`America/Argentina/Buenos_Aires` month. `month` contains `total`, `paid`, `dueSoon` (unresolved
+and due within 7 days), and `overdue` counts; skipped instances are excluded. `balances` contains
+the provisional flag plus IOU and pool totals per currency, without the account list. `nextDue`
+contains at most the next three unresolved instances ordered by due date across periods, including
+overdue items.
+
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
 `pool-to-her`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way

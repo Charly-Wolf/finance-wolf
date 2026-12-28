@@ -9,10 +9,11 @@ import {
   shiftObligationPeriod,
   skipObligationRequestSchema,
   splitSchema,
-  type ObligationResponsible,
-  validateTransaction,
   type Currency,
   type LedgerTransaction,
+  type ObligationListItem,
+  type ObligationResponsible,
+  validateTransaction,
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
@@ -74,7 +75,7 @@ function jsonError(
   return c.json({ error: { code, message } }, status)
 }
 
-function buenosAiresDate(instant = new Date()): string {
+export function buenosAiresDate(instant = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Argentina/Buenos_Aires',
     year: 'numeric',
@@ -195,14 +196,7 @@ export async function generateObligationInstances(db: D1Database, until: string)
   return results.reduce((total, result) => total + (result.meta.changes ?? 0), 0)
 }
 
-export const obligationRoutes = new Hono<RouteEnv>()
-
-obligationRoutes.get('/api/obligations', async (c) => {
-  const period = periodSchema.safeParse(c.req.query('period'))
-  if (!period.success) return jsonError(c, 400, 'validation_error', 'Invalid period')
-
-  const result = await c.env.DB.prepare(
-    `SELECT oi.id, oi.template_id, oi.period, oi.due_date, oi.expected_minor,
+const obligationSelect = `SELECT oi.id, oi.template_id, oi.period, oi.due_date, oi.expected_minor,
             oi.responsible, oi.note,
             p.code AS property_code, p.name AS property_name,
             b.code AS biller_code, b.name AS biller_name, b.portal_url,
@@ -213,57 +207,89 @@ obligationRoutes.get('/api/obligations', async (c) => {
      JOIN obligation_template ot ON ot.id = oi.template_id
      JOIN property p ON p.id = ot.property_id
      JOIN biller b ON b.id = ot.biller_id
-     LEFT JOIN obligation_resolution r ON r.instance_id = oi.id
-     WHERE oi.period = ?
-     ORDER BY oi.due_date, p.code, ot.label`,
+     LEFT JOIN obligation_resolution r ON r.instance_id = oi.id`
+
+function parseObligations(rows: ObligationRow[]): ObligationListItem[] {
+  return obligationListItemSchema.array().parse(
+    rows.map((row) => {
+      let suggestedAllocation: { C: number; D: number } | null = null
+      if (row.expected_minor !== null) {
+        const parsedSplit = row.split === null ? null : splitSchema.safeParse(JSON.parse(row.split))
+        if (row.allocation_rule === 'split' && (!parsedSplit || !parsedSplit.success)) {
+          throw new Error(`Template ${row.template_id} has an invalid split`)
+        }
+        suggestedAllocation = calculateObligationAllocation(
+          row.expected_minor,
+          row.allocation_rule,
+          row.responsible,
+          parsedSplit?.success ? parsedSplit.data : null,
+        )
+      }
+
+      return {
+        id: row.id,
+        period: row.period,
+        dueDate: row.due_date,
+        expectedMinor: row.expected_minor,
+        currency: row.currency,
+        responsible: row.responsible,
+        note: row.note,
+        property: { code: row.property_code, name: row.property_name },
+        biller: {
+          code: row.biller_code,
+          name: row.biller_name,
+          portalUrl: row.portal_url,
+        },
+        label: row.label,
+        reference: row.reference,
+        suggestedAllocation,
+        status: statusFor(row.due_date, row.resolution_kind),
+        resolution:
+          row.resolution_kind === null
+            ? null
+            : { kind: row.resolution_kind, transactionId: row.txn_id },
+      }
+    }),
   )
-    .bind(period.data)
+}
+
+export async function loadObligations(
+  db: D1Database,
+  period: string,
+): Promise<ObligationListItem[]> {
+  const result = await db
+    .prepare(
+      `${obligationSelect}
+       WHERE oi.period = ?
+       ORDER BY oi.due_date, p.code, ot.label`,
+    )
+    .bind(period)
     .all<ObligationRow>()
+  return parseObligations(result.results)
+}
 
-  return c.json(
-    obligationListItemSchema.array().parse(
-      result.results.map((row) => {
-        let suggestedAllocation: { C: number; D: number } | null = null
-        if (row.expected_minor !== null) {
-          const parsedSplit =
-            row.split === null ? null : splitSchema.safeParse(JSON.parse(row.split))
-          if (row.allocation_rule === 'split' && (!parsedSplit || !parsedSplit.success)) {
-            throw new Error(`Template ${row.template_id} has an invalid split`)
-          }
-          suggestedAllocation = calculateObligationAllocation(
-            row.expected_minor,
-            row.allocation_rule,
-            row.responsible,
-            parsedSplit?.success ? parsedSplit.data : null,
-          )
-        }
+export async function loadNextOpenObligations(
+  db: D1Database,
+  limit = 3,
+): Promise<ObligationListItem[]> {
+  const result = await db
+    .prepare(
+      `${obligationSelect}
+       WHERE r.kind IS NULL
+       ORDER BY oi.due_date, p.code, ot.label
+       LIMIT ?`,
+    )
+    .bind(limit)
+    .all<ObligationRow>()
+  return parseObligations(result.results)
+}
 
-        return {
-          id: row.id,
-          period: row.period,
-          dueDate: row.due_date,
-          expectedMinor: row.expected_minor,
-          currency: row.currency,
-          responsible: row.responsible,
-          note: row.note,
-          property: { code: row.property_code, name: row.property_name },
-          biller: {
-            code: row.biller_code,
-            name: row.biller_name,
-            portalUrl: row.portal_url,
-          },
-          label: row.label,
-          reference: row.reference,
-          suggestedAllocation,
-          status: statusFor(row.due_date, row.resolution_kind),
-          resolution:
-            row.resolution_kind === null
-              ? null
-              : { kind: row.resolution_kind, transactionId: row.txn_id },
-        }
-      }),
-    ),
-  )
+export const obligationRoutes = new Hono<RouteEnv>()
+
+obligationRoutes.get('/api/obligations', async (c) => {
+  const period = periodSchema.safeParse(c.req.query('period'))
+  if (!period.success) return jsonError(c, 400, 'validation_error', 'Invalid period')
+  return c.json(await loadObligations(c.env.DB, period.data))
 })
 
 obligationRoutes.post('/api/obligations/generate', async (c) => {

@@ -11,9 +11,35 @@
     "en": "English"
   },
   "navigation": {
+    "pulse": "Pulse",
     "quickAdd": "Quick add",
     "balances": "Balances",
     "obligations": "Obligations"
+  },
+  "pulse": {
+    "heading": "Pulse",
+    "loading": "Loading summary…",
+    "loadError": "Could not load Pulse",
+    "refresh": "Refresh",
+    "monthStatus": "Month status",
+    "provisional": "Provisional",
+    "paidSummary": "{paid} / {total} paid",
+    "paidCount": "{count} paid",
+    "dueSoonCount": "{count} due soon",
+    "overdueCount": "{count} overdue",
+    "betweenUs": "Balance between us",
+    "pool": "Shared account",
+    "danielaOwes": "Daniela owes you",
+    "carlosOwes": "You owe Daniela",
+    "settled": "Zero balance",
+    "nextDue": "Upcoming due dates",
+    "viewAll": "View all",
+    "noneDue": "No open due dates this month.",
+    "amountPending": "Amount pending",
+    "portal": "Portal",
+    "copyReference": "Copy reference",
+    "copyError": "Could not copy the reference",
+    "pay": "Pay"
   },
   "quickAdd": {
     "heading": "New transaction",

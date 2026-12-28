@@ -1,10 +1,12 @@
 import {
   balancesResponseSchema,
   obligationListItemSchema,
+  pulseResponseSchema,
   type BalancesResponse,
   type Currency,
   type ObligationListItem,
   type PayObligationRequest,
+  type PulseResponse,
   type PresetTransactionRequest,
   type SkipObligationRequest,
 } from '@finance-wolf/shared'
@@ -64,6 +66,13 @@ export async function fetchBalances(): Promise<BalancesResponse> {
   const body = await requestJson('/api/balances')
   const parsed = balancesResponseSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid balance response')
+  return parsed.data
+}
+
+export async function fetchPulse(): Promise<PulseResponse> {
+  const body = await requestJson('/api/pulse')
+  const parsed = pulseResponseSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid pulse response')
   return parsed.data
 }
 

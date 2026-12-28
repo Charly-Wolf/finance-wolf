@@ -3,6 +3,7 @@ import {
   fetchAccounts,
   fetchBalances,
   fetchObligations,
+  fetchPulse,
   payObligation,
   postTransaction,
   skipObligation,
@@ -86,6 +87,24 @@ describe('postTransaction', () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ provisional: true })))
 
       await expect(fetchBalances()).rejects.toThrow('Invalid balance response')
+    })
+  })
+
+  describe('fetchPulse', () => {
+    it('returns a valid typed M2 dashboard snapshot', async () => {
+      const pulse = {
+        period: '2026-12',
+        month: { total: 1, paid: 0, dueSoon: 1, overdue: 0 },
+        balances: {
+          provisional: true,
+          iou: [{ currency: 'ARS', minor: 100 }],
+          pool: [{ currency: 'ARS', minor: 200 }],
+        },
+        nextDue: [],
+      }
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(pulse)))
+
+      await expect(fetchPulse()).resolves.toEqual(pulse)
     })
   })
 
