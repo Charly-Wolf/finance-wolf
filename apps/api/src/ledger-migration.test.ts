@@ -7,7 +7,7 @@ const testInstant = '2026-12-27T12:00:00.000Z'
 
 type AccountSeed = {
   code: string
-  kind: 'asset' | 'income' | 'expense' | 'fx'
+  kind: 'asset' | 'income' | 'expense' | 'fx' | 'equity'
   owner: 'C' | 'D' | 'P' | null
   currency: 'ARS' | 'USD' | 'EUR'
 }
@@ -30,6 +30,9 @@ const expectedAccounts: AccountSeed[] = [
   { code: 'D:Unreconciled:ARS', kind: 'asset', owner: 'D', currency: 'ARS' },
   { code: 'D:Unreconciled:EUR', kind: 'asset', owner: 'D', currency: 'EUR' },
   { code: 'D:Unreconciled:USD', kind: 'asset', owner: 'D', currency: 'USD' },
+  { code: 'Equity:Opening:ARS', kind: 'equity', owner: null, currency: 'ARS' },
+  { code: 'Equity:Opening:EUR', kind: 'equity', owner: null, currency: 'EUR' },
+  { code: 'Equity:Opening:USD', kind: 'equity', owner: null, currency: 'USD' },
   { code: 'FX:ARS', kind: 'fx', owner: null, currency: 'ARS' },
   { code: 'FX:USD', kind: 'fx', owner: null, currency: 'USD' },
   { code: 'P:BancoNacion:ARS', kind: 'asset', owner: 'P', currency: 'ARS' },

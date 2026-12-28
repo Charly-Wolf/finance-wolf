@@ -240,6 +240,79 @@ export function reverseTransaction(transaction: LedgerTransaction): LedgerTransa
   }
 }
 
+export interface OpeningInput {
+  /** Real balance of each asset account at the end of the cutoff day. */
+  readonly balances: readonly { readonly accountId: string; readonly amountMinor: number }[]
+  /** What Daniela owes Carlos; negative when Carlos owes Daniela. */
+  readonly iou: Partial<Record<Currency, number>>
+  readonly equityAccountIds: Partial<Record<Currency, string>>
+}
+
+/**
+ * Opening entry: each balance against the currency's opening equity, with shares chosen so that
+ * the IOU becomes the declared one (`share_C = -delta_a_C - iou`).
+ */
+export function buildOpening(
+  input: OpeningInput,
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): LedgerTransaction {
+  const seen = new Set<string>()
+  const balances = input.balances.map(({ accountId, amountMinor }) => {
+    const account = accounts.get(accountId)
+    if (!account) throw new Error(`Unknown account ${accountId}`)
+    if (account.kind !== 'asset') throw new Error(`${accountId} is not an asset account`)
+    if (seen.has(accountId)) throw new Error(`Duplicate balance for ${accountId}`)
+    seen.add(accountId)
+    if (!Number.isSafeInteger(amountMinor)) {
+      throw new Error(`Opening balance must be a safe integer for ${accountId}`)
+    }
+    if (amountMinor < 0) throw new Error(`Opening balance cannot be negative for ${accountId}`)
+    return { account, amountMinor }
+  })
+
+  const postings: LedgerPosting[] = []
+  const allocations: Allocation[] = []
+
+  for (const currency of currencies) {
+    const iou = input.iou[currency] ?? 0
+    if (!Number.isSafeInteger(iou)) {
+      throw new Error(`Opening IOU must be a safe integer for ${currency}`)
+    }
+    const held = balances.filter(
+      (balance) => balance.account.currency === currency && balance.amountMinor !== 0,
+    )
+    if (held.length === 0 && iou === 0) continue
+
+    let total = 0
+    let carlosAssets = 0
+    for (const { account, amountMinor } of held) {
+      postings.push({ accountId: account.id, amountMinor, currency })
+      total = addSafe(total, amountMinor, 'Opening total')
+      const carlos =
+        account.owner === 'C'
+          ? amountMinor
+          : account.owner === 'P'
+            ? splitPoolAmount(amountMinor).carlosMinor
+            : 0
+      carlosAssets = addSafe(carlosAssets, carlos, 'Carlos opening assets')
+    }
+
+    const equityAccountId = input.equityAccountIds[currency]
+    if (!equityAccountId) throw new Error(`Missing opening equity account for ${currency}`)
+    // Posted even when zero, so a currency with only a debt can carry its shares.
+    const equity = addSafe(0, -total, 'Opening equity')
+    postings.push({ accountId: equityAccountId, amountMinor: equity, currency })
+
+    const carlosShare = addSafe(-carlosAssets, -iou, 'Carlos opening share')
+    const sisterShare = addSafe(equity, -carlosShare, 'Daniela opening share')
+    allocations.push(...splitAllocations(currency, carlosShare, sisterShare))
+  }
+
+  const opening = { postings, allocations }
+  validateTransaction(opening, accounts)
+  return opening
+}
+
 function splitAllocations(currency: Currency, carlosMinor: number, sisterMinor: number) {
   return [
     { currency, person: 'C' as const, shareMinor: carlosMinor },

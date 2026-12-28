@@ -36,6 +36,13 @@
       "when": 1798428000000,
       "tag": "0004_seed_sierra_water",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798487015173,
+      "tag": "0005_opening",
+      "breakpoints": true
     }
   ]
 }

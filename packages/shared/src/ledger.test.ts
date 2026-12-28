@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildOpening,
   buildPreset,
   calculateIouDeltas,
   presetFromTransaction,
@@ -544,5 +545,118 @@ describe('presetFromTransaction', () => {
     ],
   ])('leaves %s alone', (_name, value) => {
     expect(presetFromTransaction(value, accounts)).toBeUndefined()
+  })
+})
+
+describe('buildOpening', () => {
+  const openingAccounts = new Map<string, LedgerAccount>([
+    ...accounts,
+    ['equity-ars', category('equity-ars', 'ARS', 'equity')],
+    ['equity-usd', category('equity-usd', 'USD', 'equity')],
+  ])
+  const equityAccountIds = { ARS: 'equity-ars', USD: 'equity-usd' }
+  const build = (balances: [string, number][], iou: Partial<Record<Currency, number>> = {}) =>
+    buildOpening(
+      {
+        balances: balances.map(([accountId, amountMinor]) => ({ accountId, amountMinor })),
+        iou,
+        equityAccountIds,
+      },
+      openingAccounts,
+    )
+
+  it.each<{
+    name: string
+    balances: [string, number][]
+    iou: Partial<Record<Currency, number>>
+    expected: LedgerTransaction
+  }>([
+    {
+      name: "gives Carlos the odd centavo of the pool and keeps Daniela's debt",
+      balances: [['pool-ars', 101]],
+      iou: { ARS: 30 },
+      expected: transaction(
+        [posting('pool-ars', 101), posting('equity-ars', -101)],
+        [allocation('ARS', 'C', -81), allocation('ARS', 'D', -20)],
+      ),
+    },
+    {
+      name: 'records a debt that Carlos owes Daniela',
+      balances: [['c-ars', 100]],
+      iou: { ARS: -40 },
+      expected: transaction(
+        [posting('c-ars', 100), posting('equity-ars', -100)],
+        [allocation('ARS', 'C', -60), allocation('ARS', 'D', -40)],
+      ),
+    },
+    {
+      name: 'records a debt in a currency without balances',
+      balances: [],
+      iou: { USD: 25 },
+      expected: transaction(
+        [posting('equity-usd', 0, 'USD')],
+        [allocation('USD', 'C', -25), allocation('USD', 'D', 25)],
+      ),
+    },
+    {
+      name: 'mixes Carlos and pool balances and skips empty ones',
+      balances: [
+        ['c-ars', 200],
+        ['c-ars-other', 0],
+        ['pool-ars', 100],
+      ],
+      iou: {},
+      expected: transaction(
+        [posting('c-ars', 200), posting('pool-ars', 100), posting('equity-ars', -300)],
+        [allocation('ARS', 'C', -250), allocation('ARS', 'D', -50)],
+      ),
+    },
+  ])('$name', ({ balances, iou, expected }) => {
+    const opening = build(balances, iou)
+
+    expect(opening).toEqual(expected)
+    expect(calculateIouDeltas(opening, openingAccounts)).toEqual({
+      ARS: 0,
+      USD: 0,
+      EUR: 0,
+      ...iou,
+    })
+    const reversed = calculateIouDeltas(reverseTransaction(opening), openingAccounts)
+    for (const currency of ['ARS', 'USD', 'EUR'] as const) {
+      expect(reversed[currency] + (iou[currency] ?? 0)).toBe(0)
+    }
+  })
+
+  it('keeps currencies apart', () => {
+    const opening = build(
+      [
+        ['c-ars', 100],
+        ['c-usd', 7],
+      ],
+      { ARS: 10, USD: -3 },
+    )
+
+    expect(calculateIouDeltas(opening, openingAccounts)).toEqual({ ARS: 10, USD: -3, EUR: 0 })
+  })
+
+  it.each<[string, [string, number][], Partial<Record<Currency, number>>, RegExp]>([
+    ['nothing to open', [['c-ars', 0]], { ARS: 0 }, /at least one posting/],
+    ['a negative balance', [['c-ars', -1]], {}, /negative/],
+    ['a fractional balance', [['c-ars', 1.5]], {}, /safe integer/],
+    ['a fractional debt', [], { ARS: 0.5 }, /safe integer/],
+    ['a non-asset account', [['expense-ars', 1]], {}, /not an asset account/],
+    ['an unknown account', [['missing', 1]], {}, /Unknown account/],
+    [
+      'a repeated account',
+      [
+        ['c-ars', 1],
+        ['c-ars', 2],
+      ],
+      {},
+      /Duplicate balance/,
+    ],
+    ['a currency without an equity account', [], { EUR: 5 }, /equity account for EUR/],
+  ])('rejects %s', (_name, balances, iou, message) => {
+    expect(() => build(balances, iou)).toThrow(message)
   })
 })

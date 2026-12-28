@@ -72,6 +72,15 @@ Rules:
   - A correction is a reversal: a new transaction with negated postings and shares, `reverses_id`
     unique, so a transaction can only be reversed once.
   - Audit log rows are append-only.
+- **Opening balances** (FW-059): one `opening` transaction with the balances as of the **end** of
+  cutoff day D and the declared IOU `I` (positive: Daniela owes Carlos). Per currency with a balance
+  or an IOU: each non-zero asset balance (never negative), `Equity:Opening:<CUR>` = `−A` (A = sum of
+  balances, posted even when 0), and shares `C = −Δa_C − I`, `D = −A − C`, so `ΔIOU = I`.
+  - "Live" means finalized, not a reversal and not reversed. One opening can be live at a time.
+  - An opening is refused while live entries are dated ≤ D (an opening with `import_event_id` is
+    exempt). While it is live, new entries dated ≤ D are refused. Voids are allowed; correct an
+    opening by voiding it and entering it again.
+  - A finalize trigger (migration 0005) enforces these three rules.
 - **Unknown funding** (Excel rows without a payment method): posts against `C:Unreconciled` or
   `D:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
 - Balances are labelled **provisional** until the history import is reconciled (flag in `app_meta`,
@@ -228,6 +237,10 @@ obligation payments return 409 (undo and pay again). The corrected entry cannot 
 The link between the original and the corrected entry is kept only in the audit log
 (`replacesId`, `replacedById`).
 
+Opening rules (§1.2) return 409 from create, replace and pay, with code `opening_exists`,
+`entries_before_cutoff` or `before_cutoff`. An opening is a normal `POST /api/transactions` with
+`kind: "opening"`, built with `buildOpening` from `packages/shared`.
+
 ## 4. Excel import (M3)
 
 - Script `scripts/import-excel.ts` (Node, `npx tsx`, reads the xlsx with `exceljs`). Real data never
@@ -286,8 +299,9 @@ Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, 
 
 - **FW-055** Mockups for two areas, Cuentas and Facturas
 - **FW-056** Web: two areas and navigation from the mockups; code names (obligations) unchanged
-- **FW-059** Opening balances: one dated entry with account balances and IOU. The Excel import
-  reverses it and loads history only up to that date, so nothing is counted twice
+- **FW-059A** Opening balances (ledger, migration, API): one dated entry with account balances and
+  IOU. The Excel import reverses it and loads history only up to that date, so nothing is counted twice
+- **FW-059B** Web: opening balances screen, mockup first
 - **FW-060** Income into the common account (shared rent, pension)
 - **FW-058** USD purchases
 - **FW-057** "Por qué este saldo" on Saldos

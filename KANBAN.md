@@ -16,11 +16,11 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
+Order of the next work: FW-059B, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
 
 ### Cuentas (current focus)
 
-- **FW-059 — Opening balances: account balances and IOU as of a cutoff date**
+- **FW-059B — Web: opening balances screen (mockup first)**
 - **FW-060 — Income into the common account (shared rent, pension)**
 - **FW-058 — USD purchases**
 - **FW-057 — "Por qué este saldo" on Saldos**
@@ -63,6 +63,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-059A — Opening balances: ledger, migration and API** → `buildOpening` in the shared ledger; migration `0005_opening` adds `Equity:Opening:ARS|USD|EUR` and a finalize trigger (one live opening; none over live entries dated up to its date; no new entries under it); create, replace and pay return 409 `opening_exists`, `entries_before_cutoff` or `before_cutoff`. No screen yet (FW-059B). Remaining AC: CI green after push; migration applied by the next deploy
 - **FW-056 — Web: two areas and navigation from the mockups** → Pulso · Cuentas · + · Facturas · Más with tinted area headers; Saldos | Movimientos switch; Pulso as one Cuentas block and one Facturas block; Facturas filtered only by Todas / Pendientes; movement rows with amount and debt change on the right; mockups and `design.md` §4 updated to match. Left out (no API): property ownership pill, month owner on Pulso, rent invoice item, PDF prefill, attach receipt. Remaining AC: CI green after push
 - **FW-050B — History: edit quick-add entries** → Editar on Mío, De Daniela, Compartido and pool transfers, saved through `/replace`; `presetFromTransaction` in the shared ledger; the Quick Add form is now `components/MovementForm.vue`; no change on save writes nothing; an archived account must be chosen again. Remaining AC: CI green after push
 - **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push

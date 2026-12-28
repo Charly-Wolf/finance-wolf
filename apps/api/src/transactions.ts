@@ -120,6 +120,19 @@ function conflictError(c: Context<RouteEnv>) {
   )
 }
 
+/** Messages raised by the opening triggers (migration 0005), by API error code. */
+const openingRules = [
+  { code: 'opening_exists', raised: 'an opening is already live' },
+  { code: 'entries_before_cutoff', raised: 'entries exist on or before the opening date' },
+  { code: 'before_cutoff', raised: 'date is on or before the opening cutoff' },
+] as const
+
+export function openingRuleResponse(c: Context<RouteEnv>, error: unknown): Response | null {
+  if (!(error instanceof Error)) return null
+  const rule = openingRules.find(({ raised }) => error.message.includes(raised))
+  return rule ? c.json({ error: { code: rule.code, message: rule.raised } }, 409) : null
+}
+
 function issueMessage(
   issues: readonly { path: readonly PropertyKey[]; message: string }[],
 ): string {
@@ -552,6 +565,8 @@ routes.post('/api/transactions', async (c) => {
   } catch (error) {
     const racedReplay = await existingResponse(c, request.id, requestHash)
     if (racedReplay) return racedReplay
+    const refused = openingRuleResponse(c, error)
+    if (refused) return refused
     throw error
   }
 
@@ -711,6 +726,8 @@ routes.post('/api/transactions/:id/replace', async (c) => {
     const racedReplay = await replacementResponse(c, reversalId, request.id, requestHash, 200)
     if (racedReplay) return racedReplay
     if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+    const refused = openingRuleResponse(c, error)
+    if (refused) return refused
     throw error
   }
 

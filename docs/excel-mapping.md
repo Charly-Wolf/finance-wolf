@@ -5,7 +5,7 @@ Source: the family spreadsheet (8 tabs). It is private and stays outside git. Th
 ## Decisions (from the owner)
 
 - The IOU balance in the sheet is **not up to date**; undocumented transactions will be entered manually in the app later. The final sheet balance is therefore a sanity check, not an import target.
-- The old IOU tab ("VIEJO") is settled (believed). Opening balance of the new ledger is 0.
+- The old IOU tab ("VIEJO") is settled (believed). The old tab adds no opening balance of its own; the app's opening entry (FW-059) holds real balances and IOU at its cutoff date, and the import works around it (`technical-plan.md` §4).
 - Import **row by row**, including the 2023–2024 history.
 - Sierra utilities follow **rotation**: the month's owner owes 100% of the bill. Rotation is data, not code, because it may change.
 

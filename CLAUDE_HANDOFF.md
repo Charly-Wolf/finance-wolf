@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-056 (web areas and navigation) on top of commit `195d3ef`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-059A (opening balances: ledger, migration, API) on top of commit `10fef84`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -67,10 +67,16 @@ inverse of `buildPreset` (a shared centavo reads back as Mío, stored identicall
 FW-055: mockups split into Cuentas and Facturas, navigation A. Done.
 FW-056: the web app follows them (`components/AreaSwitch.vue`, area header in `AppBar`, Pulso in two
 blocks, movement rows). Code names stay `obligations`/`balances`. Mockups must be updated whenever the
-plan changes the design. In Review, commit and CI run pending.
+plan changes the design. Committed in `10fef84`. In Review, CI run pending.
+
+FW-059A: `buildOpening` in `packages/shared/src/ledger.ts`; migration `0005_opening.sql` (equity accounts
+and trigger `txn_finalize_opening_rules`); 409 codes via `openingRuleResponse` in `transactions.ts`.
+The web app does not know the codes or show an opening yet (FW-059B). In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-059 (opening balances, Opus, plan mode), FW-060 (income), FW-058 (USD), FW-057.
+1. FW-059B (web, mockup first; approved plan in
+   `~/.claude/plans/pasted-content-id-30f9-start-noble-meerkat-of-dd58d094-7ebb-4b47-9ed0-78084432197d.md`),
+   then FW-060 (income), FW-058 (USD), FW-057.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -95,6 +101,9 @@ Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`. Private seed: `docs/private/seed.s
 Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup is pending.
 
 ## 13. Known risks and deviations
+- Opening rules: reversing the reversal of a voided opening (API only; History hides reversals) brings
+  its amounts back without counting as a live opening, so a second one could be entered. Not guarded.
+- The API accepts any balanced `kind: 'opening'`; only `buildOpening` enforces the encoding.
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
 - Quick add shows the raw code `C:Unreconciled:ARS` on its account tile. No card yet.
 - Not in mockup parity: balance-changing movements, other split, USD purchase, attach receipt. No cards yet.
@@ -115,6 +124,7 @@ At FW-049 close: lint, typecheck and 343 tests passed; web build and e2e not run
 At FW-050A: lint, typecheck, 371 tests, web build and 42 e2e tests passed.
 At FW-050B: lint, typecheck, 404 tests, web build (inside e2e) and 45 e2e tests passed.
 At FW-056: lint, typecheck, 412 tests, web build and 48 e2e tests passed.
+At FW-059A: lint, typecheck, 443 tests and 48 e2e tests (with web build) passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

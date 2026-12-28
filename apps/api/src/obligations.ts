@@ -20,6 +20,7 @@ import type { AuthBindings, AuthVariables } from './auth'
 import {
   hashPayload,
   loadLedgerAccounts,
+  openingRuleResponse,
   readTransaction,
   transactionWriteStatements,
 } from './transactions'
@@ -454,6 +455,8 @@ obligationRoutes.post('/api/obligations/:id/pay', async (c) => {
       .bind(instanceId)
       .first()
     if (resolution) return jsonError(c, 409, 'conflict', 'Obligation is already resolved')
+    const refused = openingRuleResponse(c, error)
+    if (refused) return refused
     throw error
   }
 
