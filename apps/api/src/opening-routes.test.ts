@@ -100,6 +100,16 @@ afterEach(async () => {
 })
 
 describe('opening balances through the API', () => {
+  it('drops the provisional flag while an opening is live', async () => {
+    expect((await balances()).provisional).toBe(true)
+
+    const opening = await created(await openingBody())
+    expect((await balances()).provisional).toBe(false)
+
+    expect((await voidEntry(opening.id)).status).toBe(201)
+    expect((await balances()).provisional).toBe(true)
+  })
+
   it('sets account balances, pool and IOU', async () => {
     await created(await openingBody())
 

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { BalancesResponse, Currency } from '@finance-wolf/shared'
+import { isOwnCommonAccount, type BalancesResponse, type Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLoad } from '../../composables/useLoad'
 import { fetchBalances, isBeforeCutoff, postTransaction } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
+import { personAmounts } from '../../lib/personAmounts'
 import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
@@ -28,7 +29,31 @@ const selectedIou = computed(
     summary.value?.iou.find((balance) => balance.currency === selectedCurrency.value)?.minor ?? 0,
 )
 const mainBalance = computed(() => summary.value?.iou.find((b) => b.currency === 'ARS'))
-const otherBalances = computed(() => summary.value?.iou.filter((b) => b.currency !== 'ARS') ?? [])
+// Euros show only when there are any.
+const otherBalances = computed(
+  () =>
+    summary.value?.iou.filter(
+      (b) => b.currency === 'USD' || (b.currency === 'EUR' && b.minor !== 0),
+    ) ?? [],
+)
+const mine = computed(() => personAmounts(summary.value?.people ?? [], 'C'))
+const hers = computed(() => personAmounts(summary.value?.people ?? [], 'D'))
+const pool = computed(
+  () => summary.value?.pool.filter((b) => b.currency !== 'EUR' || b.minor !== 0) ?? [],
+)
+const ownInCommon = computed(() => summary.value?.accounts.filter(isOwnCommonAccount) ?? [])
+// Carlos's everyday accounts always show; any other one only while it holds money.
+const outsideAll = computed(
+  () =>
+    summary.value?.accounts.filter(
+      (account) =>
+        account.owner !== 'P' &&
+        !isOwnCommonAccount(account) &&
+        (account.minor !== 0 || /^C:(Galicia|MercadoPago):ARS$/.test(account.code)),
+    ) ?? [],
+)
+const outside = computed(() => outsideAll.value.filter((account) => account.owner !== 'D'))
+const outsideHers = computed(() => outsideAll.value.filter((account) => account.owner === 'D'))
 const selectedAccounts = computed(
   () =>
     summary.value?.accounts.filter((account) => account.currency === selectedCurrency.value) ?? [],
@@ -92,36 +117,38 @@ onMounted(load)
     <template v-else-if="summary">
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
+      <article class="card person mine" data-testid="balance-mine">
+        <h2>{{ t('balances.mine') }}</h2>
+        <strong class="big">{{ money(mine.ars, 'ARS') }}</strong>
+        <strong class="mid">{{ money(mine.usd, 'USD') }}</strong>
+        <strong v-if="mine.eur !== 0" class="mid">{{ money(mine.eur, 'EUR') }}</strong>
+        <small>{{ t('balances.mineHint') }}</small>
+      </article>
+
+      <article class="card person hers" data-testid="balance-hers">
+        <h2>{{ t('balances.hers') }}</h2>
+        <strong class="mid">{{ money(hers.ars, 'ARS') }}</strong>
+        <strong>{{ money(hers.usd, 'USD') }}</strong>
+        <strong v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</strong>
+        <small>{{ t('balances.hersHint') }}</small>
+      </article>
+
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
-        <div v-if="mainBalance.minor !== 0" class="direction" aria-hidden="true">
-          <span :class="['avatar', mainBalance.minor > 0 ? 'daniela' : 'carlos']">
-            {{ mainBalance.minor > 0 ? 'D' : 'C' }}
-          </span>
-          <span class="arrow">›</span>
-          <span :class="['avatar', mainBalance.minor > 0 ? 'carlos' : 'daniela']">
-            {{ mainBalance.minor > 0 ? 'C' : 'D' }}
-          </span>
+        <h2>{{ t('balances.debtHeading') }}</h2>
+        <div class="debt">
+          <span>{{ iouText(mainBalance.minor) }}</span>
+          <strong :class="{ negative: mainBalance.minor < 0 }">
+            {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
+          </strong>
         </div>
-        <span>{{ iouText(mainBalance.minor) }}</span>
-        <strong :class="{ negative: mainBalance.minor < 0 }">
-          {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
-        </strong>
-        <div class="others">
+        <small>
           <template v-for="balance in otherBalances" :key="balance.currency">
-            <span v-if="balance.minor === 0" class="pill">
-              {{ balance.currency }} · {{ t('balances.upToDate') }}
-            </span>
+            <template v-if="balance.minor === 0">
+              {{ balance.currency }} · {{ t('balances.upToDate') }}.
+            </template>
           </template>
-        </div>
-        <button
-          v-if="mainBalance.minor !== 0"
-          type="button"
-          class="primary"
-          :data-testid="`balance-settle-${mainBalance.currency}`"
-          @click="openSettlement(mainBalance.currency)"
-        >
-          {{ t('balances.recordPayment') }}
-        </button>
+          {{ t('balances.debtIncluded') }}
+        </small>
         <template v-for="balance in otherBalances" :key="balance.currency">
           <div v-if="balance.minor !== 0" class="other">
             <span>
@@ -138,23 +165,48 @@ onMounted(load)
             </button>
           </div>
         </template>
+        <button
+          v-if="mainBalance.minor !== 0"
+          type="button"
+          class="primary"
+          :data-testid="`balance-settle-${mainBalance.currency}`"
+          @click="openSettlement(mainBalance.currency)"
+        >
+          {{ t('balances.recordPayment') }}
+        </button>
       </article>
 
       <WhyBalance :iou="summary.iou" @history="emit('open', 'history')" />
 
-      <article class="card">
+      <article class="card" data-testid="balance-common">
         <h2>
           {{ t('balances.poolHeading') }} <small>{{ t('balances.poolHolder') }}</small>
         </h2>
-        <div v-for="balance in summary.pool" :key="balance.currency" class="balance-row">
+        <div v-for="balance in pool" :key="balance.currency" class="balance-row">
           <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
           <strong>{{ money(balance.minor, balance.currency) }}</strong>
         </div>
+        <div v-for="account in ownInCommon" :key="account.id" class="balance-row">
+          <span>{{ t(`balances.ownDollars.${account.owner}`) }}</span>
+          <strong>{{ money(account.minor, account.currency) }}</strong>
+        </div>
       </article>
 
-      <article class="card">
-        <h2>{{ t('balances.accountsHeading') }}</h2>
-        <div v-for="account in summary.accounts" :key="account.id" class="balance-row">
+      <article class="card" data-testid="balance-outside">
+        <h2>
+          {{ t('balances.accountsHeading') }} <small>{{ t('balances.outside') }}</small>
+        </h2>
+        <div v-for="account in outside" :key="account.id" class="balance-row">
+          <span>{{ accountLabel(t, account.code) }}</span>
+          <strong>{{ money(account.minor, account.currency) }}</strong>
+        </div>
+      </article>
+
+      <article v-if="outsideHers.length" class="card" data-testid="balance-outside-hers">
+        <h2>
+          {{ t('balances.hersAccounts') }} <small>{{ t('balances.outsideHers') }}</small>
+        </h2>
+        <div v-for="account in outsideHers" :key="account.id" class="balance-row">
           <span>{{ accountLabel(t, account.code) }}</span>
           <strong>{{ money(account.minor, account.currency) }}</strong>
         </div>
@@ -206,72 +258,72 @@ onMounted(load)
   box-shadow: var(--shadow);
 }
 
-.main-balance {
+.person {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-.direction,
-.others {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.avatar {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.avatar.carlos {
-  background: var(--carlos-soft);
-  color: var(--carlos);
-}
-
-.avatar.daniela {
-  background: #f3e8fd;
-  color: #7e22ce;
-}
-
-.arrow {
-  font-size: 22px;
-}
-
-.main-balance strong {
-  color: var(--ok);
-  font-size: 38px;
-  letter-spacing: -0.03em;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-.main-balance strong.negative {
+.person small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.mine strong {
+  color: var(--carlos);
+}
+
+.hers strong {
+  color: var(--dani);
+}
+
+.person .big {
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+
+.person .mid {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+
+.main-balance {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.debt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text);
+}
+
+.debt strong {
+  color: var(--ok);
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.debt strong.negative {
   color: var(--bad);
 }
 
-.pill {
-  border-radius: 999px;
-  background: #eef0f3;
-  padding: 4px 9px;
-  color: #4b5563;
-  font-size: 12px;
-  font-weight: 600;
+.main-balance small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
 }
 
 .main-balance > button {
   width: 100%;
-  margin-top: 10px;
+  margin-top: 12px;
   border-radius: 14px;
   padding: 14px;
   font-size: 15px;
@@ -280,12 +332,11 @@ onMounted(load)
 
 .other {
   display: flex;
-  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   border-top: 1px solid var(--line);
-  margin-top: 4px;
+  margin-top: 10px;
   padding-top: 10px;
   text-align: left;
 }

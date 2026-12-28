@@ -16,11 +16,10 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-062, FW-063, FW-064, FW-065.
+Order of the next work: FW-063, FW-064, FW-065.
 
 ### Cuentas — balance per person (current focus)
 
-- **FW-062 — "Tu saldo" and Daniela's balance** (mockup first)
 - **FW-063 — Suggest the split from the paying account**
 - **FW-064 — Editable expense categories in ARS and USD** (migration 0007)
 - **FW-065 — Hide EUR**
@@ -34,7 +33,7 @@ Order of the next work: FW-062, FW-063, FW-064, FW-065.
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)
 
-Balances stay provisional until the opening balances are entered (FW-062).
+Balances stay provisional until the opening balances are entered.
 
 - **FW-030 — ICS feed from open instances** (postponed)
 
@@ -59,6 +58,7 @@ Balances stay provisional until the opening balances are entered (FW-062).
 
 ## Review
 
+- **FW-062 — "Tu saldo" and Daniela's balance** → `calculatePersonBalances` in shared; `people` in `/api/balances` and `/api/pulse`; Saldos and Pulso follow the mockups; "Provisorio" goes away while an opening is live. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-061 — Plan balance per person, split by account and categories** → `design.md`, `technical-plan.md` and mockups (new `categories.html`); no app code. Remaining AC: owner reviews the mockups
 - **FW-031B3 — Import stage: Carlos and USD tabs** → one event per Carlos bill and month, and per dollar purchase in the `USD Carlos` block; all `unresolved` or `skipped` (no payer, no pesos); the report compares the written dollar balance. Remaining AC: CI green after push; owner reviews the report
 - **FW-031A1 — Import stage: Sierra tab spellings** → the four Sierra concept names and "Charly" (with or without the place) are recognised; the first real run had no `ready` row. Remaining AC: CI green after push; owner runs the import again

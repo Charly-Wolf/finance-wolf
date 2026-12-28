@@ -38,6 +38,8 @@ test('shows balances and records a settlement', async ({ page }) => {
 
   await page.getByTestId('screen-balances').click()
   await expect(page.getByRole('heading', { name: 'Cuentas', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
+  await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Daniela')
   await page.getByTestId('balance-settle-ARS').click()
   await page.getByTestId('settlement-date').fill('2026-12-28')
   await page.getByTestId('settlement-submit').click()
@@ -73,4 +75,5 @@ test('shows the Pulse dashboard by default', async ({ page }) => {
 
   await expect(page.getByTestId('pulse-heading')).toHaveText('Pulso')
   await expect(page.getByTestId('pulse-summary')).toBeVisible()
+  await expect(page.getByTestId('pulse-money-card')).toContainText('Saldo de Daniela')
 })

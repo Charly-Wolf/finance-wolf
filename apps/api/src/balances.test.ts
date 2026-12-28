@@ -201,4 +201,27 @@ describe('GET /api/balances', () => {
       }
     }
   })
+
+  it('returns a balance per person that moves with the pool and the debt', async () => {
+    const before = await getBalances()
+    const response = await createTransaction({
+      amountMinor: 5,
+      assetCode: 'P:BancoNacion:ARS',
+      categoryCode: 'D:Personal:Other',
+      allocations: [{ person: 'D', shareMinor: 5 }],
+    })
+    expect(response.status).toBe(201)
+    const after = await getBalances()
+
+    const person = (balances: typeof after.balances, who: 'C' | 'D') =>
+      balances.people.find((b) => b.person === who && b.currency === 'ARS')?.minor ?? 0
+    // The pool pays 5 for Daniela alone: Carlos keeps the same, Daniela has 5 less.
+    const poolAfter = minorFor(after.balances.pool, 'ARS') ?? 0
+    const poolBefore = minorFor(before.balances.pool, 'ARS') ?? 0
+    expect(poolAfter).toBe(poolBefore - 5)
+    expect(person(after.balances, 'C') + person(after.balances, 'D')).toBe(poolAfter)
+    expect(
+      Math.abs(person(after.balances, 'C') - person(before.balances, 'C')),
+    ).toBeLessThanOrEqual(1)
+  })
 })

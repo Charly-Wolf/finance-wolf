@@ -16,6 +16,10 @@ const validPulse = {
       { currency: 'USD', minor: 0 },
       { currency: 'EUR', minor: 0 },
     ],
+    people: [
+      { person: 'C', currency: 'ARS', minor: 62_345 },
+      { person: 'D', currency: 'ARS', minor: 37_655 },
+    ],
   },
   nextDue: [
     {

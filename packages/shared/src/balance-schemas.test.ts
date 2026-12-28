@@ -7,6 +7,7 @@ describe('balancesResponseSchema', () => {
       provisional: true,
       iou: [{ currency: 'ARS', minor: 250 }],
       pool: [{ currency: 'ARS', minor: 500 }],
+      people: [{ person: 'D', currency: 'ARS', minor: -5 }],
       accounts: [
         {
           id: 'account-id',

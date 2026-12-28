@@ -1,5 +1,6 @@
 export * from './money'
 export * from './ledger'
+export * from './person-balances'
 export * from './balance-schemas'
 export * from './transaction-schemas'
 export * from './obligations'

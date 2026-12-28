@@ -90,6 +90,7 @@ describe('GET /api/pulse', () => {
     expect(first.month).toEqual({ total: 2, paid: 0, dueSoon: 1, overdue: 1 })
     expect(first.balances.iou.map(({ currency }) => currency)).toEqual(['ARS', 'EUR', 'USD'])
     expect('accounts' in first.balances).toBe(false)
+    expect(first.balances.people.map(({ person }) => person)).toContain('D')
     expect(first.nextDue.map(({ label }) => label)).toEqual(['Pulse 1', 'Pulse 2', 'Pulse 3'])
 
     const dueSoon = instances[1]

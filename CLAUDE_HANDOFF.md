@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-061 (planning: docs and mockups) on top of commit `d20837f`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-062 (balance per person) on top of commit `ca1f1dc`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -139,10 +139,15 @@ purchase. In Review, commit and CI run pending.
 FW-061: owner goal is the balance per person in ARS and USD. Rules in `design.md` §6 and
 `technical-plan.md` §1.2-1.3; cards and AC in §5. Defaults taken without comment from the owner:
 turn not used from an own account = 50/50; drop "Provisorio" once an opening is live; note on
-Daniela's card while her opening dollars cannot be loaded. In Review, commit pending.
+Daniela's card while her opening dollars cannot be loaded. Committed in `ca1f1dc`.
+
+FW-062: `packages/shared/src/person-balances.ts` (common own accounts are `C:`/`D:BancoNacion:USD:*`);
+`people` in `/api/balances` and `/api/pulse`; `provisional` is false while an opening is live. "Tu
+saldo" is always Carlos's, like the rest of the texts; a per-member view waits for Daniela's access.
+Euros show only when not zero on the new cards. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-062 (balance per person), then FW-063, FW-064, FW-065.
+1. FW-063 (suggested split), then FW-064, FW-065.
 2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a
    design first: the live FW-059 opening blocks entries dated on or before it, and history on top
    would double count. Facturas and FW-030 are parked; FW-017 is blocked on real bills.
@@ -226,6 +231,7 @@ At FW-031B2: lint, typecheck and 733 tests passed; web build and e2e not run (no
 At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no web change).
 
 At FW-031B3: lint, typecheck and 769 tests passed; web build and e2e not run (no web change).
+At FW-062: lint, typecheck, 784 tests, web build (inside e2e) and e2e passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

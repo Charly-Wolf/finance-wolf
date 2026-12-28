@@ -15,6 +15,14 @@ const balances = {
     { currency: 'USD', minor: 240_000 },
     { currency: 'EUR', minor: 0 },
   ],
+  people: [
+    { person: 'C', currency: 'ARS', minor: 67_097_025 },
+    { person: 'C', currency: 'EUR', minor: 0 },
+    { person: 'C', currency: 'USD', minor: 200_000 },
+    { person: 'D', currency: 'ARS', minor: 57_433_025 },
+    { person: 'D', currency: 'EUR', minor: 0 },
+    { person: 'D', currency: 'USD', minor: 150_000 },
+  ],
   accounts: [
     {
       id: '00000000-0000-4000-8000-000000000301',
@@ -36,6 +44,20 @@ const balances = {
       owner: 'D',
       currency: 'ARS',
       minor: -100,
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000304',
+      code: 'C:BancoNacion:USD:Carlos',
+      owner: 'C',
+      currency: 'USD',
+      minor: 80_000,
+    },
+    {
+      id: '00000000-0000-4000-8000-000000000305',
+      code: 'C:MercadoPago:USD',
+      owner: 'C',
+      currency: 'USD',
+      minor: 0,
     },
   ],
 } as const
@@ -157,13 +179,50 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('No se pudieron cargar los saldos')
   })
 
-  it('labels each account', async () => {
+  it('shows my balance, then Daniela’s, in pesos and dollars', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    const mine = wrapper.get('[data-testid="balance-mine"]').text().replace(/\s/g, ' ')
+    const hers = wrapper.get('[data-testid="balance-hers"]').text().replace(/\s/g, ' ')
+    expect(mine).toContain('Tu saldo')
+    expect(mine).toContain('$ 670.970,25')
+    expect(mine).toContain('US$ 2.000,00')
+    expect(mine).not.toContain('€')
+    expect(hers).toContain('Saldo de Daniela')
+    expect(hers).toContain('$ 574.330,25')
+    expect(hers).toContain('US$ 1.500,00')
+    expect(hers).toContain('dólares iniciales todavía no están cargados')
+    expect(wrapper.html().indexOf('balance-mine')).toBeLessThan(
+      wrapper.html().indexOf('balance-hers'),
+    )
+  })
+
+  it('keeps each one’s own dollars in the common account and other money outside', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    const common = wrapper.get('[data-testid="balance-common"]').text()
+    expect(common).toContain('Dólares de Carlos (en su cuenta)')
+    expect(common).not.toContain('Euros')
+
+    const outside = wrapper.findAll('[data-testid="balance-outside"] .balance-row span')
+    expect(outside.map((row) => row.text())).toEqual(['Mi Galicia'])
+    // Her money outside the common account is not listed as one of mine.
+    expect(wrapper.get('[data-testid="balance-outside-hers"]').text()).toContain(
+      'Cuenta por conciliar de Daniela',
+    )
+  })
+
+  it('labels each account outside the common money', async () => {
     const labelled = labelledCodes.map((code, index) => ({
       id: `00000000-0000-4000-8000-00000000070${index}`,
       code,
-      owner: 'C',
+      owner: code.slice(0, 1) === 'X' ? 'C' : code.slice(0, 1),
       currency: 'ARS',
-      minor: 0,
+      minor: 1,
     }))
     vi.stubGlobal(
       'fetch',
@@ -172,16 +231,18 @@ describe('Balances', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    const rows = wrapper.findAll('article.card').at(-1)?.findAll('.balance-row span')
-    expect(rows?.map((row) => row.text())).toEqual([
+    const rows = wrapper.findAll('[data-testid="balance-outside"] .balance-row span')
+    expect(rows.map((row) => row.text())).toEqual([
       'Mi Galicia',
       'Mi Mercado Pago',
       'Mi Banco Nación',
       'Cuenta por conciliar de Carlos',
-      'Cuenta común',
+      'X:Unknown:ARS',
+    ])
+    const theirs = wrapper.findAll('[data-testid="balance-outside-hers"] .balance-row span')
+    expect(theirs.map((row) => row.text())).toEqual([
       'Cuenta por conciliar de Daniela',
       'D:Other:ARS',
-      'X:Unknown:ARS',
     ])
   })
 })

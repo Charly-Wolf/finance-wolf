@@ -221,11 +221,12 @@ Notes:
 
 FW-062 adds `people` to `GET /api/balances`: `{ person, currency, minor }` per §1.2.
 
-`GET /api/balances` returns `{ provisional, iou, pool, accounts }`. `iou` and `pool` contain
+`GET /api/balances` returns `{ provisional, iou, pool, accounts, people }`. `iou` and `pool` contain
 `{ currency, minor }` entries for ARS, EUR and USD, including zero balances. `accounts` contains
 each asset account with its ID, code, owner, currency and minor-unit balance. Positive IOU means
-Daniela owes Carlos. Only finalized transactions count; balances stay provisional unless
-`app_meta.balances_reconciled` has the value `"true"`.
+Daniela owes Carlos. `people` holds `{ person, currency, minor }` per §1.2, and `GET /api/pulse`
+returns it too. Only finalized transactions count; balances stay provisional unless
+`app_meta.balances_reconciled` has the value `"true"` or an opening is live.
 
 `GET /api/obligations?period=YYYY-MM` returns generated instances with joined property/biller
 metadata, expected amount, frozen responsible person, suggested integer allocation, and the

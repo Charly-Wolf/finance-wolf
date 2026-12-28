@@ -1,6 +1,7 @@
 import {
   balancesResponseSchema,
   calculateIouDeltas,
+  calculatePersonBalances,
   type BalancesResponse,
   type Currency,
   type LedgerAccount,
@@ -56,10 +57,11 @@ function addSafe(current: number, amount: number): number {
 export const balanceRoutes = new Hono<RouteEnv>()
 
 export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
-  const [accountsResult, postingsResult, allocationsResult, reconciliation] = await Promise.all([
-    db
-      .prepare(
-        `SELECT a.id, a.code, a.owner, a.currency, COALESCE(balances.minor, 0) AS minor
+  const [accountsResult, postingsResult, allocationsResult, reconciliation, liveOpening] =
+    await Promise.all([
+      db
+        .prepare(
+          `SELECT a.id, a.code, a.owner, a.currency, COALESCE(balances.minor, 0) AS minor
          FROM account a
          LEFT JOIN (
            SELECT p.account_id, SUM(p.amount_minor) AS minor
@@ -70,31 +72,39 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
          ) balances ON balances.account_id = a.id
          WHERE a.kind = 'asset'
          ORDER BY a.code`,
-      )
-      .all<AccountBalanceRow>(),
-    db
-      .prepare(
-        `SELECT p.txn_id AS txnId, p.account_id AS accountId, p.currency,
+        )
+        .all<AccountBalanceRow>(),
+      db
+        .prepare(
+          `SELECT p.txn_id AS txnId, p.account_id AS accountId, p.currency,
                 a.currency AS accountCurrency,
                 p.amount_minor AS amountMinor, a.kind, a.owner
          FROM posting p
          JOIN txn t ON t.id = p.txn_id
          JOIN account a ON a.id = p.account_id
          WHERE t.finalized = 1`,
-      )
-      .all<AssetPostingRow>(),
-    db
-      .prepare(
-        `SELECT al.txn_id AS txnId, al.currency, al.person, al.share_minor AS shareMinor
+        )
+        .all<AssetPostingRow>(),
+      db
+        .prepare(
+          `SELECT al.txn_id AS txnId, al.currency, al.person, al.share_minor AS shareMinor
          FROM allocation al
          JOIN txn t ON t.id = al.txn_id
          WHERE t.finalized = 1`,
-      )
-      .all<AllocationRow>(),
-    db.prepare("SELECT value FROM app_meta WHERE key = 'balances_reconciled'").first<{
-      value: string
-    }>(),
-  ])
+        )
+        .all<AllocationRow>(),
+      db.prepare("SELECT value FROM app_meta WHERE key = 'balances_reconciled'").first<{
+        value: string
+      }>(),
+      db
+        .prepare(
+          `SELECT t.id FROM txn t
+         WHERE t.kind = 'opening' AND t.finalized = 1
+           AND NOT EXISTS (SELECT 1 FROM txn r WHERE r.reverses_id = t.id)
+         LIMIT 1`,
+        )
+        .first<{ id: string }>(),
+    ])
 
   const ledgerAccounts = new Map<string, LedgerAccount>()
   const transactions = new Map<string, TransactionState>()
@@ -158,17 +168,20 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
     }
   }
 
+  const iou = currencies.map((currency) => ({
+    currency,
+    minor: iouByCurrency.get(currency) ?? 0,
+  }))
+
   return balancesResponseSchema.parse({
-    provisional: reconciliation?.value !== 'true',
-    iou: currencies.map((currency) => ({
-      currency,
-      minor: iouByCurrency.get(currency) ?? 0,
-    })),
+    provisional: reconciliation?.value !== 'true' && liveOpening === null,
+    iou,
     pool: currencies.map((currency) => ({
       currency,
       minor: poolByCurrency.get(currency) ?? 0,
     })),
     accounts: accountBalances,
+    people: calculatePersonBalances(accountBalances, iou),
   })
 }
 

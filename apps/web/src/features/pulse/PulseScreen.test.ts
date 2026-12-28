@@ -19,6 +19,14 @@ const pulse = {
       { currency: 'EUR', minor: 0 },
       { currency: 'USD', minor: 240_000 },
     ],
+    people: [
+      { person: 'C', currency: 'ARS', minor: 67_097_025 },
+      { person: 'C', currency: 'EUR', minor: 0 },
+      { person: 'C', currency: 'USD', minor: 200_000 },
+      { person: 'D', currency: 'ARS', minor: 57_433_025 },
+      { person: 'D', currency: 'EUR', minor: 0 },
+      { person: 'D', currency: 'USD', minor: 150_000 },
+    ],
   },
   nextDue: [
     {
@@ -58,23 +66,30 @@ function mountView() {
 }
 
 describe('PulseScreen', () => {
-  it('shows month status, reciprocal and pool balances, and next due items', async () => {
+  it('shows month status, both balances, and next due items', async () => {
     const wrapper = mountView()
     await flushPromises()
 
     expect(wrapper.get('[data-testid="pulse-heading"]').text()).toContain('Pulso')
     expect(wrapper.get('[data-testid="pulse-summary"]').text()).toContain('1 / 3 pagadas')
-    expect(wrapper.text()).toContain('Daniela te debe')
-    expect(wrapper.text()).toContain(formatMoneyMinor(250_000, 'USD', 'es-AR'))
-    expect(wrapper.text()).toContain(formatMoneyMinor(240_000, 'USD', 'es-AR'))
-    expect(wrapper.text()).toContain(formatMoneyMinor(-124_530_000, 'ARS', 'es-AR'))
     expect(wrapper.text()).toContain('ABL Sierra')
     expect(wrapper.text()).toContain('Vencida')
     const money = wrapper.get('[data-testid="pulse-money-card"]')
     expect(money.classes()).toContain('area-money')
-    expect(money.text()).toContain('Banco Nación · Daniela')
-    expect(money.text()).toContain('EUR · Al día')
-    expect(money.text()).toContain('Provisorio')
+    const text = money.text()
+    expect(text).toContain('Tu saldo')
+    expect(text).toContain(formatMoneyMinor(67_097_025, 'ARS', 'es-AR'))
+    expect(text).toContain(formatMoneyMinor(200_000, 'USD', 'es-AR'))
+    expect(text).toContain('Saldo de Daniela')
+    expect(text).toContain('Sin sus dólares iniciales')
+    expect(text).toContain(formatMoneyMinor(57_433_025, 'ARS', 'es-AR'))
+    expect(text).toContain(formatMoneyMinor(150_000, 'USD', 'es-AR'))
+    expect(text).toContain('Daniela te debe')
+    expect(text).toContain(formatMoneyMinor(250_000, 'USD', 'es-AR'))
+    expect(text).toContain('(incluido)')
+    expect(text).not.toContain('Cuenta común')
+    expect(text).not.toContain('€')
+    expect(text).toContain('Provisorio')
 
     const bills = wrapper.get('[data-testid="pulse-month-card"]')
     expect(bills.classes()).toContain('area-bills')
@@ -82,6 +97,21 @@ describe('PulseScreen', () => {
     expect(bills.text()).toContain('1 vencidas')
     expect(bills.text()).toContain('ABL Sierra')
     expect(bills.get('[data-testid="pulse-view-all"]').text()).toBe('Ver todas las facturas')
+  })
+
+  it('says there is no debt, not that the balance is zero', async () => {
+    const even = pulse.balances.iou.map((row) => ({ ...row, minor: 0 }))
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(Response.json({ ...pulse, balances: { ...pulse.balances, iou: even } })),
+    )
+    const wrapper = mount(PulseScreen, { global: { plugins: [createI18nInstance()] } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Sin deuda entre ustedes')
+    expect(wrapper.text()).not.toContain('Saldo en cero')
   })
 
   it('leaves out the status pills that would count nothing', async () => {

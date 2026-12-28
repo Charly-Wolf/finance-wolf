@@ -6,24 +6,16 @@ import AppIcon from '../../components/AppIcon.vue'
 import { useLoad } from '../../composables/useLoad'
 import { fetchPulse } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
+import { personAmounts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
 
 const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
 const { t } = useI18n()
 const pulse = ref<PulseResponse | null>(null)
 
-const arsIou = computed(
-  () => pulse.value?.balances.iou.find((balance) => balance.currency === 'ARS')?.minor ?? 0,
-)
-const arsPool = computed(
-  () => pulse.value?.balances.pool.find((balance) => balance.currency === 'ARS')?.minor ?? 0,
-)
-const otherIou = computed(
-  () => pulse.value?.balances.iou.filter((balance) => balance.currency !== 'ARS') ?? [],
-)
-const otherPool = computed(
-  () => pulse.value?.balances.pool.filter((balance) => balance.currency !== 'ARS') ?? [],
-)
+const debts = computed(() => pulse.value?.balances.iou.filter((b) => b.minor !== 0) ?? [])
+const mine = computed(() => personAmounts(pulse.value?.balances.people ?? [], 'C'))
+const hers = computed(() => personAmounts(pulse.value?.balances.people ?? [], 'D'))
 
 function iouLabel(minor: number): string {
   if (minor > 0) return t('pulse.danielaOwes')
@@ -53,34 +45,29 @@ onMounted(load)
         <span><AppIcon name="wallet" /></span>{{ t('areas.money.title') }}
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
-        <p class="muted small">{{ iouLabel(arsIou) }}</p>
-        <strong class="balance-amount" :class="{ positive: arsIou > 0 }">
-          {{ money(Math.abs(arsIou), 'ARS') }}
-        </strong>
-        <p class="muted secondary">
-          <span v-for="balance in otherIou" :key="balance.currency">
-            <template v-if="balance.minor === 0">
-              {{ balance.currency }} · {{ t('balances.upToDate') }}
-            </template>
-            <template v-else>
-              {{ iouLabel(balance.minor) }}
-              {{ money(Math.abs(balance.minor), balance.currency) }}
-            </template>
-          </span>
-          <span v-if="pulse.balances.provisional">{{ t('pulse.provisional') }}</span>
-        </p>
+        <p class="muted small">{{ t('balances.mine') }}</p>
+        <strong class="balance-amount mine">{{ money(mine.ars, 'ARS') }}</strong>
+        <strong class="mine">{{ money(mine.usd, 'USD') }}</strong>
+        <strong v-if="mine.eur !== 0" class="mine">{{ money(mine.eur, 'EUR') }}</strong>
         <div class="pool">
           <div>
-            <strong>{{ t('pulse.pool') }}</strong>
-            <small>{{ t('pulse.poolHolder') }}</small>
+            <strong>{{ t('balances.hers') }}</strong>
+            <small>{{ t('pulse.hersHint') }}</small>
           </div>
-          <div class="pool-amounts">
-            <strong>{{ money(arsPool, 'ARS') }}</strong>
-            <small v-for="balance in otherPool" :key="balance.currency">
-              {{ money(balance.minor, balance.currency) }}
-            </small>
+          <div class="pool-amounts hers">
+            <strong>{{ money(hers.ars, 'ARS') }}</strong>
+            <small>{{ money(hers.usd, 'USD') }}</small>
+            <small v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</small>
           </div>
         </div>
+        <p class="muted secondary">
+          <span v-for="balance in debts" :key="balance.currency">
+            {{ iouLabel(balance.minor) }}
+            {{ money(Math.abs(balance.minor), balance.currency) }} {{ t('pulse.included') }}
+          </span>
+          <span v-if="debts.length === 0">{{ t('pulse.noDebt') }}</span>
+          <span v-if="pulse.balances.provisional">{{ t('pulse.provisional') }}</span>
+        </p>
         <div class="linkrow">
           <button
             type="button"
@@ -268,8 +255,15 @@ onMounted(load)
   letter-spacing: -0.03em;
 }
 
-.balance-amount.positive {
-  color: var(--ok);
+.mine {
+  display: block;
+  color: var(--carlos);
+  font-variant-numeric: tabular-nums;
+}
+
+.hers strong,
+.hers small {
+  color: var(--dani);
 }
 
 .secondary {

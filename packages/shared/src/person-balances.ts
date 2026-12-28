@@ -1,0 +1,56 @@
+import { splitPoolAmount, type AccountOwner, type Person } from './ledger'
+import type { Currency } from './money'
+
+export interface PersonBalanceAccount {
+  readonly code: string
+  readonly owner: AccountOwner
+  readonly currency: Currency
+  readonly minor: number
+}
+
+export interface PersonBalance {
+  readonly person: Person
+  readonly currency: Currency
+  readonly minor: number
+}
+
+const currencies: Currency[] = ['ARS', 'EUR', 'USD']
+
+/** One person's own dollars kept at Banco Nación are part of the common money. */
+export function isOwnCommonAccount(account: Pick<PersonBalanceAccount, 'code' | 'owner'>): boolean {
+  return account.owner !== 'P' && account.code.startsWith(`${account.owner}:BancoNacion:USD:`)
+}
+
+function sum(amounts: readonly number[]): number {
+  return amounts.reduce((total, amount) => {
+    const next = total + amount
+    if (!Number.isSafeInteger(next)) throw new Error('Balance exceeds safe integer range')
+    return next
+  }, 0)
+}
+
+/**
+ * `B = own common accounts + half the pool ± IOU` per currency (technical plan §1.2). The two
+ * balances always add up to the common money.
+ */
+export function calculatePersonBalances(
+  accounts: readonly PersonBalanceAccount[],
+  iou: readonly { readonly currency: Currency; readonly minor: number }[],
+): PersonBalance[] {
+  return currencies.flatMap((currency) => {
+    const held = accounts.filter((account) => account.currency === currency)
+    const pool = splitPoolAmount(
+      sum(held.filter((account) => account.owner === 'P').map((account) => account.minor)),
+    )
+    const debt = sum(iou.filter((row) => row.currency === currency).map((row) => row.minor))
+    const own = (person: Person) =>
+      held
+        .filter((account) => account.owner === person && isOwnCommonAccount(account))
+        .map((account) => account.minor)
+
+    return [
+      { person: 'C' as const, currency, minor: sum([...own('C'), pool.carlosMinor, debt]) },
+      { person: 'D' as const, currency, minor: sum([...own('D'), pool.sisterMinor, -debt]) },
+    ]
+  })
+}

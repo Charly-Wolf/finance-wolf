@@ -41,7 +41,9 @@
     "paidSummary": "{paid} / {total} pagadas",
     "dueSoonCount": "{count} por vencer",
     "overdueCount": "{count} vencidas",
-    "pool": "Cuenta común",
+    "hersHint": "Sin sus dólares iniciales",
+    "included": "(incluido)",
+    "noDebt": "Sin deuda entre ustedes",
     "danielaOwes": "Daniela te debe",
     "carlosOwes": "Debes a Daniela",
     "settled": "Saldo en cero",
@@ -51,8 +53,7 @@
     "portal": "Portal",
     "copyReference": "Copiar referencia",
     "copyError": "No se pudo copiar la referencia",
-    "pay": "Pagar",
-    "poolHolder": "Banco Nación · Daniela"
+    "pay": "Pagar"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
@@ -130,7 +131,20 @@
   },
   "balances": {
     "heading": "Saldos",
-    "provisional": "Provisorio hasta importar el historial del Excel.",
+    "provisional": "Provisorio hasta cargar los saldos iniciales.",
+    "mine": "Tu saldo",
+    "hers": "Saldo de Daniela",
+    "mineHint": "Tus dólares + la mitad de lo común. La deuda entre ustedes ya está incluida.",
+    "hersHint": "Sus dólares iniciales todavía no están cargados.",
+    "debtHeading": "Deuda entre ustedes",
+    "debtIncluded": "Ya está incluida en los saldos.",
+    "ownDollars": {
+      "C": "Dólares de Carlos (en su cuenta)",
+      "D": "Dólares de Daniela (en su cuenta)"
+    },
+    "outside": "fuera de tu saldo",
+    "hersAccounts": "Cuentas de Daniela",
+    "outsideHers": "fuera de su saldo",
     "loadError": "No se pudieron cargar los saldos",
     "danielaOwes": "Daniela te debe",
     "carlosOwes": "Debes a Daniela",
@@ -159,11 +173,11 @@
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
-    "accountsHeading": "Cuentas",
+    "accountsHeading": "Mis cuentas",
     "poolHolder": "Banco Nación · titular Daniela",
     "poolCurrencies": {
       "ARS": "Pesos (50/50)",
-      "USD": "Dólares (50/50)",
+      "USD": "Dólares compartidos",
       "EUR": "Euros (50/50)"
     },
     "close": "Cerrar",

@@ -17,11 +17,16 @@ const accountBalanceSchema = z.object({
   minor: safeIntegerSchema,
 })
 
+const personBalanceSchema = currencyBalanceSchema.extend({
+  person: z.enum(['C', 'D']),
+})
+
 export const balancesResponseSchema = z.object({
   provisional: z.boolean(),
   iou: z.array(currencyBalanceSchema),
   pool: z.array(currencyBalanceSchema),
   accounts: z.array(accountBalanceSchema),
+  people: z.array(personBalanceSchema),
 })
 
 export type BalancesResponse = z.infer<typeof balancesResponseSchema>

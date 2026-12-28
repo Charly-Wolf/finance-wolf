@@ -31,6 +31,7 @@ pulseRoutes.get('/api/pulse', async (c) => {
       provisional: balances.provisional,
       iou: balances.iou,
       pool: balances.pool,
+      people: balances.people,
     },
     nextDue,
   })
