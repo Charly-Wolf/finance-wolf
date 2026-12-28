@@ -44,7 +44,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### Owner requests (ahead of FW-029C)
 
-- **FW-053 — Web refactor: split Obligations** → `features/obligations/`; no behavior or visual changes
 - **FW-054 — Web refactor: split Pulse, Quick Add, Balances** → one folder each under `features/`; no behavior or visual changes
 - **FW-049 — `POST /api/transactions/:id/replace`** (reversal dated as the original + corrected entry, one batch)
 - **FW-050 — History screen** (by month, edit quick-add entries, void; either member can act on any entry)
@@ -61,6 +60,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-053 — Web refactor: split Obligations** → `features/obligations/` with screen, `ObligationRow`, `PaymentSheet`, labels and payment logic; no behavior changes (Android screenshots identical; desktop differs by 9 anti-aliasing pixels on the frame corner). Remaining AC: CI green after push
 - **FW-052 — Web refactor: shared `composables/` and `lib/`** → date, money, account, icon, retry-ID and API helpers in `lib/`; `useLoad` and `useSession` in `composables/`; no behavior or visual changes (12 local screenshots identical before and after). Remaining AC: CI green after push
 - **FW-051 — Web refactor: split `App.vue`** → `AppBar`, `BottomNav`, `SessionGate` and the More screen as own components; no behavior or visual changes (20 local screenshots identical before and after). Remaining AC: CI green after push
 - **FW-048 — Login screen when signed out** → `GET /api/me` on start; signed out shows only "Iniciar sesión", offline shows a retry, non-members get logout; an expired session mid-use does the same; passkey login documented in `docs/deploy.md`. Remaining AC: CI green after push; after deploy, owner checks the screen on Android

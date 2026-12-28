@@ -1,0 +1,73 @@
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--card);
+  padding: 8px 11px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.icon-tile {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+}
+
+.zap {
+  background: #fef6dc;
+  color: #b7791f;
+}
+
+.drop {
+  background: #e3f1fd;
+  color: #1d6fd1;
+}
+
+.building {
+  background: #ecebfd;
+  color: #5b50d6;
+}
+
+.landmark {
+  background: #fde9e2;
+  color: #c2410c;
+}
+
+.briefcase {
+  background: #eef0f3;
+  color: #475467;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.error {
+  background: var(--bad-soft);
+  color: #a31d26;
+}

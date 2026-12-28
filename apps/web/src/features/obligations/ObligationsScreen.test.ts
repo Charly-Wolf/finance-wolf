@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ObligationsScreen from './ObligationsScreen.vue'
-import { createI18nInstance } from './i18n'
+import { createI18nInstance } from '../../i18n'
 
 const obligation = {
   id: '00000000-0000-4000-8000-000000000600',
@@ -146,6 +146,21 @@ describe('ObligationsScreen', () => {
     await wrapper.get(`[data-testid="skip-obligation-${obligation.id}"]`).trigger('click')
     await flushPromises()
     expect(wrapper.find('[role="status"]').exists()).toBe(false)
+  })
+
+  it('still reloads and confirms when the sheet is closed while the payment is in flight', async () => {
+    let finish: (response: Response) => void = () => {}
+    const { wrapper, fetchMock } = await openSheet()
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((resolve) => (finish = resolve)))
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+    const callsBefore = fetchMock.mock.calls.length
+
+    finish(Response.json({}, { status: 201 }))
+    await flushPromises()
+
+    expect(wrapper.get('[role="status"]').text()).toBe('Pago registrado')
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore)
   })
 
   it('skips and undoes a resolution', async () => {

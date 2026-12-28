@@ -5,7 +5,7 @@ import {
   type LedgerAccount,
   type PayObligationRequest,
 } from '@finance-wolf/shared'
-import { parseAmountMinor } from './lib/money'
+import { parseAmountMinor } from '../../lib/money'
 
 type PaymentFields = {
   principal: string
