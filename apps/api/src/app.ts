@@ -4,6 +4,7 @@ import { Hono } from 'hono'
 import { buildIcs, type CalendarEvent } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
+import { obligationRoutes } from './obligations'
 import { transactionRoutes } from './transactions'
 
 type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
@@ -13,6 +14,7 @@ export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>
 app.use('/api/*', accessAuth)
 app.route('/', balanceRoutes)
 app.route('/', transactionRoutes)
+app.route('/', obligationRoutes)
 
 function constantTimeEqual(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a)

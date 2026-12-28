@@ -18,7 +18,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
-- **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`**
 - **FW-027 — `GET /api/obligations`, pay, skip**
 - **FW-028 — Web: obligations month view + mark paid**
 - **FW-029 — `GET /api/pulse` + Pulse screen**
@@ -62,6 +61,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`** → strict schedule/rotation helpers, idempotent instance generation, authenticated endpoint, and monthly Buenos Aires cron with frozen responsibility
 - **FW-025 — Migration: property, biller, template, rotation, instance, resolution; private seed** → six obligation tables, relational/check constraints, D1 tests, dedicated Sierra water account, ignored private seed for Cabaña Sierra's two billers/three templates, and idempotent local seed workflow
 - **FW-024 — Web: balances and settle-up** → bilingual balance screen with provisional IOU/pool/account totals, integer-safe money display, and retry-safe settlement recording using existing asset accounts
 - **FW-023 — Web: quick add with presets** → mobile quick-add form for mine, Daniela, shared, pool-to-Carlos, and pool-to-Daniela presets; integer amount parsing, typed API calls, bilingual UI, and E2E submission coverage

@@ -167,6 +167,11 @@ Notes:
 - Tests: missing, expired, wrong-issuer, wrong-audience, wrong-key token, non-member, valid member.
 - Errors: `{ error: { code, message } }`; 400 validation, 403 not a member, 404, 409 conflict.
 - Money in JSON: `{ "minor": 1234500, "currency": "ARS" }`. Dates `YYYY-MM-DD`, periods `YYYY-MM`.
+- `POST /api/obligations/generate?until=YYYY-MM` returns `{ until, generated }`. It creates only
+  missing active instances and derives missing rotation months by alternating from the earliest
+  explicit `rotation` row. Explicit rows override that derivation, and generated instances preserve
+  their responsible person. The monthly cron runs at 03:00 UTC on day 1 and generates through the
+  next `America/Argentina/Buenos_Aires` month.
 
 | Endpoint                                    | Purpose                                                       | Slice  |
 | ------------------------------------------- | ------------------------------------------------------------- | ------ |
