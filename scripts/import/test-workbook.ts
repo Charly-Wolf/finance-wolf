@@ -103,3 +103,61 @@ export function addIouTabs(
   for (const row of old) oldSheet.addRow([...row])
   return workbook
 }
+
+/** The two one-off settlement worksheets, laid out as the real ones. */
+export function addSettlementTabs(workbook: ExcelJS.Workbook): ExcelJS.Workbook {
+  const repair = workbook.addWorksheet('Saldo con Daniela 11-4-23')
+  const paidForHer = 'Impuestos Sierra pagados por Charly que le correspondian a Daniela'
+  repair.getCell('A2').value = 'Arreglo inventado'
+  repair.getCell('B2').value = 30000
+  repair.getCell('C2').value = 'Pagado por Daniela el ...'
+  repair.getCell('A4').value = 'Mitad'
+  repair.getCell('B4').value = calc('B2/2', 15000)
+  repair.getCell('A5').value = `1-23 ${paidForHer}`
+  repair.getCell('B5').value = calc('Sierra!G26+Sierra!G27', 4000.5)
+  repair.getCell('A6').value = `2/23 ${paidForHer}`
+  repair.getCell('B6').value = calc('Sierra!G41+Sierra!G40', 5000)
+  repair.getCell('A9').value = 'Diferencia'
+  repair.getCell('B9').value = calc('B4-B5-B6', 5999.5)
+  repair.getCell('C9').value = 'A favor Daniela'
+  repair.getCell('D9').value = 'SALDADO inventado CHEQUEAR'
+
+  const month = workbook.addWorksheet('Saldo con Daniela 10-3-23')
+  month.addRow(['Concepto', 'Yo', 'Daniela', 'Deuda'])
+  month.addRow(['Arba', 1000])
+  month.addRow(['ABL Feb', null, '?', 300])
+  month.addRow(['Agua Feb', null, null, 'X'])
+  month.addRow(['Picaporte', null, 2000])
+  month.getCell('A7').value = 'Total'
+  month.getCell('B7').value = calc('+SUM(B2:B5)', 1000)
+  month.getCell('A9').value = 'Diferencia'
+  month.getCell('B9').value = calc('+C7-B10', 1200)
+  month.getCell('C9').value = 'Transferido por Mercado Pago 9-3-23 10:15'
+  month.getCell('A10').value = 'Deuda Dani'
+  month.getCell('B10').value = calc('+B7/2+D7', 800)
+  return workbook
+}
+
+/** The arrears tab: items, a total per group with who paid it, and the grand total. */
+export function addArrearsTab(workbook: ExcelJS.Workbook): ExcelJS.Workbook {
+  const sheet = workbook.addWorksheet('Deudas ABL Sierra')
+  sheet.addRow(['Concepto', 'Vencimiento', 'Monto', 'Intereses', 'Subtotal'])
+  const items = [
+    ['ABL Serv Pub', day('2019-05-10'), 500, 700.25],
+    ['Tasa de Salud', day('2019-05-10'), 50.5, 70],
+    ['ABL Serv Pub', day('2020-05-10'), 600, 400.1],
+  ] as const
+  items.forEach(([concept, due, principal, interest], i) => {
+    const row = i + 2
+    sheet.addRow([concept, due, principal, interest, calc(`C${row}+D${row}`, principal + interest)])
+  })
+  sheet.getCell('C6').value = 'Total Serv'
+  sheet.getCell('E6').value = calc('+E2+E4', 2200.35)
+  sheet.getCell('G6').value = 'Pagado por Charly 16/03/23 ProvinciaNet'
+  sheet.getCell('C7').value = 'Total Tasa Salud'
+  sheet.getCell('E7').value = calc('+E3', 120.5)
+  sheet.getCell('G7').value = 'Pagado por Charly 17/03/23 ProvinciaNet'
+  sheet.getCell('C9').value = 'TOTAL'
+  sheet.getCell('E9').value = calc('+E6+E7', 2320.85)
+  return workbook
+}

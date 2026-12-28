@@ -17,13 +17,16 @@ export interface ImportEvent {
   dueDate?: string | undefined
   paidDate?: string | undefined
   amountMinor?: number | undefined
+  /** Arrears: the two parts of `amountMinor`. */
+  principalMinor?: number | undefined
+  interestMinor?: number | undefined
   responsible?: Person | undefined
   payer?: Person | undefined
   expenseAccountCode?: string | undefined
   fundingAccountCode?: string | undefined
   split?: SplitFormula | undefined
   note?: string | undefined
-  /** IOU tabs: what the row changes in Daniela's debt to Carlos, as the sheet has it. */
+  /** IOU tabs and worksheets: what the row changes in Daniela's debt to Carlos, as the sheet has it. */
   iouMinor?: number | undefined
   /** IOU tabs: the Sierra rows the amount is calculated from. */
   sierraRows?: number[] | undefined

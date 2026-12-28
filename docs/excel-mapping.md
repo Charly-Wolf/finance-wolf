@@ -49,6 +49,15 @@ Source: the family spreadsheet (8 tabs). It is private and stays outside git. Th
 - A share with a fraction of a centavo is rounded and flagged `ROUNDED`.
 - The sheet is not up to date; what it holds is mostly right.
 
+## Settlement worksheets and arrears (FW-031B2)
+
+- Paid items become events; totals, halves and differences are calculations and are skipped.
+- **11-4-23:** concept, amount, notes. A repair Daniela paid is halved by its "Mitad" line; taxes Carlos paid for her count whole (formulas over Sierra rows). The difference carries a note saying it was settled.
+- **10-3-23:** header `Concepto`, `Yo`, `Daniela`, `Deuda`. Carlos's payments are shared as the "Deuda Dani" formula says, the `Deuda` column is her debt, what she paid counts whole against it. A difference noted "Transferido" is its own event.
+- A date inside a note is read only when complete (day first). The tab name is not a date.
+- **Deudas ABL Sierra:** concept, due date, principal, interest, subtotal. The total that adds a row says who paid it and when. No allocation rule, so no IOU change; only ABL has an expense account (Tasa de Salud is unplaced).
+- The report compares each written difference and the arrears total with the events.
+
 ## Allocation rules found
 
 - Rotation (Sierra water, ABL, electricity): 100% to the month's owner.

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-031A (import stage, Sierra tab) on top of commit `fe7a016`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-031B2 (import stage, settlement and arrears tabs) on top of commit `9d2f96d`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -108,17 +108,24 @@ rows. Committed in `fe7a016`. In Review, CI run pending.
 FW-031A: `scripts/import-excel.ts` and `scripts/import/` (`normalize`, `accounts`, `sierra`, `report`),
 now typechecked through `scripts/tsconfig.json`. New dev dependency `exceljs`. Tests use invented
 workbooks only; the script has not been run on the real file, and Claude must not run it there or
-read its output. In Review, commit and CI run pending.
+read its output. Committed in `7b055b0`. In Review, CI run pending.
 
 FW-031B1: `scripts/import/iou.ts` (with `events.ts` and `sheet.ts`, moved out of `sierra.ts`). Owner
 allowed reading the real workbook on 2026-12-28 to learn the layout; only the two IOU tabs were read,
 digits masked, then a counts-only check. The import script was not run on it and nothing was written.
 For FW-031C, ask the owner: (1) `Saldo Daniela` rows 45 and 46 halve Sierra bills labelled as
 Daniela's, while earlier rows charge them whole; (2) whether "Saldo deuda de Carlos" (row 20) is a
-settlement; (3) the rounding rule for `ROUNDED` shares. In Review, commit and CI run pending.
+settlement; (3) the rounding rule for `ROUNDED` shares. Committed in `9d2f96d`. In Review, CI run pending.
+
+FW-031B2: `scripts/import/settlements.ts` and `arrears.ts`. Owner allowed reading only those three tabs,
+digits masked, and not running the import script; the two readers were then run on them printing row
+numbers, statuses and reasons only: both written differences and the arrears total match.
+For FW-031C, also ask: (4) who owes the 2019-2020 arrears, and where Tasa de Salud is booked;
+(5) 10-3-23: the door handle counts whole against Daniela's debt, or half; (6) 11-4-23: whether
+the difference was really settled, and for how much. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-031B2 (settlement worksheets, arrears) and FW-031B3 (Carlos, USD),
+1. FW-031B3 (Carlos, USD; needs header rows or permission to read those tabs),
    then FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
    live FW-059 opening blocks entries dated on or before it, and history on top would double count.
    New accounts (for example an EUR expense account) need a migration.
@@ -197,6 +204,8 @@ At FW-057: lint, typecheck, 576 tests, web build and 65 e2e tests (2 skipped on 
 At FW-031A: lint, typecheck and 680 tests passed; web build and e2e not run (no web change).
 
 At FW-031B1: lint, typecheck and 710 tests passed; web build and e2e not run (no web change).
+
+At FW-031B2: lint, typecheck and 733 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

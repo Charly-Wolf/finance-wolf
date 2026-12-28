@@ -130,7 +130,7 @@ function oldLines(sheet: Worksheet): Line[] {
 }
 
 /** The amount's size in centavos. Only a formula may leave a fraction of one, which is rounded. */
-function magnitude(amount: unknown, formula: string | undefined) {
+export function magnitude(amount: unknown, formula: string | undefined) {
   if (typeof amount !== 'number') return { parsed: parseAmount(amount), rounded: false }
   if (amount === 0) return { parsed: { status: 'empty' } as const, rounded: false }
   const exact = parseAmount(Math.abs(amount))
@@ -140,7 +140,7 @@ function magnitude(amount: unknown, formula: string | undefined) {
   return { parsed: parseAmount(rounded), rounded: true }
 }
 
-function sierraRows(formula: string): number[] | undefined {
+export function sierraRows(formula: string): number[] | undefined {
   const references = formula.matchAll(/'?Sierra'?!\$?[A-Z]+\$?(\d+)(?::\$?[A-Z]+\$?(\d+))?/g)
   const rows = [...references].flatMap(([, from, to]) =>
     Array.from({ length: Number(to ?? from) - Number(from) + 1 }, (_, i) => Number(from) + i),

@@ -6,6 +6,7 @@ import {
 } from '../../packages/shared/src/ledger.ts'
 import { accounts } from './accounts.ts'
 import type { EventStatus, ImportEvent } from './events.ts'
+import type { WrittenCheck } from './sheet.ts'
 
 export const statuses: readonly EventStatus[] = ['ready', 'open', 'skipped', 'unresolved']
 
@@ -80,7 +81,26 @@ function writtenIou(events: readonly ImportEvent[]): string {
 function amountText(event: ImportEvent): string {
   const minor = event.iouMinor ?? event.amountMinor
   if (minor === undefined) return event.raw.amount ?? ''
-  return `${decimal(minor)} ${event.currency}`
+  const { principalMinor, interestMinor } = event
+  const parts =
+    principalMinor !== undefined && interestMinor !== undefined
+      ? ` (principal ${decimal(principalMinor)} + interest ${decimal(interestMinor)})`
+      : ''
+  return `${decimal(minor)} ${event.currency}${parts}`
+}
+
+function checkTable(checks: readonly WrittenCheck[]): string {
+  if (checks.length === 0) return 'None.'
+  return table(
+    ['Tab', 'Line', 'Written', 'From the events', 'Matches'],
+    checks.map((c) => [
+      c.tab,
+      c.label,
+      decimal(c.writtenMinor),
+      decimal(c.eventsMinor),
+      c.writtenMinor === c.eventsMinor ? 'yes' : 'NO',
+    ]),
+  )
 }
 
 function eventTable(events: readonly ImportEvent[]): string {
@@ -111,12 +131,16 @@ function missingAccounts(events: readonly ImportEvent[]): string {
   return [...missing].map((currency) => `- An expense account in ${currency}.`).join('\n')
 }
 
-export function renderReport(events: readonly ImportEvent[], cutoff: string): string {
+export function renderReport(
+  events: readonly ImportEvent[],
+  cutoff: string,
+  checks: readonly WrittenCheck[] = [],
+): string {
   const totals = iouTotals(events)
   return [
     '# Import report',
-    `Cutoff: ${cutoff}. Sierra and the two IOU tabs; nothing has been written to the ledger.`,
-    'In the IOU tabs an amount is the change in what Daniela owes Carlos.',
+    `Cutoff: ${cutoff}. Sierra, IOU, settlement and arrears tabs; nothing has been written to the ledger.`,
+    'In the IOU tabs and worksheets an amount is the change in what Daniela owes Carlos.',
     '## Events',
     table(
       ['Status', 'Count'],
@@ -124,9 +148,12 @@ export function renderReport(events: readonly ImportEvent[], cutoff: string): st
     ),
     '## Events per tab',
     tabTable(events),
-    '## IOU written in the ledger tabs',
+    '## IOU written in the IOU tabs and worksheets',
     'As the sheet has it, before matching with Sierra. Not a balance.',
     writtenIou(events),
+    '## Written totals',
+    'Worksheet differences are in her favour.',
+    checkTable(checks),
     '## IOU of the ready events',
     'Positive: Daniela owes Carlos. Partial: not the balance until every tab is read and matched.',
     table(

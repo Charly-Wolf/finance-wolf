@@ -5,8 +5,10 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import ExcelJS from 'exceljs'
 import { dateOnlySchema } from '../packages/shared/src/transaction-schemas.ts'
+import { readArrears } from './import/arrears.ts'
 import { readIou } from './import/iou.ts'
 import { countByStatus, renderReport } from './import/report.ts'
+import { readSettlements } from './import/settlements.ts'
 import { readSierra } from './import/sierra.ts'
 
 const usage = 'Usage: node scripts/import-excel.ts <file.xlsx> --cutoff YYYY-MM-DD [--out <dir>]'
@@ -25,7 +27,14 @@ if (!file || positionals.length > 1 || !cutoff.success) {
 const workbook = new ExcelJS.Workbook()
 await workbook.xlsx.readFile(file)
 const options = { cutoff: cutoff.data }
-const events = [...readSierra(workbook, options), ...readIou(workbook, options)]
+const settlements = readSettlements(workbook, options)
+const arrears = readArrears(workbook, options)
+const events = [
+  ...readSierra(workbook, options),
+  ...readIou(workbook, options),
+  ...settlements.events,
+  ...arrears.events,
+]
 
 const out = values.out ?? join(import.meta.dirname, '../docs/private')
 const manifestPath = join(out, 'import-manifest.json')
@@ -33,7 +42,10 @@ const reportPath = join(out, 'import-report.md')
 await mkdir(out, { recursive: true })
 const manifest = { version: 1, cutoff: cutoff.data, events }
 await writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
-await writeFile(reportPath, renderReport(events, cutoff.data))
+await writeFile(
+  reportPath,
+  renderReport(events, cutoff.data, [...settlements.checks, ...arrears.checks]),
+)
 
 for (const [status, count] of countByStatus(events)) console.log(`${status}: ${count}`)
 console.log(`Wrote ${manifestPath}\nWrote ${reportPath}`)

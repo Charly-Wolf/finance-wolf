@@ -79,11 +79,28 @@ describe('renderReport with the IOU tabs', () => {
   })
 
   it('totals what each IOU tab says, apart from the ready events', () => {
-    expect(report).toMatch(/## IOU written in the ledger tabs[\s\S]*\| Saldo Daniela \| 300\.00 \|/)
+    expect(report).toMatch(
+      /## IOU written in the IOU tabs and worksheets[\s\S]*\| Saldo Daniela \| 300\.00 \|/,
+    )
     expect(report).toContain('| ARS | 0.00 |')
   })
 
   it('shows the signed IOU change of a row', () => {
     expect(report).toContain('-200.00 ARS')
+  })
+})
+
+describe('renderReport with written totals', () => {
+  const check = { tab: 'Deudas ABL Sierra', label: 'TOTAL', writtenMinor: 1000 }
+
+  it.each([
+    [1000, 'yes'],
+    [999, 'NO'],
+  ])('says whether %i matches', (eventsMinor, answer) => {
+    const report = renderReport([], '2026-06-30', [{ ...check, eventsMinor }])
+
+    expect(report).toMatch(
+      new RegExp(`## Written totals[\\s\\S]*\\| 10\\.00 \\|.*\\| ${answer} \\|`),
+    )
   })
 })
