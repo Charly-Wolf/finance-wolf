@@ -41,10 +41,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Ready
 
-### Owner requests (ahead of FW-029C)
-
-- **FW-050B — History: edit quick-add entries** (Mío, De Daniela, Compartido, pool transfers; via `/replace`)
-
 ### M1 — Ledger
 
 ### Handoff gate: spikes
@@ -56,6 +52,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-050B — History: edit quick-add entries** → Editar on Mío, De Daniela, Compartido and pool transfers, saved through `/replace`; `presetFromTransaction` in the shared ledger; the Quick Add form is now `components/MovementForm.vue`; no change on save writes nothing; an archived account must be chosen again. Remaining AC: CI green after push
 - **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push
 - **FW-049 — `POST /api/transactions/:id/replace`** → reversal dated as the original plus the corrected entry in one D1 batch; reversals and obligation payments are refused; the two entries are linked only in the audit log. Remaining AC: CI green after push
 - **FW-029C — Mockup parity: Balances + Quick Add screens** → one main ARS balance, pool holder shown, settlement in a bottom sheet with the balance left after paying; Quick Add with account tiles and the real IOU change; `BottomSheet`, `AccountTiles`, `IouEffect` and `lib/iouEffect.ts` shared with Mark Paid; the Quick Add button is visible again on its own screen. Left out: balance-changing movements list (overlaps FW-050), other split, USD purchase, attach receipt. Remaining AC: CI green after push

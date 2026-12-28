@@ -67,3 +67,30 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   await page.getByTestId('history-show-voided').check()
   await expect(page.getByRole('listitem').filter({ hasText: description })).toContainText('Anulado')
 })
+
+test('corrects a quick-add entry from the history', async ({ page }, testInfo) => {
+  const description = `E2E edit ${testInfo.project.name} ${testInfo.retry}`
+  const corrected = `${description} fixed`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('123')
+  await page.getByTestId('quick-add-description').fill(description)
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('open-history').click()
+  await page.getByRole('button', { name: `Editar ${description}` }).click()
+  await page.getByTestId('quick-add-amount').fill('456')
+  await page.getByTestId('quick-add-description').fill(corrected)
+  await page.getByTestId('edit-submit').click()
+
+  await expect(page.getByRole('status')).toHaveText('Movimiento corregido')
+  await expect(page.getByRole('listitem').filter({ hasText: corrected })).toContainText('456')
+  await expect(page.getByText(description, { exact: true })).toHaveCount(0)
+  await page.getByTestId('history-show-voided').check()
+  await expect(
+    page.getByRole('listitem').filter({ has: page.getByText(description, { exact: true }) }),
+  ).toContainText('Anulado')
+})

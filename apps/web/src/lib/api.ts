@@ -9,6 +9,7 @@ import {
   type ObligationListItem,
   type PayObligationRequest,
   type PulseResponse,
+  type ReplaceTransactionRequest,
   type ReversalRequest,
   type PresetTransactionRequest,
   type SkipObligationRequest,
@@ -81,6 +82,17 @@ export async function fetchTransactions(from: string, to: string): Promise<Liste
 
 export async function reverseTransaction(id: string, request: ReversalRequest): Promise<void> {
   await requestJson(`/api/transactions/${id}/reverse`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+}
+
+export async function replaceTransaction(
+  id: string,
+  request: ReplaceTransactionRequest,
+): Promise<void> {
+  await requestJson(`/api/transactions/${id}/replace`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(request),

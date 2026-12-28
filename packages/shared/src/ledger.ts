@@ -341,3 +341,66 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
       }
   }
 }
+
+export type EditablePresetInput = Extract<
+  TransactionPresetInput,
+  { preset: 'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her' }
+>
+
+/**
+ * Inverse of `buildPreset` for the presets that can be edited, or undefined for anything else.
+ * A shared amount of one minor unit is stored like `mine`, and reads back as it.
+ */
+export function presetFromTransaction(
+  transaction: LedgerTransaction & { readonly kind: string },
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): EditablePresetInput | undefined {
+  const { kind, postings, allocations } = transaction
+  const into = postings.find((posting) => posting.amountMinor > 0)
+  const outOf = postings.find((posting) => posting.amountMinor < 0)
+  if (postings.length !== 2 || !into || !outOf) return undefined
+  if (into.amountMinor !== -outOf.amountMinor || into.currency !== outOf.currency) return undefined
+
+  const target = accounts.get(into.accountId)
+  const source = accounts.get(outOf.accountId)
+  if (source?.kind !== 'asset' || !target) return undefined
+  const { amountMinor, currency } = into
+
+  // A settlement from the pool has the same postings as a transfer, so the kind decides.
+  if (kind === 'transfer') {
+    if (allocations.length !== 0 || source.owner !== 'P') return undefined
+    if (target.kind !== 'asset' || target.owner === 'P') return undefined
+    return {
+      preset: target.owner === 'C' ? 'pool-to-me' : 'pool-to-her',
+      amountMinor,
+      currency,
+      poolAccountId: source.id,
+      recipientAccountId: target.id,
+    }
+  }
+
+  if (kind !== 'expense' || target.kind !== 'expense' || allocations.length !== 2) return undefined
+  const shareOf = (person: Person) =>
+    allocations.find(
+      (allocation) => allocation.person === person && allocation.currency === currency,
+    )?.shareMinor
+  const carlos = shareOf('C')
+  const sister = shareOf('D')
+  const preset =
+    carlos === amountMinor && sister === 0
+      ? 'mine'
+      : carlos === 0 && sister === amountMinor
+        ? 'hers'
+        : carlos === splitPoolAmount(amountMinor).carlosMinor &&
+            sister === splitPoolAmount(amountMinor).sisterMinor
+          ? 'shared'
+          : undefined
+  if (!preset) return undefined
+  return {
+    preset,
+    amountMinor,
+    currency,
+    fundingAccountId: source.id,
+    categoryAccountId: target.id,
+  }
+}

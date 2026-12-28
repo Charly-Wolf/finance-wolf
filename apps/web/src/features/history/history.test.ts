@@ -17,6 +17,15 @@ describe('history rows', () => {
         to: [],
         split: 'shared',
         effects: [{ currency: 'ARS', minor: 5_000 }],
+        editable: {
+          preset: 'shared',
+          amountMinor: 10_000,
+          currency: 'ARS',
+          date: '2026-12-27',
+          description: 'Entry 1',
+          fundingAccountId: accounts[1]?.id,
+          categoryAccountId: accounts[2]?.id,
+        },
       },
     ])
   })

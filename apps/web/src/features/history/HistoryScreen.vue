@@ -2,24 +2,39 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLoad } from '../../composables/useLoad'
-import { fetchAccounts, fetchTransactions, RequestError, reverseTransaction } from '../../lib/api'
+import {
+  fetchAccounts,
+  fetchTransactions,
+  replaceTransaction,
+  RequestError,
+  reverseTransaction,
+  type Account,
+} from '../../lib/api'
 import { currentPeriod, monthBounds, monthLabel, shiftPeriod } from '../../lib/dates'
+import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
+import EditSheet from './EditSheet.vue'
 import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
 import VoidSheet from './VoidSheet.vue'
+
+type Outcome = 'voided' | 'edited' | 'moved' | 'conflict'
 
 const emit = defineEmits<{ back: [] }>()
 const { t } = useI18n()
 let opener: HTMLElement | null = null
 const period = ref(currentPeriod())
-const loaded = ref<{ period: string; rows: HistoryRowModel[] } | null>(null)
+const loaded = ref<{ period: string; rows: HistoryRowModel[]; accounts: Account[] } | null>(null)
 const showVoided = ref(false)
 const selected = ref<HistoryRowModel | null>(null)
+const editing = ref<HistoryRowModel | null>(null)
 const submitting = ref(false)
-const voidFailed = ref(false)
-const notice = ref<'voided' | 'conflict' | null>(null)
+const failed = ref(false)
+const notice = ref<{ kind: Outcome; month?: string } | null>(null)
 const retry = createRetryId()
+// Kept while the screen lives, so reopening a failed edit replays it instead of writing twice.
+const reversalRetry = createRetryId()
+const entryRetry = createRetryId()
 const status = ref<HTMLElement | null>(null)
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
@@ -28,7 +43,7 @@ const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
   const [transactions, accounts] = await Promise.all([fetchTransactions(from, to), fetchAccounts()])
   // A slow answer must not replace a newer one.
   if (!isCurrent()) return
-  loaded.value = { period: requested, rows: historyRows(transactions, accounts) }
+  loaded.value = { period: requested, rows: historyRows(transactions, accounts), accounts }
 })
 
 const monthRows = computed(() =>
@@ -42,46 +57,94 @@ watch(period, () => {
 })
 onMounted(load)
 
-function openVoid(row: HistoryRowModel, event: Event) {
+function open(target: 'void' | 'edit', row: HistoryRowModel, event: Event) {
+  // Until the reload after a write ends, the rows still show what was there before it.
+  if (submitting.value || loading.value) return
   opener = event.currentTarget as HTMLElement
-  selected.value = row
-  voidFailed.value = false
+  if (target === 'void') selected.value = row
+  else editing.value = row
+  failed.value = false
   notice.value = null
 }
 
-function closeVoid() {
+function closeSheet() {
   // The outcome belongs to the open sheet, so it stays until the request ends.
   if (submitting.value) return
   selected.value = null
+  editing.value = null
   opener?.focus()
+  // A failed answer does not mean a failed write: show what the server has.
+  if (failed.value) void load()
 }
 
 /** Closes the sheet and reloads; the row that had focus may be gone, so focus the notice. */
-async function finishVoid(outcome: 'voided' | 'conflict') {
-  notice.value = outcome
+async function finish(kind: Outcome, month?: string) {
+  notice.value = month === undefined ? { kind } : { kind, month }
   selected.value = null
+  editing.value = null
   await load()
   await nextTick()
   status.value?.focus()
+}
+
+async function send(write: () => Promise<void>, done: () => Promise<void>) {
+  submitting.value = true
+  failed.value = false
+  try {
+    await write()
+    await done()
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 409) await finish('conflict')
+    else failed.value = true
+  } finally {
+    submitting.value = false
+  }
 }
 
 async function submitVoid() {
   const row = selected.value
   if (!row || submitting.value) return
 
-  submitting.value = true
-  voidFailed.value = false
-  try {
+  await send(
     // Dated as the original, so both cancel inside the same month.
-    await reverseTransaction(row.id, { id: retry.idFor(row.id), date: row.date })
-    retry.reset()
-    await finishVoid('voided')
-  } catch (error) {
-    if (error instanceof RequestError && error.status === 409) await finishVoid('conflict')
-    else voidFailed.value = true
-  } finally {
-    submitting.value = false
-  }
+    () => reverseTransaction(row.id, { id: retry.idFor(row.id), date: row.date }),
+    async () => {
+      retry.reset()
+      await finish('voided')
+    },
+  )
+}
+
+function unchanged(before: MovementValues, after: MovementValues): boolean {
+  const entries = Object.entries(after)
+  const original = new Map<string, unknown>(Object.entries(before))
+  return (
+    entries.length === original.size && entries.every(([key, value]) => original.get(key) === value)
+  )
+}
+
+async function submitEdit(values: MovementValues) {
+  const row = editing.value
+  if (!row?.editable || submitting.value) return
+  // Nothing to correct: a reversal and its copy would only add noise.
+  if (unchanged(row.editable, values)) return closeSheet()
+
+  const key = `${row.id}:${JSON.stringify(values)}`
+  await send(
+    () =>
+      replaceTransaction(row.id, {
+        reversalId: reversalRetry.idFor(key),
+        transaction: buildQuickAddPreset({ ...values, id: entryRetry.idFor(key) }),
+      }),
+    async () => {
+      reversalRetry.reset()
+      entryRetry.reset()
+      const month = values.date.slice(0, 7)
+      if (month === row.date.slice(0, 7)) await finish('edited')
+      // Spanish month names are lower case inside a sentence.
+      else await finish('moved', monthLabel(month).toLocaleLowerCase('es-AR'))
+    },
+  )
 }
 </script>
 
@@ -116,8 +179,8 @@ async function submitVoid() {
       {{ t('history.showVoided') }}
     </label>
 
-    <p v-if="notice" ref="status" :class="['message', notice]" role="status" tabindex="-1">
-      {{ t(`history.notice.${notice}`) }}
+    <p v-if="notice" ref="status" :class="['message', notice.kind]" role="status" tabindex="-1">
+      {{ t(`history.notice.${notice.kind}`, { month: notice.month }) }}
     </p>
     <div v-if="loadFailed" class="message error">
       <span>{{ t('history.loadError') }}</span>
@@ -125,7 +188,13 @@ async function submitVoid() {
     </div>
     <template v-else-if="rows">
       <ul v-if="rows.length" class="card">
-        <HistoryRow v-for="row in rows" :key="row.id" :row="row" @void="openVoid(row, $event)" />
+        <HistoryRow
+          v-for="row in rows"
+          :key="row.id"
+          :row="row"
+          @edit="open('edit', row, $event)"
+          @void="open('void', row, $event)"
+        />
       </ul>
       <p v-else class="empty">
         {{ t(monthRows?.length ? 'history.allVoided' : 'history.empty') }}
@@ -136,9 +205,18 @@ async function submitVoid() {
       v-if="selected"
       :row="selected"
       :submitting="submitting"
-      :failed="voidFailed"
-      @close="closeVoid"
+      :failed="failed"
+      @close="closeSheet"
       @submit="submitVoid"
+    />
+    <EditSheet
+      v-if="editing?.editable && loaded"
+      :initial="editing.editable"
+      :accounts="loaded.accounts"
+      :submitting="submitting"
+      :failed="failed"
+      @close="closeSheet"
+      @submit="submitEdit"
     />
   </section>
 </template>
@@ -209,7 +287,9 @@ h2 {
   font-size: 14px;
 }
 
-.voided {
+.voided,
+.edited,
+.moved {
   background: var(--ok-soft);
   color: var(--ok);
 }

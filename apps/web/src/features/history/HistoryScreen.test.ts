@@ -181,3 +181,198 @@ describe('History', () => {
     expect(lists()).toHaveLength(2)
   })
 })
+
+describe('History editing', () => {
+  const open = accounts.map((account) => ({ ...account, archived: false }))
+
+  function stubEdit(options: { statuses?: number[]; listed?: unknown[]; known?: unknown[] } = {}) {
+    const { statuses = [201], listed = [entry(1)], known = open } = options
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === '/api/accounts') return Promise.resolve(Response.json(known))
+      if (init?.method === 'POST') {
+        return Promise.resolve(Response.json({}, { status: statuses.shift() ?? 201 }))
+      }
+      return Promise.resolve(Response.json(listed))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
+    const body = (index: number) =>
+      JSON.parse(String(posts()[index]?.[1]?.body)) as {
+        reversalId: string
+        transaction: { id: string }
+      }
+    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('?from='))
+    return { posts, body, lists }
+  }
+
+  async function openSheet() {
+    const wrapper = await mountScreen()
+    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    const set = (testId: string, value: string) =>
+      wrapper.get(`[data-testid="${testId}"]`).setValue(value)
+    const save = async () => {
+      await wrapper.get('[role="dialog"]').trigger('submit')
+      await flushPromises()
+    }
+    return { wrapper, set, save }
+  }
+
+  it('offers editing only for entries quick add can write', async () => {
+    stubEdit({
+      listed: [
+        entry(1),
+        entry(2, { instanceId: entry(9).id }),
+        entry(3, { kind: 'settlement', ...{ allocations: [] } }),
+        entry(4, { reversedById: entry(9).id }),
+      ],
+    })
+    const wrapper = await mountScreen()
+    await wrapper.get('[data-testid="history-show-voided"]').setValue(true)
+
+    expect(wrapper.findAll('[data-testid^="edit-"]')).toHaveLength(1)
+  })
+
+  it('replaces the entry with the corrected values', async () => {
+    const { posts, body, lists } = stubEdit()
+    const { wrapper, set, save } = await openSheet()
+
+    const amount = wrapper.get('[data-testid="quick-add-amount"]').element as HTMLInputElement
+    expect(amount.value).toBe('100.00')
+    await set('quick-add-amount', '120')
+    await save()
+
+    expect(posts()[0]?.[0]).toBe(`/api/transactions/${entry(1).id}/replace`)
+    expect(body(0).transaction).toMatchObject({
+      preset: 'shared',
+      amountMinor: 12_000,
+      currency: 'ARS',
+      date: '2026-12-27',
+      description: 'Entry 1',
+      fundingAccountId: open[1]?.id,
+      categoryAccountId: open[2]?.id,
+    })
+    expect(body(0).reversalId).not.toBe(body(0).transaction.id)
+    expect(lists()).toHaveLength(2)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toBe('Movimiento corregido')
+  })
+
+  it('writes nothing when nothing changed', async () => {
+    const { posts } = stubEdit()
+    const { wrapper, save } = await openSheet()
+    await save()
+
+    expect(posts()).toHaveLength(0)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('reuses both IDs on retry, even after reopening, and renews them on a change', async () => {
+    const { body } = stubEdit({ statuses: [500, 500, 500] })
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-amount', '120')
+    await save()
+    expect(wrapper.text()).toContain('No se pudo guardar la corrección')
+
+    await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    await flushPromises()
+    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await set('quick-add-amount', '120')
+    await save()
+    expect(body(1)).toEqual(body(0))
+
+    await set('quick-add-amount', '130')
+    await save()
+    expect(body(2).reversalId).not.toBe(body(0).reversalId)
+    expect(body(2).transaction.id).not.toBe(body(0).transaction.id)
+  })
+
+  it('says where the entry went when its month changes', async () => {
+    stubEdit()
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-date', '2026-11-30')
+    await save()
+
+    expect(wrapper.get('[role="status"]').text()).toBe(
+      'Movimiento corregido. Ahora está en noviembre de 2026.',
+    )
+    expect(wrapper.text()).toContain('Diciembre de 2026')
+  })
+
+  it('asks for another account when the original one is archived', async () => {
+    const { posts } = stubEdit({ known: accounts })
+    const { wrapper, save } = await openSheet()
+
+    expect(wrapper.text()).toContain('está archivada')
+    await save()
+    expect(posts()).toHaveLength(0)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+  })
+
+  it('reloads and explains when the entry had already changed', async () => {
+    const { lists } = stubEdit({ statuses: [409] })
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-amount', '120')
+    await save()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('ya estaba anulado o corregido')
+    expect(lists()).toHaveLength(2)
+  })
+
+  it('reloads when a sheet with a failed save is closed, as it may have been written', async () => {
+    const { lists } = stubEdit({ statuses: [500] })
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-amount', '120')
+    await save()
+
+    await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(lists()).toHaveLength(2)
+  })
+
+  it('ignores the old rows while the list reloads after a save', async () => {
+    let lists = 0
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (url === '/api/accounts') return Promise.resolve(Response.json(open))
+        if (init?.method === 'POST') return Promise.resolve(Response.json({}, { status: 201 }))
+        lists += 1
+        // The reload after the save never answers.
+        if (lists > 1) return new Promise<Response>(() => {})
+        return Promise.resolve(Response.json([entry(1)]))
+      }),
+    )
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-amount', '120')
+    await save()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('says what is missing when the form is incomplete', async () => {
+    const { posts } = stubEdit()
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-amount', '')
+    await save()
+
+    expect(posts()).toHaveLength(0)
+    expect(wrapper.get('[role="alert"]').text()).toBe('Completa todos los campos.')
+  })
+
+  it('cannot be closed while the correction is being sent', async () => {
+    stubEdit()
+    const { wrapper, set } = await openSheet()
+    await set('quick-add-amount', '120')
+    await wrapper.get('[role="dialog"]').trigger('submit')
+    await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+    await flushPromises()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+})

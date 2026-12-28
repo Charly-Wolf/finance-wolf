@@ -277,7 +277,8 @@ after M2; the history import (M3) follows.
 - **FW-049** `POST /api/transactions/:id/replace`: correct an entry (reversal + new entry, one batch)
 - **FW-050A** History screen, opened from Saldos: entries by month, void (reversal dated as the original);
   `GET /api/transactions` adds `reversedById`
-- **FW-050B** History: edit quick-add entries through `/replace`
+- **FW-050B** History: edit quick-add entries through `/replace` (Mío, De Daniela, Compartido and pool
+  transfers; obligation payments, settlements and FX stay void-only)
 
 ### M2 — Obligations (go-live after this)
 

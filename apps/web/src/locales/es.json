@@ -236,7 +236,9 @@
     "voidError": "No se pudo anular el movimiento",
     "notice": {
       "voided": "Movimiento anulado",
-      "conflict": "Ese movimiento ya estaba anulado. Se actualizó la lista."
+      "edited": "Movimiento corregido",
+      "moved": "Movimiento corregido. Ahora está en {month}.",
+      "conflict": "Ese movimiento ya estaba anulado o corregido. Se actualizó la lista."
     },
     "split": {
       "shared": "50 / 50",
@@ -256,6 +258,16 @@
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
+    "edit": "Editar",
+    "editEntry": "Editar {description}",
+    "editTitle": "Corregir movimiento",
+    "editHint": "Se anula el original y se registra el movimiento corregido.",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "close": "Cerrar",
+    "editError": "No se pudo guardar la corrección",
+    "editIncomplete": "Completa todos los campos.",
+    "archivedHint": "Una cuenta de este movimiento está archivada. Elige otra.",
     "allVoided": "Todos los movimientos de este mes están anulados.",
     "settlement": {
       "danielaOwes": "Pago de Carlos a Daniela.",

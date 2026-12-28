@@ -7,7 +7,7 @@ import { formatMoney } from '../../lib/money'
 import type { HistoryRowModel } from './history'
 
 const props = defineProps<{ row: HistoryRowModel }>()
-const emit = defineEmits<{ void: [event: Event] }>()
+const emit = defineEmits<{ edit: [event: Event]; void: [event: Event] }>()
 const { t } = useI18n()
 
 function names(codes: string[]): string {
@@ -58,6 +58,16 @@ const effects = computed(() => {
     <template v-else>
       <p v-for="effect in effects" :key="effect">{{ effect }}</p>
       <div class="actions">
+        <button
+          v-if="row.editable"
+          type="button"
+          class="edit"
+          :data-testid="`edit-${row.id}`"
+          :aria-label="t('history.editEntry', { description: row.description })"
+          @click="emit('edit', $event)"
+        >
+          {{ t('history.edit') }}
+        </button>
         <button
           type="button"
           :data-testid="`void-${row.id}`"
@@ -142,5 +152,9 @@ button {
   color: var(--bad);
   font-size: 13px;
   font-weight: 650;
+}
+
+button.edit {
+  color: var(--brand);
 }
 </style>

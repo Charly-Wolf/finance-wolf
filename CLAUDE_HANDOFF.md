@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-050A implemented on top of commit `b9a66a1`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-050B implemented on top of commit `0f5cf41`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -60,11 +60,13 @@ FW-050A: History screen (`features/history/`), opened from Saldos: entries by mo
 the original. `GET /api/transactions` adds `reversedById`. The API does not tell an edit from a void.
 In Review, CI run pending.
 
+FW-050B: Editar in History for what Quick Add writes, saved through `/replace`. `presetFromTransaction` is the
+inverse of `buildPreset` (a shared centavo reads back as Mío, stored identically). The form is
+`components/MovementForm.vue` and `lib/quickAdd.ts`. In Review, CI run pending.
+
 ## 8. Next work queue
-1. FW-050B: edit quick-add entries from History. `presetFromTransaction` in the shared ledger (inverse of
-   `buildPreset`), move the Quick Add form to `components/`, save through `/replace`. Stay on Sonnet, no Opus.
-2. FW-030: ICS from open instances.
-3. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+1. FW-030: ICS from open instances.
+2. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
@@ -104,6 +106,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 At FW-029C: lint, typecheck, 330 tests, web build and 36 e2e tests passed.
 At FW-049 close: lint, typecheck and 343 tests passed; web build and e2e not run (no web change).
 At FW-050A: lint, typecheck, 371 tests, web build and 42 e2e tests passed.
+At FW-050B: lint, typecheck, 404 tests, web build (inside e2e) and 45 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

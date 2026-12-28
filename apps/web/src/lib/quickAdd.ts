@@ -22,6 +22,10 @@ export type QuickAddPresetInput =
       recipientAccountId: string
     })
 
+type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
+/** What the movement form reads: a preset input still without its ID. */
+export type MovementValues = WithoutId<QuickAddPresetInput>
+
 export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransactionRequest {
   if ('poolAccountId' in input) {
     return {

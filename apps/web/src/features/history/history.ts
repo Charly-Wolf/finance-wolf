@@ -1,6 +1,12 @@
-import { splitPoolAmount, type Currency, type ListedTransaction } from '@finance-wolf/shared'
+import {
+  presetFromTransaction,
+  splitPoolAmount,
+  type Currency,
+  type ListedTransaction,
+} from '@finance-wolf/shared'
 import type { Account } from '../../lib/api'
-import { transactionIouDeltas } from '../../lib/iouEffect'
+import { toLedgerAccounts, transactionIouDeltas } from '../../lib/iouEffect'
+import type { MovementValues } from '../../lib/quickAdd'
 
 export type Money = { currency: Currency; minor: number }
 
@@ -18,6 +24,8 @@ export type HistoryRowModel = {
   split: 'shared' | 'carlos' | 'daniela' | undefined
   /** Change in what Daniela owes Carlos; undefined when it cannot be derived. */
   effects: Money[] | undefined
+  /** Values to prefill the form; undefined when the entry can only be voided. */
+  editable: MovementValues | undefined
 }
 
 function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel['split'] {
@@ -29,6 +37,16 @@ function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel
   if (carlos.shareMinor === 0) return 'daniela'
   const total = carlos.shareMinor + daniela.shareMinor
   return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
+}
+
+function editableValues(
+  transaction: ListedTransaction,
+  accounts: Account[],
+): MovementValues | undefined {
+  // Voided entries are history, and obligation payments are undone, not edited.
+  if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
+  const preset = presetFromTransaction(transaction, toLedgerAccounts(accounts))
+  return preset && { ...preset, date: transaction.date, description: transaction.description }
 }
 
 function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowModel {
@@ -58,6 +76,7 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
       (['ARS', 'USD', 'EUR'] as const)
         .filter((currency) => deltas[currency] !== 0)
         .map((currency) => ({ currency, minor: deltas[currency] })),
+    editable: editableValues(transaction, accounts),
   }
 }
 

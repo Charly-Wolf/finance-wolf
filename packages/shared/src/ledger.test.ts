@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildPreset,
   calculateIouDeltas,
+  presetFromTransaction,
   reverseTransaction,
   splitPoolAmount,
   validateTransaction,
@@ -422,5 +423,126 @@ describe('buildPreset', () => {
 
     expect(result).toEqual(expected)
     validateTransaction(result, accounts)
+  })
+})
+
+describe('presetFromTransaction', () => {
+  const spend = (preset: 'mine' | 'hers' | 'shared', amountMinor: number) =>
+    ({
+      preset,
+      amountMinor,
+      currency: 'ARS',
+      fundingAccountId: preset === 'mine' ? 'pool-ars' : 'c-ars',
+      categoryAccountId: 'expense-ars',
+    }) as const
+  const move = (preset: 'pool-to-me' | 'pool-to-her', amountMinor: number) =>
+    ({
+      preset,
+      amountMinor,
+      currency: 'ARS',
+      poolAccountId: 'pool-ars',
+      recipientAccountId: preset === 'pool-to-me' ? 'c-ars' : 'd-ars',
+    }) as const
+  const stored = (input: TransactionPresetInput, kind: string) => ({
+    kind,
+    ...buildPreset(input),
+  })
+
+  it.each([100, 101, 2])('inverts every quick-add preset for %i', (amount) => {
+    for (const preset of ['mine', 'hers', 'shared'] as const) {
+      const input = spend(preset, amount)
+      expect(presetFromTransaction(stored(input, 'expense'), accounts)).toEqual(input)
+    }
+    for (const preset of ['pool-to-me', 'pool-to-her'] as const) {
+      const input = move(preset, amount)
+      expect(presetFromTransaction(stored(input, 'transfer'), accounts)).toEqual(input)
+    }
+  })
+
+  it('reads a shared centavo as Mío, which is stored identically', () => {
+    const original = buildPreset(spend('shared', 1))
+    const inverted = presetFromTransaction({ kind: 'expense', ...original }, accounts)
+
+    expect(inverted?.preset).toBe('mine')
+    expect(inverted && buildPreset(inverted)).toEqual(original)
+  })
+
+  it.each([
+    ['mine from the pool', spend('mine', 101), 'expense', -50],
+    ["Daniela's paid by Carlos", spend('hers', 101), 'expense', 101],
+    ['shared paid by Carlos', spend('shared', 101), 'expense', 50],
+    ['pool to Carlos', move('pool-to-me', 101), 'transfer', -50],
+    ['pool to Daniela', move('pool-to-her', 101), 'transfer', 51],
+  ] as const)('keeps the IOU effect of %s', (_name, input, kind, expected) => {
+    const inverted = presetFromTransaction(stored(input, kind), accounts)
+
+    expect(inverted && calculateIouDeltas(buildPreset(inverted), accounts)).toEqual(iou(expected))
+  })
+
+  it('does not depend on the order of postings and allocations', () => {
+    const input = spend('shared', 101)
+    const { postings, allocations } = buildPreset(input)
+    const reordered = {
+      kind: 'expense',
+      postings: [...postings].reverse(),
+      allocations: [...allocations].reverse(),
+    }
+
+    expect(presetFromTransaction(reordered, accounts)).toEqual(input)
+  })
+
+  const expense = buildPreset(spend('shared', 100))
+  const transfer = buildPreset(move('pool-to-me', 100))
+
+  it.each([
+    ['a settlement from the pool', { kind: 'settlement', ...transfer }],
+    ['a reversal', { kind: 'reversal', ...reverseTransaction(expense) }],
+    ['a negative amount', { kind: 'expense', ...reverseTransaction(expense) }],
+    ['a transfer into the pool', { kind: 'transfer', ...reverseTransaction(transfer) }],
+    [
+      'a custom split',
+      { kind: 'expense', ...transaction([...expense.postings], split('ARS', 70, 30)) },
+    ],
+    [
+      'income',
+      {
+        kind: 'income',
+        ...transaction([posting('c-ars', 100), posting('income-ars', -100)], split('ARS', -100, 0)),
+      },
+    ],
+    [
+      'a transfer between own accounts',
+      {
+        kind: 'transfer',
+        ...transaction([posting('c-ars', -100), posting('c-ars-other', 100)]),
+      },
+    ],
+    [
+      'an unknown account',
+      {
+        kind: 'expense',
+        ...transaction(
+          [posting('expense-ars', 100), posting('missing', -100)],
+          split('ARS', 50, 50),
+        ),
+      },
+    ],
+    [
+      'a USD purchase',
+      {
+        kind: 'fx',
+        ...buildPreset({
+          preset: 'usd-carlos',
+          arsMinor: 1000,
+          usdMinor: 1,
+          poolArsAccountId: 'pool-ars',
+          carlosUsdAccountId: 'c-usd',
+          fxArsAccountId: 'fx-ars',
+          fxUsdAccountId: 'fx-usd',
+        }),
+      },
+    ],
+  ])('leaves %s alone', (_name, value) => {
+    expect(presetFromTransaction(value, accounts)).toBeUndefined()
   })
 })

@@ -64,7 +64,7 @@ export function presetIouDelta(
   return iouDelta(buildPreset(input), toLedgerAccounts(accounts), input.currency)
 }
 
-function toLedgerAccounts(accounts: readonly EffectAccount[]): Map<string, LedgerAccount> {
+export function toLedgerAccounts(accounts: readonly EffectAccount[]): Map<string, LedgerAccount> {
   const ledgerAccounts = new Map<string, LedgerAccount>()
   for (const { id, kind, owner, currency } of accounts) {
     if (kind !== 'asset') ledgerAccounts.set(id, { id, kind, currency })
