@@ -3,6 +3,7 @@ import type { Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { fetchAccounts, postTransaction, type Account } from './api'
+import { todayInBuenosAires } from './obligations'
 import {
   buildQuickAddPreset,
   parseAmountMinor,
@@ -19,7 +20,7 @@ const currency = ref<Currency>('ARS')
 const preset = ref<QuickAddPreset>('shared')
 const amount = ref('')
 const description = ref('')
-const date = ref('')
+const date = ref(todayInBuenosAires())
 const fundingAccountId = ref('')
 const categoryAccountId = ref('')
 const poolAccountId = ref('')

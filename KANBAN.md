@@ -42,6 +42,12 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Ready
 
+### Owner requests (ahead of FW-029C)
+
+- **FW-048 — Login screen when signed out** (no navigation or screens without a session; document passkey login in `docs/deploy.md`)
+- **FW-049 — `POST /api/transactions/:id/replace`** (reversal dated as the original + corrected entry, one batch)
+- **FW-050 — History screen** (by month, edit quick-add entries, void; either member can act on any entry)
+
 ### M1 — Ledger
 
 ### Handoff gate: spikes
@@ -53,6 +59,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-047 — Date defaults to today** → Nuevo movimiento and the settlement form prefill the Buenos Aires date. Remaining AC: CI green after push
 - **FW-029B — Mockup parity: Obligations + Mark Paid screens** → list, bottom sheet, account tiles, shares in pesos, date prefill and IOU effect from the shared ledger; paid and skipped rows no longer open the form; unreadable charges block the payment; mockups place the pool at Banco Nación. Remaining AC: CI green after push
 - **FW-046 — Spanish only** → English and the language switcher removed, vue-i18n kept with `es` only; `AGENTS.md`, design D13 and the mockup skill updated. Remaining AC: CI green after push
 - **FW-045 — Logout** → link on Más to `/cdn-cgi/access/logout`, excluded from the service worker fallback; `GET /api/login` to sign back in; "Iniciar sesión" shows when the API is unreachable. Remaining AC: after deploy, owner logs out and signs in again on Android

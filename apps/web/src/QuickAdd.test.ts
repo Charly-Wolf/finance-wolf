@@ -53,11 +53,23 @@ function mountForm() {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
 })
 
 describe('QuickAdd', () => {
+  it('defaults the date to today in Buenos Aires', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    const date = wrapper.get('[data-testid="quick-add-date"]').element as HTMLInputElement
+    expect(date.value).toBe('2026-12-28')
+  })
+
   it('submits a shared expense with integer minor units', async () => {
     const fetchMock = stubApi()
     const wrapper = mountForm()

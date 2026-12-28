@@ -9,6 +9,7 @@ import {
   minorToAmountInput,
   settlementDirection,
 } from './balances'
+import { todayInBuenosAires } from './obligations'
 import { parseAmountMinor } from './quick-add'
 
 const { t } = useI18n()
@@ -79,6 +80,7 @@ function openSettlement(currency: Currency) {
   if (!iou || iou.minor === 0) return
 
   selectedCurrency.value = currency
+  settlementDate.value = todayInBuenosAires()
   settlementAmount.value = minorToAmountInput(Math.abs(iou.minor))
   carlosAccountId.value = ''
   danielaAccountId.value = ''

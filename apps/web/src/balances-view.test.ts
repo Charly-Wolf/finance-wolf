@@ -55,6 +55,7 @@ function mountView() {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
 })
@@ -91,6 +92,19 @@ describe('Balances', () => {
       toAccountId: '00000000-0000-4000-8000-000000000302',
     })
     expect(wrapper.text()).toContain('Pago registrado')
+  })
+
+  it('defaults the settlement date to today in Buenos Aires', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+
+    const date = wrapper.get('[data-testid="settlement-date"]').element as HTMLInputElement
+    expect(date.value).toBe('2026-12-28')
   })
 
   it('shows an explicit load error', async () => {
