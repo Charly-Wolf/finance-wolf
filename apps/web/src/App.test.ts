@@ -27,6 +27,11 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
+    expect(wrapper.get('[data-testid="app-shell"]').classes()).toContain('phone-shell')
+    expect(wrapper.get('[data-testid="bottom-navigation"]').classes()).toContain('bottom-nav')
+    expect(wrapper.get('[data-testid="screen-quick-add"]').classes()).toContain('quick-add-fab')
+
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
     expect(wrapper.text()).toContain('Estado del sistema')
     expect(wrapper.text()).toContain('API: ok')
     expect(wrapper.text()).toContain('Base de datos: ok')
@@ -37,6 +42,7 @@ describe('App', () => {
 
     const wrapper = mountApp()
     await flushPromises()
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
     await wrapper.get('[data-testid="locale-en"]').trigger('click')
 
     expect(wrapper.text()).toContain('System status')
@@ -51,6 +57,7 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
     expect(wrapper.text()).toContain('System status')
   })
 
@@ -60,6 +67,7 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
     expect(wrapper.text()).toContain('No se pudo contactar la API')
   })
 
@@ -69,6 +77,7 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
     expect(wrapper.text()).toContain('API: ok')
     expect(wrapper.text()).toContain('Base de datos: error')
   })

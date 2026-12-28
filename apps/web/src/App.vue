@@ -1,17 +1,37 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppIcon from './AppIcon.vue'
+import BalanceScreen from './BalanceScreen.vue'
 import { fetchHealth, type Health } from './health'
 import { locales, type Locale } from './i18n'
-import QuickAdd from './QuickAdd.vue'
-import BalanceScreen from './BalanceScreen.vue'
 import ObligationsScreen from './ObligationsScreen.vue'
+import { currentPeriod, monthLabel } from './obligations'
 import PulseScreen from './PulseScreen.vue'
+import QuickAdd from './QuickAdd.vue'
 
 const { t, locale } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
-const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations'>('pulse')
+const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations' | 'more'>('pulse')
+
+const title = computed(() => {
+  if (screen.value === 'pulse') return monthLabel(currentPeriod(), locale.value as 'es' | 'en')
+  if (screen.value === 'more') return t('more.heading')
+  return t(`${screen.value === 'quick-add' ? 'quickAdd' : screen.value}.heading`)
+})
+const subtitle = computed(() => {
+  if (screen.value === 'pulse') {
+    const day = new Intl.DateTimeFormat(locale.value === 'es' ? 'es-AR' : 'en-US', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      day: 'numeric',
+      month: 'short',
+    }).format(new Date())
+    return t('app.pulseSubtitle', { day })
+  }
+  if (screen.value === 'more') return t('app.settingsSubtitle')
+  return ''
+})
 
 onMounted(async () => {
   try {
@@ -28,119 +48,292 @@ function setLocale(next: Locale) {
 </script>
 
 <template>
-  <main>
-    <h1>{{ t('title') }}</h1>
-    <nav>
-      <button
-        v-for="code in locales"
-        :key="code"
-        :data-testid="`locale-${code}`"
-        :aria-pressed="locale === code"
-        @click="setLocale(code)"
-      >
-        {{ t(`language.${code}`) }}
-      </button>
-    </nav>
-    <nav class="screen-nav">
-      <button
-        data-testid="screen-pulse"
-        :aria-pressed="screen === 'pulse'"
-        @click="screen = 'pulse'"
-      >
-        {{ t('navigation.pulse') }}
-      </button>
-      <button
-        data-testid="screen-quick-add"
-        :aria-pressed="screen === 'quick-add'"
-        @click="screen = 'quick-add'"
-      >
-        {{ t('navigation.quickAdd') }}
-      </button>
-      <button
-        data-testid="screen-obligations"
-        :aria-pressed="screen === 'obligations'"
-        @click="screen = 'obligations'"
-      >
-        {{ t('navigation.obligations') }}
-      </button>
-      <button
-        data-testid="screen-balances"
-        :aria-pressed="screen === 'balances'"
-        @click="screen = 'balances'"
-      >
-        {{ t('navigation.balances') }}
-      </button>
-    </nav>
-    <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
-    <QuickAdd v-else-if="screen === 'quick-add'" />
-    <BalanceScreen v-else-if="screen === 'balances'" />
-    <ObligationsScreen v-else />
-    <section class="health">
-      <h2>{{ t('health.heading') }}</h2>
-      <p v-if="unreachable">{{ t('health.unreachable') }}</p>
-      <ul v-else-if="health">
-        <li>{{ t('health.api', { status: health.status }) }}</li>
-        <li>{{ t('health.db', { status: health.db }) }}</li>
-      </ul>
-    </section>
-  </main>
+  <div class="app-stage">
+    <main class="phone-shell" data-testid="app-shell">
+      <header class="app-bar">
+        <div class="brand">
+          <span class="brand-mark">FW</span>
+          <div>
+            <h1>{{ title }}</h1>
+            <p v-if="subtitle">{{ subtitle }}</p>
+          </div>
+        </div>
+        <span class="avatar" aria-label="Carlos">C</span>
+      </header>
+
+      <div class="screen-content">
+        <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
+        <QuickAdd v-else-if="screen === 'quick-add'" />
+        <BalanceScreen v-else-if="screen === 'balances'" />
+        <ObligationsScreen v-else-if="screen === 'obligations'" />
+        <section v-else class="more-panel">
+          <article class="mockup-card">
+            <h2>{{ t('language.heading') }}</h2>
+            <div class="language-options">
+              <button
+                v-for="code in locales"
+                :key="code"
+                type="button"
+                :data-testid="`locale-${code}`"
+                :aria-pressed="locale === code"
+                @click="setLocale(code)"
+              >
+                {{ t(`language.${code}`) }}
+              </button>
+            </div>
+          </article>
+          <article class="mockup-card health">
+            <h2>{{ t('health.heading') }}</h2>
+            <p v-if="unreachable">{{ t('health.unreachable') }}</p>
+            <ul v-else-if="health">
+              <li>{{ t('health.api', { status: health.status }) }}</li>
+              <li>{{ t('health.db', { status: health.db }) }}</li>
+            </ul>
+          </article>
+        </section>
+      </div>
+
+      <nav class="bottom-nav" data-testid="bottom-navigation" :aria-label="t('navigation.label')">
+        <button
+          type="button"
+          data-testid="screen-pulse"
+          :aria-pressed="screen === 'pulse'"
+          @click="screen = 'pulse'"
+        >
+          <AppIcon name="home" />
+          <span>{{ t('navigation.pulse') }}</span>
+        </button>
+        <button
+          type="button"
+          data-testid="screen-obligations"
+          :aria-pressed="screen === 'obligations'"
+          @click="screen = 'obligations'"
+        >
+          <AppIcon name="list" />
+          <span>{{ t('navigation.obligations') }}</span>
+        </button>
+        <button
+          class="quick-add-fab"
+          type="button"
+          data-testid="screen-quick-add"
+          :aria-label="t('navigation.quickAdd')"
+          :aria-pressed="screen === 'quick-add'"
+          @click="screen = 'quick-add'"
+        >
+          <AppIcon name="plus" />
+        </button>
+        <button
+          type="button"
+          data-testid="screen-balances"
+          :aria-pressed="screen === 'balances'"
+          @click="screen = 'balances'"
+        >
+          <AppIcon name="scale" />
+          <span>{{ t('navigation.balances') }}</span>
+        </button>
+        <button
+          type="button"
+          data-testid="screen-more"
+          :aria-pressed="screen === 'more'"
+          @click="screen = 'more'"
+        >
+          <AppIcon name="more" />
+          <span>{{ t('navigation.more') }}</span>
+        </button>
+      </nav>
+    </main>
+  </div>
 </template>
 
 <style scoped>
-main {
+.app-stage {
   min-height: 100vh;
-  background: #f4f5f7;
-  padding: 20px 16px 32px;
-  font-family:
-    Inter,
-    Roboto,
-    system-ui,
-    -apple-system,
-    'Segoe UI',
-    sans-serif;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+}
+
+.phone-shell {
+  position: relative;
+  display: flex;
+  width: min(412px, 100%);
+  height: min(915px, calc(100vh - 48px));
+  min-height: min(700px, calc(100vh - 48px));
+  overflow: hidden;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--bg);
+  box-shadow: 0 18px 50px rgb(15 23 42 / 18%);
+}
+
+.app-bar {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+  background: var(--bg);
+}
+
+.brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--brand);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+h1,
+p {
+  margin: 0;
 }
 
 h1 {
-  margin: 0;
-  text-align: center;
-  font-size: 1rem;
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-nav {
+.app-bar p {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.avatar {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--carlos);
+  background: var(--carlos-soft);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.screen-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 96px;
+  overscroll-behavior: contain;
+}
+
+.bottom-nav {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: flex;
+  height: calc(76px + env(safe-area-inset-bottom));
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 10px env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.bottom-nav button {
+  display: flex;
+  width: 64px;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  border: 0;
+  color: var(--faint);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bottom-nav button[aria-pressed='true'] {
+  color: var(--brand);
+}
+
+.bottom-nav .quick-add-fab {
+  width: 54px;
+  height: 54px;
   justify-content: center;
+  margin-top: -26px;
+  border-radius: 18px;
+  color: #fff;
+  background: var(--brand);
+  box-shadow: 0 6px 16px rgb(13 122 105 / 35%);
+}
+
+.quick-add-fab :deep(.icon) {
+  width: 26px;
+  height: 26px;
+}
+
+.more-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.mockup-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.mockup-card h2 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.language-options {
+  display: flex;
   gap: 8px;
-  margin: 10px 0 20px;
 }
 
-nav button {
-  border: 1px solid #e2e5e9;
-  border-radius: 10px;
+.language-options button {
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--muted);
   background: #fff;
-  padding: 6px 10px;
-  font: inherit;
-  color: #596273;
+  font-weight: 650;
 }
 
-.screen-nav {
-  margin-top: -8px;
-}
-
-.screen-nav button[aria-pressed='true'] {
-  border-color: #0d7a69;
-  background: #e3f3ef;
-  color: #0b5d50;
+.language-options button[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .health {
-  width: min(100%, 560px);
-  margin: 20px auto 0;
-  color: #6b7280;
-  font-size: 0.8rem;
+  color: var(--muted);
+  font-size: 13px;
 }
 
-.health h2 {
-  font-size: 0.8rem;
+.health p {
+  color: var(--bad);
 }
 
 .health ul {
@@ -149,5 +342,20 @@ nav button {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 459px) {
+  .app-stage {
+    display: block;
+    padding: 0;
+  }
+
+  .phone-shell {
+    width: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }
 </style>

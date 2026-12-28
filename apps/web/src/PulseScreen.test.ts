@@ -69,6 +69,9 @@ describe('PulseScreen', () => {
     expect(wrapper.text()).toContain(formatMoneyMinor(-124_530_000, 'ARS', 'es-AR'))
     expect(wrapper.text()).toContain('ABL Sierra')
     expect(wrapper.text()).toContain('Vencida')
+    expect(wrapper.get('[data-testid="pulse-month-card"]').classes()).toContain('mockup-card')
+    expect(wrapper.findAll('[data-testid="pulse-balance-card"]')).toHaveLength(2)
+    expect(wrapper.get('[data-testid="pulse-due-card"]').classes()).toContain('mockup-card')
   })
 
   it('copies a private reference and opens obligations from a due item', async () => {

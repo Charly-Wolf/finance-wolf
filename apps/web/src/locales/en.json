@@ -7,14 +7,24 @@
     "unreachable": "Could not reach the API"
   },
   "language": {
+    "heading": "Language",
     "es": "Español",
     "en": "English"
   },
+  "app": {
+    "pulseSubtitle": "Hello Carlos · today {day}",
+    "settingsSubtitle": "Preferences and status"
+  },
   "navigation": {
+    "label": "Main navigation",
     "pulse": "Pulse",
     "quickAdd": "Quick add",
     "balances": "Balances",
-    "obligations": "Obligations"
+    "obligations": "Obligations",
+    "more": "More"
+  },
+  "more": {
+    "heading": "More"
   },
   "pulse": {
     "heading": "Pulse",
@@ -23,12 +33,17 @@
     "refresh": "Refresh",
     "monthStatus": "Month status",
     "provisional": "Provisional",
+    "currentPeriod": "this month",
+    "paidOf": "/ {total} paid",
+    "pendingCount": "{count} pending",
     "paidSummary": "{paid} / {total} paid",
     "paidCount": "{count} paid",
     "dueSoonCount": "{count} due soon",
     "overdueCount": "{count} overdue",
     "betweenUs": "Balance between us",
     "pool": "Shared account",
+    "sharedFiftyFifty": "Shared 50 / 50",
+    "provisionalBalances": "Provisional balances",
     "danielaOwes": "Daniela owes you",
     "carlosOwes": "You owe Daniela",
     "settled": "Zero balance",
