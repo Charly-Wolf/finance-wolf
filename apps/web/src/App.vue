@@ -82,6 +82,11 @@ function setLocale(next: Locale) {
               </button>
             </div>
           </article>
+          <article class="mockup-card session">
+            <h2>{{ t('session.heading') }}</h2>
+            <a v-if="unreachable" data-testid="login" href="/api/login">{{ t('session.login') }}</a>
+            <a data-testid="logout" href="/cdn-cgi/access/logout">{{ t('session.logout') }}</a>
+          </article>
           <article class="mockup-card health">
             <h2>{{ t('health.heading') }}</h2>
             <p v-if="unreachable">{{ t('health.unreachable') }}</p>
@@ -325,6 +330,25 @@ h1 {
   border-color: var(--brand);
   color: var(--brand);
   background: var(--brand-soft);
+}
+
+.session {
+  display: grid;
+  gap: 8px;
+}
+
+.session h2 {
+  margin-bottom: 4px;
+}
+
+.session a {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--brand);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
 }
 
 .health {

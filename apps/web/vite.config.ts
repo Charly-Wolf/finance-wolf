@@ -34,7 +34,7 @@ export default defineConfig({
           },
         ],
       },
-      workbox: { navigateFallbackDenylist: [/^\/api\//] },
+      workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//] },
     }),
   ],
   server: { proxy: { '/api': 'http://localhost:8787' } },

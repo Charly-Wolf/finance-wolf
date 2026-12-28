@@ -11,6 +11,11 @@
     "es": "Español",
     "en": "English"
   },
+  "session": {
+    "heading": "Sesión",
+    "login": "Iniciar sesión",
+    "logout": "Cerrar sesión"
+  },
   "app": {
     "pulseSubtitle": "Hola Carlos · hoy {day}",
     "settingsSubtitle": "Preferencias y estado"

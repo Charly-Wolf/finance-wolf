@@ -176,6 +176,7 @@ Notes:
 | Endpoint                                    | Purpose                                                       | Slice  |
 | ------------------------------------------- | ------------------------------------------------------------- | ------ |
 | `GET /api/me`                               | email + person (C/D)                                          | FW-018 |
+| `GET /api/login`                            | redirects to `/`; lets Access ask for the code outside the cached app | FW-045 |
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated | FW-021 |
@@ -273,6 +274,9 @@ after M2; the history import (M3) follows.
 - **FW-027** `GET /api/obligations`, pay, skip
 - **FW-028** Web: obligations month view + mark paid (portal link, copy partida)
 - **FW-029** `GET /api/pulse` + Pulse screen
+- **FW-045** Logout link on Más (`/cdn-cgi/access/logout`, excluded from the service worker fallback) and
+  `GET /api/login` to sign back in
+- **FW-046** Spanish only: remove English and the language switcher; keep vue-i18n
 - **FW-030** ICS feed from open instances (replaces the spike's fake event)
 
 ### M3 — Excel history

@@ -71,6 +71,27 @@ describe('App', () => {
     expect(wrapper.text()).toContain('No se pudo contactar la API')
   })
 
+  it('offers logout on the More screen', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
+
+    const wrapper = mountApp()
+    await flushPromises()
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+
+    expect(wrapper.get('[data-testid="logout"]').attributes('href')).toBe('/cdn-cgi/access/logout')
+    expect(wrapper.find('[data-testid="login"]').exists()).toBe(false)
+  })
+
+  it('offers to sign in again when the API is unreachable', async () => {
+    stubHealth(new Error('offline'))
+
+    const wrapper = mountApp()
+    await flushPromises()
+    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+
+    expect(wrapper.get('[data-testid="login"]').attributes('href')).toBe('/api/login')
+  })
+
   it('shows the database failure reported by the API', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'error' }, { status: 503 }))
 

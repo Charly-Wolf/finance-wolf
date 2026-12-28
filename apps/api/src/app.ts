@@ -54,6 +54,9 @@ const MAX_PDF_BYTES = 10 * 1024 * 1024
 
 app.get('/api/me', (c) => c.json(c.get('member')))
 
+// Navigating here skips the cached app shell, so Cloudflare Access can ask for a new login code.
+app.get('/api/login', (c) => c.redirect('/', 302))
+
 // Target of the PWA share_target: Android posts shared files here as multipart/form-data.
 app.post('/api/documents/inbox', async (c) => {
   const form = await c.req.formData()

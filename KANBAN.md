@@ -18,6 +18,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
+- **FW-046 — Spanish only** → remove English and the language switcher, keep vue-i18n, update `AGENTS.md` and docs
 - **FW-029B — Mockup parity: Obligations + Mark Paid screens**
 - **FW-029C — Mockup parity: Balances + Quick Add screens**
 - **FW-030 — ICS feed from open instances**
@@ -54,6 +55,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-045 — Logout** → link on Más to `/cdn-cgi/access/logout`, excluded from the service worker fallback; `GET /api/login` to sign back in; "Iniciar sesión" shows when the API is unreachable. Remaining AC: after deploy, owner logs out and signs in again on Android
 - **FW-044 — Accessibility + core-flow e2e checks** → axe (WCAG 2.1 A/AA) on the five screens at desktop, Android and iPhone; pay, skip and undo e2e on an isolated D1; the list stays visible after paying; contrast and focus fixes. Remaining AC: CI green with WebKit after push
 - **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** → `docs/technical-plan.md`, reviewed by a rubber-duck agent (5 issues folded in); UI mockups of 5 core screens in `docs/mockups/` (open `index.html`). Remaining AC: owner reads and approves
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms

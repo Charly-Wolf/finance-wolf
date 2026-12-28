@@ -182,6 +182,17 @@ describe('Cloudflare Access authentication', () => {
     expect(await response.json()).toEqual({ email: 'sister@example.test', person: 'D' })
   })
 
+  it('redirects a signed-in member from GET /api/login to the app', async () => {
+    const response = await app.request(
+      '/api/login',
+      { headers: authHeader(await makeToken()) },
+      bindings,
+    )
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe('/')
+  })
+
   it('exempts only the GET calendar feed route', async () => {
     const response = await app.request(
       '/api/calendar/calendar-secret.ics',

@@ -44,6 +44,16 @@ test.describe('PWA', () => {
     })
   })
 
+  test('never serves the Access logout page from the service worker', async ({ page }) => {
+    await page.goto('/')
+    await page.evaluate(() => navigator.serviceWorker.ready)
+    await page.reload()
+
+    const response = await page.goto('/cdn-cgi/access/logout')
+
+    expect(response?.fromServiceWorker()).toBe(false)
+  })
+
   test('never serves /api/health from the service worker cache', async ({ page }) => {
     await page.goto('/')
     await page.evaluate(() => navigator.serviceWorker.ready)

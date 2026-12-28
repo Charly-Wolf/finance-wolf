@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-044 on top of commit `ca49e07` (FW-043). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-045 on top of commit `e6eb376` (FW-044). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,19 +32,21 @@ Ledger, balances, quick add, obligations and Pulse are implemented.
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-044 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+FW-045 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
-In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run).
+FW-045: logout and `GET /api/login` (session section on Más).
+In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device).
 
 ## 8. Next work queue
-1. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
+1. FW-046: Spanish only; remove English and the language switcher, keep vue-i18n, update docs.
+2. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
    at Galicia (`pulse.html`, `mark-paid.html`, `balances.html`); it is Banco Nación.
    Also: tapping a paid obligation reopens the payment form, and the API rejects it with 409.
-2. FW-029C: Balances and Quick Add visual parity.
-3. FW-030: ICS from open instances.
-4. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+3. FW-029C: Balances and Quick Add visual parity.
+4. FW-030: ICS from open instances.
+5. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
