@@ -7,12 +7,12 @@ import BottomNav from './components/BottomNav.vue'
 import type { Screen } from './components/screen'
 import SessionGate from './components/SessionGate.vue'
 import MoreScreen from './features/more/MoreScreen.vue'
-import { fetchHealth, type Health } from './health'
+import { fetchHealth, type Health } from './lib/health'
 import ObligationsScreen from './ObligationsScreen.vue'
-import { currentPeriod, monthLabel } from './obligations'
+import { currentPeriod, monthLabel } from './lib/dates'
 import PulseScreen from './PulseScreen.vue'
 import QuickAdd from './QuickAdd.vue'
-import { checkSession, session } from './session'
+import { checkSession, session } from './composables/useSession'
 
 const { t } = useI18n()
 const health = ref<Health | null>(null)

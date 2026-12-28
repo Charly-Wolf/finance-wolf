@@ -2,20 +2,16 @@
 import type { BalancesResponse, Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { fetchBalances, postTransaction } from './api'
-import {
-  buildSettlementRequest,
-  formatMoneyMinor,
-  minorToAmountInput,
-  settlementDirection,
-} from './balances'
-import { todayInBuenosAires } from './obligations'
-import { parseAmountMinor } from './quick-add'
+import { buildSettlementRequest, settlementDirection } from './balances'
+import { useLoad } from './composables/useLoad'
+import { accountKey } from './lib/accounts'
+import { fetchBalances, postTransaction } from './lib/api'
+import { todayInBuenosAires } from './lib/dates'
+import { formatMoney as money, minorToAmountInput, parseAmountMinor } from './lib/money'
+import { createRetryId } from './lib/retryId'
 
 const { t } = useI18n()
 const summary = ref<BalancesResponse | null>(null)
-const loadFailed = ref(false)
-const loading = ref(true)
 const selectedCurrency = ref<Currency | null>(null)
 const settlementDate = ref('')
 const settlementAmount = ref('')
@@ -24,8 +20,7 @@ const danielaAccountId = ref('')
 const submitting = ref(false)
 const saveError = ref(false)
 const saved = ref(false)
-let retryKey: string | undefined
-let retryId: string | undefined
+const retry = createRetryId()
 
 const selectedIou = computed(
   () =>
@@ -42,10 +37,6 @@ const danielaAccounts = computed(() =>
   selectedAccounts.value.filter((account) => account.owner === 'D'),
 )
 
-function money(minor: number, currency: Currency): string {
-  return formatMoneyMinor(minor, currency, 'es-AR')
-}
-
 function iouText(minor: number): string {
   if (minor > 0) return t('balances.danielaOwes')
   if (minor < 0) return t('balances.carlosOwes')
@@ -53,26 +44,13 @@ function iouText(minor: number): string {
 }
 
 function accountLabel(code: string): string {
-  if (code.startsWith('C:Galicia:')) return t('balances.accounts.galicia')
-  if (code.startsWith('C:MercadoPago:')) return t('balances.accounts.mercadoPago')
-  if (code.startsWith('C:BancoNacion:')) return t('balances.accounts.bancoNacion')
-  if (code.startsWith('P:BancoNacion:')) return t('balances.accounts.shared')
-  if (code.startsWith('D:Unreconciled:')) return t('balances.accounts.danielaUnreconciled')
-  if (code.startsWith('C:Unreconciled:')) return t('balances.accounts.carlosUnreconciled')
-  return code
+  const key = accountKey(code)
+  return key ? t(`balances.accounts.${key}`) : code
 }
 
-async function load() {
-  loading.value = true
-  loadFailed.value = false
-  try {
-    summary.value = await fetchBalances()
-  } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
-  }
-}
+const { loading, loadFailed, load } = useLoad(async () => {
+  summary.value = await fetchBalances()
+})
 
 function openSettlement(currency: Currency) {
   if (!summary.value) return
@@ -93,8 +71,7 @@ function openSettlement(currency: Currency) {
 
 function closeSettlement() {
   selectedCurrency.value = null
-  retryKey = undefined
-  retryId = undefined
+  retry.reset()
 }
 
 async function submitSettlement() {
@@ -122,14 +99,10 @@ async function submitSettlement() {
       danielaAccountId: danielaAccountId.value,
       iouMinor: selectedIou.value,
     })
-    if (requestKey !== retryKey) {
-      retryKey = requestKey
-      retryId = crypto.randomUUID()
-    }
 
     await postTransaction(
       buildSettlementRequest({
-        id: retryId ?? crypto.randomUUID(),
+        id: retry.idFor(requestKey),
         date: settlementDate.value,
         description: t('balances.settlementDescription'),
         amountMinor,

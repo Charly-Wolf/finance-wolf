@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import {
+  currentPeriod,
+  daysUntil,
+  monthLabel,
+  shiftPeriod,
+  shortDate,
+  shortMonthLabel,
+  todayInBuenosAires,
+} from './dates'
+
+describe('obligation month helpers', () => {
+  it('uses Buenos Aires local month without UTC date-only conversion', () => {
+    expect(currentPeriod(new Date('2026-12-01T02:30:00.000Z'))).toBe('2026-11')
+  })
+
+  it('shifts periods across years', () => {
+    expect(shiftPeriod('2026-12', 1)).toBe('2027-01')
+    expect(shiftPeriod('2026-01', -1)).toBe('2025-12')
+  })
+
+  it('formats month labels in Spanish', () => {
+    expect(monthLabel('2026-12')).toBe('Diciembre de 2026')
+  })
+})
+
+describe('date helpers', () => {
+  it('takes today from Buenos Aires', () => {
+    expect(todayInBuenosAires(new Date('2026-12-01T02:30:00.000Z'))).toBe('2026-11-30')
+  })
+
+  it('counts calendar days across months, years and leap days', () => {
+    expect(daysUntil('2026-12-29', '2026-12-27')).toBe(2)
+    expect(daysUntil('2027-01-01', '2026-12-31')).toBe(1)
+    expect(daysUntil('2028-03-01', '2028-02-28')).toBe(2)
+    expect(daysUntil('2026-12-27', '2026-12-28')).toBe(-1)
+  })
+
+  it('formats short Spanish dates and months', () => {
+    expect(shortDate('2026-12-05')).toBe('5 dic')
+    expect(shortMonthLabel('2026-11')).toBe('Nov')
+  })
+})

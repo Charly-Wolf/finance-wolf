@@ -1,4 +1,4 @@
-import { apiFetch } from './session'
+import { apiFetch } from './apiFetch'
 
 export interface Health {
   status: 'ok'

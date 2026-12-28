@@ -10,20 +10,25 @@ import {
   skipObligation,
   undoSkipObligation,
   type Account,
-} from './api'
-import { formatMoneyMinor, minorToAmountInput } from './balances'
+} from './lib/api'
+import { useLoad } from './composables/useLoad'
+import { accountKey } from './lib/accounts'
 import {
-  allocationToRequest,
   currentPeriod,
   daysUntil,
   monthLabel,
-  obligationIcon,
-  parseShareMinor,
-  paymentIouDelta,
   shiftPeriod,
   shortDate,
   shortMonthLabel,
   todayInBuenosAires,
+} from './lib/dates'
+import { formatMoney, minorToAmountInput } from './lib/money'
+import { obligationIcon } from './lib/obligationIcon'
+import { createRetryId } from './lib/retryId'
+import {
+  allocationToRequest,
+  parseShareMinor,
+  paymentIouDelta,
   validatePaymentAmounts,
 } from './obligations'
 
@@ -36,8 +41,6 @@ const pressedScrim = ref(false)
 const period = ref(currentPeriod())
 const obligations = ref<ObligationListItem[]>([])
 const accounts = ref<Account[]>([])
-const loading = ref(true)
-const loadFailed = ref(false)
 const propertyFilter = ref('all')
 const pendingOnly = ref(false)
 const selected = ref<ObligationListItem | null>(null)
@@ -51,8 +54,7 @@ const danielaShare = ref('')
 const submitting = ref(false)
 const formError = ref(false)
 const saved = ref(false)
-let retryKey: string | undefined
-let retryId: string | undefined
+const retry = createRetryId()
 
 const properties = computed(() =>
   [...new Map(obligations.value.map((item) => [item.property.code, item.property])).entries()].map(
@@ -115,19 +117,12 @@ const effectLabel = computed(() => {
 })
 
 function accountLabel(code: string): string {
-  if (code.startsWith('C:Galicia:')) return t('obligations.accounts.galicia')
-  if (code.startsWith('C:MercadoPago:')) return t('obligations.accounts.mercadoPago')
-  if (code.startsWith('C:BancoNacion:')) return t('obligations.accounts.bancoNacion')
-  if (code.startsWith('C:Unreconciled:')) return t('obligations.accounts.carlosUnreconciled')
-  if (code.startsWith('P:BancoNacion:')) return t('obligations.accounts.shared')
-  if (code.startsWith('D:Unreconciled:')) return t('obligations.accounts.danielaUnreconciled')
-  return code
+  const key = accountKey(code)
+  return key ? t(`obligations.accounts.${key}`) : code
 }
 
 function money(minor: number | null, currency: ObligationListItem['currency']): string {
-  return minor === null
-    ? t('obligations.amountPending')
-    : formatMoneyMinor(minor, currency, 'es-AR')
+  return minor === null ? t('obligations.amountPending') : formatMoney(minor, currency)
 }
 
 const monthOwner = computed(() => {
@@ -152,19 +147,19 @@ function statusLabel(item: ObligationListItem): string {
   return t('obligations.dueInDays', { days })
 }
 
+const {
+  loading,
+  loadFailed,
+  load: loadData,
+} = useLoad(async () => {
+  ;[obligations.value, accounts.value] = await Promise.all([
+    fetchObligations(period.value),
+    fetchAccounts(),
+  ])
+})
+
 async function load() {
-  loading.value = true
-  loadFailed.value = false
-  try {
-    ;[obligations.value, accounts.value] = await Promise.all([
-      fetchObligations(period.value),
-      fetchAccounts(),
-    ])
-  } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
-  }
+  await loadData()
   if (!loadFailed.value) {
     emit('summary', { count: obligations.value.length, paid: paidCount.value })
   }
@@ -192,16 +187,14 @@ async function openPayment(item: ObligationListItem, event: Event) {
     ''
   formError.value = false
   saved.value = false
-  retryKey = undefined
-  retryId = undefined
+  retry.reset()
   await nextTick()
   dialog.value?.focus()
 }
 
 function closePayment() {
   selected.value = null
-  retryKey = undefined
-  retryId = undefined
+  retry.reset()
   opener?.focus()
 }
 
@@ -241,16 +234,13 @@ async function submitPayment() {
     fundingAccountId: fundingAccountId.value,
     ...requestFields,
   })
-  if (retryKey !== requestKey) {
-    retryKey = requestKey
-    retryId = crypto.randomUUID()
-  }
+  const id = retry.idFor(requestKey)
 
   submitting.value = true
   formError.value = false
   try {
     await payObligation(selected.value.id, {
-      id: retryId ?? crypto.randomUUID(),
+      id,
       date: paymentDate.value,
       fundingAccountId: fundingAccountId.value,
       ...requestFields,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { checkSession, session } from '../session'
+import { checkSession, session } from '../composables/useSession'
 
 const { t } = useI18n()
 </script>

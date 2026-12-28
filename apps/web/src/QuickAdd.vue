@@ -2,14 +2,12 @@
 import type { Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { fetchAccounts, postTransaction, type Account } from './api'
-import { todayInBuenosAires } from './obligations'
-import {
-  buildQuickAddPreset,
-  parseAmountMinor,
-  type QuickAddPreset,
-  type QuickAddPresetInput,
-} from './quick-add'
+import { accountKey } from './lib/accounts'
+import { fetchAccounts, postTransaction, type Account } from './lib/api'
+import { todayInBuenosAires } from './lib/dates'
+import { parseAmountMinor } from './lib/money'
+import { createRetryId } from './lib/retryId'
+import { buildQuickAddPreset, type QuickAddPreset, type QuickAddPresetInput } from './quick-add'
 
 const { t } = useI18n()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
@@ -30,7 +28,7 @@ const submitting = ref(false)
 const loadFailed = ref(false)
 const formError = ref(false)
 const saved = ref(false)
-let retryRequest: { key: string; id: string } | undefined
+const retry = createRetryId()
 
 const isPoolTransfer = computed(
   () => preset.value === 'pool-to-me' || preset.value === 'pool-to-her',
@@ -83,12 +81,10 @@ onMounted(async () => {
 })
 
 function accountLabel(account: Account): string {
-  if (account.code.startsWith('C:Galicia:')) return t('quickAdd.accounts.galicia')
-  if (account.code.startsWith('C:MercadoPago:')) return t('quickAdd.accounts.mercadoPago')
-  if (account.code.startsWith('P:BancoNacion:')) return t('quickAdd.accounts.shared')
   if (account.code.startsWith('D:')) return t('quickAdd.accounts.daniela')
-  if (account.code.startsWith('C:BancoNacion:')) return t('quickAdd.accounts.bancoNacion')
-  return account.code
+  const key = accountKey(account.code)
+  // Quick add has no name for Carlos's unreconciled account.
+  return key && key !== 'carlosUnreconciled' ? t(`quickAdd.accounts.${key}`) : account.code
 }
 
 function effectMessage(): string {
@@ -143,13 +139,12 @@ async function submit() {
 
   submitting.value = true
   try {
-    const key = JSON.stringify(input)
-    if (retryRequest?.key !== key) retryRequest = { key, id: crypto.randomUUID() }
-    await postTransaction(buildQuickAddPreset({ ...input, id: retryRequest.id }))
+    const id = retry.idFor(JSON.stringify(input))
+    await postTransaction(buildQuickAddPreset({ ...input, id }))
     saved.value = true
     amount.value = ''
     description.value = ''
-    retryRequest = undefined
+    retry.reset()
   } catch {
     formError.value = true
   } finally {

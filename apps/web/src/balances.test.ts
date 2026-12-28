@@ -1,18 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Currency } from '@finance-wolf/shared'
-import { buildSettlementRequest, formatMoneyMinor, settlementDirection } from './balances'
-
-describe('formatMoneyMinor', () => {
-  it.each<[string, number, Currency, string]>([
-    ['es-AR', 8_500_025, 'ARS', '$ 85.000,25'],
-    ['es-AR', -75, 'USD', '-US$ 0,75'],
-    ['en-US', 0, 'EUR', '€0.00'],
-  ])('formats %s money from integer minor units', (locale, minor, currency, expected) => {
-    expect(formatMoneyMinor(minor, currency, locale).replace(/\s/g, ' ')).toBe(
-      expected.replace(/\s/g, ' '),
-    )
-  })
-})
+import { buildSettlementRequest, settlementDirection } from './balances'
 
 describe('settlementDirection', () => {
   it.each([

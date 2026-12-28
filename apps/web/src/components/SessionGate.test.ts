@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../i18n'
-import { session, type SessionState } from '../session'
+import { session, type SessionState } from '../composables/useSession'
 import SessionGate from './SessionGate.vue'
 
 function mountGate(state: SessionState) {

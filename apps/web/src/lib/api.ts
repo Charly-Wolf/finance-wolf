@@ -10,7 +10,7 @@ import {
   type PresetTransactionRequest,
   type SkipObligationRequest,
 } from '@finance-wolf/shared'
-import { apiFetch } from './session'
+import { apiFetch } from './apiFetch'
 
 export type AccountKind = 'asset' | 'income' | 'expense' | 'fx' | 'equity'
 export type AccountOwner = 'C' | 'D' | 'P' | null

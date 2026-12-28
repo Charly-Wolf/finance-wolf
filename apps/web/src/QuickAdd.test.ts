@@ -38,6 +38,17 @@ const accounts = [
   },
 ] as const
 
+const labelledCodes = [
+  'C:Galicia:ARS',
+  'C:MercadoPago:ARS',
+  'C:BancoNacion:ARS',
+  'C:Unreconciled:ARS',
+  'P:BancoNacion:ARS',
+  'D:Unreconciled:ARS',
+  'D:Other:ARS',
+  'X:Unknown:ARS',
+]
+
 function stubApi(postStatus = 201) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
@@ -157,5 +168,30 @@ describe('QuickAdd', () => {
     const second = JSON.parse(String(posts[1]?.[1]?.body)) as { id: string }
     expect(first.id).toBe(second.id)
     expect(wrapper.text()).toContain('Movimiento guardado')
+  })
+
+  it('labels each funding account', async () => {
+    const funding = labelledCodes.map((code, index) => ({
+      id: `00000000-0000-4000-8000-00000000070${index}`,
+      code,
+      kind: 'asset',
+      owner: 'C',
+      currency: 'ARS',
+      archived: false,
+    }))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(funding)))
+    const wrapper = mountForm()
+    await flushPromises()
+
+    expect(wrapper.findAll('.chips button').map((chip) => chip.text())).toEqual([
+      'Mi Galicia',
+      'Mi Mercado Pago',
+      'Mi Banco Nación',
+      'C:Unreconciled:ARS',
+      'Cuenta común',
+      'Daniela',
+      'Daniela',
+      'X:Unknown:ARS',
+    ])
   })
 })

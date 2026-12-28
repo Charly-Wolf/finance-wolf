@@ -3,15 +3,14 @@ import type { Currency, PulseResponse } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from './components/AppIcon.vue'
-import { fetchPulse } from './api'
-import { formatMoneyMinor } from './balances'
-import { obligationIcon } from './obligations'
+import { useLoad } from './composables/useLoad'
+import { fetchPulse } from './lib/api'
+import { formatMoney as money } from './lib/money'
+import { obligationIcon } from './lib/obligationIcon'
 
 const emit = defineEmits<{ 'open-obligations': [] }>()
 const { t } = useI18n()
 const pulse = ref<PulseResponse | null>(null)
-const loading = ref(true)
-const loadFailed = ref(false)
 const copyFailed = ref(false)
 
 const arsIou = computed(
@@ -27,10 +26,6 @@ const otherPool = computed(
   () => pulse.value?.balances.pool.filter((balance) => balance.currency !== 'ARS') ?? [],
 )
 
-function money(minor: number, currency: Currency): string {
-  return formatMoneyMinor(minor, currency, 'es-AR')
-}
-
 function iouLabel(minor: number): string {
   if (minor > 0) return t('pulse.danielaOwes')
   if (minor < 0) return t('pulse.carlosOwes')
@@ -45,17 +40,9 @@ function dueLabel(status: string): string {
   return t(`obligations.status.${status}`)
 }
 
-async function load() {
-  loading.value = true
-  loadFailed.value = false
-  try {
-    pulse.value = await fetchPulse()
-  } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
-  }
-}
+const { loading, loadFailed, load } = useLoad(async () => {
+  pulse.value = await fetchPulse()
+})
 
 async function copyReference(reference: string) {
   copyFailed.value = false

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiFetch, checkSession, session } from './session'
+import { apiFetch } from '../lib/apiFetch'
+import { checkSession, session } from './useSession'
 
 const member = { email: 'c@example.test', person: 'C' }
 

@@ -22,19 +22,6 @@ export type QuickAddPresetInput =
       recipientAccountId: string
     })
 
-export function parseAmountMinor(value: string): number | undefined {
-  const match = /^(0|[1-9]\d*)(?:[.,](\d{1,2}))?$/.exec(value.trim())
-  if (!match) return undefined
-
-  const wholeText = match[1]
-  if (!wholeText) return undefined
-  const whole = BigInt(wholeText)
-  const fraction = match[2]?.padEnd(2, '0') ?? '00'
-  const minor = whole * 100n + BigInt(fraction)
-  if (minor <= 0n || minor > BigInt(Number.MAX_SAFE_INTEGER)) return undefined
-  return Number(minor)
-}
-
 export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransactionRequest {
   if ('poolAccountId' in input) {
     return {

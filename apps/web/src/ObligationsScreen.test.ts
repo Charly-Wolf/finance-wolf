@@ -35,6 +35,17 @@ const accounts = [
   },
 ] as const
 
+const labelledCodes = [
+  'C:Galicia:ARS',
+  'C:MercadoPago:ARS',
+  'C:BancoNacion:ARS',
+  'C:Unreconciled:ARS',
+  'P:BancoNacion:ARS',
+  'D:Unreconciled:ARS',
+  'D:Other:ARS',
+  'X:Unknown:ARS',
+]
+
 function stubApi(status = 201, items: readonly object[] = [obligation]) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
@@ -256,5 +267,34 @@ describe('ObligationsScreen', () => {
     await wrapper.get('[data-testid="pay-share-c"]').setValue('0')
     await wrapper.get('[data-testid="pay-share-d"]').setValue('100.01')
     expect(effect().text()).toMatch(/Daniela le debe \$\s50,01 más a Carlos/)
+  })
+
+  it('labels each funding account', async () => {
+    const funding = labelledCodes.map((code, index) => ({
+      id: `00000000-0000-4000-8000-00000000070${index}`,
+      code,
+      kind: 'asset',
+      owner: 'C',
+      currency: 'ARS',
+      archived: false,
+    }))
+    const fetchMock = vi.fn((url: string | URL | Request) =>
+      Promise.resolve(Response.json(String(url) === '/api/accounts' ? funding : [obligation])),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.get(row).trigger('click')
+
+    expect(wrapper.findAll('label.option span').map((label) => label.text())).toEqual([
+      'Mi Galicia',
+      'Mi Mercado Pago',
+      'Mi Banco Nación',
+      'Cuenta por conciliar de Carlos',
+      'Cuenta común',
+      'Cuenta por conciliar de Daniela',
+      'D:Other:ARS',
+      'X:Unknown:ARS',
+    ])
   })
 })

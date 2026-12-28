@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { Health } from '../../health'
+import type { Health } from '../../lib/health'
 
 defineProps<{ health: Health | null; unreachable: boolean }>()
 const { t } = useI18n()

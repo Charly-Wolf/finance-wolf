@@ -1,0 +1,70 @@
+export function currentPeriod(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now)
+  const year = parts.find((part) => part.type === 'year')?.value
+  const month = parts.find((part) => part.type === 'month')?.value
+  if (!year || !month) throw new Error('Could not determine obligation period')
+  return `${year}-${month}`
+}
+
+export function shiftPeriod(period: string, offset: number): string {
+  const [yearText, monthText] = period.split('-')
+  const year = Number(yearText)
+  const month = Number(monthText)
+  const index = year * 12 + month - 1 + offset
+  const shiftedYear = Math.floor(index / 12)
+  const shiftedMonth = (index % 12) + 1
+  return `${shiftedYear.toString().padStart(4, '0')}-${shiftedMonth.toString().padStart(2, '0')}`
+}
+
+export function monthLabel(period: string): string {
+  const label = new Intl.DateTimeFormat('es-AR', {
+    timeZone: 'UTC',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${period}-01T00:00:00Z`))
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function shortMonthLabel(period: string): string {
+  const label = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', month: 'short' })
+    .format(new Date(`${period}-01T00:00:00Z`))
+    .replace('.', '')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function shortDate(date: string): string {
+  return `${Number(date.slice(8))} ${shortMonthLabel(date.slice(0, 7)).toLocaleLowerCase('es-AR')}`
+}
+
+export function todayInBuenosAires(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    day: '2-digit',
+  }).formatToParts(now)
+  const day = parts.find((part) => part.type === 'day')?.value
+  if (!day) throw new Error('Could not determine the Buenos Aires date')
+  return `${currentPeriod(now)}-${day}`
+}
+
+function dayNumber(date: string): number {
+  const [year = 0, month = 0, day = 0] = date.split('-').map(Number)
+  // Count years from March so that the leap day falls at the end.
+  const shiftedYear = month > 2 ? year : year - 1
+  const shiftedMonth = (month + 9) % 12
+  return (
+    365 * shiftedYear +
+    Math.floor(shiftedYear / 4) -
+    Math.floor(shiftedYear / 100) +
+    Math.floor(shiftedYear / 400) +
+    Math.floor((153 * shiftedMonth + 2) / 5) +
+    day
+  )
+}
+
+export function daysUntil(date: string, today: string): number {
+  return dayNumber(date) - dayNumber(today)
+}

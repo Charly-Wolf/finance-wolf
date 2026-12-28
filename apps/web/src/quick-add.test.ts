@@ -1,24 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildQuickAddPreset, parseAmountMinor } from './quick-add'
-
-describe('parseAmountMinor', () => {
-  it.each([
-    ['85000', 8_500_000],
-    ['85000.5', 8_500_050],
-    ['85000.05', 8_500_005],
-    ['85000,05', 8_500_005],
-    ['0.01', 1],
-  ])('converts %s without floating-point arithmetic', (input, expected) => {
-    expect(parseAmountMinor(input)).toBe(expected)
-  })
-
-  it.each(['', '0', '-1', '1.001', 'abc', '90071992547409.92'])(
-    'rejects invalid amount %s',
-    (input) => {
-      expect(parseAmountMinor(input)).toBeUndefined()
-    },
-  )
-})
+import { buildQuickAddPreset } from './quick-add'
 
 describe('buildQuickAddPreset', () => {
   const base = {

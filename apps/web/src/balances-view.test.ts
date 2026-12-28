@@ -40,6 +40,17 @@ const balances = {
   ],
 } as const
 
+const labelledCodes = [
+  'C:Galicia:ARS',
+  'C:MercadoPago:ARS',
+  'C:BancoNacion:ARS',
+  'C:Unreconciled:ARS',
+  'P:BancoNacion:ARS',
+  'D:Unreconciled:ARS',
+  'D:Other:ARS',
+  'X:Unknown:ARS',
+]
+
 function stubApi(postStatus = 201) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
@@ -114,5 +125,33 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('No se pudieron cargar los saldos')
+  })
+
+  it('labels each account', async () => {
+    const labelled = labelledCodes.map((code, index) => ({
+      id: `00000000-0000-4000-8000-00000000070${index}`,
+      code,
+      owner: 'C',
+      currency: 'ARS',
+      minor: 0,
+    }))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(Response.json({ ...balances, accounts: labelled })),
+    )
+    const wrapper = mountView()
+    await flushPromises()
+
+    const rows = wrapper.findAll('article.card').at(-1)?.findAll('.balance-row span')
+    expect(rows?.map((row) => row.text())).toEqual([
+      'Mi Galicia',
+      'Mi Mercado Pago',
+      'Mi Banco Nación',
+      'Cuenta por conciliar de Carlos',
+      'Cuenta común',
+      'Cuenta por conciliar de Daniela',
+      'D:Other:ARS',
+      'X:Unknown:ARS',
+    ])
   })
 })

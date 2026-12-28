@@ -1,20 +1,13 @@
 import { ref } from 'vue'
+import { apiFetch, onSessionLost } from '../lib/apiFetch'
 
 export type SessionState = 'checking' | 'signed-in' | 'signed-out' | 'not-member' | 'unavailable'
 
 export const session = ref<SessionState>('checking')
 
-/**
- * `fetch` for the API that notices a lost session. Redirects are not followed: an expired Access
- * session answers with a cross-origin redirect to its login page, which would otherwise fail
- * exactly like a network error.
- */
-export async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
-  const response = await fetch(url, { ...init, redirect: 'manual' })
-  if (response.type === 'opaqueredirect' || response.status === 401) session.value = 'signed-out'
-  else if (response.status === 403) session.value = 'not-member'
-  return response
-}
+onSessionLost((reason) => {
+  session.value = reason
+})
 
 export async function checkSession(): Promise<void> {
   session.value = 'checking'

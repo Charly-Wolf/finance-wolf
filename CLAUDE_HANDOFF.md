@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-051 on top of commit `171ff1a` (FW-048). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-052 on top of commit `527598f` (FW-051). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,7 +32,7 @@ Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Sp
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-051 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+FW-052 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
@@ -40,15 +40,17 @@ FW-045: logout and `GET /api/login` (session section on Más).
 FW-046: Spanish only.
 FW-029B: Obligations and Mark Paid parity.
 FW-047: forms default to today (Buenos Aires).
-FW-048: login screen; API calls go through `apiFetch` (`apps/web/src/session.ts`), which does not
+FW-048: login screen; API calls go through `apiFetch` (`apps/web/src/lib/apiFetch.ts`; session state in `composables/useSession.ts`), which does not
 follow redirects, so an expired Access session is not mistaken for being offline.
 Login: the owner made Passkeys the only Access login method (One-time PIN removed); Android sign-in works.
 iPhone is tested after the owner approves the whole app on Android.
 In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device), FW-046 (CI run), FW-029B (CI run), FW-047 (CI run), FW-048 (CI run, screen check on Android).
 FW-051: `App.vue` split; web layout rules are in `CLAUDE.md`. In Review, CI run pending.
+FW-052: shared logic is in `apps/web/src/lib/` and `composables/`. Screen-only logic (`obligations.ts`,
+`balances.ts`, `quick-add.ts`) stays at the top level until FW-053 and FW-054. In Review, CI run pending.
 
 ## 8. Next work queue
-1. FW-052 shared composables and lib (tests first), FW-053 split Obligations, FW-054 split Pulse,
+1. FW-053 split Obligations, FW-054 split Pulse,
    Quick Add and Balances. No behavior or visual changes, no new dependencies.
 2. FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet, no Opus.
 3. FW-029C: Balances and Quick Add visual parity.
@@ -61,7 +63,7 @@ FW-051: `App.vue` split; web layout rules are in `CLAUDE.md`. In Review, CI run 
 - Obligations: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; routes: `apps/api/src/app.ts`
 - Schema and triggers: `apps/api/src/db/schema.ts`, `apps/api/drizzle/`
-- UI: `apps/web/src/` (`App.vue`, `components/`, `features/`), `apps/web/src/locales/`; mockups: `docs/mockups/`
+- UI: `apps/web/src/` (`App.vue`, `components/`, `composables/`, `lib/`, `features/`), `apps/web/src/locales/`; mockups: `docs/mockups/`
 
 ## 10. Domain invariants
 See `AGENTS.md`. Implemented IOU form: `delta = -delta_a_C - share_C`, per currency.
@@ -77,6 +79,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 
 ## 13. Known risks and deviations
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
+- Copying a reference on Obligations shows no error if it fails (Pulse does). No card yet.
 - Mockup features without an API: change rotation, attach receipt, PDF prefill. Left out of FW-029B.
 - Generated instances have no expected amount, so payment shares start empty. The API would need to
   expose the allocation rule to suggest them. No card yet.
@@ -87,7 +90,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
-At FW-051: lint, typecheck, 275 tests, web build and 33 e2e tests passed.
+At FW-052: lint, typecheck, 295 tests, web build and 33 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.
