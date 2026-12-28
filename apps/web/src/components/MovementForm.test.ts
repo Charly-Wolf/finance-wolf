@@ -98,7 +98,7 @@ describe('MovementForm recording an income', () => {
 
   async function mountIncome() {
     const form = mountForm({ accounts: withIncome, initial: undefined })
-    await form.wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await form.wrapper.setProps({ income: true })
     await form.wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Alquiler')
     return form
@@ -138,7 +138,7 @@ describe('MovementForm recording an income', () => {
       .findAll('button')
       .find((button) => button.text() === 'USD')!
       .trigger('click')
-    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.setProps({ income: true })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
 
@@ -148,15 +148,15 @@ describe('MovementForm recording an income', () => {
   it('goes back to the expense preset that was chosen', async () => {
     const { wrapper } = mountForm({ accounts: withIncome, initial: undefined })
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
-    await wrapper.get('[data-testid="kind-income"]').trigger('click')
-    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ income: false })
 
     expect(wrapper.get('[data-testid="preset-hers"]').attributes('aria-pressed')).toBe('true')
   })
 
   it('keeps what was chosen on each side when the kind is toggled', async () => {
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
-    const click = (testId: string) => wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+    const income = (value: boolean) => wrapper.setProps({ income: value })
     const pick = (accountId: string) =>
       wrapper.get(`input[type="radio"][value="${accountId}"]`).setValue()
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
@@ -164,27 +164,27 @@ describe('MovementForm recording an income', () => {
     await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
     await pick(id(5))
 
-    await click('kind-income')
+    await income(true)
     await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
     await pick(id(4))
 
-    await click('kind-expense')
+    await income(false)
     expect(read()).toMatchObject({ categoryAccountId: id(2), fundingAccountId: id(5) })
-    await click('kind-income')
+    await income(true)
     expect(read()).toMatchObject({ incomeAccountId: id(8), receivingAccountId: id(4) })
   })
 
   it('preselects the pool for an income whoever paid the last expense', async () => {
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
     await wrapper.get('[data-testid="preset-mine"]').trigger('click')
-    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.setProps({ income: true })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
 
     expect(read()).toMatchObject({ receivingAccountId: id(3) })
   })
 
-  it('keeps the kind of an entry being edited', () => {
+  it('keeps the kind of an entry being edited', async () => {
     const values: MovementValues = {
       preset: 'shared-income',
       amountMinor: 10_000,
@@ -196,7 +196,7 @@ describe('MovementForm recording an income', () => {
     }
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: values })
 
-    expect(wrapper.find('[data-testid="kind-income"]').exists()).toBe(false)
+    await wrapper.setProps({ income: false })
     expect(read()).toEqual(values)
   })
 })

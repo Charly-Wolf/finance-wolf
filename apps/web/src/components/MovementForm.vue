@@ -11,8 +11,13 @@ import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import AccountTiles from './AccountTiles.vue'
 import IouEffect from './IouEffect.vue'
 
-// `initial` is read once: mount the form again to edit another movement.
-const props = defineProps<{ accounts: Account[]; initial?: MovementValues | undefined }>()
+// `initial` is read once: mount the form again to edit another movement. A new movement is an
+// expense or an income as `income` says; an edited one keeps its kind.
+const props = defineProps<{
+  accounts: Account[]
+  initial?: MovementValues | undefined
+  income?: boolean
+}>()
 const { t } = useI18n()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 const presets: QuickAddPreset[] = ['mine', 'hers', 'shared', 'pool-to-me', 'pool-to-her']
@@ -20,10 +25,10 @@ const presets: QuickAddPreset[] = ['mine', 'hers', 'shared', 'pool-to-me', 'pool
 const initial = props.initial
 const transfer = initial && 'poolAccountId' in initial ? initial : undefined
 const expense = initial && 'fundingAccountId' in initial ? initial : undefined
-const income = initial && 'receivingAccountId' in initial ? initial : undefined
+const received = initial && 'receivingAccountId' in initial ? initial : undefined
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
-const preset = ref<QuickAddPreset>(initial?.preset ?? 'shared')
+const preset = ref<QuickAddPreset>(initial?.preset ?? (props.income ? 'shared-income' : 'shared'))
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
 const description = ref(initial?.description ?? '')
 const date = ref(initial?.date ?? todayInBuenosAires())
@@ -31,13 +36,13 @@ const fundingAccountId = ref(expense?.fundingAccountId ?? '')
 const categoryAccountId = ref(expense?.categoryAccountId ?? '')
 const poolAccountId = ref(transfer?.poolAccountId ?? '')
 const recipientAccountId = ref(transfer?.recipientAccountId ?? '')
-const receivingAccountId = ref(income?.receivingAccountId ?? '')
-const incomeAccountId = ref(income?.incomeAccountId ?? '')
+const receivingAccountId = ref(received?.receivingAccountId ?? '')
+const incomeAccountId = ref(received?.incomeAccountId ?? '')
 
 const isIncome = computed(() => preset.value === 'shared-income')
 // A new income is always in pesos; the currency picked for an expense is kept for later.
 const activeCurrency = computed<Currency>(() =>
-  isIncome.value ? (income?.currency ?? 'ARS') : currency.value,
+  isIncome.value ? (received?.currency ?? 'ARS') : currency.value,
 )
 let expensePreset: QuickAddPreset = 'shared'
 
@@ -46,6 +51,8 @@ function setIncome(next: boolean) {
   if (next) expensePreset = preset.value
   preset.value = next ? 'shared-income' : expensePreset
 }
+
+if (!initial) watch(() => props.income, setIncome)
 
 const isPoolTransfer = computed(
   () => preset.value === 'pool-to-me' || preset.value === 'pool-to-her',
@@ -147,8 +154,8 @@ function isArchived(id: string | undefined): boolean {
 const needsAccount = computed(() => {
   const fields = isIncome.value
     ? [
-        [income?.receivingAccountId, receivingAccountId.value],
-        [income?.incomeAccountId, incomeAccountId.value],
+        [received?.receivingAccountId, receivingAccountId.value],
+        [received?.incomeAccountId, incomeAccountId.value],
       ]
     : isPoolTransfer.value
       ? [
@@ -253,28 +260,6 @@ defineExpose({ read, clear })
 
 <template>
   <div class="movement">
-    <!-- A correction keeps its kind: to change it, void the entry and record it again. -->
-    <div v-if="!initial" class="segmented kind" role="group" :aria-label="t('quickAdd.kind.label')">
-      <button
-        type="button"
-        data-testid="kind-expense"
-        :class="{ selected: !isIncome }"
-        :aria-pressed="!isIncome"
-        @click="setIncome(false)"
-      >
-        {{ t('quickAdd.kind.expense') }}
-      </button>
-      <button
-        type="button"
-        data-testid="kind-income"
-        :class="{ selected: isIncome }"
-        :aria-pressed="isIncome"
-        @click="setIncome(true)"
-      >
-        {{ t('quickAdd.kind.income') }}
-      </button>
-    </div>
-
     <div v-if="!isIncome" class="segmented" role="group" aria-label="currency">
       <button
         v-for="code in currencies"
@@ -428,10 +413,6 @@ button {
   background: var(--card);
   color: var(--text);
   cursor: pointer;
-}
-
-.segmented.kind {
-  width: 240px;
 }
 
 .segmented button {

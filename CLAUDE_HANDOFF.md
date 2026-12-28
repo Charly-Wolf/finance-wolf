@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-058A (USD purchases: ledger, migration, API) on top of commit `805c436`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-058B (web: USD purchases) on top of commit `2f57ec9`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -91,12 +91,17 @@ Committed in `805c436`. In Review, CI run pending.
 
 FW-058A: owner decisions: pool pesos only, dollars stay at Banco Nación; for shared, Carlos or
 Daniela; the user enters ARS debited (taxes and fees included) and USD received, and the rate is
-derived (`deriveFxRate`), with source `Banco Nación`. Migration `0006_daniela_usd.sql`. In Review,
-commit and CI run pending.
+derived (`deriveFxRate`), with source `Banco Nación`. Migration `0006_daniela_usd.sql`. Committed in
+`2f57ec9`. In Review, CI run pending.
+
+FW-058B: `QuickAddScreen` owns the `Gasto | Ingreso | Dólares` switch and keeps both forms alive;
+`MovementForm` takes `income` as a prop. `features/quick-add/UsdPurchaseForm.vue` finds its accounts by
+code and blocks saving while one is missing. `buildUsdPurchase` is in `lib/quickAdd.ts`;
+`presetIouDelta` answers in ARS for USD presets. History treats kind `fx` with ARS and USD as a
+purchase (void only). In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-058B (web: record a USD purchase): third option `Gasto | Ingreso | Dólares`, own form, History
-   row tagged "Compra USD", void only, mockups first. Then FW-057 ("Por qué este saldo"), not planned.
+1. FW-057 ("Por qué este saldo" on Saldos), not planned yet.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -129,7 +134,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
 - Quick add shows the raw code `C:Unreconciled:ARS` on its account tile, for expenses and incomes.
   No card yet.
-- Not in mockup parity: balance-changing movements, other split, USD purchase, attach receipt. No cards yet.
+- Not in mockup parity: balance-changing movements, other split, attach receipt. No cards yet.
 - Copying a reference on Obligations shows no error if it fails (Pulse does). No card yet.
 - Mockup features without an API: change rotation, attach receipt, PDF prefill (FW-029B); property
   ownership pill, month owner on Pulso, rent invoice item (FW-056). No cards yet.
@@ -159,6 +164,8 @@ At FW-060B: lint, typecheck, 501 tests, web build (inside e2e) and 58 e2e tests 
 purpose) passed.
 
 At FW-058A: lint, typecheck, 526 tests, web build (inside e2e) and 58 e2e tests (2 skipped on
+purpose) passed.
+At FW-058B: lint, typecheck, 560 tests, web build (inside e2e) and 64 e2e tests (2 skipped on
 purpose) passed.
 
 ## 15. First action

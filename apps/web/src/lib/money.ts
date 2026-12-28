@@ -34,6 +34,13 @@ export function formatMoney(minor: number, currency: Currency): string {
   return formatMoneyMinor(minor, currency, 'es-AR')
 }
 
+/** Pesos per dollar, from a stored decimal string, keeping every decimal it has. */
+export function formatRate(rate: string): string {
+  const [whole = '0', fraction = ''] = rate.split('.')
+  const grouped = new Intl.NumberFormat('es-AR').format(BigInt(whole))
+  return `$\u00a0${grouped},${fraction.padEnd(2, '0')}`
+}
+
 export function minorToAmountInput(minor: number): string {
   const absolute = BigInt(Math.abs(minor))
   return `${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}`

@@ -59,7 +59,26 @@
     "kind": {
       "label": "Tipo de movimiento",
       "expense": "Gasto",
-      "income": "Ingreso"
+      "income": "Ingreso",
+      "usd": "Dólares"
+    },
+    "usd": {
+      "ars": "Total debitado, con impuestos y comisiones",
+      "usd": "Dólares recibidos",
+      "rate": "Cotización: {rate} por dólar",
+      "forWhom": "¿Para quién son?",
+      "owners": {
+        "shared": "Compartidos",
+        "carlos": "Míos",
+        "daniela": "De Daniela"
+      },
+      "ownerDetails": {
+        "shared": "50 / 50",
+        "carlos": "Carlos 100%",
+        "daniela": "Daniela 100%"
+      },
+      "hint": "Se pagan con los pesos de la cuenta común y quedan en Banco Nación.",
+      "missingAccount": "Falta una cuenta para registrar esta compra."
     },
     "concept": "Concepto",
     "receiving": "¿Dónde entró?",
@@ -281,6 +300,8 @@
     "paymentTag": "Factura",
     "openingTag": "Saldo inicial",
     "incomeTag": "Ingreso",
+    "purchaseTag": "Compra USD",
+    "rate": "{rate} por dólar",
     "opening": {
       "none": "Sin deuda",
       "danielaOwes": "Daniela debe {amount}",

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountKey } from '../../lib/accounts'
 import { shortDate } from '../../lib/dates'
-import { formatMoney } from '../../lib/money'
+import { formatMoney, formatRate } from '../../lib/money'
 import type { HistoryRowModel } from './history'
 
 const props = defineProps<{ row: HistoryRowModel }>()
@@ -19,15 +19,20 @@ function names(codes: string[]): string {
     .join(', ')
 }
 
-const amount = computed(() =>
-  props.row.amounts.map(({ minor, currency }) => formatMoney(minor, currency)).join(' · '),
+const figures = computed(() =>
+  props.row.amounts.map(({ minor, currency }) => formatMoney(minor, currency)),
 )
+// A purchase shows the dollars, and under them the pesos they cost.
+const amount = computed(() => (props.row.isPurchase ? figures.value[0] : figures.value.join(' · ')))
+const cost = computed(() => (props.row.isPurchase ? figures.value[1] : undefined))
 // The arrow stays with a single side, to tell money coming in from money going out.
 const movement = computed(() => {
   const from = names(props.row.from)
   const to = names(props.row.to)
   // The opening states where money is; it did not move there.
   if (props.row.isOpening) return to
+  // Shared dollars stay in the common account: naming it twice would say nothing.
+  if (props.row.isPurchase && from === to) return from
   return to ? `${from} → ${to}`.trim() : from
 })
 const details = computed(() =>
@@ -67,10 +72,13 @@ const effects = computed(() => {
         <span v-if="row.isPayment" class="tag">{{ t('history.paymentTag') }}</span>
         <span v-if="row.isOpening" class="tag">{{ t('history.openingTag') }}</span>
         <span v-if="row.isIncome" class="tag">{{ t('history.incomeTag') }}</span>
+        <span v-if="row.isPurchase" class="tag">{{ t('history.purchaseTag') }}</span>
         <p class="meta">{{ details }}</p>
+        <p v-if="row.rate" class="rate">{{ t('history.rate', { rate: formatRate(row.rate) }) }}</p>
       </div>
       <div class="figures">
         <strong class="amount">{{ amount }}</strong>
+        <p v-if="cost" class="cost">{{ cost }}</p>
         <template v-if="!row.voided && !row.isSettlement">
           <p v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
             {{ effect.text }}
@@ -170,7 +178,8 @@ p.down {
 }
 
 .voided .description,
-.voided .amount {
+.voided .amount,
+.voided .cost {
   color: var(--muted);
   text-decoration: line-through;
 }

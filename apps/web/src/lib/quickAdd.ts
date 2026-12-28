@@ -70,3 +70,46 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
     categoryAccountId: input.categoryAccountId,
   }
 }
+
+export type UsdOwner = 'shared' | 'carlos' | 'daniela'
+
+export type UsdPurchaseInput = {
+  id: string
+  date: string
+  description: string
+  owner: UsdOwner
+  arsMinor: number
+  usdMinor: number
+  poolArsAccountId: string
+  /** Where the dollars go: the pool's, Carlos's or Daniela's, as `owner` says. */
+  usdAccountId: string
+  fxArsAccountId: string
+  fxUsdAccountId: string
+  fxRate: string
+}
+
+/** What the dollar form reads: a purchase still without its ID. */
+export type UsdPurchaseValues = Omit<UsdPurchaseInput, 'id'>
+
+export function buildUsdPurchase(input: UsdPurchaseInput) {
+  const common = {
+    id: input.id,
+    date: input.date,
+    description: input.description,
+    arsMinor: input.arsMinor,
+    usdMinor: input.usdMinor,
+    poolArsAccountId: input.poolArsAccountId,
+    fxArsAccountId: input.fxArsAccountId,
+    fxUsdAccountId: input.fxUsdAccountId,
+    fxRate: input.fxRate,
+    // The pool only buys dollars at its own bank.
+    fxSource: 'Banco Nación',
+  }
+  if (input.owner === 'shared') {
+    return { ...common, preset: 'usd-shared' as const, poolUsdAccountId: input.usdAccountId }
+  }
+  if (input.owner === 'carlos') {
+    return { ...common, preset: 'usd-carlos' as const, carlosUsdAccountId: input.usdAccountId }
+  }
+  return { ...common, preset: 'usd-daniela' as const, danielaUsdAccountId: input.usdAccountId }
+}

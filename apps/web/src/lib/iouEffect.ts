@@ -56,12 +56,16 @@ export function paymentIouDelta(
   )
 }
 
-/** Same change for a preset movement, or undefined while an account is missing. */
+/**
+ * Same change for a preset movement, or undefined while an account is missing.
+ * A dollar purchase answers in pesos: its dollar legs never change the debt.
+ */
 export function presetIouDelta(
-  input: Exclude<TransactionPresetInput, { preset: 'usd-shared' | 'usd-carlos' | 'usd-daniela' }>,
+  input: TransactionPresetInput,
   accounts: readonly EffectAccount[],
 ): number | undefined {
-  return iouDelta(buildPreset(input), toLedgerAccounts(accounts), input.currency)
+  const currency = 'currency' in input ? input.currency : 'ARS'
+  return iouDelta(buildPreset(input), toLedgerAccounts(accounts), currency)
 }
 
 export function toLedgerAccounts(accounts: readonly EffectAccount[]): Map<string, LedgerAccount> {

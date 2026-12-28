@@ -1,0 +1,47 @@
+import { createTransactionRequestSchema } from '@finance-wolf/shared'
+import { describe, expect, it } from 'vitest'
+import { buildUsdPurchase } from './quickAdd'
+import { presetIouDelta } from './iouEffect'
+import { formatRate } from './money'
+import { usdAccounts } from './usdFixtures'
+
+const [poolArs, poolUsd, carlosUsd, danielaUsd, fxArs, fxUsd] = usdAccounts.map(({ id }) => id)
+
+const input = (owner: 'shared' | 'carlos' | 'daniela', usdAccountId: string) => ({
+  id: '00000000-0000-4000-8000-000000000100',
+  date: '2026-12-28',
+  description: 'Dólares',
+  owner,
+  arsMinor: 5_336_001,
+  usdMinor: 10_000,
+  poolArsAccountId: poolArs!,
+  usdAccountId,
+  fxArsAccountId: fxArs!,
+  fxUsdAccountId: fxUsd!,
+  fxRate: '533.6001',
+})
+
+describe('USD purchase', () => {
+  it.each([
+    ['shared', poolUsd!, 'usd-shared', 'poolUsdAccountId', 0],
+    ['carlos', carlosUsd!, 'usd-carlos', 'carlosUsdAccountId', -2_668_000],
+    ['daniela', danielaUsd!, 'usd-daniela', 'danielaUsdAccountId', 2_668_001],
+  ] as const)('builds the %s request and its peso effect', (owner, usd, preset, field, delta) => {
+    const request = buildUsdPurchase(input(owner, usd))
+
+    expect(createTransactionRequestSchema.parse(request)).toEqual(request)
+    expect(request).toMatchObject({ preset, [field]: usd, fxSource: 'Banco Nación' })
+    expect(presetIouDelta(request, usdAccounts)).toBe(delta)
+  })
+})
+
+describe('formatRate', () => {
+  it.each([
+    ['533.6', '$ 533,60'],
+    ['1000', '$ 1.000,00'],
+    ['1234.5678', '$ 1.234,5678'],
+    ['0.0001', '$ 0,0001'],
+  ])('shows %s as %s', (rate, expected) => {
+    expect(formatRate(rate).replace(/\s/g, ' ')).toBe(expected)
+  })
+})

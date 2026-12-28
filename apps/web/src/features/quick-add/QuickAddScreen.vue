@@ -3,18 +3,24 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
 import { fetchAccounts, isBeforeCutoff, postTransaction, type Account } from '../../lib/api'
-import { buildQuickAddPreset } from '../../lib/quickAdd'
+import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
+import UsdPurchaseForm from './UsdPurchaseForm.vue'
 
 const { t } = useI18n()
 const accounts = ref<Account[]>([])
+const kinds = ['expense', 'income', 'usd'] as const
+const kind = ref<(typeof kinds)[number]>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
+const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
 const loadingAccounts = ref(true)
 const submitting = ref(false)
 const loadFailed = ref(false)
 const formError = ref<'quickAdd.saveError' | 'errors.beforeCutoff' | null>(null)
 const saved = ref(false)
-const retry = createRetryId()
+// One per form: saving on one side must not forget the ID of a failed write on the other.
+const movementRetry = createRetryId()
+const usdRetry = createRetryId()
 
 onMounted(async () => {
   try {
@@ -26,23 +32,53 @@ onMounted(async () => {
   }
 })
 
+function show(next: (typeof kinds)[number]) {
+  kind.value = next
+  saved.value = false
+  formError.value = null
+}
+
+/** The form on screen, and how to build its request once it has an ID. */
+function reading() {
+  if (kind.value === 'usd') {
+    const current = usdForm.value
+    const values = current?.read()
+    if (!current || !values) return undefined
+    return {
+      form: current,
+      retry: usdRetry,
+      values,
+      build: (id: string) => buildUsdPurchase({ ...values, id }),
+    }
+  }
+  const current = form.value
+  const values = current?.read()
+  if (!current || !values) return undefined
+  return {
+    form: current,
+    retry: movementRetry,
+    values,
+    build: (id: string) => buildQuickAddPreset({ ...values, id }),
+  }
+}
+
 async function submit() {
   saved.value = false
   formError.value = null
 
-  const values = form.value?.read()
-  if (!values) {
+  const current = reading()
+  if (!current) {
     formError.value = 'quickAdd.saveError'
     return
   }
 
   submitting.value = true
   try {
-    const id = retry.idFor(JSON.stringify(values))
-    await postTransaction(buildQuickAddPreset({ ...values, id }))
+    const id = current.retry.idFor(JSON.stringify(current.values))
+    await postTransaction(current.build(id))
     saved.value = true
-    form.value?.clear()
-    retry.reset()
+    current.form.clear()
+    current.retry.reset()
   } catch (error) {
     formError.value = isBeforeCutoff(error) ? 'errors.beforeCutoff' : 'quickAdd.saveError'
   } finally {
@@ -54,12 +90,35 @@ async function submit() {
 <template>
   <section class="quick-add" :aria-busy="loadingAccounts">
     <form class="quick-add__form" @submit.prevent="submit">
-      <MovementForm ref="form" :accounts="accounts" />
+      <div class="kind" role="group" :aria-label="t('quickAdd.kind.label')">
+        <button
+          v-for="option in kinds"
+          :key="option"
+          type="button"
+          :data-testid="`kind-${option}`"
+          :class="{ selected: kind === option }"
+          :aria-pressed="kind === option"
+          :disabled="submitting"
+          @click="show(option)"
+        >
+          {{ t(`quickAdd.kind.${option}`) }}
+        </button>
+      </div>
+      <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
+      <KeepAlive>
+        <UsdPurchaseForm v-if="kind === 'usd'" ref="usdForm" :accounts="accounts" />
+        <MovementForm v-else ref="form" :accounts="accounts" :income="kind === 'income'" />
+      </KeepAlive>
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
       <p v-if="formError" class="message error">{{ t(formError) }}</p>
       <p v-if="saved" class="message success">{{ t('quickAdd.saved') }}</p>
 
-      <button class="submit" data-testid="quick-add-submit" :disabled="submitting">
+      <button
+        class="submit"
+        data-testid="quick-add-submit"
+        :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
+        :disabled="submitting || (kind === 'usd' && usdForm?.blocked)"
+      >
         {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
       </button>
     </form>
@@ -79,6 +138,33 @@ async function submit() {
   gap: 14px;
 }
 
+.kind {
+  display: flex;
+  width: 280px;
+  max-width: 100%;
+  align-self: center;
+  padding: 3px;
+  border-radius: 12px;
+  background: #e9ebef;
+}
+
+.kind button {
+  flex: 1;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  padding: 7px 0;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.kind button.selected {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
 button {
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -91,6 +177,10 @@ button {
 button:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+.submit.blocked {
+  cursor: not-allowed;
 }
 
 .message {

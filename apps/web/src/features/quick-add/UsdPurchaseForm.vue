@@ -1,0 +1,237 @@
+<script setup lang="ts">
+import { deriveFxRate } from '@finance-wolf/shared'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import IouEffect from '../../components/IouEffect.vue'
+import type { Account } from '../../lib/api'
+import { todayInBuenosAires } from '../../lib/dates'
+import { presetIouDelta } from '../../lib/iouEffect'
+import { formatMoney, formatRate, parseAmountMinor } from '../../lib/money'
+import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
+
+const props = defineProps<{ accounts: Account[] }>()
+const { t } = useI18n()
+const owners: UsdOwner[] = ['shared', 'carlos', 'daniela']
+const usdCodes: Record<UsdOwner, string> = {
+  shared: 'P:BancoNacion:USD:Shared',
+  carlos: 'C:BancoNacion:USD:Carlos',
+  daniela: 'D:BancoNacion:USD:Daniela',
+}
+
+const ars = ref('')
+const usd = ref('')
+const description = ref('')
+const date = ref(todayInBuenosAires())
+const owner = ref<UsdOwner>('shared')
+
+function accountId(code: string) {
+  return props.accounts.find((account) => account.code === code && !account.archived)?.id
+}
+
+/** The four accounts of the purchase, or undefined while one of them is not there. */
+const chosen = computed(() => {
+  const poolArsAccountId = accountId('P:BancoNacion:ARS')
+  const usdAccountId = accountId(usdCodes[owner.value])
+  const fxArsAccountId = accountId('FX:ARS')
+  const fxUsdAccountId = accountId('FX:USD')
+  if (!poolArsAccountId || !usdAccountId || !fxArsAccountId || !fxUsdAccountId) return undefined
+  return { poolArsAccountId, usdAccountId, fxArsAccountId, fxUsdAccountId }
+})
+const blocked = computed(() => !chosen.value)
+
+const amounts = computed(() => {
+  const arsMinor = parseAmountMinor(ars.value)
+  const usdMinor = parseAmountMinor(usd.value)
+  if (arsMinor === undefined || usdMinor === undefined) return undefined
+  const fxRate = deriveFxRate(arsMinor, usdMinor)
+  return fxRate === undefined ? undefined : { arsMinor, usdMinor, fxRate }
+})
+
+const purchase = computed(() => {
+  if (!amounts.value || !chosen.value) return undefined
+  return { owner: owner.value, ...amounts.value, ...chosen.value }
+})
+
+const effectLabel = computed(() => {
+  if (!purchase.value) return undefined
+  // The ID and the description do not change the debt.
+  const request = buildUsdPurchase({ ...purchase.value, id: '', date: date.value, description: '' })
+  const delta = presetIouDelta(request, props.accounts)
+  if (delta === undefined) return undefined
+  if (delta === 0) return t('quickAdd.effect.none')
+  return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+    amount: formatMoney(Math.abs(delta), 'ARS'),
+  })
+})
+
+/** The values as typed, or undefined while something is missing or invalid. */
+function read(): UsdPurchaseValues | undefined {
+  const text = description.value.trim()
+  if (!purchase.value || !date.value || !text) return undefined
+  return { date: date.value, description: text, ...purchase.value }
+}
+
+/** Ready for the next purchase; date and owner stay. */
+function clear() {
+  ars.value = ''
+  usd.value = ''
+  description.value = ''
+}
+
+defineExpose({ read, clear, blocked })
+</script>
+
+<template>
+  <div class="purchase">
+    <label class="field">
+      <span>{{ t('quickAdd.usd.ars') }}</span>
+      <input
+        v-model="ars"
+        data-testid="usd-ars"
+        inputmode="decimal"
+        placeholder="0,00"
+        autocomplete="off"
+        required
+      />
+    </label>
+    <label class="field">
+      <span>{{ t('quickAdd.usd.usd') }}</span>
+      <input
+        v-model="usd"
+        data-testid="usd-usd"
+        inputmode="decimal"
+        placeholder="0,00"
+        autocomplete="off"
+        required
+      />
+    </label>
+    <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
+      {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}
+    </p>
+
+    <label class="field">
+      <span>{{ t('quickAdd.description') }}</span>
+      <input v-model="description" data-testid="usd-description" autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span>{{ t('quickAdd.date') }}</span>
+      <input v-model="date" data-testid="usd-date" type="date" required />
+    </label>
+
+    <fieldset>
+      <legend>{{ t('quickAdd.usd.forWhom') }}</legend>
+      <div class="owners">
+        <button
+          v-for="option in owners"
+          :key="option"
+          type="button"
+          :data-testid="`usd-owner-${option}`"
+          :class="{ selected: owner === option }"
+          :aria-pressed="owner === option"
+          @click="owner = option"
+        >
+          <strong>{{ t(`quickAdd.usd.owners.${option}`) }}</strong>
+          <small>{{ t(`quickAdd.usd.ownerDetails.${option}`) }}</small>
+        </button>
+      </div>
+    </fieldset>
+
+    <p class="note">{{ t('quickAdd.usd.hint') }}</p>
+    <p v-if="blocked && accounts.length" class="missing">{{ t('quickAdd.usd.missingAccount') }}</p>
+    <IouEffect v-if="effectLabel" data-testid="usd-effect">{{ effectLabel }}</IouEffect>
+  </div>
+</template>
+
+<style scoped>
+.purchase {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.owners {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+button {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  padding: 10px 11px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+button.selected {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.missing {
+  margin: 0;
+  border-radius: 12px;
+  background: var(--warn-soft);
+  padding: 10px 12px;
+  color: #8a4207;
+  font-size: 14px;
+}
+</style>

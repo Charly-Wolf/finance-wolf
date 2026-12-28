@@ -115,6 +115,31 @@ test('records a shared income and shows it in the history', async ({ page }, tes
   await expect(row).toContainText('Sin cambio')
 })
 
+test('records a USD purchase and shows it in the history', async ({ page }, testInfo) => {
+  const description = `E2E dollars ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-usd').click()
+  await page.getByTestId('usd-ars').fill('53360')
+  await page.getByTestId('usd-usd').fill('100')
+  await page.getByTestId('usd-description').fill(description)
+  await page.getByTestId('usd-owner-carlos').click()
+  await expect(page.getByTestId('usd-rate')).toContainText('533,60 por dólar')
+  await expect(page.getByTestId('usd-effect')).toContainText('Carlos le debe')
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('open-history').click()
+  const row = page.getByRole('listitem').filter({ hasText: description })
+  await expect(row).toContainText('Compra USD')
+  await expect(row).toContainText('Cuenta común → Mi Banco Nación · Carlos 100%')
+  await expect(row).toContainText('533,60 por dólar')
+  await expect(row).toContainText('Carlos debe')
+  await expect(row.getByRole('button')).toHaveText(['Anular'])
+})
+
 // All devices share one database, which allows a single live opening.
 test('loads the opening balances once', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one writer for the shared database')

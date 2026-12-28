@@ -47,6 +47,16 @@ test('Quick add recording an income has no accessibility violations', async ({ p
   await expectNoViolations(page)
 })
 
+test('Quick add buying dollars has no accessibility violations', async ({ page }) => {
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-usd').click()
+  await page.getByTestId('usd-ars').fill('53360')
+  await page.getByTestId('usd-usd').fill('100')
+  await page.getByTestId('usd-owner-daniela').click()
+  await expect(page.getByTestId('usd-effect')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('Balances has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-balances').click()
   await expect(page.locator('.balances[aria-busy="false"]')).toBeVisible()

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Account } from '../../lib/api'
 import { accounts, entry, transfer } from './fixtures'
+import { usdAccounts } from '../../lib/usdFixtures'
 import { historyRows } from './history'
 
 describe('history rows', () => {
@@ -12,6 +13,8 @@ describe('history rows', () => {
         description: 'Entry 1',
         voided: false,
         isPayment: false,
+        isPurchase: false,
+        rate: undefined,
         isSettlement: false,
         isOpening: false,
         isIncome: false,
@@ -138,5 +141,62 @@ describe('shared income', () => {
     })
 
     expect(historyRows([transaction], [...accounts, other])[0]?.editable).toBeUndefined()
+  })
+})
+
+describe('historyRows with a USD purchase', () => {
+  const purchase = (carlosShare: number, usdCode: string) => {
+    const id = (code: string) => usdAccounts.find((account) => account.code === code)!.id
+    const half = (total: number) => Math.round(total * carlosShare)
+    return entry(1, {
+      kind: 'fx',
+      fxRate: '533.6',
+      fxSource: 'Banco Nación',
+      postings: [
+        { accountId: id('P:BancoNacion:ARS'), amountMinor: -5_336_000, currency: 'ARS' },
+        { accountId: id('FX:ARS'), amountMinor: 5_336_000, currency: 'ARS' },
+        { accountId: id(usdCode), amountMinor: 10_000, currency: 'USD' },
+        { accountId: id('FX:USD'), amountMinor: -10_000, currency: 'USD' },
+      ],
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: half(5_336_000) },
+        { currency: 'ARS', person: 'D', shareMinor: 5_336_000 - half(5_336_000) },
+        { currency: 'USD', person: 'C', shareMinor: -half(10_000) },
+        { currency: 'USD', person: 'D', shareMinor: -(10_000 - half(10_000)) },
+      ],
+    })
+  }
+
+  it('does not call a sale of dollars a purchase', () => {
+    const bought = purchase(0.5, 'P:BancoNacion:USD:Shared')
+    const sold = {
+      ...bought,
+      postings: bought.postings.map((posting) => ({
+        ...posting,
+        amountMinor: -posting.amountMinor,
+      })),
+    }
+
+    expect(historyRows([sold], usdAccounts)[0]).toMatchObject({ isPurchase: false })
+  })
+
+  it.each([
+    [0.5, 'P:BancoNacion:USD:Shared', 'shared', []],
+    [1, 'C:BancoNacion:USD:Carlos', 'carlos', [{ currency: 'ARS', minor: -2_668_000 }]],
+    [0, 'D:BancoNacion:USD:Daniela', 'daniela', [{ currency: 'ARS', minor: 2_668_000 }]],
+  ])('reads Carlos share %s', (share, code, split, effects) => {
+    expect(historyRows([purchase(share, code)], usdAccounts)[0]).toMatchObject({
+      isPurchase: true,
+      rate: '533.6',
+      amounts: [
+        { currency: 'USD', minor: 10_000 },
+        { currency: 'ARS', minor: 5_336_000 },
+      ],
+      from: ['P:BancoNacion:ARS'],
+      to: [code],
+      split,
+      effects,
+      editable: undefined,
+    })
   })
 })

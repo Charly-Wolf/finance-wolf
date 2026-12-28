@@ -19,6 +19,9 @@ export type HistoryRowModel = {
   isSettlement: boolean
   isOpening: boolean
   isIncome: boolean
+  isPurchase: boolean
+  /** Pesos per dollar of a purchase. */
+  rate: string | undefined
   amounts: Money[]
   /** Codes of the asset accounts that paid and that received. */
   from: string[]
@@ -68,6 +71,22 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
   }
   const deltas = transactionIouDeltas(transaction, accounts)
 
+  // Dollars must arrive in an account of someone's: a sale also has both currencies.
+  const bought = transaction.postings.some(
+    ({ accountId, amountMinor, currency }) =>
+      currency === 'USD' &&
+      amountMinor > 0 &&
+      accounts.some((account) => account.id === accountId && account.kind === 'asset'),
+  )
+  const isPurchase = transaction.kind === 'fx' && amounts.has('ARS') && bought
+  // A purchase has one split per currency; the pesos are what can change the debt.
+  const shares = isPurchase
+    ? transaction.allocations.filter((allocation) => allocation.currency === 'ARS')
+    : transaction.allocations
+  const listed = [...amounts].map(([currency, minor]) => ({ currency, minor }))
+  // What was bought comes first.
+  if (isPurchase) listed.sort((a, b) => Number(b.currency === 'USD') - Number(a.currency === 'USD'))
+
   return {
     id: transaction.id,
     date: transaction.date,
@@ -77,11 +96,13 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
     isSettlement: transaction.kind === 'settlement',
     isOpening: transaction.kind === 'opening',
     isIncome: transaction.kind === 'income',
-    amounts: [...amounts].map(([currency, minor]) => ({ currency, minor })),
+    isPurchase,
+    rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,
+    amounts: listed,
     from: [...from],
     to: [...to],
     // The opening's shares only encode the declared debt; they are not a split.
-    split: transaction.kind === 'opening' ? undefined : splitOf(transaction.allocations),
+    split: transaction.kind === 'opening' ? undefined : splitOf(shares),
     effects:
       deltas &&
       (['ARS', 'USD', 'EUR'] as const)

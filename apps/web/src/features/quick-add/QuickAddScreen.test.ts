@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
 import { createI18nInstance } from '../../i18n'
+import { usdAccounts } from '../../lib/usdFixtures'
 
 const accounts = [
   {
@@ -252,5 +253,134 @@ describe('QuickAddScreen', () => {
       'Daniela',
       'X:Unknown:ARS',
     ])
+  })
+})
+
+describe('QuickAddScreen buying dollars', () => {
+  function stubUsdApi(...statuses: { status: number; body?: object }[]) {
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      void init
+      if (String(url) === '/api/accounts') {
+        return Promise.resolve(Response.json([...accounts.slice(0, 1), ...usdAccounts]))
+      }
+      const { status, body } = statuses.shift() ?? { status: 201 }
+      return Promise.resolve(Response.json(body ?? {}, { status }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  async function openDollars() {
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    const set = (testId: string, value: string) =>
+      wrapper.get(`[data-testid="${testId}"]`).setValue(value)
+    const fill = async () => {
+      await set('usd-ars', '53360')
+      await set('usd-usd', '100')
+      await set('usd-description', 'Dólares diciembre')
+    }
+    const submit = async () => {
+      await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+      await flushPromises()
+    }
+    return { wrapper, set, fill, submit }
+  }
+
+  const posted = (fetchMock: ReturnType<typeof stubUsdApi>) =>
+    fetchMock.mock.calls
+      .filter(([url]) => String(url) === '/api/transactions')
+      .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
+
+  it.each([
+    ['shared', 'usd-shared', 'poolUsdAccountId', 1],
+    ['carlos', 'usd-carlos', 'carlosUsdAccountId', 2],
+    ['daniela', 'usd-daniela', 'danielaUsdAccountId', 3],
+  ])('records a %s purchase', async (owner, preset, field, index) => {
+    const fetchMock = stubUsdApi()
+    const { wrapper, fill, submit } = await openDollars()
+    await fill()
+    await wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
+    await submit()
+
+    expect(posted(fetchMock)[0]).toMatchObject({
+      preset,
+      arsMinor: 5_336_000,
+      usdMinor: 10_000,
+      poolArsAccountId: usdAccounts[0]!.id,
+      [field]: usdAccounts[index]!.id,
+      fxRate: '533.6',
+      fxSource: 'Banco Nación',
+    })
+    expect(wrapper.text()).toContain('Movimiento guardado')
+    expect((wrapper.get('[data-testid="usd-ars"]').element as HTMLInputElement).value).toBe('')
+  })
+
+  it('keeps what was typed on each side of the switch', async () => {
+    stubUsdApi()
+    const { wrapper, fill } = await openDollars()
+    await fill()
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    expect(wrapper.find('[data-testid="usd-ars"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('12')
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    expect((wrapper.get('[data-testid="usd-ars"]').element as HTMLInputElement).value).toBe('53360')
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    expect(
+      (wrapper.get('[data-testid="quick-add-amount"]').element as HTMLInputElement).value,
+    ).toBe('12')
+  })
+
+  it('reuses the ID on a retry and names the cutoff error', async () => {
+    const fetchMock = stubUsdApi(
+      { status: 503 },
+      { status: 409, body: { error: { code: 'before_cutoff' } } },
+    )
+    const { wrapper, fill, submit } = await openDollars()
+    await fill()
+    await submit()
+    expect(wrapper.text()).toContain('No se pudo guardar el movimiento')
+    await submit()
+
+    expect(wrapper.text()).toContain('saldos iniciales')
+    const [first, second] = posted(fetchMock)
+    expect(first!.id).toBe(second!.id)
+  })
+
+  it('keeps the purchase ID when something else is saved before the retry', async () => {
+    const fetchMock = stubUsdApi({ status: 503 })
+    const { wrapper, set, fill, submit } = await openDollars()
+    await fill()
+    await submit()
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    await set('quick-add-amount', '10')
+    await set('quick-add-description', 'Compra')
+    await submit()
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    await submit()
+
+    const [failed, expense, retried] = posted(fetchMock)
+    expect(expense!.preset).toBe('shared')
+    expect(retried!.id).toBe(failed!.id)
+  })
+
+  it('does not change kind while saving', async () => {
+    stubUsdApi()
+    const { wrapper, fill } = await openDollars()
+    await fill()
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+
+    expect(wrapper.get('[data-testid="kind-expense"]').attributes('disabled')).toBeDefined()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="kind-expense"]').attributes('disabled')).toBeUndefined()
+  })
+
+  it('cannot be saved while an account is missing', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(accounts)))
+    const { wrapper } = await openDollars()
+
+    expect(wrapper.get('[data-testid="quick-add-submit"]').attributes('disabled')).toBeDefined()
   })
 })

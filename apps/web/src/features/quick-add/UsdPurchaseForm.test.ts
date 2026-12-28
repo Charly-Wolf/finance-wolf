@@ -1,0 +1,143 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createI18nInstance } from '../../i18n'
+import type { Account } from '../../lib/api'
+import UsdPurchaseForm from './UsdPurchaseForm.vue'
+import { usdAccounts } from '../../lib/usdFixtures'
+
+function mountForm(accounts: Account[] = usdAccounts) {
+  const wrapper = mount(UsdPurchaseForm, {
+    props: { accounts },
+    global: { plugins: [createI18nInstance()] },
+  })
+  const set = (testId: string, value: string) =>
+    wrapper.get(`[data-testid="${testId}"]`).setValue(value)
+  const text = (testId: string) => {
+    const found = wrapper.find(`[data-testid="${testId}"]`)
+    return found.exists() ? found.text().replace(/\s/g, ' ') : undefined
+  }
+  const fill = async (ars = '53360', usd = '100') => {
+    await set('usd-ars', ars)
+    await set('usd-usd', usd)
+    await set('usd-description', ' Dólares diciembre ')
+  }
+  const choose = (owner: string) =>
+    wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
+  return { wrapper, set, text, fill, choose }
+}
+
+const account = (code: string) => usdAccounts.find((candidate) => candidate.code === code)!.id
+
+afterEach(() => vi.useRealTimers())
+
+describe('UsdPurchaseForm', () => {
+  it('reads a shared purchase dated today, with the derived rate', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))
+    const { wrapper, fill } = mountForm()
+    await fill()
+
+    expect(wrapper.vm.read()).toEqual({
+      date: '2026-12-28',
+      description: 'Dólares diciembre',
+      owner: 'shared',
+      arsMinor: 5_336_000,
+      usdMinor: 10_000,
+      poolArsAccountId: account('P:BancoNacion:ARS'),
+      usdAccountId: account('P:BancoNacion:USD:Shared'),
+      fxArsAccountId: account('FX:ARS'),
+      fxUsdAccountId: account('FX:USD'),
+      fxRate: '533.6',
+    })
+  })
+
+  it.each([
+    ['carlos', 'C:BancoNacion:USD:Carlos'],
+    ['daniela', 'D:BancoNacion:USD:Daniela'],
+  ])('puts the dollars for %s in that account', async (owner, code) => {
+    const { wrapper, fill, choose } = mountForm()
+    await fill()
+    await choose(owner)
+
+    expect(wrapper.vm.read()).toMatchObject({ owner, usdAccountId: account(code) })
+  })
+
+  it('shows the rate and how each choice changes the debt', async () => {
+    const { text, fill, choose } = mountForm()
+    expect(text('usd-rate')).toBeUndefined()
+    expect(text('usd-effect')).toBeUndefined()
+
+    await fill()
+    expect(text('usd-rate')).toBe('Cotización: $ 533,60 por dólar')
+    expect(text('usd-effect')).toBe('No cambia la deuda entre ustedes.')
+
+    await choose('carlos')
+    expect(text('usd-effect')).toContain('Carlos le debe $ 26.680,00 más a Daniela')
+
+    await choose('daniela')
+    expect(text('usd-effect')).toContain('Daniela le debe $ 26.680,00 más a Carlos')
+  })
+
+  it.each([
+    ['', '100'],
+    ['100', ''],
+    ['0', '100'],
+    ['100', '0'],
+    ['1.000,50', '1'],
+    ['100', 'abc'],
+  ])('reads nothing for %s pesos and %s dollars', async (ars, usd) => {
+    const { wrapper, text, fill } = mountForm()
+    await fill(ars, usd)
+
+    expect(wrapper.vm.read()).toBeUndefined()
+    expect(text('usd-rate')).toBeUndefined()
+  })
+
+  it('reads nothing without a description', async () => {
+    const { wrapper, fill, set } = mountForm()
+    await fill()
+    await set('usd-description', '  ')
+
+    expect(wrapper.vm.read()).toBeUndefined()
+  })
+
+  it('clears the amounts and the description only', async () => {
+    const { wrapper, fill, choose, set } = mountForm()
+    await fill()
+    await choose('daniela')
+    await set('usd-date', '2026-12-01')
+    wrapper.vm.clear()
+    await wrapper.vm.$nextTick()
+    await fill()
+
+    expect(wrapper.vm.read()).toMatchObject({ owner: 'daniela', date: '2026-12-01' })
+  })
+
+  it('is blocked, with a message, while an account is missing', async () => {
+    const without = usdAccounts.filter((candidate) => candidate.code !== 'FX:USD')
+    const { wrapper, fill } = mountForm(without)
+    await fill()
+
+    expect(wrapper.vm.blocked).toBe(true)
+    expect(wrapper.vm.read()).toBeUndefined()
+    expect(wrapper.text()).toContain('Falta una cuenta')
+  })
+
+  it('is blocked when the account for that person is archived', async () => {
+    const archived = usdAccounts.map((candidate) =>
+      candidate.code === 'D:BancoNacion:USD:Daniela' ? { ...candidate, archived: true } : candidate,
+    )
+    const { wrapper, choose } = mountForm(archived)
+
+    expect(wrapper.vm.blocked).toBe(false)
+    await choose('daniela')
+    expect(wrapper.vm.blocked).toBe(true)
+  })
+
+  it('says nothing about accounts while they are still loading', () => {
+    const { wrapper } = mountForm([])
+
+    expect(wrapper.vm.blocked).toBe(true)
+    expect(wrapper.text()).not.toContain('Falta una cuenta')
+  })
+})
