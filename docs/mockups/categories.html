@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412" />
+  <title>Categorías — Finance Wolf mockup</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* The edit sheet is shown with categories.html#edit. */
+    #edit { display: none; }
+    #edit:target { display: block; }
+    .item .btn { min-height: 44px; }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
+  <div class="appbar">
+    <div><h1>Categorías de gasto</h1><div class="sub">En pesos y en dólares</div></div>
+  </div>
+
+  <div class="content">
+    <div class="btn primary block"><svg class="i"><use href="#plus"/></svg>Nueva categoría</div>
+    <div class="section-label">Sierra</div>
+    <div class="card" style="padding: 2px 14px">
+      <div class="list">
+        <div class="item">
+          <div class="icon-tile water"><svg class="i"><use href="#drop"/></svg></div>
+          <div class="grow"><div class="title">Agua</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Agua">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile elec"><svg class="i"><use href="#zap"/></svg></div>
+          <div class="grow"><div class="title">Luz</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Luz">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile city"><svg class="i"><use href="#building"/></svg></div>
+          <div class="grow"><div class="title">ABL</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar ABL">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile tax"><svg class="i"><use href="#landmark"/></svg></div>
+          <div class="grow"><div class="title">ARBA</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar ARBA">Editar</a>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Ezeiza</div>
+    <div class="card" style="padding: 2px 14px">
+      <div class="list">
+        <div class="item">
+          <div class="icon-tile city"><svg class="i"><use href="#building"/></svg></div>
+          <div class="grow"><div class="title">Municipal</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Municipal">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile tax"><svg class="i"><use href="#landmark"/></svg></div>
+          <div class="grow"><div class="title">ARBA</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar ARBA">Editar</a>
+        </div>
+      </div>
+    </div>
+    <div class="section-label">Otros</div>
+    <div class="card" style="padding: 2px 14px">
+      <div class="list">
+        <div class="item">
+          <div class="icon-tile work"><svg class="i"><use href="#wrench"/></svg></div>
+          <div class="grow"><div class="title">Arreglos de casa</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Arreglos de casa">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile work"><svg class="i"><use href="#briefcase"/></svg></div>
+          <div class="grow"><div class="title">Abogada y trámites</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Abogada y trámites">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile elec"><svg class="i"><use href="#zap"/></svg></div>
+          <div class="grow"><div class="title">Teléfono e internet</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Teléfono e internet">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile work"><svg class="i"><use href="#plane"/></svg></div>
+          <div class="grow"><div class="title">Viajes</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Viajes">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile doc"><svg class="i"><use href="#sparkle"/></svg></div>
+          <div class="grow"><div class="title">Regalos</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Regalos">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile doc"><svg class="i"><use href="#file"/></svg></div>
+          <div class="grow"><div class="title">Monotributo</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Monotributo">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile work"><svg class="i"><use href="#wallet"/></svg></div>
+          <div class="grow"><div class="title">Personal</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Personal">Editar</a>
+        </div>
+        <div class="item">
+          <div class="icon-tile work"><svg class="i"><use href="#more"/></svg></div>
+          <div class="grow"><div class="title">Otros</div><div class="meta">ARS · USD</div></div>
+          <a class="btn" href="#edit" aria-label="Editar Otros">Editar</a>
+        </div>
+      </div>
+    </div>
+    <div class="xs muted">Los ingresos son alquiler y pensión y no se editan acá.</div>
+  </div>
+
+  <nav class="bottomnav">
+    <a class="tab" href="pulse.html"><svg class="i"><use href="#home"/></svg>Pulso</a>
+    <a class="tab" href="balances.html"><svg class="i"><use href="#wallet"/></svg>Cuentas</a>
+    <a class="fab" href="quick-add.html" aria-label="Nuevo movimiento"><svg class="i"><use href="#plus"/></svg></a>
+    <a class="tab bills" href="obligations.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
+    <span class="tab on"><svg class="i"><use href="#more"/></svg>Más</span>
+  </nav>
+
+  <div id="edit">
+    <div class="scrim"></div>
+    <div class="sheet">
+      <div class="grabber"></div>
+      <div class="row between"><b class="mid">Editar categoría</b><a class="btn" href="#">Cerrar</a></div>
+      <div class="field"><label>Nombre</label><div class="input focus"><span>Viajes</span></div></div>
+      <div class="field"><label>Grupo</label><div class="input"><span>Otros</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="btn primary block">Guardar</div>
+      <div class="btn block bad" style="border-top: 1px solid var(--line); color: var(--bad)">Archivar</div>
+      <div class="xs muted">Tiene movimientos, así que se archiva: deja de ofrecerse y el historial no cambia. Si nunca se usó, el botón dice «Eliminar».</div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>

@@ -16,29 +16,31 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-031, FW-032, then Facturas.
+Order of the next work: FW-062, FW-063, FW-064, FW-065.
+
+### Cuentas — balance per person (current focus)
+
+- **FW-062 — "Tu saldo" and Daniela's balance** (mockup first)
+- **FW-063 — Suggest the split from the paying account**
+- **FW-064 — Editable expense categories in ARS and USD** (migration 0007)
+- **FW-065 — Hide EUR**
+
+### Parked
+
+- **FW-031C, FW-032 — Excel import** (matching, decisions file, apply)
+- **FW-033, FW-034, FW-035 — Documents**
+- **FW-037 — Rent invoice checklist + income booking**
+- **Daniela's opening dollars** (no card yet)
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)
 
-Balances stay provisional until the Excel import.
+Balances stay provisional until the opening balances are entered (FW-062).
 
 - **FW-030 — ICS feed from open instances** (postponed)
-
-### M3 — Excel history
-
-- **FW-031C — Import stage: Sierra/IOU matching, IOU totals, owner decisions file**
-- **FW-032 — Import apply from the approved manifest**
-
-### M4 — Documents
-
-- **FW-033 — Inbox writes a document row + inbox list + `?shared=` banner**
-- **FW-034 — File a document (link + R2 key convention)**
-- **FW-035 — In-browser bill parsing prefills "mark paid"**
 
 ### M5 — Vault, invoice, export
 
 - **FW-036 — Property vault screen**
-- **FW-037 — Rent invoice checklist + income booking**
 - **FW-038 — CSV + Beancount export**
 - **FW-039 — Restore drill checks Σ postings = 0 per currency**
 - **FW-040 — R2 documents backup**
@@ -57,6 +59,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-061 — Plan balance per person, split by account and categories** → `design.md`, `technical-plan.md` and mockups (new `categories.html`); no app code. Remaining AC: owner reviews the mockups
 - **FW-031B3 — Import stage: Carlos and USD tabs** → one event per Carlos bill and month, and per dollar purchase in the `USD Carlos` block; all `unresolved` or `skipped` (no payer, no pesos); the report compares the written dollar balance. Remaining AC: CI green after push; owner reviews the report
 - **FW-031A1 — Import stage: Sierra tab spellings** → the four Sierra concept names and "Charly" (with or without the place) are recognised; the first real run had no `ready` row. Remaining AC: CI green after push; owner runs the import again
 - **FW-031B2 — Import stage: settlement worksheets and arrears tabs** → paid items of 11-4-23 and 10-3-23 with their IOU change (calculations skipped, the Mercado Pago transfer as its own event); arrears with principal and interest and no IOU change until there is an allocation rule; all `unresolved`; the report compares the written differences and the arrears total. Remaining AC: CI green after push; owner reviews the report

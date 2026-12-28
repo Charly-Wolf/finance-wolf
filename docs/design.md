@@ -9,6 +9,9 @@ Replace a messy Excel + Dropbox setup used by two siblings (Carlos in Germany, D
 to manage Argentine taxes/utilities, a shared account legally in the sister's name but economically
 50/50, reciprocal debts, monthly rental invoicing and document archiving. Runtime cost: $0/month.
 
+**Main goal** (2026-12-28): see how much of the common money is Carlos's and how much is Daniela's,
+in ARS and in USD, whichever bank holds it.
+
 ## 2. Decisions so far
 
 | #   | Decision                                                                                                                              |
@@ -28,6 +31,13 @@ to manage Argentine taxes/utilities, a shared account legally in the sister's na
 | D13 | UI: Spanish only (vue-i18n); code and docs in English |
 | D14 | Notifications: MVP = ICS calendar feed (fixed reminders); Web Push with paid/unpaid awareness after MVP |
 | D15 | Monorepo tool: npm workspaces |
+| D16 | Balance per person first: own part of the common money + half the shared + the IOU (§6). Carlos's Galicia and Mercado Pago are outside it |
+| D17 | The split is suggested from the paying account (§6): Sierra from the common account is 50/50; from an own account, whoever has the turn bears the total |
+| D18 | The app behaves as if there were one common USD account at Banco Nación, although Daniela buys dollars at another bank |
+| D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts stay rent and pension |
+| D20 | EUR is hidden in the UI; the database and API keep it |
+
+Parked (2026-12-28): Excel import, documents, rent invoice, Daniela's opening dollars.
 
 ## 3. Existing tools verdict
 
@@ -55,20 +65,21 @@ Navigation: Pulso · Cuentas · + · Facturas · Más. Saldos and Movimientos sw
 Pulso is the only screen showing both areas. Code keeps the name "obligation" for what the UI calls
 Facturas. Mockups: `docs/mockups/`.
 
-1. Pulse (5-second check): month status (paid / due ≤7d / overdue), IOU per currency, pool balance
-   ARS/USD with last-reconciled date, next 3 due items (portal link + copy partida), inbox count,
+1. Pulse (5-second check): month status (paid / due ≤7d / overdue), "Tu saldo" and Daniela's balance
+   in ARS and USD, next 3 due items (portal link + copy partida), inbox count,
    invoice status.
 2. Facturas (list per month grouped by property, Todas / Pendientes filter, assigned payer)
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
 4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her; a Gasto | Ingreso switch also records shared income (rent,
    pension: ARS, always 50/50, into any account)
-5. Balances & settle-up; for each currency with a debt, the last five movements that changed it
+5. Balances & settle-up: "Tu saldo" first, then Daniela's, then the debt; for each currency with a debt, the last five movements that changed it
    plus one line for the earlier ones
 6. Property vault (partida, nomenclatura catastral, account numbers, portal links, contracts, tenant,
    rent-adjustment clause)
 7. Documents inbox + archive
 8. Invoices (monthly checklist, record number + PDF)
-9. Settings (accounts, categories, rotation, notifications, export)
+9. Settings (accounts, categories, rotation, notifications, export); categories open from Más, grouped
+   (Sierra, Ezeiza, others), with create, rename, delete and archive
 10. Opening balances (from Más): cutoff date (yesterday by default), the balances of Carlos's and the
     pool accounts and the IOU per currency, review and confirm. Only one can be live; to correct it,
     void it in Movimientos and enter it again.
@@ -136,7 +147,22 @@ Rules:
 - USD purchases are paid with pool pesos and the dollars stay at Banco Nación. The pesos entered
   are everything debited (taxes and fees included); the rate is derived from both amounts (ARS per
   USD, four decimals) with source `Banco Nación`.
-- The month rotation is only a suggested payer; the ledger is the truth.
+- The month rotation is only a suggestion; the ledger is the truth.
+- **Balance per person**, per currency: own buckets inside the common money + half of the shared
+  accounts + the IOU (Carlos adds it, Daniela subtracts it). The two balances add up to all the
+  common money. Carlos's Galicia and Mercado Pago and the `Unreconciled` accounts are not part of it.
+- **Suggested split** (always shown, always editable, frozen when saved):
+
+  | Sierra bill paid from        | Suggested split          | IOU effect                                  |
+  | ---------------------------- | ------------------------ | ------------------------------------------- |
+  | Common account               | 50/50                    | none                                        |
+  | Own account, with a turn     | turn holder bears all    | none if they paid; otherwise they owe it all |
+  | Own account, turn not used   | 50/50                    | the other owes half                         |
+
+  The turn can be changed or left unused for one payment. Entries already saved keep their split.
+
+- Initial categories: Sierra (water, electricity, ABL, ARBA), Ezeiza (municipal, ARBA), house
+  repairs, lawyer and paperwork, phone and internet, travel, gifts, monotributo, personal, other.
 - The ledger is append-only; corrections are reversals.
 - Money as integer minor units + currency; FX rates as decimal strings.
 

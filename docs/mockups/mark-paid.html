@@ -5,8 +5,17 @@
   <meta name="viewport" content="width=412" />
   <title>Marcar pagado — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* Paying from an own account is shown with mark-paid.html#own. */
+    .own { display: none !important; }
+    #own:target ~ .phone .own { display: revert !important; }
+    #own:target ~ .phone .option.own, #own:target ~ .phone .input.own, #own:target ~ .phone .effect.own { display: flex !important; }
+    #own:target ~ .phone .common { display: none !important; }
+    .option { color: inherit; }
+  </style>
 </head>
 <body class="area-bills">
+<span id="own"></span>
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -55,26 +64,40 @@
         <div class="input"><span>27/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div>
       </div>
       <div class="field grow">
-        <label>Le toca a</label>
-        <div class="input"><span class="carlos bold">Carlos</span><span class="xs muted">rotación</span></div>
+        <label>Turno</label>
+        <div class="input"><span class="carlos bold">Carlos</span><svg class="i sm faint"><use href="#down"/></svg></div>
+        <div class="xs muted">Se puede cambiar o elegir «Sin turno».</div>
       </div>
     </div>
 
     <div class="field">
       <label>¿Desde qué cuenta?</label>
       <div class="options">
-        <div class="option">Mi Galicia<span class="xs">Carlos</span></div>
-        <div class="option">Mi Mercado Pago<span class="xs">Carlos</span></div>
-        <div class="option on">Cuenta común<span class="xs">Banco Nación Daniela · 50/50</span></div>
-        <div class="option">Cuenta de Daniela<span class="xs">Daniela</span></div>
+        <a class="option" href="#own">Mi Galicia<span class="xs">Carlos</span></a>
+        <a class="option" href="#own">Mi Mercado Pago<span class="xs">Carlos</span></a>
+        <a class="option on common" href="#">Cuenta común<span class="xs">Banco Nación Daniela · 50/50</span></a>
+        <a class="option own" href="#">Cuenta común<span class="xs">Banco Nación Daniela · 50/50</span></a>
+        <a class="option common" href="#own">Cuenta de Daniela<span class="xs">Daniela</span></a>
+        <a class="option on own" href="#own">Cuenta de Daniela<span class="xs">Daniela</span></a>
       </div>
     </div>
 
-    <div class="effect">
+    <div class="field">
+      <label>Reparto sugerido <span class="xs">· se puede editar</span></label>
+      <div class="input common"><span>50 / 50 · $ 9.399,22 y $ 9.399,21</span><svg class="i sm faint"><use href="#down"/></svg></div>
+      <div class="input own"><span>Carlos 100% · es su turno</span><svg class="i sm faint"><use href="#down"/></svg></div>
+    </div>
+
+    <div class="effect common">
+      <svg class="i ok"><use href="#check"/></svg>
+      <div>Pagado con la cuenta común: <b>el saldo entre ustedes no cambia.</b></div>
+    </div>
+
+    <div class="effect own">
       <svg class="i warn"><use href="#swap"/></svg>
       <div class="grow">
-        <div>Carlos asume el 100% (su mes) y la cuenta común pagó la mitad de Daniela.</div>
-        <div class="bold" style="margin-top: 3px"><span class="carlos">Carlos</span> le debe <span class="num">$ 9.399,21</span> a <span class="dani">Daniela</span></div>
+        <div>Es el turno de Carlos y pagó Daniela.</div>
+        <div class="bold" style="margin-top: 3px"><span class="carlos">Carlos</span> le debe <span class="num">$ 18.798,43</span> a <span class="dani">Daniela</span></div>
       </div>
     </div>
 

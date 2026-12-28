@@ -87,6 +87,13 @@ Rules:
   `D:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
 - Balances are labelled **provisional** until the history import is reconciled (flag in `app_meta`,
   set after FW-032). Recording a settlement stays possible, because a real transfer must be recorded.
+  With the import parked, FW-062 drops the label once an opening is live.
+- **Balance per person** (FW-062), per currency, is derived and never stored:
+  `B_C = A_C,common + pool / 2 + IOU` and `B_D = A_D,common + pool / 2 − IOU`, where `A_x,common` is
+  the sum of that person's asset accounts held in the common money (today
+  `C:BancoNacion:USD:Carlos` and `D:BancoNacion:USD:Daniela`). Galicia, Mercado Pago and
+  `Unreconciled` are excluded. The pool half uses the rounding rule above, so
+  `B_C + B_D` equals the common money exactly. A pure function in `packages/shared`.
 
 ### 1.3 Obligations and rotation
 
@@ -94,10 +101,13 @@ Rules:
   editable per month.
 - An obligation template has an allocation rule: `rotation`, `shared` (50/50), `split` (fixed shares),
   `carlos`, `daniela`.
-- **Responsible ≠ payer.** For `rotation`, the month's responsible person bears 100% (share), whoever
-  actually pays (funding account). The rotation is a suggestion for who should pay; the allocation is
-  what counts. The responsible person is copied onto the instance when it is generated, so a later
-  rotation edit only affects instances generated after the edit.
+- **Responsible ≠ payer.** The responsible person is copied onto the instance when it is generated, so
+  a later rotation edit only affects instances generated after the edit.
+- **Split for `rotation` (Sierra), from the funding account** (FW-063): pool → 50/50; a `C` or `D`
+  account → the turn holder bears 100%, whoever pays; turn not used → 50/50. Changing or dropping the
+  turn applies to that payment only; it does not edit `rotation` or the instance. The other rules do
+  not depend on the account. History rows of the parked import keep what the Excel says; whether this
+  rule applies to them is open.
 - **Allocation is frozen at payment:** the pay screen computes the allocation with the shared pure
   function, shows it, and sends it. The server re-validates totals and posts exactly what was shown.
 - Status is derived at read time from the Buenos Aires date: `paid`, `skipped`, `overdue`,
@@ -127,7 +137,8 @@ erDiagram
 
 | Table                 | Key columns                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived |
+| `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived, category_id (FW-064, expense only) |
+| `category`            | FW-064: id, name, group (sierra/ezeiza/other), archived; has one expense account per currency (ARS, USD) |
 | `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, finalized, created_by, created_at |
 | `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
 | `allocation`          | txn_id, currency, person (C/D), share_minor                                                                        |
@@ -152,6 +163,11 @@ Notes:
 - Schedules (Zod-validated JSON): `monthly { dueDay }`, `bimonthly { dueDay, startMonth }`,
   `annual { dueMonth, dueDay }`, `installments { dueDates[] }`. Monthly vs annual Ezeiza municipal is
   two templates with different active ranges.
+- Categories (FW-064, migration 0007): a posting's currency must equal its account's currency, so one
+  category is two accounts. Existing expense accounts are reused for ARS where they match; a category
+  does not say who bears the cost (the allocation does), so `C:`/`D:` personal become one "Personal".
+  A category is deleted only if neither account has postings nor a template points to it; otherwise
+  it is archived. The exact columns are confirmed when FW-064 starts.
 - Members are not a table: the Worker secret `MEMBERS` maps email → `C`/`D`, so emails stay out of git.
 - Real identifiers (partida, supply numbers, portal links) are loaded from a private seed file
   `docs/private/seed.sql` (git-ignored) and later edited in the vault screen. After local migrations,
@@ -190,6 +206,7 @@ Notes:
 | `GET /api/login`                            | redirects to `/`; lets Access ask for the code outside the cached app | FW-045 |
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
+| `GET /api/categories`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename or archive, delete (409 if used) | FW-064 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated; each entry has `reversedById` | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |
@@ -201,6 +218,8 @@ Notes:
 | `GET /api/pulse`                            | 5-second check payload; M2 = obligations, IOU, pool; inbox and invoice fields added in FW-033 and FW-037 | FW-029 |
 | `GET /api/documents?status=inbox`           | inbox list                                                    | FW-033 |
 | `POST /api/documents/:id/file`              | link to instance/txn/property, move R2 key to the convention  | FW-034 |
+
+FW-062 adds `people` to `GET /api/balances`: `{ person, currency, minor }` per §1.2.
 
 `GET /api/balances` returns `{ provisional, iou, pool, accounts }`. `iou` and `pool` contain
 `{ currency, minor }` entries for ARS, EUR and USD, including zero balances. `accounts` contains
@@ -302,7 +321,8 @@ after M2; the history import (M3) follows.
 
 ### Cuentas (current focus)
 
-Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
+Order of the next work: FW-062, FW-063, FW-064, FW-065. Parked: FW-031C, FW-032, FW-033 to FW-035,
+FW-037 and Daniela's opening dollars.
 
 - **FW-055** Mockups for two areas, Cuentas and Facturas
 - **FW-056** Web: two areas and navigation from the mockups; code names (obligations) unchanged
@@ -316,10 +336,24 @@ Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, 
   (migration 0006), rate derived by `deriveFxRate`
 - **FW-058B** Web: record a USD purchase (Gasto | Ingreso | Dólares) and show it in History, mockup first
 - **FW-057** "Por qué este saldo" on Saldos
+- **FW-061** Plan balance per person, split by account and categories: docs and mockups only
+- **FW-062** Balance per person, mockups `balances.html` and `pulse.html`. AC: shared function with
+  table tests (odd centavo, both IOU signs); `people` in `/api/balances`; "Tu saldo" then Daniela's in
+  ARS and USD on Saldos and Pulso; the two add up to the common money; Daniela's card says her opening
+  dollars are not loaded; "Provisorio" disappears once an opening is live
+- **FW-063** Suggested split, mockups `mark-paid.html` and `quick-add.html`. AC: shared function for
+  the three cases in §1.3; recomputed when the account changes, until the user edits it; turn can be
+  changed or not used; Quick Add can read the month's turn for Sierra categories; no new suggestion
+  outside Sierra; saved entries unchanged
+- **FW-064** Categories, mockup `categories.html`. AC: migration 0007 with the initial list and
+  triggers preserved; create, rename, delete, archive; used ones cannot be deleted; Quick Add offers
+  them in ARS and USD; e2e seed stays valid
+- **FW-065** Hide EUR, mockups `opening.html` and `quick-add.html`. AC: no EUR in forms or balances
+  unless a balance or debt in EUR is not 0; ledger, database and API unchanged
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)
 
-Balances stay provisional until the Excel import (FW-032).
+Balances stay provisional until the opening balances are entered (FW-062).
 
 - **FW-025** Migration: property, biller, template, rotation, instance, resolution; private seed
 - **FW-026** Schedule → instances (pure function) + monthly cron + `POST /api/obligations/generate`

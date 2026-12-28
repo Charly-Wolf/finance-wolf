@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-031B3 (import stage, Carlos and dollar tabs) on top of commit `5b1fad3`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-061 (planning: docs and mockups) on top of commit `d20837f`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -136,11 +136,16 @@ the real workbook. All events are `unresolved` or `skipped`. USD purchases carry
 (8) whose the dollars are and where the pesos are recorded; (9) what the note in `L4` means for that
 purchase. In Review, commit and CI run pending.
 
+FW-061: owner goal is the balance per person in ARS and USD. Rules in `design.md` §6 and
+`technical-plan.md` §1.2-1.3; cards and AC in §5. Defaults taken without comment from the owner:
+turn not used from an own account = 50/50; drop "Provisorio" once an opening is live; note on
+Daniela's card while her opening dollars cannot be loaded. In Review, commit pending.
+
 ## 8. Next work queue
-1. FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
-   live FW-059 opening blocks entries dated on or before it, and history on top would double count.
-   New accounts (for example an EUR expense account) need a migration.
-2. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
+1. FW-062 (balance per person), then FW-063, FW-064, FW-065.
+2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a
+   design first: the live FW-059 opening blocks entries dated on or before it, and history on top
+   would double count. Facturas and FW-030 are parked; FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
