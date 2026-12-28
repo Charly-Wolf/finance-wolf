@@ -29,3 +29,6 @@ deploy_key*
 *.xlsx
 *.log
 .DS_Store
+
+# Editor swap files
+*.swp

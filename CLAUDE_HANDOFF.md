@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-029C on top of commit `cdb8344` (FW-054). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-049 closed on top of commit `ab267d4`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,7 +32,7 @@ Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Sp
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-029C changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+Uncommitted changes belong to the user until committed. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
@@ -54,9 +54,11 @@ only emits the request. A parent's scoped rules also reach a child component's r
 specificity when extracting one. No screens remain at the top of `src/`. In Review, CI run pending.
 FW-029C: Balances and Quick Add parity, done ahead of FW-049/050. Shared `BottomSheet`, `AccountTiles`,
 `IouEffect` and `lib/iouEffect.ts`; IOU effects come from the shared ledger. In Review, CI run pending.
+FW-049: `POST /api/transactions/:id/replace`. Committed inside `ab267d4`, whose message says FW-054.
+In Review, CI run pending.
 
 ## 8. Next work queue
-1. FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet, no Opus.
+1. FW-050 history screen (see KANBAN; no mockup or technical-plan card yet). Stay on Sonnet, no Opus.
 2. FW-030: ICS from open instances.
 3. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
@@ -96,6 +98,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
 At FW-029C: lint, typecheck, 330 tests, web build and 36 e2e tests passed.
+At FW-049 close: lint, typecheck and 343 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.
