@@ -39,6 +39,14 @@ test('Quick add has no accessibility violations', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('Quick add recording an income has no accessibility violations', async ({ page }) => {
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-income').click()
+  await page.getByTestId('quick-add-amount').fill('100')
+  await expect(page.getByTestId('quick-add-effect')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('Balances has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-balances').click()
   await expect(page.locator('.balances[aria-busy="false"]')).toBeVisible()

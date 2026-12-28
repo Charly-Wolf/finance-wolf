@@ -35,7 +35,7 @@ const initial: MovementValues = {
   categoryAccountId: id(2),
 }
 
-function mountForm(props: { initial?: MovementValues; accounts?: Account[] } = {}) {
+function mountForm(props: { initial?: MovementValues | undefined; accounts?: Account[] } = {}) {
   const wrapper = mount(MovementForm, {
     props: { accounts, initial, ...props },
     global: { plugins: [createI18nInstance()] },
@@ -86,5 +86,117 @@ describe('MovementForm when editing', () => {
     // Blank for another reason: the archived account is no longer the problem.
     await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
     expect(wrapper.text()).not.toContain('está archivada')
+  })
+})
+
+describe('MovementForm recording an income', () => {
+  const withIncome = [
+    ...accounts,
+    account(8, 'P:Pension', { kind: 'income', owner: null }),
+    account(9, 'P:Rent-Ezeiza2', { kind: 'income', owner: null }),
+  ]
+
+  async function mountIncome() {
+    const form = mountForm({ accounts: withIncome, initial: undefined })
+    await form.wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await form.wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Alquiler')
+    return form
+  }
+
+  it('asks for the concept and where it landed, with rent into the pool preselected', async () => {
+    const { wrapper, read } = await mountIncome()
+
+    expect(read()).toMatchObject({
+      preset: 'shared-income',
+      amountMinor: 10_000,
+      currency: 'ARS',
+      receivingAccountId: id(3),
+      incomeAccountId: id(9),
+    })
+    expect(wrapper.text()).toContain('Alquiler Ezeiza')
+    expect(wrapper.text()).toContain('Pensión')
+    expect(wrapper.text()).toContain('¿Dónde entró?')
+    expect(wrapper.text()).toContain('Se reparte 50 / 50')
+    expect(wrapper.find('[data-testid="preset-shared"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="quick-add-category"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('USD')
+  })
+
+  it('shows the debt change for the receiving account', async () => {
+    const { wrapper } = await mountIncome()
+    const effect = () => wrapper.get('[data-testid="quick-add-effect"]').text().replace(/\s/g, ' ')
+
+    expect(effect()).toContain('No cambia la deuda')
+    await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
+    expect(effect()).toContain('Carlos le debe $ 50,00 más')
+  })
+
+  it('records an income in pesos even after picking another currency', async () => {
+    const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'USD')!
+      .trigger('click')
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+
+    expect(read()).toMatchObject({ currency: 'ARS', receivingAccountId: id(3) })
+  })
+
+  it('goes back to the expense preset that was chosen', async () => {
+    const { wrapper } = mountForm({ accounts: withIncome, initial: undefined })
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+
+    expect(wrapper.get('[data-testid="preset-hers"]').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('keeps what was chosen on each side when the kind is toggled', async () => {
+    const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
+    const click = (testId: string) => wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+    const pick = (accountId: string) =>
+      wrapper.get(`input[type="radio"][value="${accountId}"]`).setValue()
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+    await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await pick(id(5))
+
+    await click('kind-income')
+    await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
+    await pick(id(4))
+
+    await click('kind-expense')
+    expect(read()).toMatchObject({ categoryAccountId: id(2), fundingAccountId: id(5) })
+    await click('kind-income')
+    expect(read()).toMatchObject({ incomeAccountId: id(8), receivingAccountId: id(4) })
+  })
+
+  it('preselects the pool for an income whoever paid the last expense', async () => {
+    const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
+    await wrapper.get('[data-testid="preset-mine"]').trigger('click')
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+
+    expect(read()).toMatchObject({ receivingAccountId: id(3) })
+  })
+
+  it('keeps the kind of an entry being edited', () => {
+    const values: MovementValues = {
+      preset: 'shared-income',
+      amountMinor: 10_000,
+      currency: 'ARS',
+      date: '2026-11-03',
+      description: 'Pensión',
+      receivingAccountId: id(4),
+      incomeAccountId: id(8),
+    }
+    const { wrapper, read } = mountForm({ accounts: withIncome, initial: values })
+
+    expect(wrapper.find('[data-testid="kind-income"]').exists()).toBe(false)
+    expect(read()).toEqual(values)
   })
 })

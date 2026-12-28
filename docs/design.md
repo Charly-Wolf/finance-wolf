@@ -60,7 +60,8 @@ Facturas. Mockups: `docs/mockups/`.
    invoice status.
 2. Facturas (list per month grouped by property, Todas / Pendientes filter, assigned payer)
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
-4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her
+4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her; a Gasto | Ingreso switch also records shared income (rent,
+   pension: ARS, always 50/50, into any account)
 5. Balances & settle-up
 6. Property vault (partida, nomenclatura catastral, account numbers, portal links, contracts, tenant,
    rent-adjustment clause)

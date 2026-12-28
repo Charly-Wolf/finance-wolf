@@ -66,6 +66,7 @@ const effects = computed(() => {
         <strong class="description">{{ row.description }}</strong>
         <span v-if="row.isPayment" class="tag">{{ t('history.paymentTag') }}</span>
         <span v-if="row.isOpening" class="tag">{{ t('history.openingTag') }}</span>
+        <span v-if="row.isIncome" class="tag">{{ t('history.incomeTag') }}</span>
         <p class="meta">{{ details }}</p>
       </div>
       <div class="figures">

@@ -126,6 +126,37 @@ describe('QuickAddScreen', () => {
     })
   })
 
+  it('submits a shared income', async () => {
+    const fetchMock = stubApi()
+    const rent = {
+      id: '00000000-0000-4000-8000-000000000005',
+      code: 'P:Rent-Ezeiza2',
+      kind: 'income',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    fetchMock.mockImplementationOnce(() => Promise.resolve(Response.json([...accounts, rent])))
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('450000')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Alquiler diciembre')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([url]) => String(url) === '/api/transactions')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      preset: 'shared-income',
+      amountMinor: 45_000_000,
+      currency: 'ARS',
+      receivingAccountId: accounts[1].id,
+      incomeAccountId: rent.id,
+    })
+    expect(wrapper.text()).toContain('Movimiento guardado')
+  })
+
   it('shows an explicit API error without clearing the form', async () => {
     stubApi(400)
     const wrapper = mountForm()

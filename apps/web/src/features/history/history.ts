@@ -18,6 +18,7 @@ export type HistoryRowModel = {
   isPayment: boolean
   isSettlement: boolean
   isOpening: boolean
+  isIncome: boolean
   amounts: Money[]
   /** Codes of the asset accounts that paid and that received. */
   from: string[]
@@ -47,8 +48,12 @@ function editableValues(
   // Voided entries are history, and obligation payments are undone, not edited.
   if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
   const preset = presetFromTransaction(transaction, toLedgerAccounts(accounts))
-  // The form cannot show an income yet (FW-060B), so it is void-only.
-  if (!preset || preset.preset === 'shared-income') return undefined
+  if (!preset) return undefined
+  // The form only offers the shared concepts, so it could not show any other.
+  if (preset.preset === 'shared-income') {
+    const concept = accounts.find((account) => account.id === preset.incomeAccountId)
+    if (!concept?.code.startsWith('P:')) return undefined
+  }
   return { ...preset, date: transaction.date, description: transaction.description }
 }
 
@@ -71,6 +76,7 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
     isPayment: transaction.instanceId !== null,
     isSettlement: transaction.kind === 'settlement',
     isOpening: transaction.kind === 'opening',
+    isIncome: transaction.kind === 'income',
     amounts: [...amounts].map(([currency, minor]) => ({ currency, minor })),
     from: [...from],
     to: [...to],

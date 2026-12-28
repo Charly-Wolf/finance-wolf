@@ -95,6 +95,26 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
   ).toContainText('Anulado')
 })
 
+test('records a shared income and shows it in the history', async ({ page }, testInfo) => {
+  const description = `E2E rent ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-income').click()
+  await page.getByTestId('quick-add-amount').fill('450000')
+  await page.getByTestId('quick-add-description').fill(description)
+  await expect(page.getByTestId('quick-add-effect')).toHaveText('No cambia la deuda entre ustedes.')
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('open-history').click()
+  const row = page.getByRole('listitem').filter({ hasText: description })
+  await expect(row).toContainText('Ingreso')
+  await expect(row).toContainText('→ Cuenta común · 50 / 50')
+  await expect(row).toContainText('Sin cambio')
+})
+
 // All devices share one database, which allows a single live opening.
 test('loads the opening balances once', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one writer for the shared database')

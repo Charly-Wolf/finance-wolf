@@ -1,6 +1,7 @@
 import type { Currency, PresetTransactionRequest } from '@finance-wolf/shared'
 
-export type QuickAddPreset = 'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her'
+export type QuickAddPreset =
+  'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her' | 'shared-income'
 
 type QuickAddBase = {
   id: string
@@ -21,6 +22,11 @@ export type QuickAddPresetInput =
       poolAccountId: string
       recipientAccountId: string
     })
+  | (QuickAddBase & {
+      preset: 'shared-income'
+      receivingAccountId: string
+      incomeAccountId: string
+    })
 
 type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
 /** What the movement form reads: a preset input still without its ID. */
@@ -37,6 +43,19 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
       currency: input.currency,
       poolAccountId: input.poolAccountId,
       recipientAccountId: input.recipientAccountId,
+    }
+  }
+
+  if ('receivingAccountId' in input) {
+    return {
+      id: input.id,
+      date: input.date,
+      description: input.description,
+      preset: input.preset,
+      amountMinor: input.amountMinor,
+      currency: input.currency,
+      receivingAccountId: input.receivingAccountId,
+      incomeAccountId: input.incomeAccountId,
     }
   }
 

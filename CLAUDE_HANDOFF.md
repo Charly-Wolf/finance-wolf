@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-060A (shared income, ledger and API) on top of commit `cb76606`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-060B (web: record shared income) on top of commit `26e723d`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -75,20 +75,22 @@ Committed in `d929780`. In Review, CI run pending.
 
 FW-059B: `features/opening/`, opened from Más. The entry is built in the browser with `buildOpening`; the
 live opening is found by listing every transaction. `RequestError` carries the API error code and
-`isBeforeCutoff` drives the message on Quick Add, settlement, Mark Paid and History edit. In Review,
+`isBeforeCutoff` drives the message on Quick Add, settlement, Mark Paid and History edit.
 Committed in `cb76606`. In Review, CI run pending.
 
 FW-060A: preset `shared-income` (`receivingAccountId`, `incomeAccountId`), shares `splitPoolAmount(-amount)`,
 kind `income`. Owner decisions: rent and pension only (always 50/50), ARS only, any receiving account.
-The API does not check that the category is a `P:` income. `history.ts` returns no `editable` for it
-until FW-060B adds the form. In Review, commit and CI run pending.
+The API does not check that the category is a `P:` income. Committed in `26e723d`. In Review, CI run
+pending.
+
+FW-060B: `MovementForm` has a `Gasto | Ingreso` switch, hidden when editing (to change the kind, void
+and record again). Income mode is ARS, offers `P:` income accounts and any ARS asset account. History
+tags kind `income` as "Ingreso" and edits it when its concept is a `P:` account. Toggling the
+switch keeps what was chosen on each side. Mockups: `quick-add.html#income`, `movements.html`.
+In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-060B (web: record shared income), then FW-058 (USD), FW-057. FW-060B plan: `Gasto | Ingreso`
-   switch in `MovementForm` (ARS only, concept = `P:` income accounts, receiving account tiles with the
-   pool preselected, IOU effect); "Ingreso" tag in History and drop the `shared-income` guard in
-   `history.ts`; Spanish names for both accounts; mockups `quick-add.html` and `movements.html` and
-   `design.md` §4 first; e2e and axe on the income state.
+1. FW-058 (USD purchases), then FW-057 ("Por qué este saldo"). Neither is planned in detail yet.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -119,13 +121,15 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - Opening screen: amounts take no thousands separator, like the other forms. The API still lets the
   reversal of a voided opening be reversed (see above), and the screen would not list that as live.
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
-- Quick add shows the raw code `C:Unreconciled:ARS` on its account tile. No card yet.
+- Quick add shows the raw code `C:Unreconciled:ARS` on its account tile, for expenses and incomes.
+  No card yet.
 - Not in mockup parity: balance-changing movements, other split, USD purchase, attach receipt. No cards yet.
 - Copying a reference on Obligations shows no error if it fails (Pulse does). No card yet.
 - Mockup features without an API: change rotation, attach receipt, PDF prefill (FW-029B); property
   ownership pill, month owner on Pulso, rent invoice item (FW-056). No cards yet.
 - Generated instances have no expected amount, so payment shares start empty. The API would need to
   expose the allocation rule to suggest them. No card yet.
+- The currency selector in `MovementForm` has the English `aria-label="currency"`. No card yet.
 - Documented but unused: Pinia, TanStack Query, Tailwind, `hono/client`.
 - The Worker was modified 30 seconds after the FW-029A commit, so it is probably deployed.
   Its code and the CI status were not verified.
@@ -141,6 +145,8 @@ At FW-056: lint, typecheck, 412 tests, web build and 48 e2e tests passed.
 At FW-059A: lint, typecheck, 443 tests and 48 e2e tests (with web build) passed.
 At FW-059B: lint, typecheck, 472 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
 At FW-060A: lint, typecheck, 490 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
+At FW-060B: lint, typecheck, 501 tests, web build (inside e2e) and 58 e2e tests (2 skipped on
+purpose) passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

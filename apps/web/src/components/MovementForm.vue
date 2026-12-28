@@ -20,6 +20,7 @@ const presets: QuickAddPreset[] = ['mine', 'hers', 'shared', 'pool-to-me', 'pool
 const initial = props.initial
 const transfer = initial && 'poolAccountId' in initial ? initial : undefined
 const expense = initial && 'fundingAccountId' in initial ? initial : undefined
+const income = initial && 'receivingAccountId' in initial ? initial : undefined
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
 const preset = ref<QuickAddPreset>(initial?.preset ?? 'shared')
@@ -30,15 +31,38 @@ const fundingAccountId = ref(expense?.fundingAccountId ?? '')
 const categoryAccountId = ref(expense?.categoryAccountId ?? '')
 const poolAccountId = ref(transfer?.poolAccountId ?? '')
 const recipientAccountId = ref(transfer?.recipientAccountId ?? '')
+const receivingAccountId = ref(income?.receivingAccountId ?? '')
+const incomeAccountId = ref(income?.incomeAccountId ?? '')
+
+const isIncome = computed(() => preset.value === 'shared-income')
+// A new income is always in pesos; the currency picked for an expense is kept for later.
+const activeCurrency = computed<Currency>(() =>
+  isIncome.value ? (income?.currency ?? 'ARS') : currency.value,
+)
+let expensePreset: QuickAddPreset = 'shared'
+
+function setIncome(next: boolean) {
+  if (next === isIncome.value) return
+  if (next) expensePreset = preset.value
+  preset.value = next ? 'shared-income' : expensePreset
+}
 
 const isPoolTransfer = computed(
   () => preset.value === 'pool-to-me' || preset.value === 'pool-to-her',
 )
 const eligibleAccounts = computed(() =>
-  props.accounts.filter((account) => !account.archived && account.currency === currency.value),
+  props.accounts.filter(
+    (account) => !account.archived && account.currency === activeCurrency.value,
+  ),
 )
 const categoryAccounts = computed(() =>
   eligibleAccounts.value.filter((account) => account.kind === 'expense'),
+)
+// Only income that belongs to both: the household's own concepts.
+const incomeAccounts = computed(() =>
+  eligibleAccounts.value.filter(
+    (account) => account.kind === 'income' && account.code.startsWith('P:'),
+  ),
 )
 const fundingAccounts = computed(() =>
   eligibleAccounts.value.filter((account) => account.kind === 'asset'),
@@ -66,6 +90,35 @@ function selectDefaults() {
     ''
   poolAccountId.value = poolAccounts.value[0]?.id ?? ''
   recipientAccountId.value = recipientAccounts.value[0]?.id ?? ''
+  receivingAccountId.value = defaultReceivingId()
+  incomeAccountId.value = defaultConceptId()
+}
+
+function defaultReceivingId() {
+  const pool = fundingAccounts.value.find((account) => account.owner === 'P')
+  return (pool ?? fundingAccounts.value[0])?.id ?? ''
+}
+
+function defaultConceptId() {
+  const rent = incomeAccounts.value.find((account) => account.code.startsWith('P:Rent'))
+  return (rent ?? incomeAccounts.value[0])?.id ?? ''
+}
+
+/** Switching the kind must not undo a choice: only what is blank or no longer fits gets a default. */
+function fillMissing() {
+  const fill = (selected: Ref<string>, options: Account[], fallback: () => string) => {
+    if (!options.some((account) => account.id === selected.value)) selected.value = fallback()
+  }
+  if (isIncome.value) {
+    fill(receivingAccountId, fundingAccounts.value, defaultReceivingId)
+    fill(incomeAccountId, incomeAccounts.value, defaultConceptId)
+  } else if (isPoolTransfer.value) {
+    fill(poolAccountId, poolAccounts.value, () => poolAccounts.value[0]?.id ?? '')
+    fill(recipientAccountId, recipientAccounts.value, () => recipientAccounts.value[0]?.id ?? '')
+  } else {
+    fill(categoryAccountId, categoryAccounts.value, () => categoryAccounts.value[0]?.id ?? '')
+    fill(fundingAccountId, fundingAccounts.value, defaultReceivingId)
+  }
 }
 
 /** When editing, defaults would silently change the entry: blank what no longer fits instead. */
@@ -74,7 +127,10 @@ function keepValid() {
     if (!options.some((account) => account.id === selected.value)) selected.value = ''
   }
   // Only the fields on screen, so switching back and forth keeps the hidden ones.
-  if (isPoolTransfer.value) {
+  if (isIncome.value) {
+    keep(receivingAccountId, fundingAccounts.value)
+    keep(incomeAccountId, incomeAccounts.value)
+  } else if (isPoolTransfer.value) {
     keep(poolAccountId, poolAccounts.value)
     keep(recipientAccountId, recipientAccounts.value)
   } else {
@@ -89,19 +145,28 @@ function isArchived(id: string | undefined): boolean {
 
 /** A field on screen is blank because the account the entry used there is archived. */
 const needsAccount = computed(() => {
-  const fields = isPoolTransfer.value
+  const fields = isIncome.value
     ? [
-        [transfer?.poolAccountId, poolAccountId.value],
-        [transfer?.recipientAccountId, recipientAccountId.value],
+        [income?.receivingAccountId, receivingAccountId.value],
+        [income?.incomeAccountId, incomeAccountId.value],
       ]
-    : [
-        [expense?.fundingAccountId, fundingAccountId.value],
-        [expense?.categoryAccountId, categoryAccountId.value],
-      ]
+    : isPoolTransfer.value
+      ? [
+          [transfer?.poolAccountId, poolAccountId.value],
+          [transfer?.recipientAccountId, recipientAccountId.value],
+        ]
+      : [
+          [expense?.fundingAccountId, fundingAccountId.value],
+          [expense?.categoryAccountId, categoryAccountId.value],
+        ]
   return fields.some(([original, selected]) => !selected && isArchived(original))
 })
 
-watch([currency, preset], initial ? keepValid : selectDefaults)
+watch([activeCurrency, preset], ([, next], [, previous]) => {
+  if (initial) return keepValid()
+  const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
+  return kindChanged ? fillMissing() : selectDefaults()
+})
 // Accounts may arrive after the form is shown.
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
 
@@ -112,34 +177,50 @@ function accountLabel(account: Account): string {
   return key && key !== 'carlosUnreconciled' ? t(`quickAdd.accounts.${key}`) : account.code
 }
 
+function incomeLabel(account: Account): string {
+  if (account.code === 'P:Rent-Ezeiza2') return t('quickAdd.incomeConcepts.rentEzeiza2')
+  if (account.code === 'P:Pension') return t('quickAdd.incomeConcepts.pension')
+  return account.code
+}
+
 function tiles(list: Account[]) {
   return list.map((account) => ({ id: account.id, label: accountLabel(account) }))
+}
+
+/** The preset and its accounts, whether or not all of them are chosen yet. */
+function selection() {
+  if (preset.value === 'shared-income') {
+    return {
+      preset: preset.value,
+      receivingAccountId: receivingAccountId.value,
+      incomeAccountId: incomeAccountId.value,
+    }
+  }
+  if (preset.value === 'pool-to-me' || preset.value === 'pool-to-her') {
+    return {
+      preset: preset.value,
+      poolAccountId: poolAccountId.value,
+      recipientAccountId: recipientAccountId.value,
+    }
+  }
+  return {
+    preset: preset.value,
+    fundingAccountId: fundingAccountId.value,
+    categoryAccountId: categoryAccountId.value,
+  }
 }
 
 const effectLabel = computed(() => {
   const amountMinor = parseAmountMinor(amount.value)
   if (amountMinor === undefined) return undefined
-  const common = { amountMinor, currency: currency.value }
   const delta = presetIouDelta(
-    preset.value === 'pool-to-me' || preset.value === 'pool-to-her'
-      ? {
-          ...common,
-          preset: preset.value,
-          poolAccountId: poolAccountId.value,
-          recipientAccountId: recipientAccountId.value,
-        }
-      : {
-          ...common,
-          preset: preset.value,
-          fundingAccountId: fundingAccountId.value,
-          categoryAccountId: categoryAccountId.value,
-        },
+    { ...selection(), amountMinor, currency: activeCurrency.value },
     props.accounts,
   )
   if (delta === undefined) return undefined
   if (delta === 0) return t('quickAdd.effect.none')
   return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
-    amount: formatMoney(Math.abs(delta), currency.value),
+    amount: formatMoney(Math.abs(delta), activeCurrency.value),
   })
 })
 
@@ -149,28 +230,14 @@ function read(): MovementValues | undefined {
   const common = {
     date: date.value,
     description: description.value.trim(),
-    currency: currency.value,
+    currency: activeCurrency.value,
   }
   if (amountMinor === undefined || !common.date || !common.description) return undefined
 
-  if (preset.value === 'pool-to-me' || preset.value === 'pool-to-her') {
-    if (!poolAccountId.value || !recipientAccountId.value) return undefined
-    return {
-      ...common,
-      amountMinor,
-      preset: preset.value,
-      poolAccountId: poolAccountId.value,
-      recipientAccountId: recipientAccountId.value,
-    }
-  }
-  if (!fundingAccountId.value || !categoryAccountId.value) return undefined
-  return {
-    ...common,
-    amountMinor,
-    preset: preset.value,
-    fundingAccountId: fundingAccountId.value,
-    categoryAccountId: categoryAccountId.value,
-  }
+  const chosen = selection()
+  // Every remaining value is an account ID, blank until one is chosen.
+  if (Object.values(chosen).some((value) => !value)) return undefined
+  return { ...common, amountMinor, ...chosen }
 }
 
 /** Ready for the next movement; date, preset and accounts stay. */
@@ -184,7 +251,29 @@ defineExpose({ read, clear })
 
 <template>
   <div class="movement">
-    <div class="segmented" role="group" aria-label="currency">
+    <!-- A correction keeps its kind: to change it, void the entry and record it again. -->
+    <div v-if="!initial" class="segmented kind" role="group" :aria-label="t('quickAdd.kind.label')">
+      <button
+        type="button"
+        data-testid="kind-expense"
+        :class="{ selected: !isIncome }"
+        :aria-pressed="!isIncome"
+        @click="setIncome(false)"
+      >
+        {{ t('quickAdd.kind.expense') }}
+      </button>
+      <button
+        type="button"
+        data-testid="kind-income"
+        :class="{ selected: isIncome }"
+        :aria-pressed="isIncome"
+        @click="setIncome(true)"
+      >
+        {{ t('quickAdd.kind.income') }}
+      </button>
+    </div>
+
+    <div v-if="!isIncome" class="segmented" role="group" aria-label="currency">
       <button
         v-for="code in currencies"
         :key="code"
@@ -200,7 +289,7 @@ defineExpose({ read, clear })
     <label class="amount-field">
       <span>{{ t('quickAdd.amount') }}</span>
       <span class="amount-field__value">
-        <span>{{ currency === 'USD' ? 'US$' : currency === 'EUR' ? '€' : '$' }}</span>
+        <span>{{ activeCurrency === 'USD' ? 'US$' : activeCurrency === 'EUR' ? '€' : '$' }}</span>
         <input
           v-model="amount"
           :style="{ width: `${Math.max(amount.length, 4) + 0.5}ch` }"
@@ -228,7 +317,7 @@ defineExpose({ read, clear })
         <span>{{ t('quickAdd.date') }}</span>
         <input v-model="date" data-testid="quick-add-date" type="date" required />
       </label>
-      <label v-if="!isPoolTransfer" class="field">
+      <label v-if="!isPoolTransfer && !isIncome" class="field">
         <span>{{ t('quickAdd.category') }}</span>
         <select v-model="categoryAccountId" data-testid="quick-add-category" required>
           <option value="" disabled>{{ t('quickAdd.select') }}</option>
@@ -239,7 +328,26 @@ defineExpose({ read, clear })
       </label>
     </div>
 
-    <fieldset class="presets">
+    <template v-if="isIncome">
+      <label class="field">
+        <span>{{ t('quickAdd.concept') }}</span>
+        <select v-model="incomeAccountId" data-testid="quick-add-concept" required>
+          <option value="" disabled>{{ t('quickAdd.select') }}</option>
+          <option v-for="account in incomeAccounts" :key="account.id" :value="account.id">
+            {{ incomeLabel(account) }}
+          </option>
+        </select>
+      </label>
+      <AccountTiles
+        v-model="receivingAccountId"
+        name="quick-add-receiving"
+        :legend="t('quickAdd.receiving')"
+        :options="tiles(fundingAccounts)"
+      />
+      <p class="note">{{ t('quickAdd.incomeSplit') }}</p>
+    </template>
+
+    <fieldset v-if="!isIncome" class="presets">
       <legend>{{ t('quickAdd.forWhom') }}</legend>
       <div class="preset-grid">
         <button
@@ -258,13 +366,13 @@ defineExpose({ read, clear })
     </fieldset>
 
     <AccountTiles
-      v-if="!isPoolTransfer"
+      v-if="!isPoolTransfer && !isIncome"
       v-model="fundingAccountId"
       name="quick-add-funding"
       :legend="t('quickAdd.funding')"
       :options="tiles(fundingAccounts)"
     />
-    <template v-else>
+    <template v-else-if="isPoolTransfer">
       <AccountTiles
         v-model="poolAccountId"
         name="quick-add-pool"
@@ -318,6 +426,10 @@ button {
   background: var(--card);
   color: var(--text);
   cursor: pointer;
+}
+
+.segmented.kind {
+  width: 240px;
 }
 
 .segmented button {
@@ -431,6 +543,12 @@ fieldset.presets {
 .preset-grid small {
   color: var(--muted);
   font-size: 11.5px;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .hint {

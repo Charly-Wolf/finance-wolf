@@ -305,6 +305,40 @@ describe('History editing', () => {
     expect(wrapper.findAll('[data-testid^="edit-"]')).toHaveLength(1)
   })
 
+  it('tags an income and corrects it as an income', async () => {
+    const pension = {
+      id: '00000000-0000-4000-8000-000000000009',
+      code: 'P:Pension',
+      kind: 'income',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    const income = entry(1, {
+      kind: 'income',
+      postings: [
+        { accountId: open[0]!.id, amountMinor: 10_000, currency: 'ARS' },
+        { accountId: pension.id, amountMinor: -10_000, currency: 'ARS' },
+      ],
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: -5_000 },
+        { currency: 'ARS', person: 'D', shareMinor: -5_000 },
+      ],
+    })
+    const { body } = stubEdit({ listed: [income], known: [...open, pension] })
+    const { wrapper, set, save } = await openSheet()
+    expect(wrapper.text()).toContain('Ingreso')
+    await set('quick-add-amount', '120')
+    await save()
+
+    expect(body(0).transaction).toMatchObject({
+      preset: 'shared-income',
+      amountMinor: 12_000,
+      receivingAccountId: open[0]!.id,
+      incomeAccountId: pension.id,
+    })
+  })
+
   it('replaces the entry with the corrected values', async () => {
     const { posts, body, lists } = stubEdit()
     const { wrapper, set, save } = await openSheet()

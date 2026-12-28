@@ -41,4 +41,15 @@ describe('buildQuickAddPreset', () => {
       recipientAccountId: '00000000-0000-4000-8000-000000000104',
     })
   })
+
+  it('builds the shared income preset', () => {
+    const input = {
+      ...base,
+      preset: 'shared-income' as const,
+      receivingAccountId: '00000000-0000-4000-8000-000000000105',
+      incomeAccountId: '00000000-0000-4000-8000-000000000106',
+    }
+
+    expect(buildQuickAddPreset(input)).toEqual(input)
+  })
 })

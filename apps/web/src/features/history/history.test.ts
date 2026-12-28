@@ -14,6 +14,7 @@ describe('history rows', () => {
         isPayment: false,
         isSettlement: false,
         isOpening: false,
+        isIncome: false,
         amounts: [{ currency: 'ARS', minor: 10_000 }],
         from: ['C:Galicia:ARS'],
         to: [],
@@ -73,7 +74,7 @@ describe('history rows', () => {
 })
 
 describe('shared income', () => {
-  it('can only be voided until the form can edit it', () => {
+  it('is tagged, shows where it landed and can be edited', () => {
     const income: Account = {
       id: '00000000-0000-4000-8000-000000000009',
       code: 'P:Pension',
@@ -99,6 +100,43 @@ describe('shared income', () => {
       [...accounts, income],
     )[0]
 
-    expect(row?.editable).toBeUndefined()
+    expect(row).toMatchObject({
+      isIncome: true,
+      from: [],
+      to: ['P:BancoNacion:ARS'],
+      split: 'shared',
+      effects: [],
+      editable: {
+        preset: 'shared-income',
+        amountMinor: 100,
+        currency: 'ARS',
+        receivingAccountId: accounts[0]!.id,
+        incomeAccountId: income.id,
+      },
+    })
+  })
+
+  it('can only be voided when the form does not offer its concept', () => {
+    const other: Account = {
+      id: '00000000-0000-4000-8000-000000000008',
+      code: 'C:Rent-Apartment',
+      kind: 'income',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    const transaction = entry(1, {
+      kind: 'income',
+      postings: [
+        { accountId: accounts[0]!.id, amountMinor: 100, currency: 'ARS' },
+        { accountId: other.id, amountMinor: -100, currency: 'ARS' },
+      ],
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: -50 },
+        { currency: 'ARS', person: 'D', shareMinor: -50 },
+      ],
+    })
+
+    expect(historyRows([transaction], [...accounts, other])[0]?.editable).toBeUndefined()
   })
 })

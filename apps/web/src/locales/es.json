@@ -56,6 +56,18 @@
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
+    "kind": {
+      "label": "Tipo de movimiento",
+      "expense": "Gasto",
+      "income": "Ingreso"
+    },
+    "concept": "Concepto",
+    "receiving": "¿Dónde entró?",
+    "incomeSplit": "Se reparte 50 / 50.",
+    "incomeConcepts": {
+      "rentEzeiza2": "Alquiler Ezeiza",
+      "pension": "Pensión"
+    },
     "amount": "Importe",
     "description": "Descripción",
     "date": "Fecha",
@@ -264,6 +276,7 @@
     },
     "paymentTag": "Factura",
     "openingTag": "Saldo inicial",
+    "incomeTag": "Ingreso",
     "opening": {
       "none": "Sin deuda",
       "danielaOwes": "Daniela debe {amount}",
