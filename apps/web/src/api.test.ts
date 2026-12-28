@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchAccounts, fetchBalances, postTransaction } from './api'
+import {
+  fetchAccounts,
+  fetchBalances,
+  fetchObligations,
+  payObligation,
+  postTransaction,
+  skipObligation,
+  undoSkipObligation,
+} from './api'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -78,6 +86,72 @@ describe('postTransaction', () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ provisional: true })))
 
       await expect(fetchBalances()).rejects.toThrow('Invalid balance response')
+    })
+  })
+
+  describe('obligation API', () => {
+    const item = {
+      id: '00000000-0000-4000-8000-000000000500',
+      period: '2026-12',
+      dueDate: '2026-12-21',
+      expectedMinor: 10_000,
+      currency: 'ARS',
+      responsible: 'C',
+      note: null,
+      property: { code: 'sierra', name: 'Sierra' },
+      biller: { code: 'coopersive', name: 'Coopersive', portalUrl: null },
+      label: 'Electricidad',
+      reference: '01682',
+      suggestedAllocation: { C: 5_000, D: 5_000 },
+      status: 'open',
+      resolution: null,
+    }
+
+    it('fetches and validates a month', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([item])))
+      await expect(fetchObligations('2026-12')).resolves.toEqual([item])
+    })
+
+    it('posts pay, skip, and undo requests', async () => {
+      const fetchMock = vi
+        .fn()
+        .mockImplementation(() => Promise.resolve(Response.json({}, { status: 201 })))
+      vi.stubGlobal('fetch', fetchMock)
+      const pay = {
+        id: '00000000-0000-4000-8000-000000000501',
+        date: '2026-12-28',
+        fundingAccountId: '00000000-0000-4000-8000-000000000502',
+        amounts: [{ kind: 'principal' as const, amountMinor: 10_000 }],
+        allocations: [
+          { person: 'C' as const, shareMinor: 5_000 },
+          { person: 'D' as const, shareMinor: 5_000 },
+        ],
+      }
+
+      await payObligation(item.id, pay)
+      await skipObligation(item.id, {
+        id: '00000000-0000-4000-8000-000000000503',
+        note: 'No bill',
+      })
+      fetchMock.mockImplementation(() => Promise.resolve(new Response(null, { status: 204 })))
+      await undoSkipObligation(item.id)
+
+      expect(fetchMock).toHaveBeenCalledTimes(3)
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        1,
+        `/api/obligations/${item.id}/pay`,
+        expect.objectContaining({ method: 'POST' }),
+      )
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        2,
+        `/api/obligations/${item.id}/skip`,
+        expect.objectContaining({ method: 'POST' }),
+      )
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        3,
+        `/api/obligations/${item.id}/skip`,
+        expect.objectContaining({ method: 'DELETE' }),
+      )
     })
   })
 })

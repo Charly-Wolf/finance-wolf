@@ -12,7 +12,8 @@
   },
   "navigation": {
     "quickAdd": "Carga rápida",
-    "balances": "Saldos"
+    "balances": "Saldos",
+    "obligations": "Obligaciones"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
@@ -91,6 +92,46 @@
       "bancoNacion": "Mi Banco Nación",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
+    }
+  },
+  "obligations": {
+    "heading": "Obligaciones",
+    "summary": "{count} este mes · {paid} pagadas",
+    "all": "Todas",
+    "pending": "Pendientes",
+    "loadError": "No se pudieron cargar las obligaciones",
+    "amountPending": "Importe pendiente",
+    "due": "Vence",
+    "empty": "No hay obligaciones para este mes.",
+    "portal": "Abrir portal",
+    "copyReference": "Copiar referencia",
+    "principal": "Capital",
+    "interest": "Intereses",
+    "extra": "Otros cargos",
+    "paymentDate": "Fecha de pago",
+    "funding": "¿Desde qué cuenta?",
+    "carlosShare": "Carlos (centavos)",
+    "danielaShare": "Daniela (centavos)",
+    "sharesHint": "Las cuotas están en centavos y deben sumar el monto total.",
+    "select": "Seleccionar",
+    "confirmPayment": "Confirmar pago",
+    "saving": "Guardando…",
+    "saved": "Pago registrado",
+    "saveError": "No se pudo registrar el pago",
+    "skip": "Marcar como no aplicable",
+    "undoSkip": "Deshacer no aplicable",
+    "status": {
+      "paid": "Pagada",
+      "skipped": "Omitida",
+      "overdue": "Vencida",
+      "due-soon": "Por vencer",
+      "open": "Abierta"
+    },
+    "accounts": {
+      "galicia": "Mi Galicia",
+      "mercadoPago": "Mi Mercado Pago",
+      "shared": "Cuenta común",
+      "danielaUnreconciled": "Cuenta por conciliar de Daniela"
     }
   }
 }

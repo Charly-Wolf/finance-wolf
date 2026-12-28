@@ -5,11 +5,12 @@ import { fetchHealth, type Health } from './health'
 import { locales, type Locale } from './i18n'
 import QuickAdd from './QuickAdd.vue'
 import BalanceScreen from './BalanceScreen.vue'
+import ObligationsScreen from './ObligationsScreen.vue'
 
 const { t, locale } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
-const screen = ref<'quick-add' | 'balances'>('quick-add')
+const screen = ref<'quick-add' | 'balances' | 'obligations'>('quick-add')
 
 onMounted(async () => {
   try {
@@ -48,6 +49,13 @@ function setLocale(next: Locale) {
         {{ t('navigation.quickAdd') }}
       </button>
       <button
+        data-testid="screen-obligations"
+        :aria-pressed="screen === 'obligations'"
+        @click="screen = 'obligations'"
+      >
+        {{ t('navigation.obligations') }}
+      </button>
+      <button
         data-testid="screen-balances"
         :aria-pressed="screen === 'balances'"
         @click="screen = 'balances'"
@@ -56,7 +64,8 @@ function setLocale(next: Locale) {
       </button>
     </nav>
     <QuickAdd v-if="screen === 'quick-add'" />
-    <BalanceScreen v-else />
+    <BalanceScreen v-else-if="screen === 'balances'" />
+    <ObligationsScreen v-else />
     <section class="health">
       <h2>{{ t('health.heading') }}</h2>
       <p v-if="unreachable">{{ t('health.unreachable') }}</p>

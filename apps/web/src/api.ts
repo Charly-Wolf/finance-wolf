@@ -1,8 +1,12 @@
 import {
   balancesResponseSchema,
+  obligationListItemSchema,
   type BalancesResponse,
   type Currency,
+  type ObligationListItem,
+  type PayObligationRequest,
   type PresetTransactionRequest,
+  type SkipObligationRequest,
 } from '@finance-wolf/shared'
 
 export type AccountKind = 'asset' | 'income' | 'expense' | 'fx' | 'equity'
@@ -36,6 +40,7 @@ function isAccount(value: unknown): value is Account {
 async function requestJson(url: string, init?: RequestInit): Promise<unknown> {
   const response = await fetch(url, init)
   if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
+  if (response.status === 204) return undefined
   return response.json()
 }
 
@@ -60,4 +65,37 @@ export async function fetchBalances(): Promise<BalancesResponse> {
   const parsed = balancesResponseSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid balance response')
   return parsed.data
+}
+
+export async function fetchObligations(period: string): Promise<ObligationListItem[]> {
+  const body = await requestJson(`/api/obligations?period=${encodeURIComponent(period)}`)
+  const parsed = obligationListItemSchema.array().safeParse(body)
+  if (!parsed.success) throw new Error('Invalid obligation response')
+  return parsed.data
+}
+
+export async function payObligation(
+  instanceId: string,
+  request: PayObligationRequest,
+): Promise<void> {
+  await requestJson(`/api/obligations/${instanceId}/pay`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+}
+
+export async function skipObligation(
+  instanceId: string,
+  request: SkipObligationRequest,
+): Promise<void> {
+  await requestJson(`/api/obligations/${instanceId}/skip`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+}
+
+export async function undoSkipObligation(instanceId: string): Promise<void> {
+  await requestJson(`/api/obligations/${instanceId}/skip`, { method: 'DELETE' })
 }

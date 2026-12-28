@@ -43,3 +43,11 @@ test('shows balances and records a settlement', async ({ page }) => {
 
   await expect(page.getByText('Pago registrado')).toBeVisible()
 })
+
+test('shows obligations for the selected month', async ({ page }) => {
+  await page.goto('/')
+
+  await page.getByTestId('screen-obligations').click()
+  await expect(page.getByRole('heading', { name: 'Obligaciones' })).toBeVisible()
+  await expect(page.getByTestId('obligations-month')).toBeVisible()
+})

@@ -12,7 +12,8 @@
   },
   "navigation": {
     "quickAdd": "Quick add",
-    "balances": "Balances"
+    "balances": "Balances",
+    "obligations": "Obligations"
   },
   "quickAdd": {
     "heading": "New transaction",
@@ -91,6 +92,46 @@
       "bancoNacion": "My Banco Nación",
       "danielaUnreconciled": "Daniela unreconciled account",
       "carlosUnreconciled": "Carlos unreconciled account"
+    }
+  },
+  "obligations": {
+    "heading": "Obligations",
+    "summary": "{count} this month · {paid} paid",
+    "all": "All",
+    "pending": "Pending",
+    "loadError": "Could not load obligations",
+    "amountPending": "Amount pending",
+    "due": "Due",
+    "empty": "No obligations for this month.",
+    "portal": "Open portal",
+    "copyReference": "Copy reference",
+    "principal": "Principal",
+    "interest": "Interest",
+    "extra": "Other charges",
+    "paymentDate": "Payment date",
+    "funding": "Paid from where?",
+    "carlosShare": "Carlos (minor units)",
+    "danielaShare": "Daniela (minor units)",
+    "sharesHint": "Shares are in minor units and must add up to the total.",
+    "select": "Select",
+    "confirmPayment": "Confirm payment",
+    "saving": "Saving…",
+    "saved": "Payment recorded",
+    "saveError": "Could not record the payment",
+    "skip": "Mark not applicable",
+    "undoSkip": "Undo not applicable",
+    "status": {
+      "paid": "Paid",
+      "skipped": "Skipped",
+      "overdue": "Overdue",
+      "due-soon": "Due soon",
+      "open": "Open"
+    },
+    "accounts": {
+      "galicia": "My Galicia",
+      "mercadoPago": "My Mercado Pago",
+      "shared": "Shared account",
+      "danielaUnreconciled": "Daniela unreconciled account"
     }
   }
 }

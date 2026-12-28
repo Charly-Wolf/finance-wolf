@@ -18,7 +18,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### M2 — Obligations (go-live after this)
 
-- **FW-028 — Web: obligations month view + mark paid**
 - **FW-029 — `GET /api/pulse` + Pulse screen**
 - **FW-030 — ICS feed from open instances**
 
@@ -60,6 +59,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-028 — Web: obligations month view + mark paid** → bilingual month navigation/filtering, portal/reference actions, shown-allocation payment sheet, retry-safe pay, and skip/undo UI backed by typed API schemas
 - **FW-027 — `GET /api/obligations`, pay, skip** → typed obligation listing/status, allocation suggestions, atomic component-based payment/resolution writes, idempotent skip/unskip, and payment-reversal resolution cleanup
 - **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`** → strict schedule/rotation helpers, idempotent instance generation, authenticated endpoint, and monthly Buenos Aires cron with frozen responsibility
 - **FW-025 — Migration: property, biller, template, rotation, instance, resolution; private seed** → six obligation tables, relational/check constraints, D1 tests, dedicated Sierra water account, ignored private seed for Cabaña Sierra's two billers/three templates, and idempotent local seed workflow
