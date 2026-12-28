@@ -8,6 +8,8 @@ Installable PWA for two siblings (Carlos in Germany, sister in Argentina) to man
 taxes/utilities, a shared account (legally the sister's, economically 50/50), reciprocal debts,
 monthly rental invoicing and documents. Runtime cost must stay $0/month.
 Source of truth: `docs/design.md`. Status: `KANBAN.md`.
+The UI has two areas: Cuentas (balances and movements between the siblings) and Facturas (bills by
+property).
 
 ## Workflow
 
@@ -57,7 +59,7 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 | ICL / IPC | Rent adjustment indexes (BCRA / INDEC) |
 | Pool (P) | Shared 50/50 money held in the sister's account |
 | IOU | Net reciprocal debt between the siblings, per currency |
-| Obligation | Recurring bill/tax template; instance = one period's occurrence |
+| Obligation | Recurring bill/tax template; instance = one period's occurrence. Called "Facturas" in the UI; code keeps "obligation" |
 
 ## Commands
 

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-050B implemented on top of commit `0f5cf41`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-055 (mockups and docs) on top of commit `8d29d12`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -64,9 +64,13 @@ FW-050B: Editar in History for what Quick Add writes, saved through `/replace`. 
 inverse of `buildPreset` (a shared centavo reads back as Mío, stored identically). The form is
 `components/MovementForm.vue` and `lib/quickAdd.ts`. In Review, CI run pending.
 
+FW-055: mockups split into Cuentas and Facturas, navigation A. In Review, commit pending.
+
 ## 8. Next work queue
-1. FW-030: ICS from open instances.
-2. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+1. FW-056: web areas and navigation (approved mockups; keep code names).
+2. FW-059 (opening balances, Opus, plan mode), FW-060 (income), FW-058 (USD), FW-057.
+3. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
+4. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`

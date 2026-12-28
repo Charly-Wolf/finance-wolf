@@ -210,6 +210,64 @@ body {
 }
 .grabber { width: 40px; height: 5px; border-radius: 9px; background: #d8dbe1; margin: 0 auto 2px; }
 
+/* Areas: Cuentas (teal) and Facturas (slate). Teal is the default outside an area. */
+:root { --area: var(--brand); --area-soft: var(--brand-soft); }
+.area-money { --area: #0d7a69; --area-soft: #e3f3ef; }
+.area-bills { --area: #3f4c6b; --area-soft: #e9edf5; }
+
+/* Area header: tinted, with icon, name and one-line description. */
+.areahead { background: var(--area-soft); border-bottom: 2px solid var(--area); margin-bottom: 12px; }
+.areahead .appbar { padding-bottom: 12px; justify-content: flex-start; gap: 12px; }
+.areahead .appbar .avatar { margin-left: auto; }
+.areahead h1 { color: var(--area); }
+.areahead .sub, .areahead .kicker { color: #3f4753; }
+.kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.area-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--area); color: #fff; display: grid; place-items: center; }
+
+/* Contrast: mockup greys darkened where they carry meaning. */
+.muted, .item .meta, .card h2, .section-label { color: #5b6270; }
+.faint { color: #6b7280; }
+
+.content { overflow-y: auto; padding-bottom: 100px; }
+.content > * { flex-shrink: 0; }
+
+/* Area blocks on Pulso */
+.area-title { display: flex; align-items: center; gap: 8px; margin: 2px 4px -2px; color: var(--area); font-size: 17px; font-weight: 800; }
+.area-title .area-icon { width: 28px; height: 28px; border-radius: 9px; }
+.block { border-top: 3px solid var(--area); }
+a { text-decoration: none; color: inherit; }
+.linkrow { display: flex; gap: 8px; margin-top: 12px; }
+.linkrow .btn { flex: 1; min-height: 44px; color: var(--area); border-color: var(--area); }
+
+/* Cuentas switch (alternative A) */
+.switch { display: flex; background: var(--area-soft); border-radius: 14px; padding: 4px; }
+.switch a { flex: 1; min-height: 44px; display: grid; place-items: center; border-radius: 11px; font-size: 14px; font-weight: 700; color: var(--area); }
+.switch a.on { background: var(--area); color: #fff; }
+
+/* Bottom bar */
+.bottomnav { padding: 0 6px 10px; gap: 2px; }
+.bottomnav .tab { flex: 1; width: auto; min-height: 52px; justify-content: center; color: #5b6270; border-radius: 12px; }
+.bottomnav .tab.on { color: var(--tab, #0d7a69); background: var(--tab-soft, #e3f3ef); }
+.bottomnav .tab.bills { --tab: #3f4c6b; --tab-soft: #e9edf5; }
+.bottomnav .fab { flex: none; margin: -26px 6px 0; }
+
+/* Movements */
+.monthbar { display: flex; align-items: center; justify-content: space-between; }
+.monthbar .btn { min-width: 44px; min-height: 44px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5b6270; }
+.check i { width: 18px; height: 18px; border: 2px solid #9ca3af; border-radius: 5px; }
+.effectcol { text-align: right; white-space: nowrap; }
+.actions { display: flex; gap: 8px; margin-top: 8px; }
+.actions .btn { min-height: 36px; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; background: #e9edf5; color: #3f4c6b; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.total { border-top: 2px solid var(--line); padding: 11px 0 2px; }
+
+/* Bills */
+.chips { flex-wrap: wrap; }
+.chip.on { background: var(--area); border-color: var(--area); }
+.group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 4px -4px; font-size: 14px; font-weight: 700; }
+.bills-list .item { padding: 8px 0; }
+
 /* overview page */
 .gallery { display: flex; flex-wrap: wrap; gap: 28px; padding: 28px; background: #e9ebef; }
 .gallery figure { margin: 0; }

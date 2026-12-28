@@ -6,93 +6,65 @@
   <title>Saldos — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="area-money">
 <div class="phone">
-  <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
-
-  <div class="appbar">
-    <div><h1>Saldos</h1><div class="sub">Entre Carlos y Daniela</div></div>
-    <div class="avatar c">C</div>
-  </div>
-
-  <div class="content">
-    <div class="banner warn">
-      <svg class="i"><use href="#alert"/></svg>
-      <div>Provisorio hasta importar el historial del Excel.</div>
+  <div class="areahead">
+    <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
+    <div class="appbar">
+      <div class="area-icon"><svg class="i"><use href="#wallet"/></svg></div>
+      <div class="titles"><h1>Cuentas</h1><div class="sub">Entre Carlos y Daniela</div></div>
+      <div class="avatar c">C</div>
     </div>
-
-    <div class="card" style="text-align: center; padding: 20px 16px">
-      <div class="row" style="justify-content: center; gap: 10px; margin-bottom: 12px">
-        <div class="avatar s">D</div>
-        <svg class="i faint"><use href="#chevron"/></svg>
-        <div class="avatar c">C</div>
-      </div>
+  </div>
+  <div class="content">
+    <div class="switch">
+      <a href="balances.html" class="on" aria-current="page">Saldos</a>
+      <a href="movements.html">Movimientos</a>
+    </div>
+    <div class="card" style="text-align: center">
       <div class="small muted">Daniela te debe</div>
       <div class="big num ok" style="font-size: 38px; margin: 4px 0">$ 48.320,00</div>
-      <div class="row" style="justify-content: center; gap: 8px; margin-top: 8px">
+      <div class="row" style="justify-content: center; gap: 8px">
         <span class="pill neutral">USD 0 · al día</span>
         <span class="pill neutral">EUR 0 · al día</span>
       </div>
-      <div class="btn primary block" style="margin-top: 16px">
-        <svg class="i"><use href="#swap"/></svg>Registrar pago entre nosotros
-      </div>
+      <div class="btn primary block" style="margin-top: 14px"><svg class="i"><use href="#swap"/></svg>Registrar pago entre nosotros</div>
+      <div class="xs muted" style="margin-top: 8px">Provisorio hasta importar el historial del Excel.</div>
     </div>
 
-    <div class="card">
-      <h2>Cuenta común <span class="xs faint" style="text-transform: none; letter-spacing: 0">Banco Nación · titular Daniela</span></h2>
-      <div class="row between">
-        <span class="small muted">Pesos (50/50)</span>
-        <span class="bold num">$ 1.245.300,50</span>
-      </div>
-      <div class="divider"></div>
-      <div class="row between">
-        <span class="small muted">Dólares compartidos</span>
-        <span class="bold num">USD 2.400</span>
-      </div>
-      <div class="divider"></div>
-      <div class="row between">
-        <span class="small muted">Dólares de Carlos <span class="xs faint">(en su cuenta)</span></span>
-        <span class="bold num carlos">USD 800</span>
-      </div>
-    </div>
-
-    <div class="card" style="padding-bottom: 6px">
-      <h2>Movimientos que cambian el saldo</h2>
+    <div class="card" style="padding-bottom: 12px">
+      <h2>Por qué este saldo <a class="btn ghost xs" href="movements.html" style="text-transform: none; min-height: 32px">Ver todos</a></h2>
       <div class="list">
         <div class="item">
           <div class="icon-tile work" style="width: 36px; height: 36px"><svg class="i sm"><use href="#plane"/></svg></div>
-          <div class="grow">
-            <div class="title" style="font-size: 14px">Vuelo Daniela</div>
-            <div class="meta">20 dic · cuenta común → Daniela</div>
-          </div>
-          <span class="num bold ok small">+ 75.000</span>
-        </div>
-        <div class="item">
-          <div class="icon-tile elec" style="width: 36px; height: 36px"><svg class="i sm"><use href="#zap"/></svg></div>
-          <div class="grow">
-            <div class="title" style="font-size: 14px">Luz Sierra · mes de Carlos</div>
-            <div class="meta">19 dic · pagó Carlos</div>
-          </div>
-          <span class="num bold faint small">± 0</span>
+          <div class="grow"><div class="title" style="font-size: 14px">Vuelo Daniela</div><div class="meta">20 dic · pagó la cuenta común</div></div>
+          <span class="num bold ok small effectcol">+ $ 75.000,00</span>
         </div>
         <div class="item">
           <div class="icon-tile city" style="width: 36px; height: 36px"><svg class="i sm"><use href="#dollar"/></svg></div>
-          <div class="grow">
-            <div class="title" style="font-size: 14px">USD 100 para Carlos</div>
-            <div class="meta">5 dic · con pesos de la cuenta común</div>
-          </div>
-          <span class="num bold bad small">− 26.680</span>
+          <div class="grow"><div class="title" style="font-size: 14px">USD 100 para Carlos</div><div class="meta">5 dic · con pesos de la cuenta común</div></div>
+          <span class="num bold bad small effectcol">− $ 26.680,00</span>
         </div>
       </div>
+      <div class="row between total"><span class="bold small">Daniela te debe</span><span class="bold num">$ 48.320,00</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Cuenta común <span class="xs" style="text-transform: none; letter-spacing: 0">Banco Nación · titular Daniela</span></h2>
+      <div class="row between"><span class="small muted">Pesos (50/50)</span><span class="bold num">$ 1.245.300,50</span></div>
+      <div class="divider"></div>
+      <div class="row between"><span class="small muted">Dólares compartidos</span><span class="bold num">USD 2.400</span></div>
+      <div class="divider"></div>
+      <div class="row between"><span class="small muted">Dólares de Carlos (en su cuenta)</span><span class="bold num carlos">USD 800</span></div>
     </div>
   </div>
 
   <nav class="bottomnav">
-    <div class="tab"><svg class="i"><use href="#home"/></svg>Pulso</div>
-    <div class="tab"><svg class="i"><use href="#list"/></svg>Obligaciones</div>
-    <div class="fab"><svg class="i"><use href="#plus"/></svg></div>
-    <div class="tab on"><svg class="i"><use href="#scale"/></svg>Saldos</div>
-    <div class="tab"><svg class="i"><use href="#more"/></svg>Más</div>
+    <a class="tab" href="pulse.html"><svg class="i"><use href="#home"/></svg>Pulso</a>
+    <a class="tab on" href="balances.html" aria-current="page"><svg class="i"><use href="#wallet"/></svg>Cuentas</a>
+    <a class="fab" href="quick-add.html" aria-label="Nuevo movimiento"><svg class="i"><use href="#plus"/></svg></a>
+    <a class="tab bills" href="obligations.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
+    <span class="tab"><svg class="i"><use href="#more"/></svg>Más</span>
   </nav>
 </div>
 <script src="icons.js"></script>

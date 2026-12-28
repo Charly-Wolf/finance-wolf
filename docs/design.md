@@ -44,10 +44,21 @@ No reverse engineering: Galicia → CSV export; Mercado Pago → official API.
 
 ## 4. UX — core screens
 
+The app has two areas, each with its own colour and heading:
+
+- **Cuentas** (money between Carlos and Daniela): Saldos and Movimientos (entries by month with their
+  effect on the balance, edit and void).
+- **Facturas** (bills and the rent invoice), grouped by property: Sierra (shared), Ezeiza rented
+  (shared), Carlos's Ezeiza apartment.
+
+Navigation: Pulso · Cuentas · + · Facturas · Más. Saldos and Movimientos switch at the top of Cuentas.
+Pulso is the only screen showing both areas. Code keeps the name "obligation" for what the UI calls
+Facturas. Mockups: `docs/mockups/`.
+
 1. Pulse (5-second check): month status (paid / due ≤7d / overdue), IOU per currency, pool balance
    ARS/USD with last-reconciled date, next 3 due items (portal link + copy partida), inbox count,
    invoice status.
-2. Obligations (calendar/list per month, filter by property, assigned payer)
+2. Facturas (calendar/list per month, filter by property, assigned payer)
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
 4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her
 5. Balances & settle-up

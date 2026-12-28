@@ -16,9 +16,21 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-### M2 — Obligations (go-live after this)
+Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
 
-- **FW-030 — ICS feed from open instances**
+### Cuentas (current focus)
+
+- **FW-056 — Web: two areas and navigation from the mockups**
+- **FW-059 — Opening balances: account balances and IOU as of a cutoff date**
+- **FW-060 — Income into the common account (shared rent, pension)**
+- **FW-058 — USD purchases**
+- **FW-057 — "Por qué este saldo" on Saldos**
+
+### M2 — Facturas (parked; using Cuentas does not wait for it)
+
+Balances stay provisional until the Excel import.
+
+- **FW-030 — ICS feed from open instances** (postponed)
 
 ### M3 — Excel history
 
@@ -52,6 +64,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-055 — Mockups for two areas, Cuentas and Facturas** → navigation A (Pulso · Cuentas · + · Facturas · Más), Movimientos mockup, area colours and headings; `design.md` §4 and `AGENTS.md` updated; no app code. Remaining AC: owner commits
 - **FW-050B — History: edit quick-add entries** → Editar on Mío, De Daniela, Compartido and pool transfers, saved through `/replace`; `presetFromTransaction` in the shared ledger; the Quick Add form is now `components/MovementForm.vue`; no change on save writes nothing; an archived account must be chosen again. Remaining AC: CI green after push
 - **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push
 - **FW-049 — `POST /api/transactions/:id/replace`** → reversal dated as the original plus the corrected entry in one D1 batch; reversals and obligation payments are refused; the two entries are linked only in the audit log. Remaining AC: CI green after push

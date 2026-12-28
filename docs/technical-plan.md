@@ -280,7 +280,21 @@ after M2; the history import (M3) follows.
 - **FW-050B** History: edit quick-add entries through `/replace` (Mío, De Daniela, Compartido and pool
   transfers; obligation payments, settlements and FX stay void-only)
 
-### M2 — Obligations (go-live after this)
+### Cuentas (current focus)
+
+Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
+
+- **FW-055** Mockups for two areas, Cuentas and Facturas
+- **FW-056** Web: two areas and navigation from the mockups; code names (obligations) unchanged
+- **FW-059** Opening balances: one dated entry with account balances and IOU. The Excel import
+  reverses it and loads history only up to that date, so nothing is counted twice
+- **FW-060** Income into the common account (shared rent, pension)
+- **FW-058** USD purchases
+- **FW-057** "Por qué este saldo" on Saldos
+
+### M2 — Facturas (parked; using Cuentas does not wait for it)
+
+Balances stay provisional until the Excel import (FW-032).
 
 - **FW-025** Migration: property, biller, template, rotation, instance, resolution; private seed
 - **FW-026** Schedule → instances (pure function) + monthly cron + `POST /api/obligations/generate`
@@ -292,7 +306,7 @@ after M2; the history import (M3) follows.
 - **FW-048** Login screen when signed out: `GET /api/me` on start, no screens or navigation without a
   session, also when it expires mid-use
 - **FW-046** Spanish only: remove English and the language switcher; keep vue-i18n
-- **FW-030** ICS feed from open instances (replaces the spike's fake event)
+- **FW-030** ICS feed from open instances (replaces the spike's fake event; postponed)
 
 ### M3 — Excel history
 

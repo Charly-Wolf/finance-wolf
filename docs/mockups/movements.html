@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412" />
+  <title>Movimientos — Finance Wolf mockup</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="area-money">
+<div class="phone">
+  <div class="areahead">
+    <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
+    <div class="appbar">
+      <div class="area-icon"><svg class="i"><use href="#wallet"/></svg></div>
+      <div class="titles"><h1>Cuentas</h1><div class="sub">Entre Carlos y Daniela</div></div>
+      <div class="avatar c">C</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="switch">
+      <a href="balances.html">Saldos</a>
+      <a href="movements.html" class="on" aria-current="page">Movimientos</a>
+    </div>
+    <div class="monthbar"><span class="btn" aria-label="Mes anterior">‹</span><b>Diciembre 2026</b><span class="btn" aria-label="Mes siguiente">›</span></div>
+    <div class="check"><i></i>Mostrar anulados</div>
+    <div class="card" style="padding: 4px 14px">
+      <div class="list">
+        <div class="item" style="display: block">
+          <div class="row" style="align-items: flex-start">
+            <div class="grow"><div class="title">Vuelo Daniela</div><div class="meta">20 dic · Cuenta común · Daniela 100%</div></div>
+            <div class="effectcol"><div class="num bold small">$ 150.000,00</div><div class="xs bold ok">Daniela debe $ 75.000 más</div></div>
+          </div>
+          <div class="actions"><span class="btn">Editar</span><span class="btn">Anular</span></div>
+        </div>
+        <div class="item" style="display: block">
+          <div class="row" style="align-items: flex-start">
+            <div class="grow"><div class="title">Luz Sierra <span class="tag">Factura</span></div><div class="meta">19 dic · Mi Galicia · Carlos 100%</div></div>
+            <div class="effectcol"><div class="num bold small">$ 30.840,54</div><div class="xs bold muted">Sin cambio</div></div>
+          </div>
+          <div class="actions"><span class="btn">Anular</span></div>
+        </div>
+        <div class="item" style="display: block">
+          <div class="row" style="align-items: flex-start">
+            <div class="grow"><div class="title">Arreglo techo Sierra</div><div class="meta">12 dic · Cuenta común · 50 / 50</div></div>
+            <div class="effectcol"><div class="num bold small">$ 85.000,00</div><div class="xs bold muted">Sin cambio</div></div>
+          </div>
+          <div class="actions"><span class="btn">Editar</span><span class="btn">Anular</span></div>
+        </div>
+        <div class="item" style="display: block">
+          <div class="row" style="align-items: flex-start">
+            <div class="grow"><div class="title">USD 100 para Carlos</div><div class="meta">5 dic · Cuenta común · Carlos 100%</div></div>
+            <div class="effectcol"><div class="num bold small">$ 53.360,00</div><div class="xs bold bad">Carlos debe $ 26.680 más</div></div>
+          </div>
+          <div class="actions"><span class="btn">Anular</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottomnav">
+    <a class="tab" href="pulse.html"><svg class="i"><use href="#home"/></svg>Pulso</a>
+    <a class="tab on" href="balances.html" aria-current="page"><svg class="i"><use href="#wallet"/></svg>Cuentas</a>
+    <a class="fab" href="quick-add.html" aria-label="Nuevo movimiento"><svg class="i"><use href="#plus"/></svg></a>
+    <a class="tab bills" href="obligations.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
+    <span class="tab"><svg class="i"><use href="#more"/></svg>Más</span>
+  </nav>
+</div>
+<script src="icons.js"></script>
+</body>
+</html>
