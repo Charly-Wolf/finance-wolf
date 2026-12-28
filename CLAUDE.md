@@ -23,7 +23,7 @@
 ## Slice workflow
 - One card in progress. Failing test first, then implementation.
 - Finish with lint, typecheck and tests; for web changes also build and e2e.
-- Stop any stale server on :8787 that you started before e2e.
+- E2E starts its own Worker on :8788; stop a stale one that you started there.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, then propose a conventional commit with the card ID.
   Never commit or push: the user does.
 - List deploy, migration, seed and manual steps. The user commits, pushes and deploys.

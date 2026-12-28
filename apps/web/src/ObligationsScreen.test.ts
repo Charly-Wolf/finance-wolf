@@ -99,6 +99,24 @@ describe('ObligationsScreen', () => {
     expect(wrapper.text()).toContain('Pago registrado')
   })
 
+  it('keeps the list visible after a payment and clears the notice on the next action', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get(`[data-testid="open-obligation-${obligation.id}"]`).trigger('click')
+    await wrapper.get('[data-testid="pay-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[role="status"]').text()).toBe('Pago registrado')
+    expect(wrapper.find(`[data-testid="open-obligation-${obligation.id}"]`).exists()).toBe(true)
+
+    await wrapper.get(`[data-testid="skip-obligation-${obligation.id}"]`).trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+  })
+
   it('skips and undoes a resolution', async () => {
     const fetchMock = stubApi()
     const wrapper = mountView()

@@ -268,7 +268,7 @@ p {
 
 .muted,
 small {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .mockup-card {

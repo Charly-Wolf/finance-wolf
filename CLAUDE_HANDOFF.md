@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, on top of commit `ffabfae` (FW-042). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-044 on top of commit `ca49e07` (FW-043). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,21 +32,19 @@ Ledger, balances, quick add, obligations and Pulse are implemented.
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-Before FW-043: clean, `main` equal to `origin/main`. Check: `git status --short --branch`.
+FW-044 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
-In Review, owner action pending: FW-001, FW-006, FW-009.
+In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run).
 
 ## 8. Next work queue
-1. FW-044: accessibility and core-flow e2e checks, including the hidden-list fix.
-   Approved: `@axe-core/playwright` on the five screens at desktop, Android (Chromium) and
-   iPhone (WebKit); pay, skip and undo e2e; edits `playwright.config.ts` and `ci.yml`.
-2. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
+1. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
    at Galicia (`pulse.html`, `mark-paid.html`, `balances.html`); it is Banco Nación.
-3. FW-029C: Balances and Quick Add visual parity.
-4. FW-030: ICS from open instances.
-5. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+   Also: tapping a paid obligation reopens the payment form, and the API rejects it with 409.
+2. FW-029C: Balances and Quick Add visual parity.
+3. FW-030: ICS from open instances.
+4. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
@@ -69,7 +67,7 @@ Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`. Private seed: `docs/private/seed.s
 Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup is pending.
 
 ## 13. Known risks and deviations
-- After a payment, `ObligationsScreen.vue` hides the list while `saved` is true. Fix in FW-044.
+- E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
 - Mockup features without an API: change rotation, attach receipt, PDF prefill. Not part of FW-029B.
 - Documented but unused: Pinia, TanStack Query, Tailwind, `hono/client`.
 - The Worker was modified 30 seconds after the FW-029A commit, so it is probably deployed.

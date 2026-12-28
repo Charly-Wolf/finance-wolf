@@ -75,7 +75,7 @@ npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in a
 npm run db:migrate:local -w @finance-wolf/api  # apply migrations to the local D1 used by `dev`
 npm run build -w @finance-wolf/web   # build the PWA into apps/web/dist (served by the Worker as static assets)
 npm run dev -w @finance-wolf/web     # Vite dev server with hot reload; proxies /api to :8787
-npm run test:e2e                     # Playwright (builds web, migrates, starts the Worker; if one is already on :8787 it is reused WITHOUT rebuilding, so run the web build first)
+npm run test:e2e                     # Playwright: desktop, Android and iPhone (needs `npx playwright install chromium webkit`); builds web and starts its own Worker on :8788 with a fresh, seeded D1 (e2e/seed.sql)
 npm run icons -w @finance-wolf/web   # regenerate PWA icons from apps/web/public/icon.svg
 npm run backup:export                # D1 dump to backups/ (needs `wrangler login`); `npm run backup:drill` loads it into SQLite. Details: docs/backup.md
 npx tsx scripts/parse-bills.ts       # parse the PDFs in docs/private/bills (git-ignored real bills); `scripts/` is a Vitest project too

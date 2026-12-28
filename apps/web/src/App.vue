@@ -58,10 +58,10 @@ function setLocale(next: Locale) {
             <p v-if="subtitle">{{ subtitle }}</p>
           </div>
         </div>
-        <span class="avatar" aria-label="Carlos">C</span>
+        <span class="avatar" role="img" aria-label="Carlos">C</span>
       </header>
 
-      <div class="screen-content">
+      <div class="screen-content" tabindex="0">
         <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
         <QuickAdd v-else-if="screen === 'quick-add'" />
         <BalanceScreen v-else-if="screen === 'balances'" />
@@ -258,7 +258,7 @@ h1 {
   flex-direction: column;
   gap: 3px;
   border: 0;
-  color: var(--faint);
+  color: var(--muted);
   background: transparent;
   font-size: 11px;
   font-weight: 600;

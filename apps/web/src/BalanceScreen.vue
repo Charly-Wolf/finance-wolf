@@ -274,7 +274,7 @@ h2 {
 
 header p {
   margin-bottom: 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
@@ -320,7 +320,7 @@ header p {
   align-items: center;
   gap: 5px;
   padding: 16px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
@@ -334,7 +334,7 @@ header p {
 }
 
 .settled {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .card {
@@ -344,7 +344,7 @@ header p {
 
 .card h3 {
   margin-bottom: 8px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -404,14 +404,14 @@ button.primary {
 
 .settlement p {
   margin-bottom: 0;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .settlement label {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
 }

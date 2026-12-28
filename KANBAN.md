@@ -43,10 +43,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Ready
 
-### Claude Code continuity
-
-- **FW-044 — Accessibility + core-flow e2e checks** → axe on the five screens (desktop, Android, iPhone); pay, skip and undo e2e, including the list hidden after paying
-
 ### M1 — Ledger
 
 ### Handoff gate: spikes
@@ -58,6 +54,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Review
 
+- **FW-044 — Accessibility + core-flow e2e checks** → axe (WCAG 2.1 A/AA) on the five screens at desktop, Android and iPhone; pay, skip and undo e2e on an isolated D1; the list stays visible after paying; contrast and focus fixes. Remaining AC: CI green with WebKit after push
 - **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** → `docs/technical-plan.md`, reviewed by a rubber-duck agent (5 issues folded in); UI mockups of 5 core screens in `docs/mockups/` (open `index.html`). Remaining AC: owner reads and approves
 - **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
 - **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)

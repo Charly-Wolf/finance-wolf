@@ -164,7 +164,7 @@ async function submit() {
     </header>
 
     <form class="quick-add__form" @submit.prevent="submit">
-      <div class="segmented" aria-label="currency">
+      <div class="segmented" role="group" aria-label="currency">
         <button
           v-for="code in currencies"
           :key="code"
@@ -368,7 +368,7 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8rem;
 }
 
@@ -397,7 +397,7 @@ button:disabled {
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -421,7 +421,7 @@ fieldset {
 
 legend {
   margin-bottom: 7px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
@@ -440,7 +440,7 @@ legend {
 }
 
 .preset-grid small {
-  color: #7a8290;
+  color: var(--muted);
 }
 
 .chips {

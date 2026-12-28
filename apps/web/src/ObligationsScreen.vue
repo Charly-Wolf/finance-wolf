@@ -108,7 +108,10 @@ async function load() {
   }
 }
 
-watch(period, load)
+watch(period, () => {
+  saved.value = false
+  return load()
+})
 onMounted(load)
 
 function openPayment(item: ObligationListItem) {
@@ -190,6 +193,7 @@ async function submitPayment() {
 }
 
 async function skip(item: ObligationListItem) {
+  saved.value = false
   try {
     if (item.status === 'skipped') {
       await undoSkipObligation(item.id)
@@ -245,42 +249,40 @@ async function skip(item: ObligationListItem) {
     </div>
 
     <p v-if="loadFailed" class="message error">{{ t('obligations.loadError') }}</p>
-    <p v-if="saved" class="message success">{{ t('obligations.saved') }}</p>
+    <p v-if="saved" class="message success" role="status">{{ t('obligations.saved') }}</p>
 
-    <template v-else>
-      <section v-for="group in groupedObligations" :key="group.code" class="property-group">
-        <h3>{{ group.name }}</h3>
-        <button
-          v-for="item in group.items"
-          :key="item.id"
-          type="button"
-          class="obligation"
-          :data-testid="`open-obligation-${item.id}`"
-          @click="openPayment(item)"
-        >
-          <span class="obligation__main">
-            <strong>{{ item.label }}</strong>
-            <small> {{ dueLabel(item) }} · {{ money(item.expectedMinor, item.currency) }} </small>
-          </span>
-          <span :class="['status', item.status]">
-            {{ t(`obligations.status.${item.status}`) }}
-          </span>
-        </button>
-        <button
-          v-for="item in group.items.filter((entry) => entry.status !== 'paid')"
-          :key="`${item.id}-skip`"
-          type="button"
-          class="skip"
-          :data-testid="`skip-obligation-${item.id}`"
-          @click.stop="skip(item)"
-        >
-          {{ item.status === 'skipped' ? t('obligations.undoSkip') : t('obligations.skip') }}
-        </button>
-      </section>
-      <p v-if="!loading && groupedObligations.length === 0" class="empty">
-        {{ t('obligations.empty') }}
-      </p>
-    </template>
+    <section v-for="group in groupedObligations" :key="group.code" class="property-group">
+      <h3>{{ group.name }}</h3>
+      <button
+        v-for="item in group.items"
+        :key="item.id"
+        type="button"
+        class="obligation"
+        :data-testid="`open-obligation-${item.id}`"
+        @click="openPayment(item)"
+      >
+        <span class="obligation__main">
+          <strong>{{ item.label }}</strong>
+          <small> {{ dueLabel(item) }} · {{ money(item.expectedMinor, item.currency) }} </small>
+        </span>
+        <span :class="['status', item.status]">
+          {{ t(`obligations.status.${item.status}`) }}
+        </span>
+      </button>
+      <button
+        v-for="item in group.items.filter((entry) => entry.status !== 'paid')"
+        :key="`${item.id}-skip`"
+        type="button"
+        class="skip"
+        :data-testid="`skip-obligation-${item.id}`"
+        @click.stop="skip(item)"
+      >
+        {{ item.status === 'skipped' ? t('obligations.undoSkip') : t('obligations.skip') }}
+      </button>
+    </section>
+    <p v-if="!loading && groupedObligations.length === 0" class="empty">
+      {{ t('obligations.empty') }}
+    </p>
 
     <form v-if="selected" class="sheet" @submit.prevent="submitPayment">
       <header>
@@ -372,7 +374,7 @@ h3 {
 }
 
 header p {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.85rem;
 }
 
@@ -424,7 +426,7 @@ button.selected {
 
 .property-group h3 {
   margin: 0 4px 7px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -452,7 +454,7 @@ button.selected {
 
 .obligation small,
 .hint {
-  color: #6b7280;
+  color: var(--muted);
 }
 
 .status {
@@ -508,7 +510,7 @@ button.selected {
 }
 
 .empty {
-  color: #6b7280;
+  color: var(--muted);
   text-align: center;
 }
 
@@ -543,7 +545,7 @@ button.selected {
   flex: 1;
   flex-direction: column;
   gap: 5px;
-  color: #6b7280;
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
 }
