@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Account } from '../../lib/api'
 import { accounts, entry, transfer } from './fixtures'
 import { historyRows } from './history'
 
@@ -68,5 +69,36 @@ describe('history rows', () => {
       [entry(2).id, true, false],
       [entry(3).id, false, true],
     ])
+  })
+})
+
+describe('shared income', () => {
+  it('can only be voided until the form can edit it', () => {
+    const income: Account = {
+      id: '00000000-0000-4000-8000-000000000009',
+      code: 'P:Pension',
+      kind: 'income',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    const row = historyRows(
+      [
+        entry(1, {
+          kind: 'income',
+          postings: [
+            { accountId: accounts[0]!.id, amountMinor: 100, currency: 'ARS' },
+            { accountId: income.id, amountMinor: -100, currency: 'ARS' },
+          ],
+          allocations: [
+            { currency: 'ARS', person: 'C', shareMinor: -50 },
+            { currency: 'ARS', person: 'D', shareMinor: -50 },
+          ],
+        }),
+      ],
+      [...accounts, income],
+    )[0]
+
+    expect(row?.editable).toBeUndefined()
   })
 })

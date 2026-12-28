@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-059B (opening balances screen) on top of commit `d929780`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-060A (shared income, ledger and API) on top of commit `cb76606`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -76,10 +76,19 @@ Committed in `d929780`. In Review, CI run pending.
 FW-059B: `features/opening/`, opened from Más. The entry is built in the browser with `buildOpening`; the
 live opening is found by listing every transaction. `RequestError` carries the API error code and
 `isBeforeCutoff` drives the message on Quick Add, settlement, Mark Paid and History edit. In Review,
-commit and CI run pending.
+Committed in `cb76606`. In Review, CI run pending.
+
+FW-060A: preset `shared-income` (`receivingAccountId`, `incomeAccountId`), shares `splitPoolAmount(-amount)`,
+kind `income`. Owner decisions: rent and pension only (always 50/50), ARS only, any receiving account.
+The API does not check that the category is a `P:` income. `history.ts` returns no `editable` for it
+until FW-060B adds the form. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-060 (income), then FW-058 (USD), FW-057.
+1. FW-060B (web: record shared income), then FW-058 (USD), FW-057. FW-060B plan: `Gasto | Ingreso`
+   switch in `MovementForm` (ARS only, concept = `P:` income accounts, receiving account tiles with the
+   pool preselected, IOU effect); "Ingreso" tag in History and drop the `shared-income` guard in
+   `history.ts`; Spanish names for both accounts; mockups `quick-add.html` and `movements.html` and
+   `design.md` §4 first; e2e and axe on the income state.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -131,6 +140,7 @@ At FW-050B: lint, typecheck, 404 tests, web build (inside e2e) and 45 e2e tests 
 At FW-056: lint, typecheck, 412 tests, web build and 48 e2e tests passed.
 At FW-059A: lint, typecheck, 443 tests and 48 e2e tests (with web build) passed.
 At FW-059B: lint, typecheck, 472 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
+At FW-060A: lint, typecheck, 490 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

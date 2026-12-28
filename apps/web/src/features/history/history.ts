@@ -47,7 +47,9 @@ function editableValues(
   // Voided entries are history, and obligation payments are undone, not edited.
   if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
   const preset = presetFromTransaction(transaction, toLedgerAccounts(accounts))
-  return preset && { ...preset, date: transaction.date, description: transaction.description }
+  // The form cannot show an income yet (FW-060B), so it is void-only.
+  if (!preset || preset.preset === 'shared-income') return undefined
+  return { ...preset, date: transaction.date, description: transaction.description }
 }
 
 function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowModel {

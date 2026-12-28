@@ -194,6 +194,8 @@ function presetKind(preset: PresetTransactionRequest['preset']): TransactionRow[
     case 'hers':
     case 'shared':
       return 'expense'
+    case 'shared-income':
+      return 'income'
     case 'pool-to-me':
     case 'pool-to-her':
       return 'transfer'
@@ -225,6 +227,14 @@ function toPresetInput(request: PresetTransactionRequest): TransactionPresetInpu
         currency: request.currency,
         poolAccountId: request.poolAccountId,
         recipientAccountId: request.recipientAccountId,
+      }
+    case 'shared-income':
+      return {
+        preset: request.preset,
+        amountMinor: request.amountMinor,
+        currency: request.currency,
+        receivingAccountId: request.receivingAccountId,
+        incomeAccountId: request.incomeAccountId,
       }
     case 'settlement':
       return {

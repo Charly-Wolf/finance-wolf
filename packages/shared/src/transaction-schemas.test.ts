@@ -66,6 +66,27 @@ describe('createTransactionRequestSchema', () => {
     expect(createTransactionRequestSchema.safeParse(request).success).toBe(true)
   })
 
+  it('accepts a shared income preset without FX metadata', () => {
+    const request = {
+      id: uuid(),
+      date: '2026-12-28',
+      description: 'Rent',
+      preset: 'shared-income',
+      amountMinor: 1000,
+      currency: 'ARS',
+      receivingAccountId: uuid(),
+      incomeAccountId: uuid(),
+    }
+
+    expect(createTransactionRequestSchema.safeParse(request).success).toBe(true)
+    expect(
+      createTransactionRequestSchema.safeParse({ ...request, fxRate: '1', fxSource: 'x' }).success,
+    ).toBe(false)
+    expect(
+      createTransactionRequestSchema.safeParse({ ...request, categoryAccountId: uuid() }).success,
+    ).toBe(false)
+  })
+
   it('requires FX metadata for FX transactions', () => {
     const request = {
       ...manualTransaction(),

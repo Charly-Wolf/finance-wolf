@@ -87,6 +87,15 @@ const presetTransactionSchema = z.discriminatedUnion('preset', [
     .strict(),
   presetBase
     .extend({
+      preset: z.literal('shared-income'),
+      amountMinor: safeIntegerSchema,
+      currency: currencySchema,
+      receivingAccountId: accountIdSchema,
+      incomeAccountId: accountIdSchema,
+    })
+    .strict(),
+  presetBase
+    .extend({
       preset: z.literal('settlement'),
       amountMinor: safeIntegerSchema,
       currency: currencySchema,

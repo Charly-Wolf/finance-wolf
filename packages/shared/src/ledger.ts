@@ -54,6 +54,14 @@ export type TransactionPresetInput =
       readonly recipientAccountId: string
     }
   | {
+      /** Money received that belongs to both, wherever it lands. */
+      readonly preset: 'shared-income'
+      readonly amountMinor: number
+      readonly currency: Currency
+      readonly receivingAccountId: string
+      readonly incomeAccountId: string
+    }
+  | {
       readonly preset: 'settlement'
       readonly amountMinor: number
       readonly currency: Currency
@@ -350,6 +358,24 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
         allocations: shares,
       }
     }
+    case 'shared-income': {
+      const split = splitPoolAmount(-input.amountMinor)
+      return {
+        postings: [
+          {
+            accountId: input.receivingAccountId,
+            amountMinor: input.amountMinor,
+            currency: input.currency,
+          },
+          {
+            accountId: input.incomeAccountId,
+            amountMinor: -input.amountMinor,
+            currency: input.currency,
+          },
+        ],
+        allocations: splitAllocations(input.currency, split.carlosMinor, split.sisterMinor),
+      }
+    }
     case 'pool-to-me':
     case 'pool-to-her':
       return {
@@ -417,7 +443,7 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
 
 export type EditablePresetInput = Extract<
   TransactionPresetInput,
-  { preset: 'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her' }
+  { preset: 'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her' | 'shared-income' }
 >
 
 /**
@@ -436,8 +462,28 @@ export function presetFromTransaction(
 
   const target = accounts.get(into.accountId)
   const source = accounts.get(outOf.accountId)
-  if (source?.kind !== 'asset' || !target) return undefined
+  if (!source || !target) return undefined
   const { amountMinor, currency } = into
+  const shareOf = (person: Person) =>
+    allocations.find(
+      (allocation) => allocation.person === person && allocation.currency === currency,
+    )?.shareMinor
+
+  if (kind === 'income') {
+    if (target.kind !== 'asset' || source.kind !== 'income' || allocations.length !== 2) {
+      return undefined
+    }
+    const split = splitPoolAmount(-amountMinor)
+    if (shareOf('C') !== split.carlosMinor || shareOf('D') !== split.sisterMinor) return undefined
+    return {
+      preset: 'shared-income',
+      amountMinor,
+      currency,
+      receivingAccountId: target.id,
+      incomeAccountId: source.id,
+    }
+  }
+  if (source.kind !== 'asset') return undefined
 
   // A settlement from the pool has the same postings as a transfer, so the kind decides.
   if (kind === 'transfer') {
@@ -453,10 +499,6 @@ export function presetFromTransaction(
   }
 
   if (kind !== 'expense' || target.kind !== 'expense' || allocations.length !== 2) return undefined
-  const shareOf = (person: Person) =>
-    allocations.find(
-      (allocation) => allocation.person === person && allocation.currency === currency,
-    )?.shareMinor
   const carlos = shareOf('C')
   const sister = shareOf('D')
   const preset =

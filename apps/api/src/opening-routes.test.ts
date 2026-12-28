@@ -161,6 +161,23 @@ describe('opening balances through the API', () => {
     ).toBeNull()
   })
 
+  it('refuses an income on or before the cutoff', async () => {
+    await created(await openingBody())
+
+    const response = await post('/api/transactions', {
+      id: crypto.randomUUID(),
+      date: cutoff,
+      description: 'Rent',
+      preset: 'shared-income',
+      amountMinor: 100,
+      currency: 'ARS',
+      receivingAccountId: await accountId('P:BancoNacion:ARS'),
+      incomeAccountId: await accountId('P:Pension'),
+    })
+
+    expect(await errorCode(response)).toEqual([409, 'before_cutoff'])
+  })
+
   it('refuses a bill payment dated on or before the cutoff', async () => {
     const propertyId = crypto.randomUUID()
     const billerId = crypto.randomUUID()

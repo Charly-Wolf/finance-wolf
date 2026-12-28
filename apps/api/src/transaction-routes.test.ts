@@ -542,3 +542,56 @@ describe('POST /api/transactions/:id/replace', () => {
     expect(await rowCounts()).toEqual(counts)
   })
 })
+
+describe('shared income', () => {
+  const income = async (receivingCode: string) => ({
+    id: crypto.randomUUID(),
+    date: '2026-12-27',
+    description: 'Rent',
+    preset: 'shared-income',
+    amountMinor: 101,
+    currency: 'ARS',
+    receivingAccountId: await accountId(receivingCode),
+    incomeAccountId: await accountId('P:Rent-Ezeiza2'),
+  })
+
+  it.each([
+    ['P:BancoNacion:ARS', 101, 0],
+    ['C:Galicia:ARS', 0, -50],
+    ['D:Unreconciled:ARS', 0, 51],
+  ])('records income into %s', async (code, pool, iou) => {
+    const before = await arsTotals()
+    const body = await income(code)
+    const response = await createTransaction(body)
+
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ kind: 'income', finalized: true })
+    const after = await arsTotals()
+    expect(after.pool - before.pool).toBe(pool)
+    expect(after.iou - before.iou).toBe(iou)
+  })
+
+  it('replays the same income and conflicts on a changed one', async () => {
+    const body = await income('P:BancoNacion:ARS')
+
+    expect((await createTransaction(body)).status).toBe(201)
+    expect((await createTransaction(body)).status).toBe(200)
+    expect((await createTransaction({ ...body, amountMinor: 102 })).status).toBe(409)
+  })
+
+  it('corrects an income through replace', async () => {
+    const before = await arsTotals()
+    const original = await income('P:BancoNacion:ARS')
+    expect((await createTransaction(original)).status).toBe(201)
+
+    const response = await replace(original.id, {
+      reversalId: crypto.randomUUID(),
+      transaction: await income('C:Galicia:ARS'),
+    })
+
+    expect(response.status).toBe(201)
+    const after = await arsTotals()
+    expect(after.pool - before.pool).toBe(0)
+    expect(after.iou - before.iou).toBe(-50)
+  })
+})

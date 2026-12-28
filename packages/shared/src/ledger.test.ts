@@ -548,6 +548,60 @@ describe('presetFromTransaction', () => {
   })
 })
 
+describe('shared-income preset', () => {
+  const income = (receivingAccountId: string, amountMinor = 100_001) =>
+    ({
+      preset: 'shared-income',
+      amountMinor,
+      currency: 'ARS',
+      receivingAccountId,
+      incomeAccountId: 'income-ars',
+    }) as const
+
+  it.each([
+    ['the pool', 'pool-ars', 0],
+    ["Carlos's account", 'c-ars', -50_000],
+    ["Daniela's account", 'd-ars', 50_001],
+  ])('splits income landing in %s', (_name, receivingAccountId, delta) => {
+    const built = buildPreset(income(receivingAccountId))
+
+    expect(built).toEqual(
+      transaction(
+        [posting(receivingAccountId, 100_001), posting('income-ars', -100_001)],
+        split('ARS', -50_001, -50_000),
+      ),
+    )
+    expect(calculateIouDeltas(built, accounts)).toEqual(iou(delta))
+    expect(calculateIouDeltas(reverseTransaction(built), accounts)).toEqual(iou(0 - delta))
+  })
+
+  it.each([100_001, 100, 1])('reads an income of %i back for editing', (amount) => {
+    for (const receiving of ['pool-ars', 'c-ars', 'd-ars']) {
+      const input = income(receiving, amount)
+      expect(presetFromTransaction({ kind: 'income', ...buildPreset(input) }, accounts)).toEqual(
+        input,
+      )
+    }
+  })
+
+  const built = buildPreset(income('pool-ars', 100))
+
+  it.each([
+    ['another split', { ...built, allocations: split('ARS', -100, 0) }],
+    ['no split', { ...built, allocations: [] }],
+    [
+      'money from another asset',
+      { ...built, postings: [posting('pool-ars', 100), posting('c-ars', -100)] },
+    ],
+    [
+      'money from an expense category',
+      { ...built, postings: [posting('pool-ars', 100), posting('expense-ars', -100)] },
+    ],
+  ])('does not offer to edit an income with %s', (_name, value) => {
+    expect(presetFromTransaction({ kind: 'income', ...value }, accounts)).toBeUndefined()
+  })
+})
+
 describe('buildOpening', () => {
   const openingAccounts = new Map<string, LedgerAccount>([
     ...accounts,

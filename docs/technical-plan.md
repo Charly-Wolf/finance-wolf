@@ -224,7 +224,7 @@ contains at most the next three unresolved instances ordered by due date across 
 overdue items.
 
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
-`pool-to-her`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
+`pool-to-her`, `shared-income`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way
 as a hand-built transaction. The same client ID and payload replays the existing result; reusing an
 ID with a different payload returns 409. A reversal negates the original postings and allocations;
@@ -302,7 +302,9 @@ Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, 
 - **FW-059A** Opening balances (ledger, migration, API): one dated entry with account balances and
   IOU. The Excel import reverses it and loads history only up to that date, so nothing is counted twice
 - **FW-059B** Web: opening balances screen, mockup first
-- **FW-060** Income into the common account (shared rent, pension)
+- **FW-060A** Shared income (rent, pension), ledger and API: preset `shared-income`, 50/50, into any
+  asset account
+- **FW-060B** Web: record shared income in Quick Add and show it in History, mockup first
 - **FW-058** USD purchases
 - **FW-057** "Por qué este saldo" on Saldos
 
