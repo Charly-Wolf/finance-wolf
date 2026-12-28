@@ -44,7 +44,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### Owner requests (ahead of FW-029C)
 
-- **FW-048 — Login screen when signed out** (no navigation or screens without a session; document passkey login in `docs/deploy.md`)
 - **FW-049 — `POST /api/transactions/:id/replace`** (reversal dated as the original + corrected entry, one batch)
 - **FW-050 — History screen** (by month, edit quick-add entries, void; either member can act on any entry)
 
@@ -58,6 +57,8 @@ Details per card: `docs/technical-plan.md` §5.
 ## In Progress
 
 ## Review
+
+- **FW-048 — Login screen when signed out** → `GET /api/me` on start; signed out shows only "Iniciar sesión", offline shows a retry, non-members get logout; an expired session mid-use does the same; passkey login documented in `docs/deploy.md`. Remaining AC: CI green after push; after deploy, owner checks the screen on Android
 
 - **FW-047 — Date defaults to today** → Nuevo movimiento and the settlement form prefill the Buenos Aires date. Remaining AC: CI green after push
 - **FW-029B — Mockup parity: Obligations + Mark Paid screens** → list, bottom sheet, account tiles, shares in pesos, date prefill and IOU effect from the shared ledger; paid and skipped rows no longer open the form; unreadable charges block the payment; mockups place the pool at Banco Nación. Remaining AC: CI green after push

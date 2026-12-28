@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-047 on top of commit `7b3833b` (FW-029B). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-048 on top of commit `4111910` (FW-047). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,7 +32,7 @@ Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Sp
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-047 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+FW-048 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
@@ -40,12 +40,14 @@ FW-045: logout and `GET /api/login` (session section on Más).
 FW-046: Spanish only.
 FW-029B: Obligations and Mark Paid parity.
 FW-047: forms default to today (Buenos Aires).
+FW-048: login screen; API calls go through `apiFetch` (`apps/web/src/session.ts`), which does not
+follow redirects, so an expired Access session is not mistaken for being offline.
 Login: the owner made Passkeys the only Access login method (One-time PIN removed); Android sign-in works.
 iPhone is tested after the owner approves the whole app on Android.
-In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device), FW-046 (CI run), FW-029B (CI run), FW-047 (CI run).
+In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device), FW-046 (CI run), FW-029B (CI run), FW-047 (CI run), FW-048 (CI run, screen check on Android).
 
 ## 8. Next work queue
-1. FW-048 login screen, FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet.
+1. FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet, no Opus.
 2. FW-029C: Balances and Quick Add visual parity.
 3. FW-030: ICS from open instances.
 4. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
@@ -82,7 +84,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
-At FW-047: lint, typecheck, 255 tests, web build and 31 e2e tests passed.
+At FW-048: lint, typecheck, 266 tests, web build and 33 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

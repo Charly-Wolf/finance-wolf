@@ -276,6 +276,8 @@ after M2; the history import (M3) follows.
 - **FW-029** `GET /api/pulse` + Pulse screen
 - **FW-045** Logout link on Más (`/cdn-cgi/access/logout`, excluded from the service worker fallback) and
   `GET /api/login` to sign back in
+- **FW-048** Login screen when signed out: `GET /api/me` on start, no screens or navigation without a
+  session, also when it expires mid-use
 - **FW-046** Spanish only: remove English and the language switcher; keep vue-i18n
 - **FW-030** ICS feed from open instances (replaces the spike's fake event)
 

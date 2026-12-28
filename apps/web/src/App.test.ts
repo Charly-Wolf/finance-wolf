@@ -7,8 +7,13 @@ function mountApp() {
   return mount(App, { global: { plugins: [createI18nInstance()] } })
 }
 
-function stubHealth(response: Response | Error) {
+const member = { email: 'c@example.test', person: 'C' }
+
+function stubHealth(response: Response | Error, me: Response | Error = Response.json(member)) {
   const fetchMock = vi.fn((url: string | URL | Request) => {
+    if (String(url) === '/api/me') {
+      return me instanceof Error ? Promise.reject(me) : Promise.resolve(me.clone())
+    }
     if (String(url) === '/api/accounts') return Promise.resolve(Response.json([]))
     return response instanceof Error ? Promise.reject(response) : Promise.resolve(response.clone())
   })
@@ -71,14 +76,42 @@ describe('App', () => {
     expect(wrapper.find('[data-testid="login"]').exists()).toBe(false)
   })
 
-  it('offers to sign in again when the API is unreachable', async () => {
-    stubHealth(new Error('offline'))
+  it('shows only the login link when signed out', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }), new Response('', { status: 401 }))
 
     const wrapper = mountApp()
     await flushPromises()
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
 
     expect(wrapper.get('[data-testid="login"]').attributes('href')).toBe('/api/login')
+    expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pulse-heading"]').exists()).toBe(false)
+  })
+
+  it('shows a retry, and no screens, when the session cannot be checked', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }), new TypeError('offline'))
+
+    const wrapper = mountApp()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Sin conexión con Finance Wolf')
+    expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(false)
+
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
+    await wrapper.get('[data-testid="retry"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(true)
+  })
+
+  it('offers logout, and no screens, to an account that is not a member', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }), new Response('', { status: 403 }))
+
+    const wrapper = mountApp()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('no es miembro')
+    expect(wrapper.get('[data-testid="logout"]').attributes('href')).toBe('/cdn-cgi/access/logout')
+    expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(false)
   })
 
   it('shows the database failure reported by the API', async () => {

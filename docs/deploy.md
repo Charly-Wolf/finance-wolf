@@ -71,10 +71,28 @@ If the token leaks, run step 1 again with a new value and re-subscribe.
 | Schema and migrations | `apps/api/src/db/schema.ts`, `apps/api/drizzle/` |
 | Login (Cloudflare Access) | Cloudflare dashboard → Zero Trust → Access → Applications → `finance-wolf` |
 | Allowed users | Access policy "Allow Carlos" (add the sister's email as a second Include value) |
-| Login methods | Zero Trust → Settings → Authentication → Login methods (One-time PIN) |
+| Login method | Passkeys only; see [Login with passkeys](#login-with-passkeys) |
 | Session length | Access application, Session Duration (30 days) |
 
 There are no passwords or connection strings in the repo. The Worker reaches D1 through the binding.
+
+## Login with passkeys
+
+Passkeys is the only login method on the `finance-wolf` Access application (One-time PIN was removed).
+A passkey is unlocked with the device's fingerprint, face or PIN. The Access policy still decides who
+gets in.
+
+- Settings: Zero Trust → Integrations → Identity providers → Passkeys, and Zero Trust → Access controls →
+  Applications → `finance-wolf` → Edit → Login methods.
+- Enroll (first time, a new device, or after losing a passkey): on the Access login page choose
+  "Sign in with a passkey" → "Don't have a passkey? Set one up", verify with the code Access emails,
+  name the passkey and follow the device prompts. The email must already be in the Access policy.
+- Remove a passkey (lost device): Zero Trust → Team & Resources → Users → the user → User identity →
+  Passkeys → Delete. This does not end open sessions; revoke those separately.
+- Because enrolling relies on an emailed code, whoever controls an allowed mailbox can enroll a passkey.
+- Android sign-in works. iPhone is not tested yet.
+
+Source: [Cloudflare passkeys docs](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/passkeys/).
 
 ## Log in and out
 

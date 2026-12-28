@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from './AppIcon.vue'
 import BalanceScreen from './BalanceScreen.vue'
@@ -8,6 +8,7 @@ import ObligationsScreen from './ObligationsScreen.vue'
 import { currentPeriod, monthLabel } from './obligations'
 import PulseScreen from './PulseScreen.vue'
 import QuickAdd from './QuickAdd.vue'
+import { checkSession, session } from './session'
 
 const { t } = useI18n()
 const health = ref<Health | null>(null)
@@ -16,11 +17,13 @@ const obligationSummary = ref<{ count: number; paid: number } | null>(null)
 const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations' | 'more'>('pulse')
 
 const title = computed(() => {
+  if (session.value !== 'signed-in') return t('title')
   if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
   return t(`${screen.value === 'quick-add' ? 'quickAdd' : screen.value}.heading`)
 })
 const subtitle = computed(() => {
+  if (session.value !== 'signed-in') return ''
   if (screen.value === 'pulse') {
     const day = new Intl.DateTimeFormat('es-AR', {
       timeZone: 'America/Argentina/Buenos_Aires',
@@ -36,13 +39,17 @@ const subtitle = computed(() => {
   return ''
 })
 
-onMounted(async () => {
+watch(session, async (state) => {
+  if (state !== 'signed-in') return
   try {
     health.value = await fetchHealth()
+    unreachable.value = false
   } catch {
     unreachable.value = true
   }
 })
+
+onMounted(checkSession)
 </script>
 
 <template>
@@ -56,10 +63,32 @@ onMounted(async () => {
             <p v-if="subtitle">{{ subtitle }}</p>
           </div>
         </div>
-        <span class="avatar" role="img" aria-label="Carlos">C</span>
+        <span v-if="session === 'signed-in'" class="avatar" role="img" aria-label="Carlos">C</span>
       </header>
 
-      <div class="screen-content" tabindex="0">
+      <div v-if="session !== 'signed-in'" class="screen-content gate">
+        <p v-if="session === 'checking'" role="status">{{ t('session.checking') }}</p>
+        <template v-else-if="session === 'signed-out'">
+          <p>{{ t('session.signedOut') }}</p>
+          <a class="session-action" data-testid="login" href="/api/login">{{
+            t('session.login')
+          }}</a>
+        </template>
+        <template v-else-if="session === 'not-member'">
+          <p role="alert">{{ t('session.notMember') }}</p>
+          <a class="session-action" data-testid="logout" href="/cdn-cgi/access/logout">{{
+            t('session.logout')
+          }}</a>
+        </template>
+        <template v-else>
+          <p role="alert">{{ t('session.unavailable') }}</p>
+          <button class="session-action" type="button" data-testid="retry" @click="checkSession">
+            {{ t('session.retry') }}
+          </button>
+        </template>
+      </div>
+
+      <div v-else class="screen-content" tabindex="0">
         <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
         <QuickAdd v-else-if="screen === 'quick-add'" />
         <BalanceScreen v-else-if="screen === 'balances'" />
@@ -70,8 +99,9 @@ onMounted(async () => {
         <section v-else class="more-panel">
           <article class="mockup-card session">
             <h2>{{ t('session.heading') }}</h2>
-            <a v-if="unreachable" data-testid="login" href="/api/login">{{ t('session.login') }}</a>
-            <a data-testid="logout" href="/cdn-cgi/access/logout">{{ t('session.logout') }}</a>
+            <a class="session-action" data-testid="logout" href="/cdn-cgi/access/logout">{{
+              t('session.logout')
+            }}</a>
           </article>
           <article class="mockup-card health">
             <h2>{{ t('health.heading') }}</h2>
@@ -84,7 +114,12 @@ onMounted(async () => {
         </section>
       </div>
 
-      <nav class="bottom-nav" data-testid="bottom-navigation" :aria-label="t('navigation.label')">
+      <nav
+        v-if="session === 'signed-in'"
+        class="bottom-nav"
+        data-testid="bottom-navigation"
+        :aria-label="t('navigation.label')"
+      >
         <button
           type="button"
           data-testid="screen-pulse"
@@ -306,14 +341,24 @@ h1 {
   margin-bottom: 4px;
 }
 
-.session a {
+.session-action {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 10px;
   color: var(--brand);
+  background: var(--card);
+  font: inherit;
   font-weight: 650;
   text-align: center;
   text-decoration: none;
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
 }
 
 .health {

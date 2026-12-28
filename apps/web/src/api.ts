@@ -10,6 +10,7 @@ import {
   type PresetTransactionRequest,
   type SkipObligationRequest,
 } from '@finance-wolf/shared'
+import { apiFetch } from './session'
 
 export type AccountKind = 'asset' | 'income' | 'expense' | 'fx' | 'equity'
 export type AccountOwner = 'C' | 'D' | 'P' | null
@@ -40,7 +41,7 @@ function isAccount(value: unknown): value is Account {
 }
 
 async function requestJson(url: string, init?: RequestInit): Promise<unknown> {
-  const response = await fetch(url, init)
+  const response = await apiFetch(url, init)
   if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
   if (response.status === 204) return undefined
   return response.json()
