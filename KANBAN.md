@@ -45,7 +45,6 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### Claude Code continuity
 
-- **FW-042 — Claude instructions + handoff** → `CLAUDE.md`, `CLAUDE_HANDOFF.md`
 - **FW-043 — Project skills** → slice, ledger and web-mockup `SKILL.md` files
 - **FW-044 — Accessibility + core-flow e2e checks** → axe on the five screens (desktop, Android, iPhone); pay, skip and undo e2e, including the list hidden after paying
 
@@ -66,6 +65,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## Done
 
+- **FW-042 — Claude instructions + handoff** → `CLAUDE.md` imports `AGENTS.md` and adds brief replies, session and model notices, and isolation rules; `CLAUDE_HANDOFF.md` carries state and the next work queue
 - **FW-041 — Isolate local Claude configuration** → ignore rules for secrets, local state and private data; shared `.claude/settings.json` asks before Cloudflare account access and denies Supabase, private files, commit, push, deploy and secrets
 - **FW-029A — Mockup parity: app shell + Pulse screen** → 412px desktop phone canvas, full-screen mobile shell, mockup app bar/bottom nav/FAB/More panel, and Pulse card/icon/status visual parity
 - **FW-029 — `GET /api/pulse` + Pulse screen** → authenticated M2 snapshot with Buenos Aires month status, derived IOU/pool totals, cross-month next-three obligations, and bilingual Pulse-first PWA navigation

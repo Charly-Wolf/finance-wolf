@@ -1,0 +1,85 @@
+# Finance Wolf: handoff
+
+Snapshot: 2026-12-28, on top of commit `08ce56f` (FW-041). Verify against Git before relying on it.
+
+## 1. Scope and source of truth
+Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
+Rules: `AGENTS.md`. Where design and technical plan differ, the technical plan refines the ledger.
+
+## 2. Environment and stack
+Node from `.nvmrc`; npm workspaces; Vue PWA, Hono Worker, D1, R2, Drizzle, Zod.
+Start Claude with a clean environment:
+
+```bash
+env -i HOME="$HOME" USER="$USER" LOGNAME="$LOGNAME" SHELL="$SHELL" PATH="$PATH" \
+  TERM="$TERM" LANG="${LANG:-en_US.UTF-8}" TMPDIR="$TMPDIR" \
+  claude
+```
+
+The Cloudflare connector reaches the production account. `.claude/settings.json` asks before
+account access and denies Supabase, private files, commit, push, deploy and secrets. These rules
+prevent accidents; they are not isolation.
+
+## 3. Workflow rules
+Approval before edits, one card, TDD, user-only commit/push/deploy.
+
+## 4. Product and domain model
+Two members: C (Carlos) and D (Daniela). P is the 50/50 pool, legally held by D.
+Obligation template -> monthly instance -> paid or skipped resolution.
+
+## 5. Current implementation state
+Ledger, balances, quick add, obligations and Pulse are implemented.
+The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
+
+## 6. Working tree
+Before FW-042: clean, `main` equal to `origin/main`. Check: `git status --short --branch`.
+
+## 7. Completed slices
+FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041, FW-042.
+In Review, owner action pending: FW-001, FW-006, FW-009.
+
+## 8. Next work queue
+1. FW-043: project skills (slice, ledger, web mockup). Drafts: approved plan in
+   `~/.claude/plans/07f4231f-7500-483f-b1d3-8b9af99833ae-drafts/plan-for-review.md`.
+2. FW-044: accessibility and core-flow e2e checks, including the hidden-list fix.
+   Approved: `@axe-core/playwright` on the five screens at desktop, Android (Chromium) and
+   iPhone (WebKit); pay, skip and undo e2e; edits `playwright.config.ts` and `ci.yml`.
+3. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
+   at Galicia (`pulse.html`, `mark-paid.html`, `balances.html`); it is Banco Nación.
+4. FW-029C: Balances and Quick Add visual parity.
+5. FW-030: ICS from open instances.
+6. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+
+## 9. Important files
+- Ledger: `packages/shared/src/ledger.ts`, `apps/api/src/transactions.ts`
+- Obligations: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
+- Auth: `apps/api/src/auth.ts`; routes: `apps/api/src/app.ts`
+- Schema and triggers: `apps/api/src/db/schema.ts`, `apps/api/drizzle/`
+- UI: `apps/web/src/*.vue`, `apps/web/src/locales/`; mockups: `docs/mockups/`
+
+## 10. Domain invariants
+See `AGENTS.md`. Implemented IOU form: `delta = -delta_a_C - share_C`, per currency.
+Triggers live in SQL migrations, not in `schema.ts`; preserve them in new migrations.
+
+## 11. API and data model
+Contract: `docs/technical-plan.md` sections 2 and 3. Client UUID plus the same payload replays;
+a different payload returns 409. Payment and resolution share one D1 batch.
+
+## 12. Private and manual operations
+Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`. Private seed: `docs/private/seed.sql`; do not read it.
+Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup is pending.
+
+## 13. Known risks and deviations
+- After a payment, `ObligationsScreen.vue` hides the list while `saved` is true. Fix in FW-044.
+- Mockup features without an API: change rotation, attach receipt, PDF prefill. Not part of FW-029B.
+- Documented but unused: Pinia, TanStack Query, Tailwind, `hono/client`.
+- The Worker was modified 30 seconds after the FW-029A commit, so it is probably deployed.
+  Its code and the CI status were not verified.
+
+## 14. Verification
+`npm run lint`, `npm run typecheck`, `npm test`,
+`npm run build -w @finance-wolf/web`, `npm run test:e2e`.
+At FW-041: lint, typecheck and 218 tests passed; build and e2e not run.
+
+## 15. First action
+Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.
