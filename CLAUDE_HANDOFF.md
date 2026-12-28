@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-045 on top of commit `e6eb376` (FW-044). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-046 on top of commit `fd3deb9` (FW-045). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -28,25 +28,25 @@ Two members: C (Carlos) and D (Daniela). P is the 50/50 pool, legally held by D.
 Obligation template -> monthly instance -> paid or skipped resolution.
 
 ## 5. Current implementation state
-Ledger, balances, quick add, obligations and Pulse are implemented.
+Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Spanish only.
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-045 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+FW-046 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
 FW-045: logout and `GET /api/login` (session section on Más).
-In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device).
+FW-046: Spanish only.
+In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device), FW-046 (CI run).
 
 ## 8. Next work queue
-1. FW-046: Spanish only; remove English and the language switcher, keep vue-i18n, update docs.
-2. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
+1. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
    at Galicia (`pulse.html`, `mark-paid.html`, `balances.html`); it is Banco Nación.
    Also: tapping a paid obligation reopens the payment form, and the API rejects it with 409.
-3. FW-029C: Balances and Quick Add visual parity.
-4. FW-030: ICS from open instances.
-5. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+2. FW-029C: Balances and Quick Add visual parity.
+3. FW-030: ICS from open instances.
+4. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
@@ -78,7 +78,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
-At FW-043: lint, typecheck and 218 tests passed; build and e2e not run.
+At FW-046: lint, typecheck, 221 tests, web build and 31 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

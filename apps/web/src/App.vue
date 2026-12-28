@@ -4,25 +4,24 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from './AppIcon.vue'
 import BalanceScreen from './BalanceScreen.vue'
 import { fetchHealth, type Health } from './health'
-import { locales, type Locale } from './i18n'
 import ObligationsScreen from './ObligationsScreen.vue'
 import { currentPeriod, monthLabel } from './obligations'
 import PulseScreen from './PulseScreen.vue'
 import QuickAdd from './QuickAdd.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
 const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations' | 'more'>('pulse')
 
 const title = computed(() => {
-  if (screen.value === 'pulse') return monthLabel(currentPeriod(), locale.value as 'es' | 'en')
+  if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
   return t(`${screen.value === 'quick-add' ? 'quickAdd' : screen.value}.heading`)
 })
 const subtitle = computed(() => {
   if (screen.value === 'pulse') {
-    const day = new Intl.DateTimeFormat(locale.value === 'es' ? 'es-AR' : 'en-US', {
+    const day = new Intl.DateTimeFormat('es-AR', {
       timeZone: 'America/Argentina/Buenos_Aires',
       day: 'numeric',
       month: 'short',
@@ -40,11 +39,6 @@ onMounted(async () => {
     unreachable.value = true
   }
 })
-
-function setLocale(next: Locale) {
-  locale.value = next
-  localStorage.setItem('locale', next)
-}
 </script>
 
 <template>
@@ -67,21 +61,6 @@ function setLocale(next: Locale) {
         <BalanceScreen v-else-if="screen === 'balances'" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
         <section v-else class="more-panel">
-          <article class="mockup-card">
-            <h2>{{ t('language.heading') }}</h2>
-            <div class="language-options">
-              <button
-                v-for="code in locales"
-                :key="code"
-                type="button"
-                :data-testid="`locale-${code}`"
-                :aria-pressed="locale === code"
-                @click="setLocale(code)"
-              >
-                {{ t(`language.${code}`) }}
-              </button>
-            </div>
-          </article>
           <article class="mockup-card session">
             <h2>{{ t('session.heading') }}</h2>
             <a v-if="unreachable" data-testid="login" href="/api/login">{{ t('session.login') }}</a>
@@ -309,27 +288,6 @@ h1 {
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-}
-
-.language-options {
-  display: flex;
-  gap: 8px;
-}
-
-.language-options button {
-  flex: 1;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px;
-  color: var(--muted);
-  background: #fff;
-  font-weight: 650;
-}
-
-.language-options button[aria-pressed='true'] {
-  border-color: var(--brand);
-  color: var(--brand);
-  background: var(--brand-soft);
 }
 
 .session {

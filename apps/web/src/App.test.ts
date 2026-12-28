@@ -37,28 +37,17 @@ describe('App', () => {
     expect(wrapper.text()).toContain('Base de datos: ok')
   })
 
-  it('switches to English and remembers the choice', async () => {
-    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
-
-    const wrapper = mountApp()
-    await flushPromises()
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
-    await wrapper.get('[data-testid="locale-en"]').trigger('click')
-
-    expect(wrapper.text()).toContain('System status')
-    expect(wrapper.text()).toContain('Database: ok')
-    expect(localStorage.getItem('locale')).toBe('en')
-  })
-
-  it('starts in the stored locale', async () => {
+  it('stays in Spanish, without a language switcher, when English was stored before', async () => {
     localStorage.setItem('locale', 'en')
     stubHealth(Response.json({ status: 'ok', db: 'ok' }))
 
     const wrapper = mountApp()
     await flushPromises()
-
     await wrapper.get('[data-testid="screen-more"]').trigger('click')
-    expect(wrapper.text()).toContain('System status')
+
+    expect(wrapper.text()).toContain('Estado del sistema')
+    expect(wrapper.text()).not.toContain('Idioma')
+    expect(wrapper.find('[data-testid^="locale-"]').exists()).toBe(false)
   })
 
   it('shows an error state when the API is unreachable', async () => {

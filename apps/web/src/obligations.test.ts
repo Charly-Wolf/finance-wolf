@@ -17,9 +17,8 @@ describe('obligation month helpers', () => {
     expect(shiftPeriod('2026-01', -1)).toBe('2025-12')
   })
 
-  it('formats Spanish and English month labels', () => {
-    expect(monthLabel('2026-12', 'es')).toContain('Diciembre')
-    expect(monthLabel('2026-12', 'en')).toContain('December')
+  it('formats month labels in Spanish', () => {
+    expect(monthLabel('2026-12')).toBe('Diciembre de 2026')
   })
 })
 

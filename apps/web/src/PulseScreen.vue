@@ -7,13 +7,12 @@ import { fetchPulse } from './api'
 import { formatMoneyMinor } from './balances'
 
 const emit = defineEmits<{ 'open-obligations': [] }>()
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const pulse = ref<PulseResponse | null>(null)
 const loading = ref(true)
 const loadFailed = ref(false)
 const copyFailed = ref(false)
 
-const displayLocale = computed(() => (locale.value === 'es' ? 'es-AR' : 'en-US'))
 const arsIou = computed(
   () => pulse.value?.balances.iou.find((balance) => balance.currency === 'ARS')?.minor ?? 0,
 )
@@ -28,7 +27,7 @@ const otherPool = computed(
 )
 
 function money(minor: number, currency: Currency): string {
-  return formatMoneyMinor(minor, currency, displayLocale.value)
+  return formatMoneyMinor(minor, currency, 'es-AR')
 }
 
 function iouLabel(minor: number): string {

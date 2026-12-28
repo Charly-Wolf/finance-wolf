@@ -19,7 +19,7 @@ import {
   validatePaymentAmounts,
 } from './obligations'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const period = ref(currentPeriod())
 const obligations = ref<ObligationListItem[]>([])
 const accounts = ref<Account[]>([])
@@ -41,7 +41,6 @@ const saved = ref(false)
 let retryKey: string | undefined
 let retryId: string | undefined
 
-const displayLocale = computed(() => (locale.value === 'es' ? 'es-AR' : 'en-US'))
 const properties = computed(() =>
   [...new Map(obligations.value.map((item) => [item.property.code, item.property])).entries()].map(
     ([code, property]) => ({ code, name: property.name }),
@@ -83,7 +82,7 @@ function accountLabel(code: string): string {
 function money(minor: number | null, currency: ObligationListItem['currency']): string {
   return minor === null
     ? t('obligations.amountPending')
-    : formatMoneyMinor(minor, currency, displayLocale.value)
+    : formatMoneyMinor(minor, currency, 'es-AR')
 }
 
 function dueLabel(item: ObligationListItem): string {
@@ -222,7 +221,7 @@ async function skip(item: ObligationListItem) {
         :class="{ selected: period === shiftPeriod(currentPeriod(), offset) }"
         @click="period = shiftPeriod(currentPeriod(), offset)"
       >
-        {{ monthLabel(shiftPeriod(currentPeriod(), offset), locale as 'es' | 'en') }}
+        {{ monthLabel(shiftPeriod(currentPeriod(), offset)) }}
       </button>
     </div>
 

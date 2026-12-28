@@ -37,7 +37,7 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
   `America/Argentina/Buenos_Aires`; periods as `YYYY-MM`. Never use JS `Date` for date-only values.
 - Documents: write-once, keyed by content hash; soft delete only.
 - Valuation FX: dólar oficial (display only; the ledger keeps the real rate used).
-- UI: Spanish default, English available; all user-facing strings via vue-i18n.
+- UI: Spanish only; all user-facing strings via vue-i18n.
 - Secrets: never store clave fiscal or bank passwords. Secrets only via Wrangler/GitHub secrets.
 - Free tier only: no paid services; Workers CPU is 10 ms/request → heavy work (PDF parsing) client-side.
 

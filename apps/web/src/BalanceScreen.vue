@@ -11,7 +11,7 @@ import {
 } from './balances'
 import { parseAmountMinor } from './quick-add'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const summary = ref<BalancesResponse | null>(null)
 const loadFailed = ref(false)
 const loading = ref(true)
@@ -26,7 +26,6 @@ const saved = ref(false)
 let retryKey: string | undefined
 let retryId: string | undefined
 
-const displayLocale = computed(() => (locale.value === 'es' ? 'es-AR' : 'en-US'))
 const selectedIou = computed(
   () =>
     summary.value?.iou.find((balance) => balance.currency === selectedCurrency.value)?.minor ?? 0,
@@ -43,7 +42,7 @@ const danielaAccounts = computed(() =>
 )
 
 function money(minor: number, currency: Currency): string {
-  return formatMoneyMinor(minor, currency, displayLocale.value)
+  return formatMoneyMinor(minor, currency, 'es-AR')
 }
 
 function iouText(minor: number): string {

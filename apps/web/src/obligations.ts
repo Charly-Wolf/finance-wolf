@@ -31,13 +31,13 @@ export function shiftPeriod(period: string, offset: number): string {
   return `${shiftedYear.toString().padStart(4, '0')}-${shiftedMonth.toString().padStart(2, '0')}`
 }
 
-export function monthLabel(period: string, locale: 'es' | 'en'): string {
-  const label = new Intl.DateTimeFormat(locale === 'es' ? 'es-AR' : 'en-US', {
+export function monthLabel(period: string): string {
+  const label = new Intl.DateTimeFormat('es-AR', {
     timeZone: 'UTC',
     month: 'long',
     year: 'numeric',
   }).format(new Date(`${period}-01T00:00:00Z`))
-  return locale === 'es' ? label.charAt(0).toUpperCase() + label.slice(1) : label
+  return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
 export function allocationToRequest(

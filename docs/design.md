@@ -25,7 +25,7 @@ to manage Argentine taxes/utilities, a shared account legally in the sister's na
 | D10 | Git: personal identity (Charly-Wolf) via repo-local config and the github-charly SSH alias |
 | D11 | Personal GitHub (Charly-Wolf), private repos: CI on push + nightly encrypted D1 backup to a separate private repo `finance-wolf-backups` (backup option A) |
 | D12 | FX valuation source: dólar oficial (display only) |
-| D13 | UI: Spanish default + English (vue-i18n); code and docs in English |
+| D13 | UI: Spanish only (vue-i18n); code and docs in English |
 | D14 | Notifications: MVP = ICS calendar feed (fixed reminders); Web Push with paid/unpaid awareness after MVP |
 | D15 | Monorepo tool: npm workspaces |
 
@@ -74,7 +74,7 @@ Monotributo category tracker, dollar rates for valuation, Web Push reminders awa
 
 **Phase 3 (nice to have):** ARCA wsfev1 Factura C automation, Gmail + Apps Script ingestion, Dropbox
 backfill with local Ollama, annual export for German tax return (Anlage V/AUS — check with
-Steuerberater), ES/EN/DE UI, offline write queue.
+Steuerberater), offline write queue.
 
 Outside the app: enable débito automático wherever possible; the app confirms via statements.
 

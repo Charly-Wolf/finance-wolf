@@ -6,11 +6,6 @@
     "db": "Base de datos: {status}",
     "unreachable": "No se pudo contactar la API"
   },
-  "language": {
-    "heading": "Idioma",
-    "es": "Español",
-    "en": "English"
-  },
   "session": {
     "heading": "Sesión",
     "login": "Iniciar sesión",
