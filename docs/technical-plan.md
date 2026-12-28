@@ -335,6 +335,7 @@ Balances stay provisional until the Excel import (FW-032).
 ### M3 — Excel history
 
 - **FW-031A** Import stage: Sierra tab into events, manifest and report
+- **FW-031A1** Import stage: the concept and name spellings of the real Sierra tab
 - **FW-031B1** Import stage: current and old IOU tabs
 - **FW-031B2** Import stage: settlement worksheets and arrears tabs
 - **FW-031B3** Import stage: Carlos and USD tabs

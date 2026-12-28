@@ -39,11 +39,11 @@ const rotation = (expenseAccountCode: string): ConceptRule => ({
 const noRule = 'no allocation rule for this concept'
 
 const conceptRules: readonly (readonly [RegExp, ConceptRule])[] = [
-  [/^(?:a ?- ?)?sanitario$/, rotation('P:Sierra:Water')],
-  [/^(?:b ?- ?)?abl$/, rotation('P:Sierra:Muni')],
-  [/^(?:c ?- ?)?luz$/, rotation('P:Sierra:Coop-Electric')],
+  [/^(?:a ?- ?)?(?:sierra )?sanitario$/, rotation('P:Sierra:Water')],
+  [/^(?:b ?- ?)?(?:sierra )?abl$/, rotation('P:Sierra:Muni')],
+  [/^(?:c ?- ?)?(?:sierra )?luz$/, rotation('P:Sierra:Coop-Electric')],
   [
-    /^(?:d ?- ?)?arba$/,
+    /^(?:d ?- ?)?(?:sierra )?arba$/,
     {
       currency: 'ARS',
       expenseAccountCode: 'P:Sierra:ARBA',
@@ -62,7 +62,8 @@ export function conceptRule(concept: string): ConceptRule {
 
 export function personFrom(name: string): Person | undefined {
   const text = fold(name)
-  if (text === 'carlos') return 'C'
+  // "Charly" is Carlos; the sheet may add which place the bill belongs to.
+  if (/^(?:carlos|charly)(?: - (?:ezeiza|alemania))?$/.test(text)) return 'C'
   return text === 'daniela' ? 'D' : undefined
 }
 

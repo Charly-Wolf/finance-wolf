@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-031B2 (import stage, settlement and arrears tabs) on top of commit `9d2f96d`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-031B2 (import stage, settlement and arrears tabs) then FW-031A1 (Sierra spellings) on top of commit `3d72874`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -122,7 +122,12 @@ digits masked, and not running the import script; the two readers were then run 
 numbers, statuses and reasons only: both written differences and the arrears total match.
 For FW-031C, also ask: (4) who owes the 2019-2020 arrears, and where Tasa de Salud is booked;
 (5) 10-3-23: the door handle counts whole against Daniela's debt, or half; (6) 11-4-23: whether
-the difference was really settled, and for how much. In Review, commit and CI run pending.
+the difference was really settled, and for how much. Committed in `3d72874`. In Review, CI run pending.
+
+FW-031A1: the owner's first run gave `ready: 0` (238 unresolved, 48 skipped) because the Sierra tab
+writes `A-Sierra Sanitario` and "Charly". Both are fixed; the owner has not run it again. 22 rows have a
+`Mes` without a year and stay unresolved. For FW-031C: whether an Ezeiza bill belongs to Carlos's flat
+or to the shared house is not known. In Review, commit and CI run pending.
 
 ## 8. Next work queue
 1. FW-031B3 (Carlos, USD; needs header rows or permission to read those tabs),
@@ -206,6 +211,8 @@ At FW-031A: lint, typecheck and 680 tests passed; web build and e2e not run (no 
 At FW-031B1: lint, typecheck and 710 tests passed; web build and e2e not run (no web change).
 
 At FW-031B2: lint, typecheck and 733 tests passed; web build and e2e not run (no web change).
+
+At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

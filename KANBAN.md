@@ -58,6 +58,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-031A1 — Import stage: Sierra tab spellings** → the four Sierra concept names and "Charly" (with or without the place) are recognised; the first real run had no `ready` row. Remaining AC: CI green after push; owner runs the import again
 - **FW-031B2 — Import stage: settlement worksheets and arrears tabs** → paid items of 11-4-23 and 10-3-23 with their IOU change (calculations skipped, the Mercado Pago transfer as its own event); arrears with principal and interest and no IOU change until there is an allocation rule; all `unresolved`; the report compares the written differences and the arrears total. Remaining AC: CI green after push; owner reviews the report
 - **FW-031B1 — Import stage: Saldo Daniela and Saldo con Daniela VIEJO tabs** → both tabs become `unresolved` events with the IOU change and the Sierra rows behind it; report adds counts per tab and each tab's written total, which matches the sheet's running balance. Remaining AC: CI green after push; owner reviews the report
 - **FW-031A — Import stage: Sierra tab into events + report** → `node scripts/import-excel.ts` writes `import-manifest.json` and `import-report.md` to `docs/private/`, never to D1; only water, ABL and electricity rows can be `ready`. Remaining AC: CI green after push; owner runs it on the real file and reviews the report

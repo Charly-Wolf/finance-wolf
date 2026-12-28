@@ -37,6 +37,12 @@ Source: the family spreadsheet (8 tabs). It is private and stays outside git. Th
 | Fecha Pago       | paid date                                                             |
 | Comentario       | note; keep verbatim                                                   |
 
+## Sierra spellings (FW-031A1)
+
+- Sierra concepts are written `A-Sierra Sanitario`, `B-Sierra ABL`, `C-Sierra Luz` (electricity, the cooperative) and `D-Sierra Arba`.
+- "Charly" is Carlos, also as "Charly - Ezeiza" or "Charly - Alemania". "Charly y Daniela" is not guessed.
+- A `Mes` with a month but no year stays unresolved.
+
 ## IOU tab layouts (FW-031B1)
 
 - **Saldo Daniela:** header `Fecha`, `Concepto`, an unnamed column (empty), `Pagos (...)`, `Saldo`.
