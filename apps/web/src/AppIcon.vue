@@ -14,6 +14,10 @@ defineProps<{
     | 'drop'
     | 'building'
     | 'briefcase'
+    | 'zap'
+    | 'landmark'
+    | 'repeat'
+    | 'close'
 }>()
 </script>
 
@@ -66,6 +70,18 @@ defineProps<{
       <path
         d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"
       />
+    </template>
+    <template v-else-if="name === 'zap'">
+      <path d="M13 2 3 14h9l-1 8 10-12h-9z" />
+    </template>
+    <template v-else-if="name === 'landmark'">
+      <path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 4 7h16z" />
+    </template>
+    <template v-else-if="name === 'repeat'">
+      <path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />
+    </template>
+    <template v-else-if="name === 'close'">
+      <path d="M18 6 6 18M6 6l12 12" />
     </template>
     <template v-else>
       <rect width="20" height="14" x="2" y="7" rx="2" />

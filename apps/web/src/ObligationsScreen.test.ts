@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ObligationsScreen from './ObligationsScreen.vue'
 import { createI18nInstance } from './i18n'
 
@@ -35,11 +35,10 @@ const accounts = [
   },
 ] as const
 
-function stubApi(status = 201) {
+function stubApi(status = 201, items: readonly object[] = [obligation]) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
-    if (String(url).startsWith('/api/obligations?'))
-      return Promise.resolve(Response.json([obligation]))
+    if (String(url).startsWith('/api/obligations?')) return Promise.resolve(Response.json(items))
     if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
     return Promise.resolve(Response.json({}, { status }))
   })
@@ -52,10 +51,31 @@ function stubApi(status = 201) {
 }
 
 function mountView() {
-  return mount(ObligationsScreen, { global: { plugins: [createI18nInstance()] } })
+  return mount(ObligationsScreen, {
+    attachTo: document.body,
+    global: { plugins: [createI18nInstance()] },
+  })
 }
 
+const row = `[data-testid="open-obligation-${obligation.id}"]`
+
+async function openSheet(items: readonly object[] = [obligation]) {
+  const fetchMock = stubApi(201, items)
+  const wrapper = mountView()
+  await flushPromises()
+  await wrapper.get(row).trigger('click')
+  await flushPromises()
+  return { wrapper, fetchMock }
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date('2026-12-19T15:00:00.000Z'))
+})
+
 afterEach(() => {
+  vi.useRealTimers()
+  document.body.innerHTML = ''
   vi.unstubAllGlobals()
   localStorage.clear()
 })
@@ -125,5 +145,116 @@ describe('ObligationsScreen', () => {
     await wrapper.get(`[data-testid="skip-obligation-${obligation.id}"]`).trigger('click')
     await flushPromises()
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/skip'))).toBe(true)
+  })
+
+  it.each(['paid', 'skipped'])('does not reopen the payment of a %s obligation', async (status) => {
+    const { wrapper } = await openSheet([
+      { ...obligation, status, resolution: { kind: status, transactionId: null } },
+    ])
+    expect(wrapper.find('[data-testid="pay-submit"]').exists()).toBe(false)
+  })
+
+  it('shows days left, the month owner and reports the summary', async () => {
+    stubApi(201, [{ ...obligation, status: 'due-soon' }])
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get(row).text()).toContain('En 2 días')
+    expect(wrapper.get(row).text()).toContain('Vence 21 dic')
+    expect(wrapper.get('[data-testid="month-owner"]').text()).toContain('le toca a Carlos')
+    expect(wrapper.emitted('summary')?.at(-1)).toEqual([{ count: 1, paid: 0 }])
+  })
+
+  it('hides the month owner when responsibility is mixed', async () => {
+    stubApi(201, [
+      obligation,
+      { ...obligation, id: '00000000-0000-4000-8000-000000000609', responsible: 'D' },
+    ])
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="month-owner"]').exists()).toBe(false)
+  })
+
+  it('opens a dialog prefilled with today and shares in pesos', async () => {
+    const { wrapper } = await openSheet()
+    const value = (id: string) =>
+      wrapper.get<HTMLInputElement>(`[data-testid="${id}"]`).element.value
+
+    expect(value('pay-date')).toBe('2026-12-19')
+    expect(value('pay-share-c')).toBe('50.01')
+    expect(value('pay-share-d')).toBe('50.00')
+    expect(wrapper.get('[role="dialog"]').element.contains(document.activeElement)).toBe(true)
+  })
+
+  it('sends shares typed in pesos as minor units', async () => {
+    const { wrapper, fetchMock } = await openSheet()
+    await wrapper.get('[data-testid="pay-share-c"]').setValue('100,01')
+    await wrapper.get('[data-testid="pay-share-d"]').setValue('0')
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await flushPromises()
+
+    const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/pay'))
+    expect(JSON.parse(String(call?.[1]?.body)).allocations).toEqual([
+      { person: 'C', shareMinor: 10_001 },
+      { person: 'D', shareMinor: 0 },
+    ])
+  })
+
+  it('rejects an unreadable share without calling the API', async () => {
+    const { wrapper, fetchMock } = await openSheet()
+    await wrapper.get('[data-testid="pay-share-d"]').setValue('abc')
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/pay'))).toBe(false)
+    expect(wrapper.text()).toContain('No se pudo registrar el pago')
+  })
+
+  it('blocks the payment when the interest cannot be read', async () => {
+    const { wrapper, fetchMock } = await openSheet()
+    await wrapper.get('[data-testid="pay-interest"]').setValue('1.234,50')
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/pay'))).toBe(false)
+    expect(wrapper.text()).toContain('No se pudo registrar el pago')
+  })
+
+  it('closes from the scrim only when the press also started there', async () => {
+    const { wrapper } = await openSheet()
+    const scrim = wrapper.get('.scrim')
+
+    await wrapper.get('[data-testid="pay-principal"]').trigger('pointerdown')
+    await scrim.trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+
+    await scrim.trigger('pointerdown')
+    await scrim.trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('closes the dialog with Escape and returns focus to the row', async () => {
+    const { wrapper } = await openSheet()
+    await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
+    await flushPromises()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(document.activeElement).toBe(wrapper.get(row).element)
+  })
+
+  it('shows how the payment changes the debt, and hides it while the form is invalid', async () => {
+    const { wrapper } = await openSheet()
+    const effect = () => wrapper.find('[data-testid="pay-effect"]')
+    expect(effect().text()).toContain('No cambia la deuda')
+
+    await wrapper.get('[data-testid="pay-share-c"]').setValue('100.01')
+    expect(effect().exists()).toBe(false)
+
+    await wrapper.get('[data-testid="pay-share-d"]').setValue('0')
+    expect(effect().text()).toMatch(/Carlos le debe \$\s50,00 más a Daniela/)
+
+    await wrapper.get('[data-testid="pay-share-c"]').setValue('0')
+    await wrapper.get('[data-testid="pay-share-d"]').setValue('100.01')
+    expect(effect().text()).toMatch(/Daniela le debe \$\s50,01 más a Carlos/)
   })
 })

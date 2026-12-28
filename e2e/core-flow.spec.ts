@@ -27,6 +27,8 @@ test('pays an obligation from the pool and keeps the list visible', async ({ pag
 
   await openObligations(page)
   await expect(row).toContainText('Pagada')
+  await row.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('skips an obligation and undoes it', async ({ page }, testInfo) => {

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from './AppIcon.vue'
 import { fetchPulse } from './api'
 import { formatMoneyMinor } from './balances'
+import { obligationIcon } from './obligations'
 
 const emit = defineEmits<{ 'open-obligations': [] }>()
 const { t } = useI18n()
@@ -42,20 +43,6 @@ function amountLabel(minor: number | null, currency: Currency): string {
 
 function dueLabel(status: string): string {
   return t(`obligations.status.${status}`)
-}
-
-function dueIcon(label: string): 'drop' | 'building' | 'briefcase' {
-  const text = label.toLocaleLowerCase()
-  if (text.includes('agua') || text.includes('sanitario') || text.includes('water')) return 'drop'
-  if (
-    text.includes('abl') ||
-    text.includes('municipal') ||
-    text.includes('impuesto') ||
-    text.includes('tax')
-  ) {
-    return 'building'
-  }
-  return 'briefcase'
 }
 
 async function load() {
@@ -186,7 +173,7 @@ onMounted(load)
           <li v-for="(item, index) in pulse.nextDue" :key="item.id">
             <div class="due-main">
               <span :class="['icon-tile', item.status]"
-                ><AppIcon :name="dueIcon(item.label)"
+                ><AppIcon :name="obligationIcon(item.label)"
               /></span>
               <div class="due-copy">
                 <strong>{{ item.label }}</strong>

@@ -12,6 +12,7 @@ import QuickAdd from './QuickAdd.vue'
 const { t } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
+const obligationSummary = ref<{ count: number; paid: number } | null>(null)
 const screen = ref<'pulse' | 'quick-add' | 'balances' | 'obligations' | 'more'>('pulse')
 
 const title = computed(() => {
@@ -29,6 +30,9 @@ const subtitle = computed(() => {
     return t('app.pulseSubtitle', { day })
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
+  if (screen.value === 'obligations' && obligationSummary.value) {
+    return t('obligations.summary', obligationSummary.value)
+  }
   return ''
 })
 
@@ -59,7 +63,10 @@ onMounted(async () => {
         <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
         <QuickAdd v-else-if="screen === 'quick-add'" />
         <BalanceScreen v-else-if="screen === 'balances'" />
-        <ObligationsScreen v-else-if="screen === 'obligations'" />
+        <ObligationsScreen
+          v-else-if="screen === 'obligations'"
+          @summary="obligationSummary = $event"
+        />
         <section v-else class="more-panel">
           <article class="mockup-card session">
             <h2>{{ t('session.heading') }}</h2>

@@ -28,7 +28,7 @@ test('Obligations and the payment sheet have no accessibility violations', async
   await expect(page.locator('.obligations[aria-busy="false"]')).toBeVisible()
   await expectNoViolations(page)
 
-  await page.locator('.obligation').first().click()
+  await page.locator('button.obligation').first().click()
   await expect(page.getByTestId('pay-submit')).toBeVisible()
   await expectNoViolations(page)
 })

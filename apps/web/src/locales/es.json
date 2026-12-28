@@ -142,7 +142,6 @@
     "pending": "Pendientes",
     "loadError": "No se pudieron cargar las obligaciones",
     "amountPending": "Importe pendiente",
-    "due": "Vence",
     "empty": "No hay obligaciones para este mes.",
     "portal": "Abrir portal",
     "copyReference": "Copiar referencia",
@@ -151,9 +150,9 @@
     "extra": "Otros cargos",
     "paymentDate": "Fecha de pago",
     "funding": "¿Desde qué cuenta?",
-    "carlosShare": "Carlos (centavos)",
-    "danielaShare": "Daniela (centavos)",
-    "sharesHint": "Las cuotas están en centavos y deben sumar el monto total.",
+    "carlosShare": "Parte de Carlos",
+    "danielaShare": "Parte de Daniela",
+    "sharesHint": "Las dos partes deben sumar el monto total.",
     "select": "Seleccionar",
     "confirmPayment": "Confirmar pago",
     "saving": "Guardando…",
@@ -172,7 +171,33 @@
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
-      "danielaUnreconciled": "Cuenta por conciliar de Daniela"
+      "danielaUnreconciled": "Cuenta por conciliar de Daniela",
+      "bancoNacion": "Mi Banco Nación",
+      "carlosUnreconciled": "Cuenta por conciliar de Carlos"
+    },
+    "due": "Vence {date}",
+    "wasDue": "Venció {date}",
+    "dueToday": "Hoy",
+    "dueTomorrow": "Mañana",
+    "dueInDays": "En {days} días",
+    "monthOwner": "{month}: le toca a {name}",
+    "monthsLabel": "Mes",
+    "filtersLabel": "Filtros",
+    "close": "Cerrar",
+    "copyReferenceValue": "Copiar referencia {reference}",
+    "people": {
+      "C": "Carlos",
+      "D": "Daniela"
+    },
+    "accountOwners": {
+      "C": "Carlos",
+      "D": "Daniela",
+      "P": "Daniela · 50/50"
+    },
+    "effect": {
+      "none": "No cambia la deuda entre ustedes.",
+      "danielaOwes": "Con este pago, Daniela le debe {amount} más a Carlos.",
+      "carlosOwes": "Con este pago, Carlos le debe {amount} más a Daniela."
     }
   }
 }

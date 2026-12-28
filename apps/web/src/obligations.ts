@@ -1,4 +1,10 @@
-import type { PayObligationRequest } from '@finance-wolf/shared'
+import {
+  calculateIouDeltas,
+  type AccountOwner,
+  type Currency,
+  type LedgerAccount,
+  type PayObligationRequest,
+} from '@finance-wolf/shared'
 import { parseAmountMinor } from './quick-add'
 
 type PaymentFields = {
@@ -72,4 +78,89 @@ export function validatePaymentAmounts(
   const total = amounts.reduce((sum, amount) => sum + amount.amountMinor, 0)
   const allocated = allocations.reduce((sum, allocation) => sum + allocation.shareMinor, 0)
   return amounts.length > 0 && total === allocated
+}
+
+export type ObligationIcon = 'zap' | 'drop' | 'landmark' | 'building' | 'briefcase'
+
+export function obligationIcon(label: string): ObligationIcon {
+  const text = label.toLocaleLowerCase('es-AR')
+  if (/luz|electric/.test(text)) return 'zap'
+  if (/agua|sanitario|water/.test(text)) return 'drop'
+  if (/arba|inmobiliario/.test(text)) return 'landmark'
+  if (/abl|municipal|impuesto|tax/.test(text)) return 'building'
+  return 'briefcase'
+}
+
+export function todayInBuenosAires(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Argentina/Buenos_Aires',
+    day: '2-digit',
+  }).formatToParts(now)
+  const day = parts.find((part) => part.type === 'day')?.value
+  if (!day) throw new Error('Could not determine the Buenos Aires date')
+  return `${currentPeriod(now)}-${day}`
+}
+
+function dayNumber(date: string): number {
+  const [year = 0, month = 0, day = 0] = date.split('-').map(Number)
+  // Count years from March so that the leap day falls at the end.
+  const shiftedYear = month > 2 ? year : year - 1
+  const shiftedMonth = (month + 9) % 12
+  return (
+    365 * shiftedYear +
+    Math.floor(shiftedYear / 4) -
+    Math.floor(shiftedYear / 100) +
+    Math.floor(shiftedYear / 400) +
+    Math.floor((153 * shiftedMonth + 2) / 5) +
+    day
+  )
+}
+
+export function daysUntil(date: string, today: string): number {
+  return dayNumber(date) - dayNumber(today)
+}
+
+export function shortMonthLabel(period: string): string {
+  const label = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', month: 'short' })
+    .format(new Date(`${period}-01T00:00:00Z`))
+    .replace('.', '')
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+export function shortDate(date: string): string {
+  return `${Number(date.slice(8))} ${shortMonthLabel(date.slice(0, 7)).toLocaleLowerCase('es-AR')}`
+}
+
+export function parseShareMinor(value: string): number | undefined {
+  if (/^(0([.,]0{1,2})?)?$/.test(value.trim())) return 0
+  return parseAmountMinor(value)
+}
+
+/** Change in what Daniela owes Carlos, or undefined while the payment does not add up. */
+export function paymentIouDelta(
+  funding: { id: string; owner: AccountOwner; currency: Currency },
+  payment: Pick<PayObligationRequest, 'amounts' | 'allocations'>,
+): number | undefined {
+  const { currency } = funding
+  // The API knows the real expense account; its identity does not change the IOU.
+  const expense: LedgerAccount = { id: 'expense', currency, kind: 'expense' }
+  const accounts = new Map<string, LedgerAccount>([
+    [funding.id, { ...funding, kind: 'asset' }],
+    [expense.id, expense],
+  ])
+  const total = payment.amounts.reduce((sum, { amountMinor }) => sum + amountMinor, 0)
+  try {
+    return calculateIouDeltas(
+      {
+        postings: [
+          { accountId: expense.id, amountMinor: total, currency },
+          { accountId: funding.id, amountMinor: -total, currency },
+        ],
+        allocations: payment.allocations.map((allocation) => ({ ...allocation, currency })),
+      },
+      accounts,
+    )[currency]
+  } catch {
+    return undefined
+  }
 }
