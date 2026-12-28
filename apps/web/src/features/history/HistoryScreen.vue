@@ -20,7 +20,6 @@ import VoidSheet from './VoidSheet.vue'
 
 type Outcome = 'voided' | 'edited' | 'moved' | 'conflict'
 
-const emit = defineEmits<{ back: [] }>()
 const { t } = useI18n()
 let opener: HTMLElement | null = null
 const period = ref(currentPeriod())
@@ -150,10 +149,6 @@ async function submitEdit(values: MovementValues) {
 
 <template>
   <section class="history" :aria-busy="loading">
-    <button type="button" class="back" data-testid="history-back" @click="emit('back')">
-      ‹ {{ t('history.back') }}
-    </button>
-
     <div class="month">
       <button
         type="button"
@@ -238,15 +233,6 @@ button {
   background: var(--card);
   padding: 8px 14px;
   color: var(--text);
-}
-
-.back {
-  align-self: flex-start;
-  border: 0;
-  background: transparent;
-  padding-left: 0;
-  color: var(--brand);
-  font-weight: 650;
 }
 
 .month {

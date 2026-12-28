@@ -65,13 +65,50 @@ describe('PulseScreen', () => {
     expect(wrapper.get('[data-testid="pulse-heading"]').text()).toContain('Pulso')
     expect(wrapper.get('[data-testid="pulse-summary"]').text()).toContain('1 / 3 pagadas')
     expect(wrapper.text()).toContain('Daniela te debe')
-    expect(wrapper.text()).toContain('USD')
+    expect(wrapper.text()).toContain(formatMoneyMinor(250_000, 'USD', 'es-AR'))
+    expect(wrapper.text()).toContain(formatMoneyMinor(240_000, 'USD', 'es-AR'))
     expect(wrapper.text()).toContain(formatMoneyMinor(-124_530_000, 'ARS', 'es-AR'))
     expect(wrapper.text()).toContain('ABL Sierra')
     expect(wrapper.text()).toContain('Vencida')
-    expect(wrapper.get('[data-testid="pulse-month-card"]').classes()).toContain('mockup-card')
-    expect(wrapper.findAll('[data-testid="pulse-balance-card"]')).toHaveLength(2)
-    expect(wrapper.get('[data-testid="pulse-due-card"]').classes()).toContain('mockup-card')
+    const money = wrapper.get('[data-testid="pulse-money-card"]')
+    expect(money.classes()).toContain('area-money')
+    expect(money.text()).toContain('Banco Nación · Daniela')
+    expect(money.text()).toContain('EUR · Al día')
+    expect(money.text()).toContain('Provisorio')
+
+    const bills = wrapper.get('[data-testid="pulse-month-card"]')
+    expect(bills.classes()).toContain('area-bills')
+    expect(bills.text()).toContain('1 por vencer')
+    expect(bills.text()).toContain('1 vencidas')
+    expect(bills.text()).toContain('ABL Sierra')
+    expect(bills.get('[data-testid="pulse-view-all"]').text()).toBe('Ver todas las facturas')
+  })
+
+  it('leaves out the status pills that would count nothing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          Response.json({ ...pulse, month: { total: 3, paid: 3, dueSoon: 0, overdue: 0 } }),
+        ),
+    )
+    const wrapper = mount(PulseScreen, { global: { plugins: [createI18nInstance()] } })
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('por vencer')
+    expect(wrapper.text()).not.toContain('vencidas')
+  })
+
+  it('opens each part of Cuentas and the list of bills', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="pulse-open-balances"]').trigger('click')
+    await wrapper.get('[data-testid="pulse-open-history"]').trigger('click')
+    await wrapper.get('[data-testid="pulse-view-all"]').trigger('click')
+
+    expect(wrapper.emitted('open')).toEqual([['balances'], ['history'], ['obligations']])
   })
 
   it('copies a private reference and opens obligations from a due item', async () => {
@@ -82,6 +119,6 @@ describe('PulseScreen', () => {
     await wrapper.get('[data-testid="pulse-open-obligations"]').trigger('click')
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('12345')
-    expect(wrapper.emitted('open-obligations')).toHaveLength(1)
+    expect(wrapper.emitted('open')).toEqual([['obligations']])
   })
 })

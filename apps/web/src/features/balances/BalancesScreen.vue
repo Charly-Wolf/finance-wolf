@@ -10,7 +10,6 @@ import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
 import SettlementForm from './SettlementForm.vue'
 
-const emit = defineEmits<{ openHistory: [] }>()
 const { t } = useI18n()
 const summary = ref<BalancesResponse | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
@@ -153,16 +152,6 @@ onMounted(load)
         </div>
       </article>
     </template>
-
-    <button
-      type="button"
-      class="history-link"
-      data-testid="open-history"
-      @click="emit('openHistory')"
-    >
-      <span>{{ t('balances.viewHistory') }}</span>
-      <span aria-hidden="true">›</span>
-    </button>
 
     <p v-if="saved" class="banner success">{{ t('balances.saved') }}</p>
 
@@ -319,22 +308,6 @@ onMounted(load)
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-}
-
-.history-link {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  padding: 12px 16px;
-  color: var(--brand);
-  font-weight: 650;
-  box-shadow: var(--shadow);
 }
 
 .balance-row {

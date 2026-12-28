@@ -58,7 +58,7 @@ Facturas. Mockups: `docs/mockups/`.
 1. Pulse (5-second check): month status (paid / due ≤7d / overdue), IOU per currency, pool balance
    ARS/USD with last-reconciled date, next 3 due items (portal link + copy partida), inbox count,
    invoice status.
-2. Facturas (calendar/list per month, filter by property, assigned payer)
+2. Facturas (list per month grouped by property, Todas / Pendientes filter, assigned payer)
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
 4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her
 5. Balances & settle-up

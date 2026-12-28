@@ -30,18 +30,7 @@ async function copyReference(reference: string) {
 </script>
 
 <template>
-  <article class="mockup-card upcoming" data-testid="pulse-due-card">
-    <h3>
-      {{ t('pulse.nextDue') }}
-      <button
-        type="button"
-        class="text-button"
-        data-testid="pulse-view-all"
-        @click="emit('open-obligations')"
-      >
-        {{ t('pulse.viewAll') }}
-      </button>
-    </h3>
+  <div class="upcoming" data-testid="pulse-due-card">
     <p v-if="items.length === 0" class="muted">{{ t('pulse.noneDue') }}</p>
     <ul v-else>
       <li v-for="(item, index) in items" :key="item.id">
@@ -93,15 +82,29 @@ async function copyReference(reference: string) {
       </li>
     </ul>
     <p v-if="copyFailed" class="error">{{ t('pulse.copyError') }}</p>
-  </article>
+    <button
+      type="button"
+      class="button view-all"
+      data-testid="pulse-view-all"
+      @click="emit('open-obligations')"
+    >
+      {{ t('pulse.viewAll') }}
+    </button>
+  </div>
 </template>
 
 <style scoped src="./pulse.css"></style>
 
 <style scoped>
-/* The screen's card padding also reaches this root, so this must outrank it. */
-.mockup-card.upcoming {
-  padding-bottom: 6px;
+.upcoming {
+  margin-top: 6px;
+}
+
+.view-all {
+  width: 100%;
+  min-height: 44px;
+  border-color: var(--area);
+  color: var(--area);
 }
 
 ul {
@@ -186,16 +189,6 @@ li .icon-tile.due-soon {
 .button :deep(.icon) {
   width: 15px;
   height: 15px;
-}
-
-.text-button {
-  border: 0;
-  padding: 4px;
-  color: var(--brand);
-  background: transparent;
-  font-size: 11.5px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .dangerText {

@@ -37,7 +37,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-balances').click()
-  await expect(page.getByRole('heading', { name: 'Saldos', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Cuentas', level: 1 })).toBeVisible()
   await page.getByTestId('balance-settle-ARS').click()
   await page.getByTestId('settlement-date').fill('2026-12-28')
   await page.getByTestId('settlement-submit').click()
@@ -49,7 +49,7 @@ test('shows obligations for the selected month', async ({ page }) => {
   await page.goto('/')
 
   await page.getByTestId('screen-obligations').click()
-  await expect(page.getByRole('heading', { name: 'Obligaciones', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Facturas', level: 1 })).toBeVisible()
   await expect(page.getByTestId('obligations-month')).toBeVisible()
 })
 

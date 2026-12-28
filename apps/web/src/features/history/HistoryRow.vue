@@ -29,34 +29,51 @@ const movement = computed(() => {
   return to ? `${from} → ${to}`.trim() : from
 })
 const details = computed(() =>
-  [movement.value, props.row.split ? t(`history.split.${props.row.split}`) : '']
+  [
+    shortDate(props.row.date),
+    movement.value,
+    props.row.split ? t(`history.split.${props.row.split}`) : '',
+  ]
     .filter(Boolean)
     .join(' · '),
 )
 const effects = computed(() => {
   if (!props.row.effects) return []
-  if (props.row.effects.length === 0) return [t('history.effect.none')]
+  if (props.row.effects.length === 0) return [{ text: t('history.effect.none'), tone: 'same' }]
   // A settlement pays a debt off; wording it as one more debt would read backwards.
   const wording = props.row.isSettlement ? 'history.settlement' : 'history.effect'
-  return props.row.effects.map(({ minor, currency }) =>
-    t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+  return props.row.effects.map(({ minor, currency }) => ({
+    text: t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
       amount: formatMoney(Math.abs(minor), currency),
     }),
-  )
+    tone: minor > 0 ? 'up' : 'down',
+  }))
 })
 </script>
 
 <template>
   <li :class="{ voided: row.voided }">
     <div class="head">
-      <span class="date">{{ shortDate(row.date) }}</span>
-      <strong class="description">{{ row.description }}</strong>
-      <strong class="amount">{{ amount }}</strong>
+      <div class="entry">
+        <strong class="description">{{ row.description }}</strong>
+        <span v-if="row.isPayment" class="tag">{{ t('history.paymentTag') }}</span>
+        <p class="meta">{{ details }}</p>
+      </div>
+      <div class="figures">
+        <strong class="amount">{{ amount }}</strong>
+        <template v-if="!row.voided && !row.isSettlement">
+          <p v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
+            {{ effect.text }}
+          </p>
+        </template>
+      </div>
     </div>
-    <p>{{ details }}</p>
     <p v-if="row.voided" class="pill">{{ t('history.voided') }}</p>
     <template v-else>
-      <p v-for="effect in effects" :key="effect">{{ effect }}</p>
+      <!-- A settlement reads as a sentence, too long for the narrow column. -->
+      <template v-if="row.isSettlement">
+        <p v-for="effect in effects" :key="effect.text">{{ effect.text }}</p>
+      </template>
       <div class="actions">
         <button
           v-if="row.editable"
@@ -93,26 +110,53 @@ li:last-child {
 
 .head {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.date {
-  flex: none;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.description {
+.entry {
   min-width: 0;
   flex: 1;
   overflow-wrap: anywhere;
+}
+
+.description {
   font-size: 14px;
+}
+
+.tag {
+  display: inline-block;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #e9edf5;
+  padding: 1px 7px;
+  color: #3f4c6b;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.figures {
+  flex: none;
+  max-width: 55%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .amount {
   font-size: 14px;
-  text-align: right;
+}
+
+p.effect {
+  font-weight: 700;
+}
+
+p.up {
+  color: var(--ok);
+}
+
+p.down {
+  color: var(--bad);
 }
 
 .voided .description,

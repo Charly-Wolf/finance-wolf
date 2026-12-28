@@ -21,12 +21,12 @@ const { t } = useI18n()
     </button>
     <button
       type="button"
-      data-testid="screen-obligations"
-      :aria-pressed="modelValue === 'obligations'"
-      @click="emit('update:modelValue', 'obligations')"
+      data-testid="screen-balances"
+      :aria-pressed="modelValue === 'balances'"
+      @click="emit('update:modelValue', 'balances')"
     >
-      <AppIcon name="list" />
-      <span>{{ t('navigation.obligations') }}</span>
+      <AppIcon name="wallet" />
+      <span>{{ t('navigation.balances') }}</span>
     </button>
     <button
       class="quick-add-fab"
@@ -39,13 +39,14 @@ const { t } = useI18n()
       <AppIcon name="plus" />
     </button>
     <button
+      class="area-bills"
       type="button"
-      data-testid="screen-balances"
-      :aria-pressed="modelValue === 'balances'"
-      @click="emit('update:modelValue', 'balances')"
+      data-testid="screen-obligations"
+      :aria-pressed="modelValue === 'obligations'"
+      @click="emit('update:modelValue', 'obligations')"
     >
-      <AppIcon name="scale" />
-      <span>{{ t('navigation.balances') }}</span>
+      <AppIcon name="file" />
+      <span>{{ t('navigation.obligations') }}</span>
     </button>
     <button
       type="button"
@@ -70,7 +71,8 @@ const { t } = useI18n()
   height: calc(76px + env(safe-area-inset-bottom));
   align-items: center;
   justify-content: space-around;
-  padding: 0 10px env(safe-area-inset-bottom);
+  gap: 2px;
+  padding: 0 6px env(safe-area-inset-bottom);
   border-top: 1px solid var(--line);
   background: rgb(255 255 255 / 94%);
   backdrop-filter: blur(14px);
@@ -78,27 +80,31 @@ const { t } = useI18n()
 
 .bottom-nav button {
   display: flex;
-  width: 64px;
+  min-height: 52px;
+  flex: 1;
   align-items: center;
+  justify-content: center;
   flex-direction: column;
   gap: 3px;
   border: 0;
-  color: var(--muted);
+  border-radius: 12px;
+  color: #5b6270;
   background: transparent;
   font-size: 11px;
   font-weight: 600;
 }
 
 .bottom-nav button[aria-pressed='true'] {
-  color: var(--brand);
+  color: var(--area);
+  background: var(--area-soft);
 }
 
 .bottom-nav .quick-add-fab,
 .bottom-nav .quick-add-fab[aria-pressed='true'] {
   width: 54px;
   height: 54px;
-  justify-content: center;
-  margin-top: -26px;
+  flex: none;
+  margin: -26px 6px 0;
   border-radius: 18px;
   color: #fff;
   background: var(--brand);

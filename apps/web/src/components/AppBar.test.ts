@@ -3,6 +3,16 @@ import { describe, expect, it } from 'vitest'
 import AppBar from './AppBar.vue'
 
 describe('AppBar', () => {
+  it('tints the header of an area and shows its icon instead of the logo', () => {
+    const wrapper = mount(AppBar, {
+      props: { title: 'Facturas', subtitle: '', signedIn: true, area: 'bills' },
+    })
+
+    expect(wrapper.get('header').classes()).toContain('area-bills')
+    expect(wrapper.find('.area-icon').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('FW')
+  })
+
   it('shows the title, subtitle and member avatar', () => {
     const wrapper = mount(AppBar, {
       props: { title: 'Saldos', subtitle: 'Hoy', signedIn: true },

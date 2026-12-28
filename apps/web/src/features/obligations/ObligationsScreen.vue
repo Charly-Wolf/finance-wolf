@@ -17,13 +17,11 @@ import { createRetryId } from '../../lib/retryId'
 import ObligationRow from './ObligationRow.vue'
 import PaymentSheet from './PaymentSheet.vue'
 
-const emit = defineEmits<{ summary: [{ count: number; paid: number }] }>()
 const { t } = useI18n()
 let opener: HTMLElement | null = null
 const period = ref(currentPeriod())
 const obligations = ref<ObligationListItem[]>([])
 const accounts = ref<Account[]>([])
-const propertyFilter = ref('all')
 const pendingOnly = ref(false)
 const selected = ref<ObligationListItem | null>(null)
 const submitting = ref(false)
@@ -38,9 +36,7 @@ const properties = computed(() =>
 )
 const visibleObligations = computed(() =>
   obligations.value.filter(
-    (item) =>
-      (propertyFilter.value === 'all' || item.property.code === propertyFilter.value) &&
-      (!pendingOnly.value || !['paid', 'skipped'].includes(item.status)),
+    (item) => !pendingOnly.value || !['paid', 'skipped'].includes(item.status),
   ),
 )
 const groupedObligations = computed(() =>
@@ -51,30 +47,18 @@ const groupedObligations = computed(() =>
     }))
     .filter((group) => group.items.length > 0),
 )
-const paidCount = computed(() => obligations.value.filter((item) => item.status === 'paid').length)
 
 const monthOwner = computed(() => {
   const owners = new Set(obligations.value.map((item) => item.responsible))
   return owners.size === 1 ? obligations.value[0]?.responsible : undefined
 })
 
-const {
-  loading,
-  loadFailed,
-  load: loadData,
-} = useLoad(async () => {
+const { loading, loadFailed, load } = useLoad(async () => {
   ;[obligations.value, accounts.value] = await Promise.all([
     fetchObligations(period.value),
     fetchAccounts(),
   ])
 })
-
-async function load() {
-  await loadData()
-  if (!loadFailed.value) {
-    emit('summary', { count: obligations.value.length, paid: paidCount.value })
-  }
-}
 
 watch(period, () => {
   saved.value = false
@@ -131,7 +115,7 @@ async function skip(item: ObligationListItem) {
 </script>
 
 <template>
-  <section class="obligations" :aria-busy="loading">
+  <section class="obligations area-bills" :aria-busy="loading">
     <h2 class="sr-only">{{ t('obligations.heading') }}</h2>
 
     <div
@@ -155,23 +139,10 @@ async function skip(item: ObligationListItem) {
     </div>
 
     <div class="chips" role="group" :aria-label="t('obligations.filtersLabel')">
-      <button
-        type="button"
-        :aria-pressed="propertyFilter === 'all'"
-        @click="propertyFilter = 'all'"
-      >
+      <button type="button" :aria-pressed="!pendingOnly" @click="pendingOnly = false">
         {{ t('obligations.all') }}
       </button>
-      <button
-        v-for="property in properties"
-        :key="property.code"
-        type="button"
-        :aria-pressed="propertyFilter === property.code"
-        @click="propertyFilter = property.code"
-      >
-        {{ property.name }}
-      </button>
-      <button type="button" :aria-pressed="pendingOnly" @click="pendingOnly = !pendingOnly">
+      <button type="button" :aria-pressed="pendingOnly" @click="pendingOnly = true">
         {{ t('obligations.pending') }}
       </button>
     </div>
@@ -280,8 +251,8 @@ ul {
 }
 
 .chips button[aria-pressed='true'] {
-  border-color: var(--text);
-  background: var(--text);
+  border-color: var(--area);
+  background: var(--area);
   color: #fff;
 }
 
@@ -290,19 +261,16 @@ ul {
   align-items: center;
   gap: 10px;
   border-radius: 14px;
-  background: var(--brand-soft);
+  background: var(--area-soft);
   padding: 10px 12px;
-  color: #0b5d50;
+  color: var(--area);
   font-size: 13px;
 }
 
 section > h3 {
   margin: 6px 4px 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .card {

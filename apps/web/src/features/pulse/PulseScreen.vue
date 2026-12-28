@@ -8,7 +8,7 @@ import { fetchPulse } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
 import PulseDueCard from './PulseDueCard.vue'
 
-const emit = defineEmits<{ 'open-obligations': [] }>()
+const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
 const { t } = useI18n()
 const pulse = ref<PulseResponse | null>(null)
 
@@ -49,19 +49,67 @@ onMounted(load)
     <p v-else-if="loading" class="muted">{{ t('pulse.loading') }}</p>
 
     <template v-else-if="pulse">
-      <article class="mockup-card month-card" data-testid="pulse-month-card">
-        <h3>
-          {{ t('pulse.monthStatus') }}
-          <span class="pill neutral">{{ t('pulse.currentPeriod') }}</span>
-        </h3>
-        <div class="status-count" data-testid="pulse-summary">
+      <h3 class="area-title area-money">
+        <span><AppIcon name="wallet" /></span>{{ t('areas.money.title') }}
+      </h3>
+      <article class="mockup-card block area-money" data-testid="pulse-money-card">
+        <p class="muted small">{{ iouLabel(arsIou) }}</p>
+        <strong class="balance-amount" :class="{ positive: arsIou > 0 }">
+          {{ money(Math.abs(arsIou), 'ARS') }}
+        </strong>
+        <p class="muted secondary">
+          <span v-for="balance in otherIou" :key="balance.currency">
+            <template v-if="balance.minor === 0">
+              {{ balance.currency }} · {{ t('balances.upToDate') }}
+            </template>
+            <template v-else>
+              {{ iouLabel(balance.minor) }}
+              {{ money(Math.abs(balance.minor), balance.currency) }}
+            </template>
+          </span>
+          <span v-if="pulse.balances.provisional">{{ t('pulse.provisional') }}</span>
+        </p>
+        <div class="pool">
+          <div>
+            <strong>{{ t('pulse.pool') }}</strong>
+            <small>{{ t('pulse.poolHolder') }}</small>
+          </div>
+          <div class="pool-amounts">
+            <strong>{{ money(arsPool, 'ARS') }}</strong>
+            <small v-for="balance in otherPool" :key="balance.currency">
+              {{ money(balance.minor, balance.currency) }}
+            </small>
+          </div>
+        </div>
+        <div class="linkrow">
+          <button
+            type="button"
+            class="button"
+            data-testid="pulse-open-balances"
+            @click="emit('open', 'balances')"
+          >
+            <AppIcon name="scale" />{{ t('balances.heading') }}
+          </button>
+          <button
+            type="button"
+            class="button"
+            data-testid="pulse-open-history"
+            @click="emit('open', 'history')"
+          >
+            <AppIcon name="swap" />{{ t('history.heading') }}
+          </button>
+        </div>
+      </article>
+
+      <h3 class="area-title area-bills">
+        <span><AppIcon name="file" /></span>{{ t('areas.bills.title') }}
+      </h3>
+      <article class="mockup-card block area-bills" data-testid="pulse-month-card">
+        <p class="status-count" data-testid="pulse-summary">
           <strong>{{
             t('pulse.paidSummary', { paid: pulse.month.paid, total: pulse.month.total })
           }}</strong>
-          <small>{{
-            t('pulse.pendingCount', { count: pulse.month.total - pulse.month.paid })
-          }}</small>
-        </div>
+        </p>
         <div class="progress" aria-hidden="true">
           <span
             v-if="pulse.month.total > 0"
@@ -80,52 +128,19 @@ onMounted(load)
           />
         </div>
         <div class="status-pills">
-          <span class="pill ok"
-            ><AppIcon name="check" />{{ t('pulse.paidCount', { count: pulse.month.paid }) }}</span
-          >
-          <span class="pill warning"
+          <span v-if="pulse.month.dueSoon > 0" class="pill warning"
             ><AppIcon name="clock" />{{
               t('pulse.dueSoonCount', { count: pulse.month.dueSoon })
             }}</span
           >
-          <span class="pill danger"
+          <span v-if="pulse.month.overdue > 0" class="pill danger"
             ><AppIcon name="alert" />{{
               t('pulse.overdueCount', { count: pulse.month.overdue })
             }}</span
           >
         </div>
+        <PulseDueCard :items="pulse.nextDue" @open-obligations="emit('open', 'obligations')" />
       </article>
-
-      <div class="balance-grid">
-        <article class="mockup-card" data-testid="pulse-balance-card">
-          <h3>{{ t('pulse.betweenUs') }}</h3>
-          <p class="muted small">{{ iouLabel(arsIou) }}</p>
-          <strong class="balance-amount" :class="{ positive: arsIou > 0 }">
-            {{ money(Math.abs(arsIou), 'ARS') }}
-          </strong>
-          <div class="secondary-balances">
-            <span v-for="balance in otherIou" :key="balance.currency">
-              {{ balance.currency }} {{ money(balance.minor, balance.currency) }}
-            </span>
-          </div>
-          <span v-if="pulse.balances.provisional" class="pill neutral compact">
-            {{ t('pulse.provisional') }}
-          </span>
-        </article>
-        <article class="mockup-card" data-testid="pulse-balance-card">
-          <h3>{{ t('pulse.pool') }}</h3>
-          <p class="muted small">{{ t('pulse.sharedFiftyFifty') }}</p>
-          <strong class="balance-amount">{{ money(arsPool, 'ARS') }}</strong>
-          <div class="secondary-balances">
-            <span v-for="balance in otherPool" :key="balance.currency">
-              {{ balance.currency }} {{ money(balance.minor, balance.currency) }}
-            </span>
-          </div>
-          <small class="muted">{{ t('pulse.provisionalBalances') }}</small>
-        </article>
-      </div>
-
-      <PulseDueCard :items="pulse.nextDue" @open-obligations="emit('open-obligations')" />
     </template>
   </section>
 </template>
@@ -139,12 +154,6 @@ onMounted(load)
   gap: 12px;
 }
 
-.status-count,
-.status-pills {
-  display: flex;
-  align-items: center;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -154,31 +163,50 @@ onMounted(load)
   white-space: nowrap;
 }
 
+.area-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 4px -4px;
+  color: var(--area);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.area-title > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  color: #fff;
+  background: var(--area);
+}
+
+.area-title :deep(.icon) {
+  width: 16px;
+  height: 16px;
+}
+
+.block {
+  border-top: 3px solid var(--area);
+}
+
 .status-count {
-  align-items: baseline;
-  gap: 6px;
+  margin: 0;
 }
 
 .status-count strong {
   color: var(--text);
-  font-size: 30px;
+  font-size: 22px;
   font-weight: 750;
-  letter-spacing: -0.03em;
-}
-
-.status-count > span {
-  color: var(--muted);
-}
-
-.status-count > small {
-  margin-left: auto;
-  font-size: 13px;
+  letter-spacing: -0.02em;
 }
 
 .progress {
   display: flex;
   height: 8px;
-  margin: 12px 0;
+  margin: 8px 0 10px;
   overflow: hidden;
   border-radius: 999px;
   background: #eef0f3;
@@ -196,23 +224,20 @@ onMounted(load)
   background: var(--bad);
 }
 
-.status-pills,
-.balance-grid {
-  display: flex;
-  gap: 8px;
-}
-
 .status-pills {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border-radius: 999px;
   padding: 4px 9px;
   font-size: 0.75rem;
   font-weight: 650;
-  background: #eef1f4;
 }
 
 .pill :deep(.icon) {
@@ -220,64 +245,77 @@ onMounted(load)
   height: 14px;
 }
 
-.pill.ok {
-  color: var(--ok);
-  background: var(--ok-soft);
-}
-
 .pill.warning {
-  color: var(--warn);
+  color: #8a4207;
   background: var(--warn-soft);
 }
 
 .pill.danger {
-  color: var(--bad);
+  color: #a31d26;
   background: var(--bad-soft);
 }
 
-.pill.neutral {
-  color: var(--muted);
-  background: #eef0f3;
-}
-
-.pill.compact {
-  margin-top: 10px;
-  font-size: 11px;
-}
-
-.balance-grid {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-}
-
-.balance-grid .mockup-card {
-  flex: 1;
-  min-width: 0;
-}
-
 .small {
+  margin-bottom: 2px;
   font-size: 13px;
 }
 
 .balance-amount {
   display: block;
   overflow-wrap: anywhere;
-  font-size: 20px;
+  font-size: 30px;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
 }
 
 .balance-amount.positive {
   color: var(--ok);
 }
 
-.secondary-balances {
-  display: grid;
-  gap: 3px;
-  margin-top: 7px;
-  color: var(--muted);
+.secondary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 2px 0 0;
   font-size: 11.5px;
+}
+
+.pool {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool small {
+  display: block;
+  font-size: 11.5px;
+}
+
+.pool-amounts {
+  text-align: right;
+}
+
+.linkrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.linkrow .button {
+  min-height: 44px;
+  flex: 1;
+  border-color: var(--area);
+  color: var(--area);
+}
+
+.linkrow :deep(.icon) {
+  width: 15px;
+  height: 15px;
 }
 
 .load-error {

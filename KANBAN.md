@@ -16,11 +16,10 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
+Order of the next work: FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, then Facturas.
 
 ### Cuentas (current focus)
 
-- **FW-056 — Web: two areas and navigation from the mockups**
 - **FW-059 — Opening balances: account balances and IOU as of a cutoff date**
 - **FW-060 — Income into the common account (shared rent, pension)**
 - **FW-058 — USD purchases**
@@ -64,7 +63,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
-- **FW-055 — Mockups for two areas, Cuentas and Facturas** → navigation A (Pulso · Cuentas · + · Facturas · Más), Movimientos mockup, area colours and headings; `design.md` §4 and `AGENTS.md` updated; no app code. Remaining AC: owner commits
+- **FW-056 — Web: two areas and navigation from the mockups** → Pulso · Cuentas · + · Facturas · Más with tinted area headers; Saldos | Movimientos switch; Pulso as one Cuentas block and one Facturas block; Facturas filtered only by Todas / Pendientes; movement rows with amount and debt change on the right; mockups and `design.md` §4 updated to match. Left out (no API): property ownership pill, month owner on Pulso, rent invoice item, PDF prefill, attach receipt. Remaining AC: CI green after push
 - **FW-050B — History: edit quick-add entries** → Editar on Mío, De Daniela, Compartido and pool transfers, saved through `/replace`; `presetFromTransaction` in the shared ledger; the Quick Add form is now `components/MovementForm.vue`; no change on save writes nothing; an archived account must be chosen again. Remaining AC: CI green after push
 - **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push
 - **FW-049 — `POST /api/transactions/:id/replace`** → reversal dated as the original plus the corrected entry in one D1 batch; reversals and obligation payments are refused; the two entries are linked only in the audit log. Remaining AC: CI green after push
@@ -86,6 +85,7 @@ Balances stay provisional until the Excel import.
 
 ## Done
 
+- **FW-055 — Mockups for two areas, Cuentas and Facturas** → navigation A (Pulso · Cuentas · + · Facturas · Más), Movimientos mockup, area colours and headings; `design.md` §4 and `AGENTS.md` updated; no app code.
 - **FW-043 — Project skills** → `.claude/skills/` with `finance-wolf-slice` (card delivery and session checkpoints), `finance-wolf-ledger` (money and IOU rules) and `finance-wolf-web-mockup` (mockup parity)
 - **FW-042 — Claude instructions + handoff** → `CLAUDE.md` imports `AGENTS.md` and adds brief replies, session and model notices, and isolation rules; `CLAUDE_HANDOFF.md` carries state and the next work queue
 - **FW-041 — Isolate local Claude configuration** → ignore rules for secrets, local state and private data; shared `.claude/settings.json` asks before Cloudflare account access and denies Supabase, private files, commit, push, deploy and secrets

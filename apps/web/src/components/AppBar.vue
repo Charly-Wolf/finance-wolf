@@ -1,11 +1,21 @@
 <script setup lang="ts">
-defineProps<{ title: string; subtitle: string; signedIn: boolean }>()
+import AppIcon from './AppIcon.vue'
+
+defineProps<{
+  title: string
+  subtitle: string
+  signedIn: boolean
+  area?: 'money' | 'bills' | undefined
+}>()
 </script>
 
 <template>
-  <header class="app-bar">
+  <header :class="['app-bar', area && ['tinted', `area-${area}`]]">
     <div class="brand">
-      <span class="brand-mark">FW</span>
+      <span v-if="area" class="area-icon">
+        <AppIcon :name="area === 'money' ? 'wallet' : 'file'" />
+      </span>
+      <span v-else class="brand-mark">FW</span>
       <div>
         <h1>{{ title }}</h1>
         <p v-if="subtitle">{{ subtitle }}</p>
@@ -23,6 +33,31 @@ defineProps<{ title: string; subtitle: string; signedIn: boolean }>()
   justify-content: space-between;
   padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
   background: var(--bg);
+}
+
+.app-bar.tinted {
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--area);
+  background: var(--area-soft);
+}
+
+.area-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--area);
+}
+
+.tinted h1 {
+  color: var(--area);
+}
+
+.app-bar.tinted p {
+  color: #3f4753;
 }
 
 .brand {

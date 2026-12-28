@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppBar from './components/AppBar.vue'
+import AreaSwitch from './components/AreaSwitch.vue'
 import BottomNav from './components/BottomNav.vue'
 import type { Screen } from './components/screen'
 import SessionGate from './components/SessionGate.vue'
@@ -18,17 +19,23 @@ import { checkSession, session } from './composables/useSession'
 const { t } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
-const obligationSummary = ref<{ count: number; paid: number } | null>(null)
 const screen = ref<Screen>('pulse')
 
+const area = computed(() => {
+  if (session.value !== 'signed-in') return undefined
+  if (screen.value === 'balances' || screen.value === 'history') return 'money'
+  return screen.value === 'obligations' ? 'bills' : undefined
+})
 const title = computed(() => {
   if (session.value !== 'signed-in') return t('title')
+  if (area.value) return t(`areas.${area.value}.title`)
   if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
-  return t(`${screen.value === 'quick-add' ? 'quickAdd' : screen.value}.heading`)
+  return t('quickAdd.heading')
 })
 const subtitle = computed(() => {
   if (session.value !== 'signed-in') return ''
+  if (area.value) return t(`areas.${area.value}.subtitle`)
   if (screen.value === 'pulse') {
     const day = new Intl.DateTimeFormat('es-AR', {
       timeZone: 'America/Argentina/Buenos_Aires',
@@ -38,10 +45,6 @@ const subtitle = computed(() => {
     return t('app.pulseSubtitle', { day })
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
-  if (screen.value === 'balances') return t('balances.subtitle')
-  if (screen.value === 'obligations' && obligationSummary.value) {
-    return t('obligations.summary', obligationSummary.value)
-  }
   return ''
 })
 
@@ -61,23 +64,30 @@ onMounted(checkSession)
 <template>
   <div class="app-stage">
     <main class="phone-shell" data-testid="app-shell">
-      <AppBar :title="title" :subtitle="subtitle" :signed-in="session === 'signed-in'" />
+      <AppBar
+        :title="title"
+        :subtitle="subtitle"
+        :area="area"
+        :signed-in="session === 'signed-in'"
+      />
 
       <SessionGate v-if="session !== 'signed-in'" class="screen-content" />
 
       <div v-else class="screen-content" tabindex="0">
-        <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
-        <QuickAddScreen v-else-if="screen === 'quick-add'" />
-        <BalancesScreen v-else-if="screen === 'balances'" @open-history="screen = 'history'" />
-        <HistoryScreen v-else-if="screen === 'history'" @back="screen = 'balances'" />
-        <ObligationsScreen
-          v-else-if="screen === 'obligations'"
-          @summary="obligationSummary = $event"
+        <AreaSwitch
+          v-if="screen === 'balances' || screen === 'history'"
+          :model-value="screen"
+          @update:model-value="screen = $event"
         />
+        <PulseScreen v-if="screen === 'pulse'" @open="screen = $event" />
+        <QuickAddScreen v-else-if="screen === 'quick-add'" />
+        <BalancesScreen v-else-if="screen === 'balances'" />
+        <HistoryScreen v-else-if="screen === 'history'" />
+        <ObligationsScreen v-else-if="screen === 'obligations'" />
         <MoreScreen v-else :health="health" :unreachable="unreachable" />
       </div>
 
-      <!-- History is opened from Saldos, so that tab stays selected. -->
+      <!-- Movimientos is part of Cuentas, so that tab stays selected. -->
       <BottomNav
         v-if="session === 'signed-in'"
         :model-value="screen === 'history' ? 'balances' : screen"

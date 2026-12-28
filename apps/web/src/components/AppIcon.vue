@@ -18,6 +18,9 @@ defineProps<{
     | 'landmark'
     | 'repeat'
     | 'close'
+    | 'wallet'
+    | 'file'
+    | 'swap'
 }>()
 </script>
 
@@ -79,6 +82,19 @@ defineProps<{
     </template>
     <template v-else-if="name === 'repeat'">
       <path d="m17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 0 1-4 4H3" />
+    </template>
+    <template v-else-if="name === 'wallet'">
+      <path
+        d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"
+      />
+      <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" />
+    </template>
+    <template v-else-if="name === 'file'">
+      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" />
+      <path d="M14 2v5h5M16 13H8M16 17H8M10 9H8" />
+    </template>
+    <template v-else-if="name === 'swap'">
+      <path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4" />
     </template>
     <template v-else-if="name === 'close'">
       <path d="M18 6 6 18M6 6l12 12" />

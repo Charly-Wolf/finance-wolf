@@ -62,6 +62,37 @@ describe('History', () => {
     expect(wrapper.text()).toContain('Entry 1')
   })
 
+  it('puts the amount and the change in debt beside each entry', async () => {
+    stubApi()
+    const wrapper = await mountScreen()
+    const row = wrapper.get('li')
+
+    expect(row.get('.meta').text()).toBe('27 dic · Mi Galicia · 50 / 50')
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('$ 100,00')
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00 más')
+    expect(row.find('.tag').exists()).toBe(false)
+  })
+
+  it('tags bill payments and says when the debt does not change', async () => {
+    const payment = entry(1, {
+      instanceId: entry(9).id,
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: 10_000 },
+        { currency: 'ARS', person: 'D', shareMinor: 0 },
+      ],
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [payment])),
+      ),
+    )
+    const wrapper = await mountScreen()
+
+    expect(wrapper.get('li .tag').text()).toBe('Factura')
+    expect(wrapper.get('li .figures').text()).toContain('Sin cambio')
+  })
+
   it('shows voided entries only on request, without actions', async () => {
     stubApi()
     const wrapper = await mountScreen()

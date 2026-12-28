@@ -97,7 +97,7 @@ describe('ObligationsScreen', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Obligaciones')
+    expect(wrapper.text()).toContain('Facturas')
     expect(wrapper.text()).toContain('Electricidad')
     await wrapper.get(`[data-testid="open-obligation-${obligation.id}"]`).trigger('click')
     await wrapper.get('[data-testid="copy-reference"]').trigger('click')
@@ -180,7 +180,7 @@ describe('ObligationsScreen', () => {
     expect(wrapper.find('[data-testid="pay-submit"]').exists()).toBe(false)
   })
 
-  it('shows days left, the month owner and reports the summary', async () => {
+  it('shows days left and the month owner', async () => {
     stubApi(201, [{ ...obligation, status: 'due-soon' }])
     const wrapper = mountView()
     await flushPromises()
@@ -188,7 +188,36 @@ describe('ObligationsScreen', () => {
     expect(wrapper.get(row).text()).toContain('En 2 días')
     expect(wrapper.get(row).text()).toContain('Vence 21 dic')
     expect(wrapper.get('[data-testid="month-owner"]').text()).toContain('le toca a Carlos')
-    expect(wrapper.emitted('summary')?.at(-1)).toEqual([{ count: 1, paid: 0 }])
+  })
+
+  it('groups by property and filters only by pending', async () => {
+    stubApi(201, [
+      obligation,
+      {
+        ...obligation,
+        id: '00000000-0000-4000-8000-000000000608',
+        label: 'ARBA',
+        property: { code: 'ezeiza', name: 'Ezeiza' },
+        status: 'paid',
+        resolution: { kind: 'paid', transactionId: null },
+      },
+    ])
+    const wrapper = mountView()
+    await flushPromises()
+    const filters = wrapper.findAll('.chips button')
+
+    expect(filters.map((button) => button.text())).toEqual(['Todas', 'Pendientes'])
+    expect(wrapper.findAll('h3').map((heading) => heading.text())).toEqual([
+      'Cabaña Sierra',
+      'Ezeiza',
+    ])
+
+    await filters[1]?.trigger('click')
+    expect(filters[1]?.attributes('aria-pressed')).toBe('true')
+    expect(wrapper.text()).not.toContain('ARBA')
+
+    await filters[0]?.trigger('click')
+    expect(wrapper.text()).toContain('ARBA')
   })
 
   it('hides the month owner when responsibility is mixed', async () => {

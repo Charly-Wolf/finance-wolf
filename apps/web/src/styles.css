@@ -16,6 +16,9 @@
   --carlos: #1d55d4;
   --carlos-soft: #e8effd;
   --radius: 18px;
+  /* Areas: Cuentas (teal) and Facturas (slate). Teal is the default outside an area. */
+  --area: var(--brand);
+  --area-soft: var(--brand-soft);
   --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
   font-family:
     Inter,
@@ -58,6 +61,16 @@ button {
 
 #app {
   min-height: 100vh;
+}
+
+.area-money {
+  --area: #0d7a69;
+  --area-soft: #e3f3ef;
+}
+
+.area-bills {
+  --area: #3f4c6b;
+  --area-soft: #e9edf5;
 }
 
 .session-action {

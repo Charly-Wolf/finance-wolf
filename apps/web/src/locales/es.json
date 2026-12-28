@@ -24,8 +24,8 @@
     "label": "Navegación principal",
     "pulse": "Pulso",
     "quickAdd": "Carga rápida",
-    "balances": "Saldos",
-    "obligations": "Obligaciones",
+    "balances": "Cuentas",
+    "obligations": "Facturas",
     "more": "Más"
   },
   "more": {
@@ -36,30 +36,22 @@
     "loading": "Cargando resumen…",
     "loadError": "No se pudo cargar el pulso",
     "refresh": "Actualizar",
-    "monthStatus": "Estado del mes",
     "provisional": "Provisorio",
-    "currentPeriod": "este mes",
-    "paidOf": "/ {total} pagadas",
-    "pendingCount": "{count} pendientes",
     "paidSummary": "{paid} / {total} pagadas",
-    "paidCount": "{count} pagadas",
     "dueSoonCount": "{count} por vencer",
     "overdueCount": "{count} vencidas",
-    "betweenUs": "Saldo entre nosotros",
     "pool": "Cuenta común",
-    "sharedFiftyFifty": "Compartida 50 / 50",
-    "provisionalBalances": "Saldos provisorios",
     "danielaOwes": "Daniela te debe",
     "carlosOwes": "Debes a Daniela",
     "settled": "Saldo en cero",
-    "nextDue": "Próximos vencimientos",
-    "viewAll": "Ver todo",
+    "viewAll": "Ver todas las facturas",
     "noneDue": "No hay vencimientos pendientes este mes.",
     "amountPending": "Importe pendiente",
     "portal": "Portal",
     "copyReference": "Copiar referencia",
     "copyError": "No se pudo copiar la referencia",
-    "pay": "Pagar"
+    "pay": "Pagar",
+    "poolHolder": "Banco Nación · Daniela"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
@@ -105,7 +97,6 @@
   },
   "balances": {
     "heading": "Saldos",
-    "subtitle": "Entre Carlos y Daniela",
     "provisional": "Provisorio hasta importar el historial del Excel.",
     "loadError": "No se pudieron cargar los saldos",
     "danielaOwes": "Daniela te debe",
@@ -147,17 +138,15 @@
       "danielaOwes": "Después de este pago, Daniela te debe {amount}.",
       "carlosOwes": "Después de este pago, le debes {amount} a Daniela."
     },
-    "settle": "Saldar",
-    "viewHistory": "Ver movimientos"
+    "settle": "Saldar"
   },
   "obligations": {
-    "heading": "Obligaciones",
-    "summary": "{count} este mes · {paid} pagadas",
+    "heading": "Facturas",
     "all": "Todas",
     "pending": "Pendientes",
-    "loadError": "No se pudieron cargar las obligaciones",
+    "loadError": "No se pudieron cargar las facturas",
     "amountPending": "Importe pendiente",
-    "empty": "No hay obligaciones para este mes.",
+    "empty": "No hay facturas para este mes.",
     "portal": "Abrir portal",
     "copyReference": "Copiar referencia",
     "principal": "Capital",
@@ -217,7 +206,6 @@
   },
   "history": {
     "heading": "Movimientos",
-    "back": "Saldos",
     "previousMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "showVoided": "Mostrar anulados",
@@ -229,7 +217,7 @@
     "voidEntry": "Anular {description}",
     "voidTitle": "Anular movimiento",
     "voidHint": "Se registra un contraasiento con la misma fecha. El original no se borra.",
-    "voidPaymentHint": "Es el pago de una obligación: volverá a quedar sin pagar.",
+    "voidPaymentHint": "Es el pago de una factura: volverá a quedar sin pagar.",
     "confirmVoid": "Confirmar anulación",
     "voiding": "Anulando…",
     "cancel": "Cancelar",
@@ -246,9 +234,9 @@
       "daniela": "Daniela 100%"
     },
     "effect": {
-      "none": "No cambia la deuda entre ustedes.",
-      "danielaOwes": "Daniela le debe {amount} más a Carlos.",
-      "carlosOwes": "Carlos le debe {amount} más a Daniela."
+      "none": "Sin cambio",
+      "danielaOwes": "Daniela debe {amount} más",
+      "carlosOwes": "Carlos debe {amount} más"
     },
     "accounts": {
       "galicia": "Mi Galicia",
@@ -272,6 +260,18 @@
     "settlement": {
       "danielaOwes": "Pago de Carlos a Daniela.",
       "carlosOwes": "Pago de Daniela a Carlos."
+    },
+    "paymentTag": "Factura"
+  },
+  "areas": {
+    "money": {
+      "title": "Cuentas",
+      "subtitle": "Entre Carlos y Daniela",
+      "views": "Vistas de Cuentas"
+    },
+    "bills": {
+      "title": "Facturas",
+      "subtitle": "Pagos por propiedad"
     }
   }
 }

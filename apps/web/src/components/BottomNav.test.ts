@@ -4,6 +4,22 @@ import { createI18nInstance } from '../i18n'
 import BottomNav from './BottomNav.vue'
 
 describe('BottomNav', () => {
+  it('lists the two areas around the add button, in Spanish', () => {
+    const wrapper = mount(BottomNav, {
+      props: { modelValue: 'obligations' },
+      global: { plugins: [createI18nInstance()] },
+    })
+
+    expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
+      'Pulso',
+      'Cuentas',
+      '',
+      'Facturas',
+      'Más',
+    ])
+    expect(wrapper.get('[data-testid="screen-obligations"]').classes()).toContain('area-bills')
+  })
+
   it('marks the current screen and asks for the one tapped', async () => {
     const wrapper = mount(BottomNav, {
       props: { modelValue: 'pulse' },

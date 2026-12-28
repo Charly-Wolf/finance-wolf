@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-055 (mockups and docs) on top of commit `8d29d12`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-056 (web areas and navigation) on top of commit `195d3ef`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -64,13 +64,15 @@ FW-050B: Editar in History for what Quick Add writes, saved through `/replace`. 
 inverse of `buildPreset` (a shared centavo reads back as Mío, stored identically). The form is
 `components/MovementForm.vue` and `lib/quickAdd.ts`. In Review, CI run pending.
 
-FW-055: mockups split into Cuentas and Facturas, navigation A. In Review, commit pending.
+FW-055: mockups split into Cuentas and Facturas, navigation A. Done.
+FW-056: the web app follows them (`components/AreaSwitch.vue`, area header in `AppBar`, Pulso in two
+blocks, movement rows). Code names stay `obligations`/`balances`. Mockups must be updated whenever the
+plan changes the design. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-056: web areas and navigation (approved mockups; keep code names).
-2. FW-059 (opening balances, Opus, plan mode), FW-060 (income), FW-058 (USD), FW-057.
-3. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
-4. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
+1. FW-059 (opening balances, Opus, plan mode), FW-060 (income), FW-058 (USD), FW-057.
+2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
+3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
@@ -97,7 +99,8 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - Quick add shows the raw code `C:Unreconciled:ARS` on its account tile. No card yet.
 - Not in mockup parity: balance-changing movements, other split, USD purchase, attach receipt. No cards yet.
 - Copying a reference on Obligations shows no error if it fails (Pulse does). No card yet.
-- Mockup features without an API: change rotation, attach receipt, PDF prefill. Left out of FW-029B.
+- Mockup features without an API: change rotation, attach receipt, PDF prefill (FW-029B); property
+  ownership pill, month owner on Pulso, rent invoice item (FW-056). No cards yet.
 - Generated instances have no expected amount, so payment shares start empty. The API would need to
   expose the allocation rule to suggest them. No card yet.
 - Documented but unused: Pinia, TanStack Query, Tailwind, `hono/client`.
@@ -111,6 +114,7 @@ At FW-029C: lint, typecheck, 330 tests, web build and 36 e2e tests passed.
 At FW-049 close: lint, typecheck and 343 tests passed; web build and e2e not run (no web change).
 At FW-050A: lint, typecheck, 371 tests, web build and 42 e2e tests passed.
 At FW-050B: lint, typecheck, 404 tests, web build (inside e2e) and 45 e2e tests passed.
+At FW-056: lint, typecheck, 412 tests, web build and 48 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

@@ -85,6 +85,12 @@ test('History and the void sheet have no accessibility violations', async ({ pag
   await expectNoViolations(page)
 })
 
+test('Pulse links to the movements of Cuentas', async ({ page }) => {
+  await page.getByTestId('pulse-open-history').click()
+  await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('More has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-more').click()
   await expect(page.getByText('API: ok')).toBeVisible()

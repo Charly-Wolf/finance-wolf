@@ -72,16 +72,6 @@ afterEach(() => {
 })
 
 describe('Balances', () => {
-  it('opens the history of movements', async () => {
-    stubApi()
-    const wrapper = mountView()
-    await flushPromises()
-
-    await wrapper.get('[data-testid="open-history"]').trigger('click')
-
-    expect(wrapper.emitted('openHistory')).toHaveLength(1)
-  })
-
   it('shows provisional IOU, pool, and account balances in Spanish', async () => {
     stubApi()
     const wrapper = mountView()

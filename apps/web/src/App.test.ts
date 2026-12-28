@@ -114,6 +114,26 @@ describe('App', () => {
     expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(false)
   })
 
+  it('heads each area and switches between Saldos and Movimientos', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
+
+    const wrapper = mountApp()
+    await flushPromises()
+    await wrapper.get('[data-testid="screen-balances"]').trigger('click')
+
+    expect(wrapper.get('h1').text()).toBe('Cuentas')
+    expect(wrapper.text()).toContain('Entre Carlos y Daniela')
+
+    await wrapper.get('[data-testid="open-history"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Cuentas')
+    expect(wrapper.get('[data-testid="screen-balances"]').attributes('aria-pressed')).toBe('true')
+
+    await wrapper.get('[data-testid="screen-obligations"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Facturas')
+    expect(wrapper.text()).toContain('Pagos por propiedad')
+    expect(wrapper.find('[data-testid="open-history"]').exists()).toBe(false)
+  })
+
   it('shows the database failure reported by the API', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'error' }, { status: 503 }))
 
