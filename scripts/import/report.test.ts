@@ -1,0 +1,64 @@
+import { describe, expect, it } from 'vitest'
+import { iouTotals, renderReport } from './report.ts'
+import { readSierra } from './sierra.ts'
+import { paidBill, sierraWorkbook, type Row } from './test-workbook.ts'
+
+const read = (rows: readonly Row[]) => readSierra(sierraWorkbook(rows), { cutoff: '2026-06-30' })
+
+describe('iouTotals', () => {
+  it.each<[string, Row, number]>([
+    ['Carlos pays her month', { responsible: 'Daniela', payer: 'Carlos' }, 100001],
+    ['she pays his month', { responsible: 'Carlos', payer: 'Daniela' }, -100001],
+    ['Carlos pays his month', { responsible: 'Carlos', payer: 'Carlos' }, 0],
+    ['she pays her month', { responsible: 'Daniela', payer: 'Daniela' }, 0],
+  ])('counts %s', (_, change, ars) => {
+    expect(iouTotals(read([{ ...paidBill, ...change }]))).toEqual({ ARS: ars, USD: 0, EUR: 0 })
+  })
+
+  it('adds ready events only', () => {
+    const events = read([
+      paidBill,
+      { ...paidBill, period: 'Febrero 23', amount: 0.01 },
+      { ...paidBill, concept: 'D-Arba' },
+      { ...paidBill, period: 'Marzo 23', payer: undefined, method: undefined, paid: undefined },
+    ])
+
+    expect(iouTotals(events).ARS).toBe(100002)
+  })
+})
+
+describe('renderReport', () => {
+  const events = read([
+    paidBill,
+    { ...paidBill, concept: 'Alemania Internet', note: 'chequear' },
+    { ...paidBill, period: 'Mayo 23', amount: undefined },
+  ])
+  const report = renderReport(events, '2026-06-30')
+
+  it('counts events per status', () => {
+    expect(report).toContain('| ready | 1 |')
+    expect(report).toContain('| skipped | 1 |')
+    expect(report).toContain('| unresolved | 1 |')
+    expect(report).toContain('| open | 0 |')
+  })
+
+  it('shows the IOU of the ready events', () => {
+    expect(report).toContain('| ARS | 1000.01 |')
+  })
+
+  it('lists unresolved, skipped and flagged rows with their source', () => {
+    expect(report).toMatch(/## Unresolved[\s\S]*Sierra 6[\s\S]*no allocation rule/)
+    expect(report).toMatch(/## Skipped[\s\S]*Sierra 7[\s\S]*no amount/)
+    expect(report).toMatch(/## Flagged[\s\S]*Sierra 6[\s\S]*CHEQUEAR/)
+  })
+
+  it('names the accounts that do not exist yet', () => {
+    expect(report).toMatch(/## Missing accounts[\s\S]*expense account in EUR/)
+  })
+
+  it('keeps a cell with pipes and line breaks on one table row', () => {
+    const odd = renderReport(read([{ ...paidBill, concept: 'a|b\nc' }]), '2026-06-30')
+
+    expect(odd).toContain('a\\|b c')
+  })
+})

@@ -26,6 +26,7 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-vue": "^10.14.0",
+    "exceljs": "^4.4.0",
     "pdfjs-dist": "^6.5.438",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",

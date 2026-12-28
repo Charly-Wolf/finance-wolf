@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-057 (balance explanation) on top of commit `0ebad4c`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-031A (import stage, Sierra tab) on top of commit `fe7a016`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -103,10 +103,18 @@ purchase (void only). Committed in `0ebad4c`. In Review, CI run pending.
 FW-057: `features/balances/WhyBalance.vue` and `balanceReasons.ts` (not `whyBalance.ts`: macOS ignores
 case). Totals come from `/api/balances`; rows from the unfiltered `GET /api/transactions`, which grows
 with the Excel import. "Ver todos" opens Movimientos on the current month, not the month of the listed
-rows. In Review, commit and CI run pending.
+rows. Committed in `fe7a016`. In Review, CI run pending.
+
+FW-031A: `scripts/import-excel.ts` and `scripts/import/` (`normalize`, `accounts`, `sierra`, `report`),
+now typechecked through `scripts/tsconfig.json`. New dev dependency `exceljs`. Tests use invented
+workbooks only; the script has not been run on the real file, and Claude must not run it there or
+read its output. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
+1. FW-031B (needs from the owner, per remaining tab: header row, column names, 2-3 invented rows),
+   then FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
+   live FW-059 opening blocks entries dated on or before it, and history on top would double count.
+   New accounts (for example an EUR expense account) need a migration.
 2. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
 ## 9. Important files
@@ -156,6 +164,10 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - "Por qué este saldo": reversing a reversal (API only) puts that amount under "Movimientos
   anteriores".
 
+- `exceljs` brings `npm audit` findings, one high (`unzipper`, used only by its streaming reader,
+  which the import does not call). No fix without downgrading exceljs.
+- Import: a `Mes` cell stored as a date, and dates typed as text, stay unresolved.
+
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
@@ -175,6 +187,7 @@ purpose) passed.
 At FW-058B: lint, typecheck, 560 tests, web build (inside e2e) and 64 e2e tests (2 skipped on
 purpose) passed.
 At FW-057: lint, typecheck, 576 tests, web build and 65 e2e tests (2 skipped on purpose) passed.
+At FW-031A: lint, typecheck and 680 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

@@ -26,7 +26,8 @@ Balances stay provisional until the Excel import.
 
 ### M3 — Excel history
 
-- **FW-031 — Import stage: manifest + report**
+- **FW-031B — Import stage: IOU, settlement, arrears, Carlos and USD tabs** (needs header rows from the owner)
+- **FW-031C — Import stage: Sierra/IOU matching, IOU totals, owner decisions file**
 - **FW-032 — Import apply from the approved manifest**
 
 ### M4 — Documents
@@ -57,6 +58,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-031A — Import stage: Sierra tab into events + report** → `node scripts/import-excel.ts` writes `import-manifest.json` and `import-report.md` to `docs/private/`, never to D1; only water, ABL and electricity rows can be `ready`. Remaining AC: CI green after push; owner runs it on the real file and reviews the report
 - **FW-057 — "Por qué este saldo" on Saldos** → per currency with a debt: the five newest movements that changed it (voided ones hidden), "Movimientos anteriores" for the rest, the total from `/api/balances`, and "Ver todos" to Movimientos. Web only; mockup `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-058B — Web: record USD purchases** → third option Gasto | Ingreso | Dólares in Quick Add with its own form (pesos debited, dollars received, derived rate, for whom, debt effect); History tags it "Compra USD" with both amounts, rate, split and peso effect, void only; mockups `quick-add.html#usd`, `movements.html`, `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-058A — USD purchases: ledger, migration and API** → preset `usd-daniela` beside `usd-shared` and `usd-carlos`; `deriveFxRate` (ARS per USD, four decimals); migration `0006_daniela_usd` adds `D:BancoNacion:USD:Daniela`, named "Banco Nación de Daniela" and preselected for her in USD. Web form done in FW-058B. Remaining AC: CI green after push; migration applied by the next deploy

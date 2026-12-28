@@ -245,8 +245,12 @@ Opening rules (§1.2) return 409 from create, replace and pay, with code `openin
 
 ## 4. Excel import (M3)
 
-- Script `scripts/import-excel.ts` (Node, `npx tsx`, reads the xlsx with `exceljs`). Real data never
+- Script `scripts/import-excel.ts` (Node, reads the xlsx with `exceljs`). Real data never
   enters git: input path is an argument, output goes to `$TMPDIR` or `docs/private/`.
+
+Run: `node scripts/import-excel.ts <file.xlsx> --cutoff <opening date> [--out <dir>]`. FW-031A reads
+the Sierra tab; only documented allocation rules give `ready` events, everything else is
+`unresolved`.
 
 Two steps, with a human review in between:
 
@@ -330,7 +334,9 @@ Balances stay provisional until the Excel import (FW-032).
 
 ### M3 — Excel history
 
-- **FW-031** Import stage: manifest + report (owner reviews)
+- **FW-031A** Import stage: Sierra tab into events, manifest and report
+- **FW-031B** Import stage: IOU, settlement, arrears, Carlos and USD tabs
+- **FW-031C** Import stage: Sierra/IOU matching, IOU totals, owner decisions file (owner reviews)
 - **FW-032** Import apply from the approved manifest; set "balances reconciled" flag
 
 ### M4 — Documents
