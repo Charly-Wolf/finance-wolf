@@ -9,7 +9,7 @@
     /* Paying from an own account is shown with mark-paid.html#own. */
     .own { display: none !important; }
     #own:target ~ .phone .own { display: revert !important; }
-    #own:target ~ .phone .option.own, #own:target ~ .phone .input.own, #own:target ~ .phone .effect.own { display: flex !important; }
+    #own:target ~ .phone .row.own, #own:target ~ .phone .option.own, #own:target ~ .phone .input.own, #own:target ~ .phone .effect.own { display: flex !important; }
     #own:target ~ .phone .common { display: none !important; }
     .option { color: inherit; }
   </style>
@@ -84,8 +84,14 @@
 
     <div class="field">
       <label>Reparto sugerido <span class="xs">· se puede editar</span></label>
-      <div class="input common"><span>50 / 50 · $ 9.399,22 y $ 9.399,21</span><svg class="i sm faint"><use href="#down"/></svg></div>
-      <div class="input own"><span>Carlos 100% · es su turno</span><svg class="i sm faint"><use href="#down"/></svg></div>
+      <div class="row common" style="gap: 10px">
+        <div class="field grow"><label>Parte de Carlos</label><div class="input"><span class="num">$ 9.399,22</span></div></div>
+        <div class="field grow"><label>Parte de Daniela</label><div class="input"><span class="num">$ 9.399,21</span></div></div>
+      </div>
+      <div class="row own" style="gap: 10px">
+        <div class="field grow"><label>Parte de Carlos</label><div class="input"><span class="num">$ 18.798,43</span></div></div>
+        <div class="field grow"><label>Parte de Daniela</label><div class="input"><span class="num">$ 0,00</span></div></div>
+      </div>
     </div>
 
     <div class="effect common">

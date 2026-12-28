@@ -46,6 +46,34 @@ test('skips an obligation and undoes it', async ({ page }, testInfo) => {
   await expect(toggle).toHaveText('Marcar como no aplicable')
 })
 
+test('suggests the split of a Sierra bill from the paying account', async ({ page }) => {
+  await openObligations(page)
+  await page.getByTestId('open-obligation-00000000-0000-4000-8000-e2e400000006').click()
+  const carlos = page.getByTestId('pay-share-c')
+  await expect(carlos).toHaveValue('50.01')
+
+  await page.getByRole('radio', { name: /Mi Galicia/ }).check()
+  await expect(carlos).toHaveValue('100.01')
+  await page.getByTestId('pay-turn').selectOption('D')
+  await expect(carlos).toHaveValue('0.00')
+  await expect(page.getByTestId('pay-effect')).toContainText(
+    'Es el turno de Daniela y pagó Carlos.',
+  )
+})
+
+test('suggests the split of a Sierra expense in quick add', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-category').selectOption('00000000-0000-4000-8000-000000000026')
+  await expect(page.getByTestId('quick-add-turn')).toHaveValue('C')
+  await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')
+
+  await page.getByRole('radio', { name: /Mi Galicia/ }).check()
+  await expect(page.getByTestId('preset-mine')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('quick-add-turn').selectOption('D')
+  await expect(page.getByTestId('preset-hers')).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   // All devices share one database, so each needs its own description.
   const description = `E2E void ${testInfo.project.name} ${testInfo.retry}`

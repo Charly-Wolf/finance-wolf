@@ -1,3 +1,4 @@
+import { splitPoolAmount } from './ledger'
 import { describe, expect, it } from 'vitest'
 import {
   calculateObligationAllocation,
@@ -6,6 +7,7 @@ import {
   responsibleForPeriod,
   scheduleSchema,
   skipObligationRequestSchema,
+  suggestRotationSplit,
 } from './obligations'
 
 describe('scheduleSchema', () => {
@@ -177,5 +179,27 @@ describe('skipObligationRequestSchema', () => {
         unknown: true,
       }).success,
     ).toBe(false)
+  })
+})
+
+describe('rotation split from the paying account', () => {
+  it.each([
+    ['P', 'C', { C: 5_001, D: 5_000 }, 0],
+    ['P', 'D', { C: 5_001, D: 5_000 }, 0],
+    ['P', null, { C: 5_001, D: 5_000 }, 0],
+    ['C', 'C', { C: 10_001, D: 0 }, 0],
+    ['C', 'D', { C: 0, D: 10_001 }, 10_001],
+    ['C', null, { C: 5_001, D: 5_000 }, 5_000],
+    ['D', 'C', { C: 10_001, D: 0 }, -10_001],
+    ['D', 'D', { C: 0, D: 10_001 }, 0],
+    ['D', null, { C: 5_001, D: 5_000 }, -5_001],
+  ] as const)('paid from %s on turn %s', (payer, turn, expected, iou) => {
+    const split = suggestRotationSplit(10_001, payer, turn)
+    expect(split).toEqual(expected)
+
+    // Carlos's economic assets move by his account, or his half of the pool.
+    const carlosAssets =
+      payer === 'C' ? -10_001 : payer === 'D' ? 0 : -splitPoolAmount(10_001).carlosMinor
+    expect(0 - carlosAssets - split.C).toBe(iou)
   })
 })

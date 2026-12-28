@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-062 (balance per person) on top of commit `ca1f1dc`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-063 (suggested split) on top of commit `4a28ccb`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -144,10 +144,15 @@ Daniela's card while her opening dollars cannot be loaded. Committed in `ca1f1dc
 FW-062: `packages/shared/src/person-balances.ts` (common own accounts are `C:`/`D:BancoNacion:USD:*`);
 `people` in `/api/balances` and `/api/pulse`; `provisional` is false while an opening is live. "Tu
 saldo" is always Carlos's, like the rest of the texts; a per-member view waits for Daniela's access.
-Euros show only when not zero on the new cards. In Review, commit and CI run pending.
+Euros show only when not zero on the new cards. Committed in `4a28ccb`. In Review, CI run pending.
+
+FW-063: `suggestRotationSplit` and `rotationBearer` in `packages/shared/src/obligations.ts`;
+`allocationRule` on obligation items; `GET /api/rotation?period=`. `components/TurnSelect.vue` is used by
+`PaymentSheet` and `MovementForm`. In `MovementForm` account defaults now follow a preset only when the
+user taps it and has not picked an account. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-063 (suggested split), then FW-064, FW-065.
+1. FW-064 (categories), then FW-065.
 2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a
    design first: the live FW-059 opening blocks entries dated on or before it, and history on top
    would double count. Facturas and FW-030 are parked; FW-017 is blocked on real bills.
@@ -186,7 +191,9 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - Mockup features without an API: change rotation, attach receipt, PDF prefill (FW-029B); property
   ownership pill, month owner on Pulso, rent invoice item (FW-056). No cards yet.
 - Generated instances have no expected amount, so payment shares start empty. The API would need to
-  expose the allocation rule to suggest them. No card yet.
+  expose the allocation rule to suggest them. FW-063 fills them for `rotation` templates only.
+- The blank option of the category and concept selects shows the raw key `quickAdd.select` (missing
+  in `es.json`). No card yet.
 - The currency selector in `MovementForm` has the English `aria-label="currency"`. No card yet.
 - Documented but unused: Pinia, TanStack Query, Tailwind, `hono/client`.
 - The Worker was modified 30 seconds after the FW-029A commit, so it is probably deployed.
@@ -232,6 +239,7 @@ At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no
 
 At FW-031B3: lint, typecheck and 769 tests passed; web build and e2e not run (no web change).
 At FW-062: lint, typecheck, 784 tests, web build (inside e2e) and e2e passed.
+At FW-063: lint, typecheck, 809 tests, web build and 71 e2e tests (2 skipped on purpose) passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

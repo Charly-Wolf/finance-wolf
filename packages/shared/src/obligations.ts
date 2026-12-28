@@ -176,6 +176,38 @@ export function calculateObligationAllocation(
   }
 }
 
+/** Who paid: the funding account's owner. P is the 50/50 pool. */
+export type ObligationPayer = 'C' | 'D' | 'P'
+
+/**
+ * Who bears a whole rotation bill: the turn holder when it is paid from a personal account.
+ * Null means 50/50: paid from the pool, or the turn is not used.
+ */
+export function rotationBearer(
+  payer: ObligationPayer,
+  turn: ObligationResponsible | null,
+): ObligationResponsible | null {
+  return payer === 'P' ? null : turn
+}
+
+export function suggestRotationSplit(
+  totalMinor: number,
+  payer: ObligationPayer,
+  turn: ObligationResponsible | null,
+): { C: number; D: number } {
+  const bearer = rotationBearer(payer, turn)
+  return bearer
+    ? calculateObligationAllocation(totalMinor, 'rotation', bearer, null)
+    : calculateObligationAllocation(totalMinor, 'shared', 'C', null)
+}
+
+export const rotationTurnSchema = z.object({
+  period: periodSchema,
+  responsible: z.enum(['C', 'D']).nullable(),
+})
+
+export type RotationTurn = z.infer<typeof rotationTurnSchema>
+
 const allocationSchema = z
   .object({
     person: personSchema,
@@ -246,6 +278,7 @@ export const obligationListItemSchema = z.object({
   expectedMinor: safeIntegerSchema.nullable(),
   currency: z.enum(['ARS', 'USD', 'EUR']),
   responsible: personSchema,
+  allocationRule: z.enum(['rotation', 'shared', 'split', 'carlos', 'daniela']),
   note: z.string().nullable(),
   property: z.object({ code: z.string(), name: z.string() }).strict(),
   biller: z

@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import type { Currency } from '@finance-wolf/shared'
+import { rotationBearer, type Currency } from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountKey } from '../lib/accounts'
-import type { Account } from '../lib/api'
+import { fetchRotationTurn, type Account } from '../lib/api'
 import { todayInBuenosAires } from '../lib/dates'
 import { presetIouDelta } from '../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../lib/money'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
+import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
 import IouEffect from './IouEffect.vue'
+import TurnSelect from './TurnSelect.vue'
 
 // `initial` is read once: mount the form again to edit another movement. A new movement is an
 // expense or an income as `income` says; an edited one keeps its kind.
@@ -89,7 +91,11 @@ function preferredFundingOwner(): 'C' | 'D' | 'P' {
   return 'P'
 }
 
+/** Set once the user picks the account, so picking a split does not move it. */
+let fundingChosen = false
+
 function selectDefaults() {
+  fundingChosen = false
   categoryAccountId.value = categoryAccounts.value[0]?.id ?? ''
   fundingAccountId.value =
     fundingAccounts.value.find((account) => account.owner === preferredFundingOwner())?.id ??
@@ -169,13 +175,117 @@ const needsAccount = computed(() => {
   return fields.some(([original, selected]) => !selected && isArchived(original))
 })
 
-watch([activeCurrency, preset], ([, next], [, previous]) => {
+watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previous]) => {
   if (initial) return keepValid()
   const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
-  return kindChanged ? fillMissing() : selectDefaults()
+  if (kindChanged) return fillMissing()
+  if (nextCurrency !== previousCurrency) selectDefaults()
 })
 // Accounts may arrive after the form is shown.
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
+
+// A new Sierra expense suggests its split from the paying account (technical plan §1.3).
+const isSierra = computed(
+  () =>
+    !initial &&
+    !isIncome.value &&
+    !isPoolTransfer.value &&
+    categoryAccounts.value.some(
+      (account) => account.id === categoryAccountId.value && account.code.startsWith('P:Sierra:'),
+    ),
+)
+const month = computed(() => date.value.slice(0, 7))
+/** The stored turn of `month`: undefined while loading. */
+const monthTurn = ref<TurnChoice | undefined>()
+const turnFailed = ref(false)
+/** Replaces the stored turn for this movement only. */
+const pickedTurn = ref<TurnChoice>('')
+const turn = computed<TurnChoice>({
+  get: () => pickedTurn.value || monthTurn.value || '',
+  set: (next) => {
+    pickedTurn.value = next
+    splitChosen = false
+    applySuggestion()
+  },
+})
+
+// Asked once per month, when a Sierra expense first needs it.
+let askedMonth = ''
+let shownMonth = ''
+
+watch(
+  [isSierra, month],
+  async ([sierra, next]) => {
+    if (next !== shownMonth) {
+      shownMonth = next
+      askedMonth = ''
+      pickedTurn.value = ''
+      monthTurn.value = undefined
+      turnFailed.value = false
+    }
+    if (!sierra || !next || askedMonth === next) return
+    askedMonth = next
+    turnFailed.value = false
+    try {
+      const responsible = await fetchRotationTurn(next)
+      if (askedMonth === next) monthTurn.value = responsible ?? 'none'
+    } catch {
+      if (askedMonth !== next) return
+      turnFailed.value = true
+      // Ask again the next time the turn is needed.
+      askedMonth = ''
+    }
+  },
+  { immediate: true },
+)
+
+const suggestion = computed<QuickAddPreset | undefined>(() => {
+  if (!isSierra.value) return undefined
+  const payer = fundingAccounts.value.find(
+    (account) => account.id === fundingAccountId.value,
+  )?.owner
+  // The pool is 50/50 whoever's turn it is.
+  if (payer === 'P') return 'shared'
+  if (!payer || !turn.value) return undefined
+  const bearer = rotationBearer(payer, turn.value === 'none' ? null : turn.value)
+  if (!bearer) return 'shared'
+  return bearer === 'C' ? 'mine' : 'hers'
+})
+
+let splitChosen = false
+let beforeSuggestion: QuickAddPreset | undefined
+
+function applySuggestion() {
+  if (splitChosen || initial || isIncome.value || isPoolTransfer.value) return
+  if (suggestion.value) {
+    beforeSuggestion ??= preset.value
+    preset.value = suggestion.value
+  } else if (!isSierra.value && beforeSuggestion) {
+    preset.value = beforeSuggestion
+    beforeSuggestion = undefined
+  }
+}
+
+watch([isSierra, suggestion], applySuggestion, { immediate: true })
+
+/** A split picked by hand stands, and leaves the chosen accounts alone. */
+function choosePreset(next: QuickAddPreset) {
+  splitChosen = isSierra.value
+  beforeSuggestion = undefined
+  preset.value = next
+  if (initial) return
+  if (isPoolTransfer.value) return fillMissing()
+  const preferred = fundingAccounts.value.find(
+    (account) => account.owner === preferredFundingOwner(),
+  )
+  if (!fundingChosen && preferred) fundingAccountId.value = preferred.id
+  fillMissing()
+}
+
+function chooseFunding(next: string) {
+  fundingChosen = true
+  fundingAccountId.value = next
+}
 
 function accountLabel(account: Account): string {
   const key = accountKey(account.code)
@@ -242,6 +352,9 @@ function read(): MovementValues | undefined {
     currency: activeCurrency.value,
   }
   if (amountMinor === undefined || !common.date || !common.description) return undefined
+  // Saving before the turn arrives would keep a split the account does not call for.
+  const waiting = isSierra.value && !splitChosen && !turn.value && !turnFailed.value
+  if (waiting && !suggestion.value) return undefined
 
   const chosen = selection()
   // Every remaining value is an account ID, blank until one is chosen.
@@ -253,6 +366,10 @@ function read(): MovementValues | undefined {
 function clear() {
   amount.value = ''
   description.value = ''
+  // The turn and the split picked by hand were for the saved movement only.
+  pickedTurn.value = ''
+  splitChosen = false
+  applySuggestion()
 }
 
 defineExpose({ read, clear })
@@ -344,7 +461,7 @@ defineExpose({ read, clear })
           :data-testid="`preset-${option}`"
           :class="{ selected: preset === option }"
           :aria-pressed="preset === option"
-          @click="preset = option"
+          @click="choosePreset(option)"
         >
           <strong>{{ t(`quickAdd.presets.${option}`) }}</strong>
           <small>{{ t(`quickAdd.presetDetails.${option}`) }}</small>
@@ -352,12 +469,18 @@ defineExpose({ read, clear })
       </div>
     </fieldset>
 
+    <template v-if="isSierra">
+      <TurnSelect v-model="turn" testid="quick-add-turn" />
+      <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
+    </template>
+
     <AccountTiles
       v-if="!isPoolTransfer && !isIncome"
-      v-model="fundingAccountId"
+      :model-value="fundingAccountId"
       name="quick-add-funding"
       :legend="t('quickAdd.funding')"
       :options="tiles(fundingAccounts)"
+      @update:model-value="chooseFunding"
     />
     <template v-else-if="isPoolTransfer">
       <AccountTiles

@@ -2,12 +2,14 @@ import {
   balancesResponseSchema,
   obligationListItemSchema,
   pulseResponseSchema,
+  rotationTurnSchema,
   transactionListSchema,
   type BalancesResponse,
   type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
   type ObligationListItem,
+  type ObligationResponsible,
   type PayObligationRequest,
   type PulseResponse,
   type ReplaceTransactionRequest,
@@ -136,6 +138,14 @@ export async function fetchObligations(period: string): Promise<ObligationListIt
   const parsed = obligationListItemSchema.array().safeParse(body)
   if (!parsed.success) throw new Error('Invalid obligation response')
   return parsed.data
+}
+
+/** Whose turn the month is, or null without a rotation. */
+export async function fetchRotationTurn(period: string): Promise<ObligationResponsible | null> {
+  const body = await requestJson(`/api/rotation?period=${encodeURIComponent(period)}`)
+  const parsed = rotationTurnSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid rotation response')
+  return parsed.data.responsible
 }
 
 export async function payObligation(

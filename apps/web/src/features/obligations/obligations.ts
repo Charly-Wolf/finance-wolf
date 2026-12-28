@@ -43,6 +43,18 @@ export function validatePaymentAmounts(
   return amounts.length > 0 && total === allocated
 }
 
+/** What the payment adds up to, or undefined while it cannot be read. */
+export function paymentTotalMinor(
+  principal: string,
+  interest: string,
+  extra: string,
+): number | undefined {
+  if (parseAmountMinor(principal) === undefined) return undefined
+  if ([interest, extra].some((value) => parseShareMinor(value) === undefined)) return undefined
+  const { amounts } = allocationToRequest({ principal, interest, extra, C: 0, D: 0 })
+  return amounts.reduce((sum, amount) => sum + amount.amountMinor, 0)
+}
+
 export function parseShareMinor(value: string): number | undefined {
   if (/^(0([.,]0{1,2})?)?$/.test(value.trim())) return 0
   return parseAmountMinor(value)

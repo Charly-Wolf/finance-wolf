@@ -1,18 +1,29 @@
 <script setup lang="ts">
-import type { ObligationListItem, PayObligationRequest } from '@finance-wolf/shared'
-import { computed, ref } from 'vue'
+import {
+  suggestRotationSplit,
+  type ObligationListItem,
+  type PayObligationRequest,
+} from '@finance-wolf/shared'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AccountTiles from '../../components/AccountTiles.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
+import TurnSelect from '../../components/TurnSelect.vue'
 import type { Account } from '../../lib/api'
 import { monthLabel, todayInBuenosAires } from '../../lib/dates'
 import { paymentIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput } from '../../lib/money'
 import { obligationIcon } from '../../lib/obligationIcon'
+import type { TurnChoice } from '../../lib/turn'
 import { accountLabel, dueLabel } from './labels'
-import { allocationToRequest, parseShareMinor, validatePaymentAmounts } from './obligations'
+import {
+  allocationToRequest,
+  parseShareMinor,
+  paymentTotalMinor,
+  validatePaymentAmounts,
+} from './obligations'
 
 // Mounted once per opening, so every field starts fresh from the obligation.
 const props = defineProps<{
@@ -47,6 +58,46 @@ const carlosShare = ref(shares ? minorToAmountInput(shares.C) : '')
 const danielaShare = ref(shares ? minorToAmountInput(shares.D) : '')
 const invalid = ref(false)
 
+const funding = computed(() =>
+  fundingAccounts.value.find((account) => account.id === fundingAccountId.value),
+)
+
+// Only a rotation bill depends on who pays; the others keep what the API suggests.
+const isRotation = props.item.allocationRule === 'rotation'
+const turn = ref<TurnChoice>(props.item.responsible)
+let sharesEdited = false
+
+function suggestShares() {
+  const payer = funding.value?.owner
+  if (!isRotation || sharesEdited || !payer) return
+  const total = paymentTotalMinor(principal.value, interest.value, extra.value)
+  const split =
+    total === undefined
+      ? undefined
+      : suggestRotationSplit(
+          total,
+          payer,
+          turn.value === 'C' || turn.value === 'D' ? turn.value : null,
+        )
+  carlosShare.value = split ? minorToAmountInput(split.C) : ''
+  danielaShare.value = split ? minorToAmountInput(split.D) : ''
+}
+
+watch([principal, interest, extra, funding], suggestShares, { immediate: true })
+// A new turn asks for a new suggestion, even over edited shares.
+watch(turn, () => {
+  sharesEdited = false
+  suggestShares()
+})
+
+/** Said when someone pays a bill on the other one's turn. */
+const turnNotice = computed(() => {
+  const payer = funding.value?.owner
+  if (!isRotation || (payer !== 'C' && payer !== 'D')) return undefined
+  if ((turn.value !== 'C' && turn.value !== 'D') || turn.value === payer) return undefined
+  return t('turn.paidBy', { turn: t(`turn.${turn.value}`), payer: t(`turn.${payer}`) })
+})
+
 const paymentFields = computed(() => {
   const C = parseShareMinor(carlosShare.value)
   const D = parseShareMinor(danielaShare.value)
@@ -74,13 +125,13 @@ const fundingOptions = computed(() =>
   })),
 )
 const effectLabel = computed(() => {
-  const funding = fundingAccounts.value.find((account) => account.id === fundingAccountId.value)
-  if (!funding?.owner || !paymentFields.value) return undefined
-  const delta = paymentIouDelta({ ...funding, owner: funding.owner }, paymentFields.value)
+  const account = funding.value
+  if (!account?.owner || !paymentFields.value) return undefined
+  const delta = paymentIouDelta({ ...account, owner: account.owner }, paymentFields.value)
   if (delta === undefined) return undefined
   if (delta === 0) return t('obligations.effect.none')
   return t(`obligations.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
-    amount: formatMoney(Math.abs(delta), funding.currency),
+    amount: formatMoney(Math.abs(delta), account.currency),
   })
 })
 
@@ -167,24 +218,38 @@ function submit() {
       <span>{{ t('obligations.paymentDate') }}</span>
       <input v-model="paymentDate" data-testid="pay-date" type="date" required />
     </label>
+    <TurnSelect v-if="isRotation" v-model="turn" testid="pay-turn" />
     <AccountTiles
       v-model="fundingAccountId"
       name="funding"
       :legend="t('obligations.funding')"
       :options="fundingOptions"
     />
+    <p v-if="isRotation" class="hint">{{ t('obligations.suggested') }}</p>
     <div class="field-row">
       <label class="field">
         <span>{{ t('obligations.carlosShare') }}</span>
-        <input v-model="carlosShare" data-testid="pay-share-c" inputmode="decimal" />
+        <input
+          v-model="carlosShare"
+          data-testid="pay-share-c"
+          inputmode="decimal"
+          @input="sharesEdited = true"
+        />
       </label>
       <label class="field">
         <span>{{ t('obligations.danielaShare') }}</span>
-        <input v-model="danielaShare" data-testid="pay-share-d" inputmode="decimal" />
+        <input
+          v-model="danielaShare"
+          data-testid="pay-share-d"
+          inputmode="decimal"
+          @input="sharesEdited = true"
+        />
       </label>
     </div>
     <p class="hint">{{ t('obligations.sharesHint') }}</p>
-    <IouEffect v-if="effectLabel" data-testid="pay-effect">{{ effectLabel }}</IouEffect>
+    <IouEffect v-if="effectLabel" data-testid="pay-effect">
+      <span>{{ turnNotice ? `${turnNotice} ${effectLabel}` : effectLabel }}</span>
+    </IouEffect>
     <p v-if="invalid || failed" class="message error" role="alert">
       {{ t(!invalid && beforeCutoff ? 'errors.beforeCutoff' : 'obligations.saveError') }}
     </p>

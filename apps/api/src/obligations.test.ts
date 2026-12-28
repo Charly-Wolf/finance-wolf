@@ -461,3 +461,36 @@ describe('obligation resolution routes', () => {
     ).toEqual({ txn_id: paymentId })
   })
 })
+
+describe('GET /api/rotation', () => {
+  const read = (period: string) => app.request(`/api/rotation?period=${period}`, {}, testBindings)
+
+  it('returns the explicit turn of the month', async () => {
+    await setRotation()
+
+    expect(await (await read('2026-12')).json()).toEqual({ period: '2026-12', responsible: 'D' })
+  })
+
+  it('alternates from the earliest row for a month without one', async () => {
+    await setRotation()
+
+    expect(await (await read('2027-01')).json()).toEqual({ period: '2027-01', responsible: 'C' })
+  })
+
+  it('has no turn without a rotation', async () => {
+    expect(await (await read('2026-12')).json()).toEqual({ period: '2026-12', responsible: null })
+  })
+
+  it('refuses an invalid period', async () => {
+    expect((await read('2026-13')).status).toBe(400)
+  })
+})
+
+describe('GET /api/obligations allocation rule', () => {
+  it('says which rule each instance follows', async () => {
+    const instanceId = await insertFixtureInstance(await insertFixtureTemplate(), '2031-01')
+
+    const response = await app.request('/api/obligations?period=2031-01', {}, testBindings)
+    expect(await response.json()).toMatchObject([{ id: instanceId, allocationRule: 'shared' }])
+  })
+})

@@ -36,6 +36,7 @@ const pulse = {
       expectedMinor: 1_361_349,
       currency: 'ARS',
       responsible: 'C',
+      allocationRule: 'shared',
       note: null,
       property: { code: 'sierra', name: 'Sierra' },
       biller: {

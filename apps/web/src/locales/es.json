@@ -195,6 +195,16 @@
       "retry": "Reintentar"
     }
   },
+  "turn": {
+    "label": "Turno",
+    "C": "Carlos",
+    "D": "Daniela",
+    "none": "Sin turno",
+    "unknown": "Seleccionar",
+    "hint": "Se puede cambiar o elegir «Sin turno».",
+    "paidBy": "Es el turno de {turn} y pagó {payer}.",
+    "loadError": "No se pudo leer el turno: elegilo o revisá el reparto."
+  },
   "obligations": {
     "heading": "Facturas",
     "all": "Todas",
@@ -212,6 +222,7 @@
     "carlosShare": "Parte de Carlos",
     "danielaShare": "Parte de Daniela",
     "sharesHint": "Las dos partes deben sumar el monto total.",
+    "suggested": "Reparto sugerido · se puede editar",
     "select": "Seleccionar",
     "confirmPayment": "Confirmar pago",
     "saving": "Guardando…",

@@ -29,6 +29,7 @@ const validPulse = {
       expectedMinor: 10_000,
       currency: 'ARS',
       responsible: 'C',
+      allocationRule: 'shared',
       note: null,
       property: { code: 'sierra', name: 'Sierra' },
       biller: { code: 'biller', name: 'Biller', portalUrl: null },

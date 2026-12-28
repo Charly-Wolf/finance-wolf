@@ -50,6 +50,8 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
+const turnResponse = () => Response.json({ period: '2026-12', responsible: 'C' })
+
 function stubApi(postStatus = 201, postBody: object = {}) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
@@ -193,6 +195,7 @@ describe('QuickAddScreen', () => {
     const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
       void init
       if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       attempts += 1
       return Promise.resolve(Response.json({}, { status: attempts === 1 ? 503 : 201 }))
     })
@@ -263,6 +266,7 @@ describe('QuickAddScreen buying dollars', () => {
       if (String(url) === '/api/accounts') {
         return Promise.resolve(Response.json([...accounts.slice(0, 1), ...usdAccounts]))
       }
+      if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       const { status, body } = statuses.shift() ?? { status: 201 }
       return Promise.resolve(Response.json(body ?? {}, { status }))
     })

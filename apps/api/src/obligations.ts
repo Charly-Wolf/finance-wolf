@@ -124,8 +124,21 @@ export function obligationGenerationPeriod(scheduledTime: number): string {
   return shiftObligationPeriod(`${year}-${month}`, 1)
 }
 
+/** The explicit rows and the earliest one, which the other months alternate from. */
+async function loadRotation(db: D1Database) {
+  const { results } = await db
+    .prepare('SELECT period, responsible FROM rotation ORDER BY period')
+    .all<RotationRow>()
+  const anchor = results[0]
+  if (!anchor) return undefined
+  const explicit = Object.fromEntries(
+    results.map(({ period, responsible }) => [period, responsible]),
+  ) as Record<string, ObligationResponsible>
+  return { anchor, explicit }
+}
+
 export async function generateObligationInstances(db: D1Database, until: string): Promise<number> {
-  const [templatesResult, rotationsResult] = await Promise.all([
+  const [templatesResult, rotation] = await Promise.all([
     db
       .prepare(
         `SELECT id, schedule, active_from, active_to
@@ -135,17 +148,12 @@ export async function generateObligationInstances(db: D1Database, until: string)
       )
       .bind(`${until}-31`)
       .all<TemplateRow>(),
-    db.prepare('SELECT period, responsible FROM rotation ORDER BY period').all<RotationRow>(),
+    loadRotation(db),
   ])
 
-  const firstRotation = rotationsResult.results[0]
-  if (!firstRotation) {
+  if (!rotation) {
     throw new ObligationGenerationUnavailable('The rotation anchor is not configured')
   }
-
-  const explicitRotations = Object.fromEntries(
-    rotationsResult.results.map(({ period, responsible }) => [period, responsible]),
-  ) as Record<string, ObligationResponsible>
   const statements: D1PreparedStatement[] = []
 
   for (const template of templatesResult.results) {
@@ -183,9 +191,9 @@ export async function generateObligationInstances(db: D1Database, until: string)
             occurrence.dueDate,
             responsibleForPeriod(
               occurrence.period,
-              firstRotation.period,
-              firstRotation.responsible,
-              explicitRotations,
+              rotation.anchor.period,
+              rotation.anchor.responsible,
+              rotation.explicit,
             ),
           ),
       )
@@ -234,6 +242,7 @@ function parseObligations(rows: ObligationRow[]): ObligationListItem[] {
         expectedMinor: row.expected_minor,
         currency: row.currency,
         responsible: row.responsible,
+        allocationRule: row.allocation_rule,
         note: row.note,
         property: { code: row.property_code, name: row.property_name },
         biller: {
@@ -291,6 +300,23 @@ obligationRoutes.get('/api/obligations', async (c) => {
   const period = periodSchema.safeParse(c.req.query('period'))
   if (!period.success) return jsonError(c, 400, 'validation_error', 'Invalid period')
   return c.json(await loadObligations(c.env.DB, period.data))
+})
+
+obligationRoutes.get('/api/rotation', async (c) => {
+  const period = periodSchema.safeParse(c.req.query('period'))
+  if (!period.success) return jsonError(c, 400, 'validation_error', 'Invalid period')
+  const rotation = await loadRotation(c.env.DB)
+  return c.json({
+    period: period.data,
+    responsible: rotation
+      ? responsibleForPeriod(
+          period.data,
+          rotation.anchor.period,
+          rotation.anchor.responsible,
+          rotation.explicit,
+        )
+      : null,
+  })
 })
 
 obligationRoutes.post('/api/obligations/generate', async (c) => {

@@ -1,5 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../i18n'
 import type { Account } from '../lib/api'
 import type { MovementValues } from '../lib/quickAdd'
@@ -43,6 +43,15 @@ function mountForm(props: { initial?: MovementValues | undefined; accounts?: Acc
   const read = () => (wrapper.vm as unknown as { read(): MovementValues | undefined }).read()
   return { wrapper, read }
 }
+
+// A new Sierra expense asks for the month's turn.
+beforeEach(() => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(Response.json({ period: '2026-12', responsible: 'C' }))),
+  )
+})
+afterEach(() => vi.unstubAllGlobals())
 
 describe('MovementForm when editing', () => {
   it('prefills every field, so reading it back changes nothing', () => {
@@ -163,6 +172,7 @@ describe('MovementForm recording an income', () => {
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
     await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
     await pick(id(5))
+    await flushPromises()
 
     await income(true)
     await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
@@ -228,5 +238,121 @@ describe("MovementForm with Daniela's dollars", () => {
     expect(tiles.find((tile) => tile.find('input:checked').exists())?.text()).toBe(
       'Banco Nación de Daniela',
     )
+  })
+})
+
+describe('MovementForm for a Sierra expense', () => {
+  const household = account(8, 'C:Personal:Other', { kind: 'expense', owner: null })
+  const all = [...accounts, household]
+
+  function stubTurn(responsible: 'C' | 'D' | null = 'C', status = 200) {
+    const fetchMock = vi.fn((url: string | URL | Request) => {
+      const period = new URL(String(url), 'http://local').searchParams.get('period')
+      return Promise.resolve(Response.json({ period, responsible }, { status }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  async function mountNew() {
+    const { wrapper, read } = mountForm({ accounts: all, initial: undefined })
+    await flushPromises()
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Agua')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-10')
+    await flushPromises()
+    const payFrom = async (number: number) => {
+      await wrapper.get(`input[value="${id(number)}"]`).setValue(true)
+      await flushPromises()
+    }
+    const category = async (number: number) => {
+      await wrapper.get('[data-testid="quick-add-category"]').setValue(id(number))
+      await flushPromises()
+    }
+    const tap = async (preset: string) => {
+      await wrapper.get(`[data-testid="preset-${preset}"]`).trigger('click')
+      await flushPromises()
+    }
+    const turn = async (next: string) => {
+      await wrapper.get('[data-testid="quick-add-turn"]').setValue(next)
+      await flushPromises()
+    }
+    return { wrapper, read, payFrom, category, tap, turn }
+  }
+
+  it('suggests the split from the paying account and the turn of that month', async () => {
+    const fetchMock = stubTurn('D')
+    const { wrapper, read, payFrom } = await mountNew()
+    expect(fetchMock).toHaveBeenCalledWith('/api/rotation?period=2026-12', expect.anything())
+    expect(read()).toMatchObject({ preset: 'shared', fundingAccountId: id(3) })
+
+    await payFrom(4)
+    expect(read()).toMatchObject({ preset: 'hers', fundingAccountId: id(4) })
+    await payFrom(3)
+    expect(read()).toMatchObject({ preset: 'shared' })
+    wrapper.unmount()
+  })
+
+  it('changes or drops the turn for this movement', async () => {
+    stubTurn('C')
+    const { wrapper, read, payFrom, tap, turn } = await mountNew()
+    await payFrom(4)
+    expect(read()).toMatchObject({ preset: 'mine' })
+
+    await turn('D')
+    expect(read()).toMatchObject({ preset: 'hers' })
+    await tap('mine')
+    await turn('none')
+    expect(read()).toMatchObject({ preset: 'shared' })
+    wrapper.unmount()
+  })
+
+  it('stops suggesting once a split is picked, without touching the accounts', async () => {
+    stubTurn('C')
+    const { wrapper, read, payFrom, category, tap } = await mountNew()
+    await category(2)
+    await payFrom(5)
+
+    await tap('shared')
+    expect(read()).toMatchObject({
+      preset: 'shared',
+      categoryAccountId: id(2),
+      fundingAccountId: id(5),
+    })
+    await payFrom(6)
+    expect(read()).toMatchObject({ preset: 'shared' })
+    wrapper.unmount()
+  })
+
+  it('suggests nothing outside Sierra and restores the split on leaving it', async () => {
+    stubTurn('C')
+    const { wrapper, read, payFrom, category } = await mountNew()
+    await payFrom(4)
+    expect(read()).toMatchObject({ preset: 'mine' })
+
+    await category(8)
+    expect(read()).toMatchObject({ preset: 'shared' })
+    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('says the turn could not be read and suggests nothing from it', async () => {
+    stubTurn(null, 500)
+    const { wrapper, read, payFrom } = await mountNew()
+
+    await payFrom(4)
+    expect(read()).toMatchObject({ preset: 'shared' })
+    expect(wrapper.text()).toContain('No se pudo leer el turno')
+    wrapper.unmount()
+  })
+
+  it('does not suggest on a saved entry', async () => {
+    const fetchMock = stubTurn('D')
+    const { wrapper, read } = mountForm()
+    await flushPromises()
+
+    expect(read()).toEqual(initial)
+    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(false)
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 })

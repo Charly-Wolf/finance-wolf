@@ -11,6 +11,7 @@ const item: ObligationListItem = {
   expectedMinor: 10_001,
   currency: 'ARS',
   responsible: 'C',
+  allocationRule: 'shared',
   note: null,
   property: { code: 'cabana-sierra', name: 'Cabaña Sierra' },
   biller: { code: 'coopersive', name: 'Coopersive', portalUrl: null },

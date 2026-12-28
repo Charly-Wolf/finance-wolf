@@ -11,6 +11,7 @@ const item: PulseResponse['nextDue'][number] = {
   expectedMinor: null,
   currency: 'ARS',
   responsible: 'C',
+  allocationRule: 'shared',
   note: null,
   property: { code: 'sierra', name: 'Sierra' },
   biller: { code: 'biller', name: 'Biller', portalUrl: null },

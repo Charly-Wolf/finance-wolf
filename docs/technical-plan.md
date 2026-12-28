@@ -108,6 +108,9 @@ Rules:
   turn applies to that payment only; it does not edit `rotation` or the instance. The other rules do
   not depend on the account. History rows of the parked import keep what the Excel says; whether this
   rule applies to them is open.
+- **Where it is suggested:** Mark Paid for `rotation` templates, with the instance's responsible as
+  the turn; Quick Add for `P:Sierra:*` categories, with the stored turn of the entry date's month
+  (`GET /api/rotation`). An edited split stands until the turn changes.
 - **Allocation is frozen at payment:** the pay screen computes the allocation with the shared pure
   function, shows it, and sends it. The server re-validates totals and posts exactly what was shown.
 - Status is derived at read time from the Buenos Aires date: `paid`, `skipped`, `overdue`,
@@ -213,6 +216,7 @@ Notes:
 | `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
 | `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
 | `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |
+| `GET /api/rotation?period=YYYY-MM`          | `{ period, responsible }` of the month, null without rotation | FW-063 |
 | `POST /api/obligations/:id/pay`             | txn id, date, amount(s), funding account, shown allocation → txn + resolution | FW-027 |
 | `POST /api/obligations/:id/skip`            | mark not applicable (and `DELETE` to undo)                    | FW-027 |
 | `GET /api/pulse`                            | 5-second check payload; M2 = obligations, IOU, pool; inbox and invoice fields added in FW-033 and FW-037 | FW-029 |
@@ -229,8 +233,8 @@ returns it too. Only finalized transactions count; balances stay provisional unl
 `app_meta.balances_reconciled` has the value `"true"` or an opening is live.
 
 `GET /api/obligations?period=YYYY-MM` returns generated instances with joined property/biller
-metadata, expected amount, frozen responsible person, suggested integer allocation, and the
-derived status. `POST /api/obligations/:id/pay` requires a client transaction UUID, date, funding
+metadata, expected amount, frozen responsible person, allocation rule, suggested integer
+allocation, and the derived status. `POST /api/obligations/:id/pay` requires a client transaction UUID, date, funding
 asset account, positive principal/interest/extra components, and explicit C/D shares shown to the
 user. The components and allocations must both equal the same total. The server writes the
 finalized expense transaction and paid resolution in one D1 batch. `POST /api/obligations/:id/skip`
