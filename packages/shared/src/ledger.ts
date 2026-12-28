@@ -86,6 +86,15 @@ export type TransactionPresetInput =
       readonly fxArsAccountId: string
       readonly fxUsdAccountId: string
     }
+  | {
+      readonly preset: 'usd-daniela'
+      readonly arsMinor: number
+      readonly usdMinor: number
+      readonly poolArsAccountId: string
+      readonly danielaUsdAccountId: string
+      readonly fxArsAccountId: string
+      readonly fxUsdAccountId: string
+    }
 
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 const people: Person[] = ['C', 'D']
@@ -108,6 +117,27 @@ export function splitPoolAmount(amountMinor: number): {
 
   const carlosMinor = Math.sign(amountMinor) * Math.ceil(Math.abs(amountMinor) / 2)
   return { carlosMinor, sisterMinor: amountMinor - carlosMinor }
+}
+
+const fxRateScale = 10_000n
+
+/**
+ * Pesos paid per dollar, from the two amounts that moved: a decimal string with up to four
+ * decimals, or undefined when there is no positive rate to state.
+ */
+export function deriveFxRate(arsMinor: number, usdMinor: number): string | undefined {
+  if (![arsMinor, usdMinor].every((minor) => Number.isSafeInteger(minor) && minor > 0)) {
+    return undefined
+  }
+  const usd = BigInt(usdMinor)
+  // Half-up rounding in integers.
+  const scaled = (BigInt(arsMinor) * fxRateScale * 2n + usd) / (usd * 2n)
+  if (scaled === 0n) return undefined
+
+  const fraction = String(scaled % fxRateScale)
+    .padStart(4, '0')
+    .replace(/0+$/, '')
+  return `${scaled / fxRateScale}${fraction ? `.${fraction}` : ''}`
 }
 
 export function validateTransaction(
@@ -426,18 +456,30 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
       }
     }
     case 'usd-carlos':
-      return {
-        postings: [
-          { accountId: input.poolArsAccountId, amountMinor: -input.arsMinor, currency: 'ARS' },
-          { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
-          { accountId: input.carlosUsdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
-          { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
-        ],
-        allocations: [
-          ...splitAllocations('ARS', input.arsMinor, 0),
-          ...splitAllocations('USD', -input.usdMinor, 0),
-        ],
-      }
+      return onePersonPurchase(input, input.carlosUsdAccountId, 'C')
+    case 'usd-daniela':
+      return onePersonPurchase(input, input.danielaUsdAccountId, 'D')
+  }
+}
+
+/** Dollars for one person with pool pesos: that person bears the pesos and gets the dollars. */
+function onePersonPurchase(
+  input: Extract<TransactionPresetInput, { preset: 'usd-carlos' | 'usd-daniela' }>,
+  usdAccountId: string,
+  person: Person,
+): LedgerTransaction {
+  const shares = (currency: Currency, amountMinor: number) =>
+    person === 'C'
+      ? splitAllocations(currency, amountMinor, 0)
+      : splitAllocations(currency, 0, amountMinor)
+  return {
+    postings: [
+      { accountId: input.poolArsAccountId, amountMinor: -input.arsMinor, currency: 'ARS' },
+      { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
+      { accountId: usdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
+      { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
+    ],
+    allocations: [...shares('ARS', input.arsMinor), ...shares('USD', -input.usdMinor)],
   }
 }
 

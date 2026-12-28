@@ -200,3 +200,33 @@ describe('MovementForm recording an income', () => {
     expect(read()).toEqual(values)
   })
 })
+
+describe("MovementForm with Daniela's dollars", () => {
+  it('tells her two accounts apart and preselects the bank', async () => {
+    const wrapper = mount(MovementForm, {
+      props: {
+        accounts: [
+          ...accounts,
+          account(8, 'D:BancoNacion:USD:Daniela', { owner: 'D', currency: 'USD' }),
+          account(9, 'D:Unreconciled:USD', { owner: 'D', currency: 'USD' }),
+        ],
+      },
+      global: { plugins: [createI18nInstance()] },
+    })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'USD')!
+      .trigger('click')
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+
+    const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
+    expect(tiles.map((tile) => tile.text())).toEqual([
+      'Cuenta común',
+      'Banco Nación de Daniela',
+      'Daniela',
+    ])
+    expect(tiles.find((tile) => tile.find('input:checked').exists())?.text()).toBe(
+      'Banco Nación de Daniela',
+    )
+  })
+})

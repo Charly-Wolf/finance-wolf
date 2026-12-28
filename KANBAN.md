@@ -16,11 +16,11 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-058, FW-057, FW-031, FW-032, then Facturas.
+Order of the next work: FW-058B, FW-057, FW-031, FW-032, then Facturas.
 
 ### Cuentas (current focus)
 
-- **FW-058 — USD purchases**
+- **FW-058B — Web: record USD purchases**
 - **FW-057 — "Por qué este saldo" on Saldos**
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)
@@ -62,6 +62,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-058A — USD purchases: ledger, migration and API** → preset `usd-daniela` beside `usd-shared` and `usd-carlos`; `deriveFxRate` (ARS per USD, four decimals); migration `0006_daniela_usd` adds `D:BancoNacion:USD:Daniela`, named "Banco Nación de Daniela" and preselected for her in USD. Web form in FW-058B. Remaining AC: CI green after push; migration applied by the next deploy
 - **FW-060B — Web: record shared income** → Gasto | Ingreso switch in Quick Add (ARS only; concept Alquiler Ezeiza or Pensión; receiving account, pool preselected; debt effect); History tags it "Ingreso" and allows edit and void; the switch is hidden when editing; mockups `quick-add.html#income` and `movements.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-060A — Shared income: ledger and API** → preset `shared-income` (50/50, into any asset account) saved as kind `income`; `presetFromTransaction` reads it back; no migration. Remaining AC: CI green after push
 - **FW-059B — Web: opening balances screen** → Más → Saldos iniciales: cutoff date (yesterday), balances of Carlos's and the pool accounts, IOU per currency, review and confirm; a live opening shows its date and leads to Movimientos; History shows it as "Saldo inicial" (void only); specific messages for the three opening 409 codes; mockup `opening.html`. Remaining AC: CI green after push; after deploy, owner enters the real figures

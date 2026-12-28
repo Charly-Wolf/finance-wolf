@@ -58,7 +58,7 @@ export function paymentIouDelta(
 
 /** Same change for a preset movement, or undefined while an account is missing. */
 export function presetIouDelta(
-  input: Exclude<TransactionPresetInput, { preset: 'usd-shared' | 'usd-carlos' }>,
+  input: Exclude<TransactionPresetInput, { preset: 'usd-shared' | 'usd-carlos' | 'usd-daniela' }>,
   accounts: readonly EffectAccount[],
 ): number | undefined {
   return iouDelta(buildPreset(input), toLedgerAccounts(accounts), input.currency)

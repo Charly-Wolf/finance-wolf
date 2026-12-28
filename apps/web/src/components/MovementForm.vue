@@ -171,8 +171,10 @@ watch([activeCurrency, preset], ([, next], [, previous]) => {
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
 
 function accountLabel(account: Account): string {
-  if (account.code.startsWith('D:')) return t('quickAdd.accounts.daniela')
   const key = accountKey(account.code)
+  if (account.code.startsWith('D:') && key !== 'danielaBancoNacion') {
+    return t('quickAdd.accounts.daniela')
+  }
   // Quick add has no name for Carlos's unreconciled account.
   return key && key !== 'carlosUnreconciled' ? t(`quickAdd.accounts.${key}`) : account.code
 }

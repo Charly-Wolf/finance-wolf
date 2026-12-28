@@ -125,6 +125,17 @@ const presetTransactionSchema = z.discriminatedUnion('preset', [
       fxUsdAccountId: accountIdSchema,
     })
     .strict(),
+  presetBase
+    .extend({
+      preset: z.literal('usd-daniela'),
+      arsMinor: safeIntegerSchema,
+      usdMinor: safeIntegerSchema,
+      poolArsAccountId: accountIdSchema,
+      danielaUsdAccountId: accountIdSchema,
+      fxArsAccountId: accountIdSchema,
+      fxUsdAccountId: accountIdSchema,
+    })
+    .strict(),
 ])
 
 export type PresetTransactionRequest = z.infer<typeof presetTransactionSchema>

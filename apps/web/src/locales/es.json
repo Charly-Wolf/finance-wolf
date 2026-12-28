@@ -96,6 +96,7 @@
       "pool-to-her": "desde el fondo"
     },
     "accounts": {
+      "danielaBancoNacion": "Banco Nación de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
@@ -131,6 +132,7 @@
     "saved": "Pago registrado",
     "saveError": "No se pudo registrar el pago",
     "accounts": {
+      "danielaBancoNacion": "Banco Nación de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
@@ -185,6 +187,7 @@
       "open": "Abierta"
     },
     "accounts": {
+      "danielaBancoNacion": "Banco Nación de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
@@ -252,6 +255,7 @@
       "carlosOwes": "Carlos debe {amount} más"
     },
     "accounts": {
+      "danielaBancoNacion": "Banco Nación de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",

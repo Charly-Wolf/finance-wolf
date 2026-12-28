@@ -3,6 +3,7 @@ import {
   buildOpening,
   buildPreset,
   calculateIouDeltas,
+  deriveFxRate,
   presetFromTransaction,
   reverseTransaction,
   splitPoolAmount,
@@ -417,6 +418,27 @@ describe('buildPreset', () => {
         [...split('ARS', 100, 0), ...split('USD', -10, 0)],
       ),
     },
+    {
+      name: 'usd-daniela',
+      input: {
+        preset: 'usd-daniela',
+        arsMinor: 100,
+        usdMinor: 10,
+        poolArsAccountId: 'pool-ars',
+        danielaUsdAccountId: 'd-usd',
+        fxArsAccountId: 'fx-ars',
+        fxUsdAccountId: 'fx-usd',
+      },
+      expected: transaction(
+        [
+          posting('pool-ars', -100),
+          posting('fx-ars', 100),
+          posting('d-usd', 10, 'USD'),
+          posting('fx-usd', -10, 'USD'),
+        ],
+        [...split('ARS', 0, 100), ...split('USD', 0, -10)],
+      ),
+    },
   ]
 
   it.each(cases)('expands the $name preset', ({ input, expected }) => {
@@ -424,6 +446,61 @@ describe('buildPreset', () => {
 
     expect(result).toEqual(expected)
     validateTransaction(result, accounts)
+  })
+
+  const purchase = {
+    poolArsAccountId: 'pool-ars',
+    fxArsAccountId: 'fx-ars',
+    fxUsdAccountId: 'fx-usd',
+  }
+  const purchases = [
+    { ...purchase, preset: 'usd-shared', poolUsdAccountId: 'pool-usd' },
+    { ...purchase, preset: 'usd-carlos', carlosUsdAccountId: 'c-usd' },
+    { ...purchase, preset: 'usd-daniela', danielaUsdAccountId: 'd-usd' },
+  ] as const
+
+  // Positive means Daniela owes Carlos; Carlos's half of the pool takes the odd centavo.
+  it.each([
+    [100, 10, [0, -50, 50]],
+    [101, 11, [0, -50, 51]],
+    [1, 1, [0, 0, 1]],
+  ])('changes only the ARS debt when %i ARS buy %i USD', (arsMinor, usdMinor, expected) => {
+    purchases.forEach((input, index) => {
+      const entry = buildPreset({ ...input, arsMinor, usdMinor })
+      const reversal = reverseTransaction(entry)
+      const change = expected[index]!
+
+      validateTransaction(entry, accounts)
+      validateTransaction(reversal, accounts)
+      expect(calculateIouDeltas(entry, accounts)).toEqual(iou(change))
+      expect(calculateIouDeltas(reversal, accounts)).toEqual(iou(change === 0 ? 0 : -change))
+    })
+  })
+})
+
+describe('deriveFxRate', () => {
+  it.each([
+    ['exact', 14_500_000, 10_000, '1450'],
+    ['with decimals', 14_505_000, 10_000, '1450.5'],
+    ['repeating, rounded down', 10_000, 300, '33.3333'],
+    ['repeating, rounded up', 20_000, 300, '66.6667'],
+    ['tie, rounded up', 100_005, 100_000, '1.0001'],
+    ['below one', 5, 1_000, '0.005'],
+    ['the largest amount', Number.MAX_SAFE_INTEGER, 1, '9007199254740991'],
+  ])('derives a rate that is %s', (_name, arsMinor, usdMinor, expected) => {
+    expect(deriveFxRate(arsMinor, usdMinor)).toBe(expected)
+  })
+
+  it.each([
+    ['rounds to zero', 1, 1_000_000],
+    ['has no pesos', 0, 100],
+    ['has no dollars', 100, 0],
+    ['has negative pesos', -100, 100],
+    ['has negative dollars', 100, -100],
+    ['has a fraction', 100.5, 100],
+    ['is out of range', Number.MAX_SAFE_INTEGER + 1, 100],
+  ])('gives no rate when it %s', (_name, arsMinor, usdMinor) => {
+    expect(deriveFxRate(arsMinor, usdMinor)).toBeUndefined()
   })
 })
 

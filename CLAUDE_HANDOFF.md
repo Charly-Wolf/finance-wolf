@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-060B (web: record shared income) on top of commit `26e723d`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-058A (USD purchases: ledger, migration, API) on top of commit `805c436`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -87,10 +87,16 @@ FW-060B: `MovementForm` has a `Gasto | Ingreso` switch, hidden when editing (to 
 and record again). Income mode is ARS, offers `P:` income accounts and any ARS asset account. History
 tags kind `income` as "Ingreso" and edits it when its concept is a `P:` account. Toggling the
 switch keeps what was chosen on each side. Mockups: `quick-add.html#income`, `movements.html`.
-In Review, commit and CI run pending.
+Committed in `805c436`. In Review, CI run pending.
+
+FW-058A: owner decisions: pool pesos only, dollars stay at Banco Nación; for shared, Carlos or
+Daniela; the user enters ARS debited (taxes and fees included) and USD received, and the rate is
+derived (`deriveFxRate`), with source `Banco Nación`. Migration `0006_daniela_usd.sql`. In Review,
+commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-058 (USD purchases), then FW-057 ("Por qué este saldo"). Neither is planned in detail yet.
+1. FW-058B (web: record a USD purchase): third option `Gasto | Ingreso | Dólares`, own form, History
+   row tagged "Compra USD", void only, mockups first. Then FW-057 ("Por qué este saldo"), not planned.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -134,6 +140,10 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - The Worker was modified 30 seconds after the FW-029A commit, so it is probably deployed.
   Its code and the CI status were not verified.
 
+- The API does not check that a USD preset's accounts match the preset, or `fxRate` the amounts;
+  negative amounts are accepted, as in the other presets.
+- Opening balances cannot load dollars Daniela holds for herself (the debt is unaffected).
+
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
@@ -146,6 +156,9 @@ At FW-059A: lint, typecheck, 443 tests and 48 e2e tests (with web build) passed.
 At FW-059B: lint, typecheck, 472 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
 At FW-060A: lint, typecheck, 490 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
 At FW-060B: lint, typecheck, 501 tests, web build (inside e2e) and 58 e2e tests (2 skipped on
+purpose) passed.
+
+At FW-058A: lint, typecheck, 526 tests, web build (inside e2e) and 58 e2e tests (2 skipped on
 purpose) passed.
 
 ## 15. First action

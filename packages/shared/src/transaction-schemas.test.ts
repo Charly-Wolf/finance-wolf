@@ -66,6 +66,29 @@ describe('createTransactionRequestSchema', () => {
     expect(createTransactionRequestSchema.safeParse(request).success).toBe(true)
   })
 
+  it('accepts a USD purchase for Daniela and requires its rate and source', () => {
+    const request = {
+      id: uuid(),
+      date: '2026-12-28',
+      description: 'USD purchase',
+      preset: 'usd-daniela',
+      arsMinor: 1000,
+      usdMinor: 10,
+      poolArsAccountId: uuid(),
+      danielaUsdAccountId: uuid(),
+      fxArsAccountId: uuid(),
+      fxUsdAccountId: uuid(),
+      fxRate: '100',
+      fxSource: 'Banco Nación',
+    }
+    const accepts = (value: unknown) => createTransactionRequestSchema.safeParse(value).success
+
+    expect(accepts(request)).toBe(true)
+    expect(accepts({ ...request, fxRate: undefined })).toBe(false)
+    expect(accepts({ ...request, fxSource: undefined })).toBe(false)
+    expect(accepts({ ...request, danielaUsdAccountId: undefined })).toBe(false)
+  })
+
   it('accepts a shared income preset without FX metadata', () => {
     const request = {
       id: uuid(),

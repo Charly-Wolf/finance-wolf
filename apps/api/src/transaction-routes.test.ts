@@ -595,3 +595,70 @@ describe('shared income', () => {
     expect(after.iou - before.iou).toBe(-50)
   })
 })
+
+describe('USD purchases from the pool', () => {
+  type Money = { currency: string; minor: number }
+
+  async function snapshot(usdCode: string) {
+    const response = await app.request('/api/balances', {}, testBindings)
+    expect(response.status).toBe(200)
+    const { iou, accounts } = (await response.json()) as {
+      iou: Money[]
+      accounts: (Money & { code: string })[]
+    }
+    const owed = (currency: string) => iou.find((item) => item.currency === currency)!.minor
+    const held = (code: string) => accounts.find((item) => item.code === code)!.minor
+    return [held('P:BancoNacion:ARS'), held(usdCode), owed('ARS'), owed('USD')]
+  }
+
+  const purchase = async (preset: string, accountField: string, usdCode: string) => ({
+    id: crypto.randomUUID(),
+    date: '2026-12-28',
+    description: 'USD purchase',
+    preset,
+    arsMinor: 14_501,
+    usdMinor: 11,
+    poolArsAccountId: await accountId('P:BancoNacion:ARS'),
+    [accountField]: await accountId(usdCode),
+    fxArsAccountId: await accountId('FX:ARS'),
+    fxUsdAccountId: await accountId('FX:USD'),
+    fxRate: '1318.2727',
+    fxSource: 'Banco Nación',
+  })
+
+  it.each([
+    ['usd-shared', 'poolUsdAccountId', 'P:BancoNacion:USD:Shared', 0],
+    ['usd-carlos', 'carlosUsdAccountId', 'C:BancoNacion:USD:Carlos', -7_250],
+    ['usd-daniela', 'danielaUsdAccountId', 'D:BancoNacion:USD:Daniela', 7_251],
+  ])('records and reverses %s', async (preset, accountField, usdCode, owedArs) => {
+    const before = await snapshot(usdCode)
+    const change = async () => (await snapshot(usdCode)).map((minor, i) => minor - before[i]!)
+    const body = await purchase(preset, accountField, usdCode)
+
+    const response = await createTransaction(body)
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({
+      kind: 'fx',
+      fxRate: '1318.2727',
+      fxSource: 'Banco Nación',
+      finalized: true,
+    })
+    expect(await change()).toEqual([-14_501, 11, owedArs, 0])
+
+    expect((await createTransaction(body)).status).toBe(200)
+    expect((await createTransaction({ ...body, usdMinor: 12 })).status).toBe(409)
+    expect(await change()).toEqual([-14_501, 11, owedArs, 0])
+
+    const reversal = await app.request(
+      `/api/transactions/${body.id}/reverse`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: crypto.randomUUID(), date: body.date }),
+      },
+      testBindings,
+    )
+    expect(reversal.status).toBe(201)
+    expect(await change()).toEqual([0, 0, 0, 0])
+  })
+})

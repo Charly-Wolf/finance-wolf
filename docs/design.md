@@ -102,7 +102,8 @@ map to real places so they reconcile with statements. Owner prefixes: C (Carlos)
 P (pool). Physical accounts may hold several owners' money via owner sub-accounts:
 
 - Assets: `C:Galicia:ARS`, `C:Galicia:USD`, `C:MercadoPago:ARS`, `C:MercadoPago:USD`,
-  `P:BancoNacion:ARS`, `P:BancoNacion:USD:Shared`, `C:BancoNacion:USD:Carlos`
+  `P:BancoNacion:ARS`, `P:BancoNacion:USD:Shared`, `C:BancoNacion:USD:Carlos`,
+  `D:BancoNacion:USD:Daniela`
 - Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient D, economic split 50/50)
 - Expenses: `C:Tax:Monotributo`, `C:Ezeiza:Municipal`, `C:ARBA`, `P:Sierra:ARBA`, `P:Sierra:Muni`,
   `P:Sierra:Coop-Electric`, `D:Personal:*`, `C:Personal:*`
@@ -124,12 +125,16 @@ shared ½/½).
 | Rent / pension into pool              | `P:BancoNacion:ARS +X / P:Income −X`                                   | 0                      |
 | Shared USD purchase                   | `P:BancoNacion:USD:Shared +Y USD / P:BancoNacion:ARS −X ARS` (rate stored) | 0                   |
 | Carlos-only USD purchase with pool ARS | `C:BancoNacion:USD:Carlos +Y USD / P:BancoNacion:ARS −X ARS`           | −X/2 ARS (Carlos owes) |
+| Daniela-only USD purchase with pool ARS| `D:BancoNacion:USD:Daniela +Y USD / P:BancoNacion:ARS −X ARS`          | +X/2 ARS (Daniela owes)|
 | Settlement                            | `C:… +N / D:… −N` (type = settlement)                                 | resets                 |
 
 Rules:
 
 - Refined in `docs/technical-plan.md` §1: fractions became integer shares per person
   (`ΔIOU = −Δa_C − share_C`), FX uses trading accounts, append-only is enforced by SQLite triggers.
+- USD purchases are paid with pool pesos and the dollars stay at Banco Nación. The pesos entered
+  are everything debited (taxes and fees included); the rate is derived from both amounts (ARS per
+  USD, four decimals) with source `Banco Nación`.
 - The month rotation is only a suggested payer; the ledger is the truth.
 - The ledger is append-only; corrections are reversals.
 - Money as integer minor units + currency; FX rates as decimal strings.

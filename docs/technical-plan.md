@@ -38,6 +38,8 @@ plus half of every pool posting):
 | Settlement: Carlos sends her N          | −N     | 0       | +N     |
 | Carlos-only USD with pool ARS X (ARS)   | −X/2   | X       | −X/2   |
 | same, USD leg Y                         | +Y     | −Y      | 0      |
+| Daniela-only USD with pool ARS X (ARS)  | −X/2   | 0       | +X/2   |
+| same, USD leg Y                         | 0      | 0       | 0      |
 
 Extra cases the tests must cover:
 
@@ -224,7 +226,7 @@ contains at most the next three unresolved instances ordered by due date across 
 overdue items.
 
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
-`pool-to-her`, `shared-income`, `settlement`, `usd-shared`, `usd-carlos`. Presets are pure functions in
+`pool-to-her`, `shared-income`, `settlement`, `usd-shared`, `usd-carlos`, `usd-daniela`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way
 as a hand-built transaction. The same client ID and payload replays the existing result; reusing an
 ID with a different payload returns 409. A reversal negates the original postings and allocations;
@@ -305,7 +307,9 @@ Order of the next work: FW-056, FW-059, FW-060, FW-058, FW-057, FW-031, FW-032, 
 - **FW-060A** Shared income (rent, pension), ledger and API: preset `shared-income`, 50/50, into any
   asset account
 - **FW-060B** Web: record shared income in Quick Add and show it in History, mockup first
-- **FW-058** USD purchases
+- **FW-058A** USD purchases, ledger and API: preset `usd-daniela`, account `D:BancoNacion:USD:Daniela`
+  (migration 0006), rate derived by `deriveFxRate`
+- **FW-058B** Web: record a USD purchase (Gasto | Ingreso | Dólares) and show it in History, mockup first
 - **FW-057** "Por qué este saldo" on Saldos
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)

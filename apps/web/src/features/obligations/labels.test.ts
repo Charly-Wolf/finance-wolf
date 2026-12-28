@@ -18,6 +18,7 @@ describe('obligation labels', () => {
 
   it('names known accounts and falls back to the code', () => {
     expect(accountLabel(t, 'P:BancoNacion:ARS')).toBe('Cuenta común')
+    expect(accountLabel(t, 'D:BancoNacion:USD:Daniela')).toBe('Banco Nación de Daniela')
     expect(accountLabel(t, 'X:Unknown:ARS')).toBe('X:Unknown:ARS')
   })
 })

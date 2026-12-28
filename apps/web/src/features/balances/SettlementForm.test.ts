@@ -73,4 +73,34 @@ describe('SettlementForm', () => {
     await wrapper.get('button.close').trigger('click')
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
+
+  it("preselects Daniela's bank account in dollars and names it", () => {
+    const usd = (number: number, code: string, owner: 'C' | 'D') => ({
+      id: `00000000-0000-4000-8000-00000000030${number}`,
+      code,
+      owner,
+      currency: 'USD' as const,
+      minor: 0,
+    })
+    const wrapper = mount(SettlementForm, {
+      props: {
+        currency: 'USD',
+        iouMinor: 5_000,
+        accounts: [
+          usd(4, 'C:BancoNacion:USD:Carlos', 'C'),
+          usd(5, 'D:BancoNacion:USD:Daniela', 'D'),
+          usd(6, 'D:Unreconciled:USD', 'D'),
+        ],
+        submitting: false,
+        failed: false,
+      },
+      global: { plugins: [createI18nInstance()] },
+    })
+
+    const checked = wrapper
+      .findAll('label')
+      .filter((label) => label.find('input[type="radio"]:checked').exists())
+      .map((label) => label.text())
+    expect(checked).toContain('Banco Nación de Daniela')
+  })
 })

@@ -26,6 +26,7 @@ const expectedAccounts: AccountSeed[] = [
   { code: 'C:Unreconciled:ARS', kind: 'asset', owner: 'C', currency: 'ARS' },
   { code: 'C:Unreconciled:EUR', kind: 'asset', owner: 'C', currency: 'EUR' },
   { code: 'C:Unreconciled:USD', kind: 'asset', owner: 'C', currency: 'USD' },
+  { code: 'D:BancoNacion:USD:Daniela', kind: 'asset', owner: 'D', currency: 'USD' },
   { code: 'D:Personal:Other', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'D:Unreconciled:ARS', kind: 'asset', owner: 'D', currency: 'ARS' },
   { code: 'D:Unreconciled:EUR', kind: 'asset', owner: 'D', currency: 'EUR' },
