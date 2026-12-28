@@ -34,7 +34,8 @@
   - the next request is unrelated to the current card;
   - the session is resumed after more than an hour;
   - the context is long and mostly about finished work.
-  Say why, and give the prompt to paste in the new session.
+  Each time, write in the reply itself: why, a copy-paste block with the prompt for the next
+  session, the recommended model and the mode (plan or implementation). Do not just point to a file.
 - Mid-card, prefer `/compact` over a new session.
 - At each checkpoint, end with one line: `Next: <model> · <plan mode or implementation> · <same or new session>`.
 - Opus: planning, and all work on ledger, migrations, auth or import. Sonnet: approved UI, tests and docs.
