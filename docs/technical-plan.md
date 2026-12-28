@@ -249,7 +249,8 @@ Opening rules (§1.2) return 409 from create, replace and pay, with code `openin
   enters git: input path is an argument, output goes to `$TMPDIR` or `docs/private/`.
 
 Run: `node scripts/import-excel.ts <file.xlsx> --cutoff <opening date> [--out <dir>]`. It reads the
-Sierra tab, the two IOU tabs, the two settlement worksheets and the arrears tab; only documented Sierra allocation rules give `ready` events,
+Sierra tab, the two IOU tabs, the two settlement worksheets, the arrears tab, the Carlos tab and the
+`USD Carlos` block of `Ingresos en común`; only documented Sierra allocation rules give `ready` events,
 everything else is `unresolved` until it is matched.
 
 Two steps, with a human review in between:

@@ -64,6 +64,16 @@ Source: the family spreadsheet (8 tabs). It is private and stays outside git. Th
 - **Deudas ABL Sierra:** concept, due date, principal, interest, subtotal. The total that adds a row says who paid it and when. No allocation rule, so no IOU change; only ABL has an expense account (Tasa de Salud is unplaced).
 - The report compares each written difference and the arrears total with the events.
 
+## Carlos tab and dollar block (FW-031B3)
+
+- **Carlos:** a row of month dates over `$` / `Pagado` pairs; concepts in column A (Monotributo,
+  Municipal Ezeiza, Arba Ezeiza). No payer column, so no event is `ready`. They book to
+  `C:Tax:Monotributo`, `C:Ezeiza:Municipal` and `C:ARBA`.
+- **Ingresos en común:** the block titled `USD Carlos` (`Fecha`, `Concepto`, `Suma`, `Resta`, `Saldo`,
+  a note in the column after). It has no pesos and no rate, so no purchase can be booked yet.
+- Open: who paid the Carlos bills; whether the dollars are Carlos's alone (the block title) or
+  bought with shared funds (the table above); where the pesos are recorded.
+
 ## Allocation rules found
 
 - Rotation (Sierra water, ABL, electricity): 100% to the month's owner.

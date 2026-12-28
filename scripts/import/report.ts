@@ -125,7 +125,9 @@ function missingAccounts(events: readonly ImportEvent[]): string {
     [...accounts.values()].filter((a) => a.kind === 'expense').map((a) => a.currency),
   )
   const missing = new Set(
-    events.filter((e) => e.status !== 'skipped' && !covered.has(e.currency)).map((e) => e.currency),
+    events
+      .filter((e) => e.status !== 'skipped' && !e.kind && !covered.has(e.currency))
+      .map((e) => e.currency),
   )
   if (missing.size === 0) return 'None.'
   return [...missing].map((currency) => `- An expense account in ${currency}.`).join('\n')
@@ -139,7 +141,7 @@ export function renderReport(
   const totals = iouTotals(events)
   return [
     '# Import report',
-    `Cutoff: ${cutoff}. Sierra, IOU, settlement and arrears tabs; nothing has been written to the ledger.`,
+    `Cutoff: ${cutoff}. Sierra, IOU, settlement, arrears, Carlos and dollar tabs; nothing has been written to the ledger.`,
     'In the IOU tabs and worksheets an amount is the change in what Daniela owes Carlos.',
     '## Events',
     table(

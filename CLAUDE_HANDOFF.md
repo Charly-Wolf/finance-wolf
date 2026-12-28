@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-031B2 (import stage, settlement and arrears tabs) then FW-031A1 (Sierra spellings) on top of commit `3d72874`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-031B3 (import stage, Carlos and dollar tabs) on top of commit `5b1fad3`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -127,11 +127,17 @@ the difference was really settled, and for how much. Committed in `3d72874`. In 
 FW-031A1: the owner's first run gave `ready: 0` (238 unresolved, 48 skipped) because the Sierra tab
 writes `A-Sierra Sanitario` and "Charly". Both are fixed; the owner has not run it again. 22 rows have a
 `Mes` without a year and stay unresolved. For FW-031C: whether an Ezeiza bill belongs to Carlos's flat
-or to the shared house is not known. In Review, commit and CI run pending.
+or to the shared house is not known. Committed in `5b1fad3`. In Review, CI run pending.
+
+FW-031B3: `scripts/import/carlos.ts` and `usd.ts`. There is no USD tab: it is the `USD Carlos` block of
+`Ingresos en común`. Both tabs were read with digits masked; neither reader nor the script was run on
+the real workbook. All events are `unresolved` or `skipped`. USD purchases carry `kind:
+'usd-purchase'`. For FW-031C, also ask: (7) who paid the Carlos tab bills, from which account;
+(8) whose the dollars are and where the pesos are recorded; (9) what the note in `L4` means for that
+purchase. In Review, commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-031B3 (Carlos, USD; needs header rows or permission to read those tabs),
-   then FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
+1. FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
    live FW-059 opening blocks entries dated on or before it, and history on top would double count.
    New accounts (for example an EUR expense account) need a migration.
 2. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
@@ -213,6 +219,8 @@ At FW-031B1: lint, typecheck and 710 tests passed; web build and e2e not run (no
 At FW-031B2: lint, typecheck and 733 tests passed; web build and e2e not run (no web change).
 
 At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no web change).
+
+At FW-031B3: lint, typecheck and 769 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

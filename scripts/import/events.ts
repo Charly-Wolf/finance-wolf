@@ -9,6 +9,8 @@ export interface ImportEvent {
   id: string
   source: { tab: string; row: number }
   status: EventStatus
+  /** Dollars bought: no expense account applies. */
+  kind?: 'usd-purchase' | undefined
   reasons: string[]
   flags: string[]
   concept: string

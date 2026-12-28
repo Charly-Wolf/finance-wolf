@@ -1,9 +1,19 @@
 import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
+import { readCarlos } from './carlos.ts'
 import { readIou } from './iou.ts'
 import { iouTotals, renderReport } from './report.ts'
 import { readSierra } from './sierra.ts'
-import { addIouTabs, day, paidBill, sierraWorkbook, type Row } from './test-workbook.ts'
+import {
+  addCarlosTab,
+  addIouTabs,
+  addUsdTab,
+  day,
+  paidBill,
+  sierraWorkbook,
+  type Row,
+} from './test-workbook.ts'
+import { readUsd } from './usd.ts'
 
 const read = (rows: readonly Row[]) => readSierra(sierraWorkbook(rows), { cutoff: '2026-06-30' })
 
@@ -102,5 +112,26 @@ describe('renderReport with written totals', () => {
     expect(report).toMatch(
       new RegExp(`## Written totals[\\s\\S]*\\| 10\\.00 \\|.*\\| ${answer} \\|`),
     )
+  })
+})
+
+describe('renderReport with the Carlos and dollar tabs', () => {
+  const workbook = addUsdTab(addCarlosTab(new ExcelJS.Workbook()))
+  const options = { cutoff: '2026-06-30' }
+  const usd = readUsd(workbook, options)
+  const report = renderReport(
+    [...readCarlos(workbook, options), ...usd.events],
+    options.cutoff,
+    usd.checks,
+  )
+
+  it('lists both tabs and the dollar amounts', () => {
+    expect(report).toContain('| Carlos | 0 | 0 | 3 | 3 |')
+    expect(report).toContain('| Ingresos en común | 0 | 0 | 0 | 2 |')
+    expect(report).toContain('50.50 USD')
+  })
+
+  it('does not ask for a dollar expense account for a purchase', () => {
+    expect(report).toMatch(/## Missing accounts\n\nNone\./)
   })
 })

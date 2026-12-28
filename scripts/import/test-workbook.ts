@@ -161,3 +161,30 @@ export function addArrearsTab(workbook: ExcelJS.Workbook): ExcelJS.Workbook {
   sheet.getCell('E9').value = calc('+E6+E7', 2320.85)
   return workbook
 }
+
+/** Carlos's monthly checklist: an amount and a paid date per month, under the month's date. */
+export function addCarlosTab(workbook: ExcelJS.Workbook): ExcelJS.Workbook {
+  const sheet = workbook.addWorksheet('Carlos')
+  sheet.addRow([null, day('2024-10-01'), null, day('2024-11-01')])
+  sheet.addRow([null, '$', 'Pagado ', '$', 'Pagado '])
+  sheet.addRow(['Monotributo', 1000, day('2024-10-15'), 1100.5])
+  sheet.addRow(['Municipal Ezeiza', 200, day('2024-10-16')])
+  sheet.addRow(['Arba Ezeiza'])
+  return workbook
+}
+
+/** The shared-income tab: an empty peso block and the dollar block with its running balance. */
+export function addUsdTab(workbook: ExcelJS.Workbook): ExcelJS.Workbook {
+  const sheet = workbook.addWorksheet('Ingresos en común')
+  const titles = ['Fecha', 'Concepto', 'Suma', 'Resta', 'Saldo']
+  sheet.getRow(1).values = ['ARS', null, null, null, null, null, 'USD Carlos']
+  sheet.getRow(2).values = [...titles, null, ...titles]
+  const purchase = (row: number, values: ExcelJS.CellValue[]) => {
+    values.forEach((value, i) => (sheet.getRow(row).getCell(7 + i).value = value))
+  }
+  purchase(3, [day('2024-01-05'), 'Compra usd', 100, null, calc('I3-J3', 100)])
+  purchase(4, [day('2024-02-05'), 'Compra usd', 50.5, null, calc('K3+I4-J4', 150.5)])
+  sheet.getCell('L4').value = 'nota dudosa CHEQUEAR'
+  sheet.getCell('K5').value = calc('K4+I5-J5', 150.5)
+  return workbook
+}
