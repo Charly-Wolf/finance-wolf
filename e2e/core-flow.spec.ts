@@ -45,3 +45,25 @@ test('skips an obligation and undoes it', async ({ page }, testInfo) => {
   await expect(row).not.toContainText('Omitida')
   await expect(toggle).toHaveText('Marcar como no aplicable')
 })
+
+test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
+  // All devices share one database, so each needs its own description.
+  const description = `E2E void ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('123')
+  await page.getByTestId('quick-add-description').fill(description)
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('open-history').click()
+  await page.getByRole('button', { name: `Anular ${description}` }).click()
+  await page.getByTestId('void-submit').click()
+
+  await expect(page.getByRole('status')).toHaveText('Movimiento anulado')
+  await expect(page.getByText(description)).toHaveCount(0)
+  await page.getByTestId('history-show-voided').check()
+  await expect(page.getByRole('listitem').filter({ hasText: description })).toContainText('Anulado')
+})

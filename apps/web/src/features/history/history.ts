@@ -1,0 +1,72 @@
+import { splitPoolAmount, type Currency, type ListedTransaction } from '@finance-wolf/shared'
+import type { Account } from '../../lib/api'
+import { transactionIouDeltas } from '../../lib/iouEffect'
+
+export type Money = { currency: Currency; minor: number }
+
+export type HistoryRowModel = {
+  id: string
+  date: string
+  description: string
+  voided: boolean
+  isPayment: boolean
+  isSettlement: boolean
+  amounts: Money[]
+  /** Codes of the asset accounts that paid and that received. */
+  from: string[]
+  to: string[]
+  split: 'shared' | 'carlos' | 'daniela' | undefined
+  /** Change in what Daniela owes Carlos; undefined when it cannot be derived. */
+  effects: Money[] | undefined
+}
+
+function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel['split'] {
+  const carlos = allocations.find((allocation) => allocation.person === 'C')
+  const daniela = allocations.find((allocation) => allocation.person === 'D')
+  // Only a single-currency entry has one split to name.
+  if (allocations.length !== 2 || !carlos || !daniela) return undefined
+  if (daniela.shareMinor === 0) return 'carlos'
+  if (carlos.shareMinor === 0) return 'daniela'
+  const total = carlos.shareMinor + daniela.shareMinor
+  return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
+}
+
+function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowModel {
+  const amounts = new Map<Currency, number>()
+  const from = new Set<string>()
+  const to = new Set<string>()
+  for (const { accountId, amountMinor, currency } of transaction.postings) {
+    if (amountMinor > 0) amounts.set(currency, (amounts.get(currency) ?? 0) + amountMinor)
+    const account = accounts.find((candidate) => candidate.id === accountId)
+    if (account?.kind === 'asset') (amountMinor < 0 ? from : to).add(account.code)
+  }
+  const deltas = transactionIouDeltas(transaction, accounts)
+
+  return {
+    id: transaction.id,
+    date: transaction.date,
+    description: transaction.description,
+    voided: transaction.reversedById !== null,
+    isPayment: transaction.instanceId !== null,
+    isSettlement: transaction.kind === 'settlement',
+    amounts: [...amounts].map(([currency, minor]) => ({ currency, minor })),
+    from: [...from],
+    to: [...to],
+    split: splitOf(transaction.allocations),
+    effects:
+      deltas &&
+      (['ARS', 'USD', 'EUR'] as const)
+        .filter((currency) => deltas[currency] !== 0)
+        .map((currency) => ({ currency, minor: deltas[currency] })),
+  }
+}
+
+/** Entries as listed; reversals are shown through the entry they void. */
+export function historyRows(
+  transactions: ListedTransaction[],
+  accounts: Account[],
+): HistoryRowModel[] {
+  return transactions
+    .filter((transaction) => transaction.kind !== 'reversal')
+    .map((transaction) => toRow(transaction, accounts))
+}

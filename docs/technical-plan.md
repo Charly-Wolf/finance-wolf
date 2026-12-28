@@ -179,7 +179,7 @@ Notes:
 | `GET /api/login`                            | redirects to `/`; lets Access ask for the code outside the cached app | FW-045 |
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
-| `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated | FW-021 |
+| `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated; each entry has `reversedById` | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |
 | `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
@@ -275,6 +275,9 @@ after M2; the history import (M3) follows.
 - **FW-023** Web: quick add with presets
 - **FW-024** Web: balances and settle-up
 - **FW-049** `POST /api/transactions/:id/replace`: correct an entry (reversal + new entry, one batch)
+- **FW-050A** History screen, opened from Saldos: entries by month, void (reversal dated as the original);
+  `GET /api/transactions` adds `reversedById`
+- **FW-050B** History: edit quick-add entries through `/replace`
 
 ### M2 — Obligations (go-live after this)
 

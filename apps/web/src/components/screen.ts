@@ -1,1 +1,1 @@
-export type Screen = 'pulse' | 'quick-add' | 'balances' | 'obligations' | 'more'
+export type Screen = 'pulse' | 'quick-add' | 'balances' | 'obligations' | 'history' | 'more'

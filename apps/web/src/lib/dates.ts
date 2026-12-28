@@ -68,3 +68,12 @@ function dayNumber(date: string): number {
 export function daysUntil(date: string, today: string): number {
   return dayNumber(date) - dayNumber(today)
 }
+
+/** First and last day of a `YYYY-MM` period. */
+export function monthBounds(period: string): { from: string; to: string } {
+  const year = Number(period.slice(0, 4))
+  const month = Number(period.slice(5))
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+  const days = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+  return { from: `${period}-01`, to: `${period}-${days}` }
+}

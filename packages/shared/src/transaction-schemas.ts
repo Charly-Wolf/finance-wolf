@@ -197,3 +197,24 @@ export const transactionListQuerySchema = z
   })
 
 export type TransactionListQuery = z.infer<typeof transactionListQuerySchema>
+
+export const transactionListSchema = z.array(
+  z.object({
+    id: z.string().uuid(),
+    date: dateOnlySchema,
+    kind: z.enum(['expense', 'income', 'transfer', 'fx', 'settlement', 'reversal', 'opening']),
+    description: z.string(),
+    fxRate: z.string().nullable(),
+    fxSource: z.string().nullable(),
+    instanceId: z.string().nullable(),
+    reversesId: z.string().nullable(),
+    reversedById: z.string().nullable(),
+    finalized: z.boolean(),
+    createdBy: z.string(),
+    createdAt: z.string(),
+    postings: z.array(postingSchema),
+    allocations: z.array(allocationSchema),
+  }),
+)
+
+export type ListedTransaction = z.infer<typeof transactionListSchema>[number]

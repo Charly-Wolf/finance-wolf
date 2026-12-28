@@ -2,11 +2,14 @@ import {
   balancesResponseSchema,
   obligationListItemSchema,
   pulseResponseSchema,
+  transactionListSchema,
   type BalancesResponse,
   type Currency,
+  type ListedTransaction,
   type ObligationListItem,
   type PayObligationRequest,
   type PulseResponse,
+  type ReversalRequest,
   type PresetTransactionRequest,
   type SkipObligationRequest,
 } from '@finance-wolf/shared'
@@ -40,9 +43,15 @@ function isAccount(value: unknown): value is Account {
   )
 }
 
+export class RequestError extends Error {
+  constructor(readonly status: number) {
+    super(`Request failed with status ${status}`)
+  }
+}
+
 async function requestJson(url: string, init?: RequestInit): Promise<unknown> {
   const response = await apiFetch(url, init)
-  if (!response.ok) throw new Error(`Request failed with status ${response.status}`)
+  if (!response.ok) throw new RequestError(response.status)
   if (response.status === 204) return undefined
   return response.json()
 }
@@ -57,6 +66,21 @@ export async function fetchAccounts(): Promise<Account[]> {
 
 export async function postTransaction(request: PresetTransactionRequest): Promise<void> {
   await requestJson('/api/transactions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  })
+}
+
+export async function fetchTransactions(from: string, to: string): Promise<ListedTransaction[]> {
+  const body = await requestJson(`/api/transactions?from=${from}&to=${to}`)
+  const parsed = transactionListSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid transaction response')
+  return parsed.data
+}
+
+export async function reverseTransaction(id: string, request: ReversalRequest): Promise<void> {
+  await requestJson(`/api/transactions/${id}/reverse`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(request),

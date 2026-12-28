@@ -6,6 +6,7 @@ import BottomNav from './components/BottomNav.vue'
 import type { Screen } from './components/screen'
 import SessionGate from './components/SessionGate.vue'
 import BalancesScreen from './features/balances/BalancesScreen.vue'
+import HistoryScreen from './features/history/HistoryScreen.vue'
 import MoreScreen from './features/more/MoreScreen.vue'
 import { fetchHealth, type Health } from './lib/health'
 import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
@@ -67,7 +68,8 @@ onMounted(checkSession)
       <div v-else class="screen-content" tabindex="0">
         <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
         <QuickAddScreen v-else-if="screen === 'quick-add'" />
-        <BalancesScreen v-else-if="screen === 'balances'" />
+        <BalancesScreen v-else-if="screen === 'balances'" @open-history="screen = 'history'" />
+        <HistoryScreen v-else-if="screen === 'history'" @back="screen = 'balances'" />
         <ObligationsScreen
           v-else-if="screen === 'obligations'"
           @summary="obligationSummary = $event"
@@ -75,7 +77,12 @@ onMounted(checkSession)
         <MoreScreen v-else :health="health" :unreachable="unreachable" />
       </div>
 
-      <BottomNav v-if="session === 'signed-in'" v-model="screen" />
+      <!-- History is opened from Saldos, so that tab stays selected. -->
+      <BottomNav
+        v-if="session === 'signed-in'"
+        :model-value="screen === 'history' ? 'balances' : screen"
+        @update:model-value="screen = $event"
+      />
     </main>
   </div>
 </template>

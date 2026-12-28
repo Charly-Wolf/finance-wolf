@@ -4,6 +4,7 @@ import {
   replaceTransactionRequestSchema,
   reversalRequestSchema,
   transactionListQuerySchema,
+  transactionListSchema,
 } from './transaction-schemas'
 
 let nextUuid = 1
@@ -130,5 +131,36 @@ describe('replaceTransactionRequestSchema', () => {
       }),
     ).toBe(false)
     expect(accepts({ reversalId: uuid(), transaction, date: '2026-12-28' })).toBe(false)
+  })
+})
+
+describe('transaction list response', () => {
+  const entry = {
+    id: '00000000-0000-4000-8000-000000000901',
+    date: '2026-12-28',
+    kind: 'reversal',
+    description: 'Reversal',
+    fxRate: null,
+    fxSource: null,
+    instanceId: null,
+    reversesId: '00000000-0000-4000-8000-000000000900',
+    reversedById: null,
+    finalized: true,
+    createdBy: 'carlos@example.test',
+    createdAt: '2026-12-28T12:00:00.000Z',
+    postings: [
+      { accountId: '00000000-0000-4000-8000-000000000001', amountMinor: -100, currency: 'ARS' },
+    ],
+    allocations: [{ currency: 'ARS', person: 'C', shareMinor: -50 }],
+  }
+
+  it('accepts entries as the API returns them', () => {
+    expect(transactionListSchema.parse([entry])).toEqual([entry])
+  })
+
+  it('rejects an entry without its reversal link', () => {
+    const { reversedById, ...incomplete } = entry
+    void reversedById
+    expect(transactionListSchema.safeParse([incomplete]).success).toBe(false)
   })
 })

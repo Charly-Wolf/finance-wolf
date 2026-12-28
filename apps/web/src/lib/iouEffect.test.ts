@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { paymentIouDelta, presetIouDelta } from './iouEffect'
+import { paymentIouDelta, presetIouDelta, transactionIouDeltas } from './iouEffect'
 
 describe('payment IOU effect', () => {
   // Positive means Daniela owes Carlos. Cases from docs/technical-plan.md §1.2.
@@ -125,5 +125,30 @@ describe('preset IOU effect', () => {
         accounts,
       ),
     ).toBeUndefined()
+  })
+})
+
+describe('stored entry IOU effect', () => {
+  const accounts = [
+    { id: 'galicia', kind: 'asset', owner: 'C', currency: 'ARS' },
+    { id: 'expense', kind: 'expense', owner: null, currency: 'ARS' },
+  ] as const
+  const entry = {
+    postings: [
+      { accountId: 'expense', amountMinor: 101, currency: 'ARS' },
+      { accountId: 'galicia', amountMinor: -101, currency: 'ARS' },
+    ],
+    allocations: [
+      { currency: 'ARS', person: 'C', shareMinor: 51 },
+      { currency: 'ARS', person: 'D', shareMinor: 50 },
+    ],
+  } as const
+
+  it('derives the change from the postings and shares', () => {
+    expect(transactionIouDeltas(entry, accounts)).toMatchObject({ ARS: 50 })
+  })
+
+  it('is undefined when an account is unknown', () => {
+    expect(transactionIouDeltas(entry, accounts.slice(1))).toBeUndefined()
   })
 })

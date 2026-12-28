@@ -147,7 +147,8 @@
       "danielaOwes": "Después de este pago, Daniela te debe {amount}.",
       "carlosOwes": "Después de este pago, le debes {amount} a Daniela."
     },
-    "settle": "Saldar"
+    "settle": "Saldar",
+    "viewHistory": "Ver movimientos"
   },
   "obligations": {
     "heading": "Obligaciones",
@@ -212,6 +213,53 @@
       "none": "No cambia la deuda entre ustedes.",
       "danielaOwes": "Con este pago, Daniela le debe {amount} más a Carlos.",
       "carlosOwes": "Con este pago, Carlos le debe {amount} más a Daniela."
+    }
+  },
+  "history": {
+    "heading": "Movimientos",
+    "back": "Saldos",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "showVoided": "Mostrar anulados",
+    "empty": "No hay movimientos en este mes.",
+    "loadError": "No se pudieron cargar los movimientos",
+    "retry": "Reintentar",
+    "voided": "Anulado",
+    "void": "Anular",
+    "voidEntry": "Anular {description}",
+    "voidTitle": "Anular movimiento",
+    "voidHint": "Se registra un contraasiento con la misma fecha. El original no se borra.",
+    "voidPaymentHint": "Es el pago de una obligación: volverá a quedar sin pagar.",
+    "confirmVoid": "Confirmar anulación",
+    "voiding": "Anulando…",
+    "cancel": "Cancelar",
+    "voidError": "No se pudo anular el movimiento",
+    "notice": {
+      "voided": "Movimiento anulado",
+      "conflict": "Ese movimiento ya estaba anulado. Se actualizó la lista."
+    },
+    "split": {
+      "shared": "50 / 50",
+      "carlos": "Carlos 100%",
+      "daniela": "Daniela 100%"
+    },
+    "effect": {
+      "none": "No cambia la deuda entre ustedes.",
+      "danielaOwes": "Daniela le debe {amount} más a Carlos.",
+      "carlosOwes": "Carlos le debe {amount} más a Daniela."
+    },
+    "accounts": {
+      "galicia": "Mi Galicia",
+      "mercadoPago": "Mi Mercado Pago",
+      "shared": "Cuenta común",
+      "bancoNacion": "Mi Banco Nación",
+      "danielaUnreconciled": "Cuenta por conciliar de Daniela",
+      "carlosUnreconciled": "Cuenta por conciliar de Carlos"
+    },
+    "allVoided": "Todos los movimientos de este mes están anulados.",
+    "settlement": {
+      "danielaOwes": "Pago de Carlos a Daniela.",
+      "carlosOwes": "Pago de Daniela a Carlos."
     }
   }
 }

@@ -24,3 +24,28 @@ describe('useLoad', () => {
     expect(loadFailed.value).toBe(false)
   })
 })
+
+describe('overlapping loads', () => {
+  it('lets only the latest one set the state', async () => {
+    const pending: { resolve: () => void; reject: (error: Error) => void }[] = []
+    const current: (() => boolean)[] = []
+    const { loading, loadFailed, load } = useLoad((isCurrent) => {
+      current.push(isCurrent)
+      return new Promise<void>((resolve, reject) => pending.push({ resolve, reject }))
+    })
+
+    const first = load()
+    const second = load()
+    expect(current.map((isCurrent) => isCurrent())).toEqual([false, true])
+
+    pending[0]?.reject(new Error('late failure'))
+    await first
+    expect(loading.value).toBe(true)
+    expect(loadFailed.value).toBe(false)
+
+    pending[1]?.resolve()
+    await second
+    expect(loading.value).toBe(false)
+    expect(loadFailed.value).toBe(false)
+  })
+})

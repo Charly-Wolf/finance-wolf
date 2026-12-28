@@ -62,6 +62,24 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
   await expectNoViolations(page)
 })
 
+test('History and the void sheet have no accessibility violations', async ({ page }, testInfo) => {
+  const description = `E2E history axe ${testInfo.project.name} ${testInfo.retry}`
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('1')
+  await page.getByTestId('quick-add-description').fill(description)
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('open-history').click()
+  await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
+  await expectNoViolations(page)
+
+  await page.getByRole('button', { name: `Anular ${description}` }).click()
+  await expect(page.getByTestId('void-submit')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('More has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-more').click()
   await expect(page.getByText('API: ok')).toBeVisible()

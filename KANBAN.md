@@ -43,7 +43,7 @@ Details per card: `docs/technical-plan.md` §5.
 
 ### Owner requests (ahead of FW-029C)
 
-- **FW-050 — History screen** (by month, edit quick-add entries, void; either member can act on any entry)
+- **FW-050B — History: edit quick-add entries** (Mío, De Daniela, Compartido, pool transfers; via `/replace`)
 
 ### M1 — Ledger
 
@@ -54,9 +54,9 @@ Details per card: `docs/technical-plan.md` §5.
 
 ## In Progress
 
-
 ## Review
 
+- **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push
 - **FW-049 — `POST /api/transactions/:id/replace`** → reversal dated as the original plus the corrected entry in one D1 batch; reversals and obligation payments are refused; the two entries are linked only in the audit log. Remaining AC: CI green after push
 - **FW-029C — Mockup parity: Balances + Quick Add screens** → one main ARS balance, pool holder shown, settlement in a bottom sheet with the balance left after paying; Quick Add with account tiles and the real IOU change; `BottomSheet`, `AccountTiles`, `IouEffect` and `lib/iouEffect.ts` shared with Mark Paid; the Quick Add button is visible again on its own screen. Left out: balance-changing movements list (overlaps FW-050), other split, USD purchase, attach receipt. Remaining AC: CI green after push
 - **FW-054 — Web refactor: split Pulse, Quick Add, Balances** → `features/pulse/` (with `PulseDueCard`), `features/quick-add/` and `features/balances/` (with `SettlementForm`); no behavior changes (20 local screenshots identical before and after). Remaining AC: CI green after push

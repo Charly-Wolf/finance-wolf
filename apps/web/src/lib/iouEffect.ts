@@ -3,6 +3,7 @@ import {
   calculateIouDeltas,
   type AccountOwner,
   type Currency,
+  type IouDeltas,
   type LedgerAccount,
   type LedgerTransaction,
   type NonAssetAccountKind,
@@ -60,10 +61,26 @@ export function presetIouDelta(
   input: Exclude<TransactionPresetInput, { preset: 'usd-shared' | 'usd-carlos' }>,
   accounts: readonly EffectAccount[],
 ): number | undefined {
+  return iouDelta(buildPreset(input), toLedgerAccounts(accounts), input.currency)
+}
+
+function toLedgerAccounts(accounts: readonly EffectAccount[]): Map<string, LedgerAccount> {
   const ledgerAccounts = new Map<string, LedgerAccount>()
   for (const { id, kind, owner, currency } of accounts) {
     if (kind !== 'asset') ledgerAccounts.set(id, { id, kind, currency })
     else if (owner) ledgerAccounts.set(id, { id, kind, owner, currency })
   }
-  return iouDelta(buildPreset(input), ledgerAccounts, input.currency)
+  return ledgerAccounts
+}
+
+/** Change per currency that a stored entry made. Pass archived accounts too. */
+export function transactionIouDeltas(
+  transaction: LedgerTransaction,
+  accounts: readonly EffectAccount[],
+): IouDeltas | undefined {
+  try {
+    return calculateIouDeltas(transaction, toLedgerAccounts(accounts))
+  } catch {
+    return undefined
+  }
 }

@@ -48,6 +48,7 @@ type TransactionRow = {
   fx_source: string | null
   instance_id: string | null
   reverses_id: string | null
+  reversed_by_id: string | null
   finalized: number
   created_by: string
   created_at: string
@@ -81,6 +82,7 @@ type TransactionResult = {
   fxSource: string | null
   instanceId: string | null
   reversesId: string | null
+  reversedById: string | null
   finalized: boolean
   createdBy: string
   createdAt: string
@@ -283,8 +285,9 @@ async function readTransactions(
     db
       .prepare(
         `SELECT t.id, t.date, t.kind, t.description, t.fx_rate, t.fx_source, t.instance_id,
-                t.reverses_id, t.finalized, t.created_by, t.created_at
-         FROM txn t WHERE ${where}
+                t.reverses_id, r.id AS reversed_by_id, t.finalized, t.created_by, t.created_at
+         FROM txn t LEFT JOIN txn r ON r.reverses_id = t.id AND r.finalized = 1
+         WHERE ${where}
          ORDER BY t.date DESC, t.created_at DESC, t.id DESC`,
       )
       .bind(...bindings)
@@ -336,6 +339,7 @@ async function readTransactions(
     fxSource: row.fx_source,
     instanceId: row.instance_id,
     reversesId: row.reverses_id,
+    reversedById: row.reversed_by_id,
     finalized: row.finalized === 1,
     createdBy: row.created_by,
     createdAt: row.created_at,

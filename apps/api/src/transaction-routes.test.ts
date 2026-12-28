@@ -177,6 +177,43 @@ describe('GET /api/transactions', () => {
   })
 })
 
+describe('GET /api/transactions reversedById', () => {
+  it('names the reversal of a voided entry, even when it is dated in another month', async () => {
+    const body = await rawTransaction({ date: '2025-03-10' })
+    await createTransaction(body)
+    const list = async () => {
+      const response = await app.request(
+        '/api/transactions?from=2025-03-01&to=2025-03-31',
+        {},
+        testBindings,
+      )
+      const items = (await response.json()) as { id: string; reversedById: string | null }[]
+      return items.find(({ id }) => id === body.id)
+    }
+    expect(await list()).toMatchObject({ reversedById: null })
+
+    const reversalId = crypto.randomUUID()
+    const sister = 'daniela@example.test'
+    const reversed = await app.request(
+      `/api/transactions/${body.id}/reverse`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: reversalId, date: '2025-04-02' }),
+      },
+      {
+        ...testBindings,
+        DEV_AUTH_EMAIL: sister,
+        MEMBERS: JSON.stringify({ [actorEmail]: 'C', [sister]: 'D' }),
+      },
+    )
+
+    expect(reversed.status).toBe(201)
+    expect(await reversed.json()).toMatchObject({ createdBy: sister, reversedById: null })
+    expect(await list()).toMatchObject({ reversedById: reversalId })
+  })
+})
+
 describe('POST /api/transactions/:id/reverse', () => {
   it('creates one dated reversal with negated postings and allocations and audits it', async () => {
     const original = await rawTransaction()

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   currentPeriod,
   daysUntil,
+  monthBounds,
   monthLabel,
   shiftPeriod,
   shortDate,
@@ -39,5 +40,19 @@ describe('date helpers', () => {
   it('formats short Spanish dates and months', () => {
     expect(shortDate('2026-12-05')).toBe('5 dic')
     expect(shortMonthLabel('2026-11')).toBe('Nov')
+  })
+})
+
+describe('monthBounds', () => {
+  it.each([
+    ['2026-01', '2026-01-31'],
+    ['2026-02', '2026-02-28'],
+    ['2028-02', '2028-02-29'],
+    ['2100-02', '2100-02-28'],
+    ['2000-02', '2000-02-29'],
+    ['2026-04', '2026-04-30'],
+    ['2026-12', '2026-12-31'],
+  ])('covers %s', (period, to) => {
+    expect(monthBounds(period)).toEqual({ from: `${period}-01`, to })
   })
 })
