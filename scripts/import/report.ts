@@ -5,7 +5,7 @@ import {
   type IouDeltas,
 } from '../../packages/shared/src/ledger.ts'
 import { accounts } from './accounts.ts'
-import type { EventStatus, ImportEvent } from './sierra.ts'
+import type { EventStatus, ImportEvent } from './events.ts'
 
 export const statuses: readonly EventStatus[] = ['ready', 'open', 'skipped', 'unresolved']
 
@@ -49,6 +49,40 @@ const table = (header: readonly string[], rows: readonly (readonly string[])[]) 
     .map((row) => `| ${row.map(cell).join(' | ')} |`)
     .join('\n')
 
+const tabsOf = (events: readonly ImportEvent[]) => [...new Set(events.map((e) => e.source.tab))]
+
+function tabTable(events: readonly ImportEvent[]): string {
+  return table(
+    ['Tab', ...statuses],
+    tabsOf(events).map((tab) => [
+      tab,
+      ...countByStatus(events.filter((e) => e.source.tab === tab)).map(([, n]) => String(n)),
+    ]),
+  )
+}
+
+/** The IOU tabs as written: unmatched, so not to be added to the ready events. */
+function writtenIou(events: readonly ImportEvent[]): string {
+  const totals = new Map<string, number>()
+  for (const { source, status, iouMinor } of events) {
+    if (status === 'skipped' || iouMinor === undefined) continue
+    const total = (totals.get(source.tab) ?? 0) + iouMinor
+    if (!Number.isSafeInteger(total)) throw new Error('IOU total exceeds the safe integer range')
+    totals.set(source.tab, total)
+  }
+  if (totals.size === 0) return 'None.'
+  return table(
+    ['Tab', 'Daniela owes Carlos (ARS)'],
+    [...totals].map(([tab, minor]) => [tab, decimal(minor)]),
+  )
+}
+
+function amountText(event: ImportEvent): string {
+  const minor = event.iouMinor ?? event.amountMinor
+  if (minor === undefined) return event.raw.amount ?? ''
+  return `${decimal(minor)} ${event.currency}`
+}
+
 function eventTable(events: readonly ImportEvent[]): string {
   if (events.length === 0) return 'None.'
   return table(
@@ -57,9 +91,7 @@ function eventTable(events: readonly ImportEvent[]): string {
       `${event.source.tab} ${event.source.row}`,
       event.concept,
       event.period ?? event.raw.period ?? '',
-      event.amountMinor === undefined
-        ? (event.raw.amount ?? '')
-        : `${decimal(event.amountMinor)} ${event.currency}`,
+      amountText(event),
       event.split ? `${event.split.total} / ${event.split.divisor}` : '',
       event.reasons.join('; '),
       event.flags.join(', '),
@@ -83,12 +115,18 @@ export function renderReport(events: readonly ImportEvent[], cutoff: string): st
   const totals = iouTotals(events)
   return [
     '# Import report',
-    `Cutoff: ${cutoff}. Sierra tab only; nothing has been written to the ledger.`,
+    `Cutoff: ${cutoff}. Sierra and the two IOU tabs; nothing has been written to the ledger.`,
+    'In the IOU tabs an amount is the change in what Daniela owes Carlos.',
     '## Events',
     table(
       ['Status', 'Count'],
       countByStatus(events).map(([status, count]) => [status, String(count)]),
     ),
+    '## Events per tab',
+    tabTable(events),
+    '## IOU written in the ledger tabs',
+    'As the sheet has it, before matching with Sierra. Not a balance.',
+    writtenIou(events),
     '## IOU of the ready events',
     'Positive: Daniela owes Carlos. Partial: not the balance until every tab is read and matched.',
     table(

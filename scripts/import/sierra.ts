@@ -1,17 +1,10 @@
 // The Sierra tab to canonical events. Only the header row and the mapped columns below it are
 // output: the block above holds logins.
-import { createHash } from 'node:crypto'
-import type { Cell, Workbook, Worksheet } from 'exceljs'
-import type { Currency, Person } from '../../packages/shared/src/ledger.ts'
+import type { Workbook, Worksheet } from 'exceljs'
 import { conceptRule, fundingAccountCode, personFrom } from './accounts.ts'
-import {
-  fold,
-  parseAmount,
-  parseDate,
-  parsePeriod,
-  parseSplitFormula,
-  type SplitFormula,
-} from './normalize.ts'
+import { eventIds, flagsIn, type ImportEvent } from './events.ts'
+import { fold, parseAmount, parseDate, parsePeriod, parseSplitFormula } from './normalize.ts'
+import { asText, cellValue, findSheet } from './sheet.ts'
 
 const tabName = 'Sierra'
 
@@ -29,56 +22,6 @@ const columns = {
 
 type Field = keyof typeof columns
 const fields = Object.keys(columns) as Field[]
-
-const flagWords = ['FALTA COMPROBANTE', 'CHEQUEAR', 'AGREGAR']
-
-export type EventStatus = 'ready' | 'open' | 'skipped' | 'unresolved'
-
-export interface ImportEvent {
-  id: string
-  source: { tab: string; row: number }
-  status: EventStatus
-  reasons: string[]
-  flags: string[]
-  concept: string
-  currency: Currency
-  period?: string | undefined
-  dueDate?: string | undefined
-  paidDate?: string | undefined
-  amountMinor?: number | undefined
-  responsible?: Person | undefined
-  payer?: Person | undefined
-  expenseAccountCode?: string | undefined
-  fundingAccountCode?: string | undefined
-  split?: SplitFormula | undefined
-  note?: string | undefined
-  /** The mapped cells as text, to review what was read. */
-  raw: Partial<Record<Field, string>>
-}
-
-function plainValue(value: unknown): unknown {
-  if (typeof value !== 'object' || value === null || value instanceof Date) return value
-  if ('richText' in value) {
-    return (value.richText as { text: string }[]).map((part) => part.text).join('')
-  }
-  if ('text' in value) return plainValue(value.text)
-  if ('error' in value) return value.error
-  return value
-}
-
-/** A formula counts as its cached result; without one it stays unreadable text, not empty. */
-function cellValue(cell: Cell): unknown {
-  return cell.formula ? plainValue(cell.result ?? `=${cell.formula}`) : plainValue(cell.value)
-}
-
-function asText(value: unknown): string {
-  if (value === null || value === undefined) return ''
-  if (value instanceof Date) {
-    const parsed = parseDate(value)
-    return parsed.status === 'ok' ? parsed.value : ''
-  }
-  return String(value).trim()
-}
 
 function findHeader(sheet: Worksheet): { row: number; column: Record<Field, number> } {
   let closest: string[] = Object.values(columns)
@@ -116,11 +59,10 @@ function toEvent(row: Row, cutoff: string): Omit<ImportEvent, 'id' | 'source'> {
   const raw = Object.fromEntries(
     fields.flatMap((field) => (row[field].text ? [[field, row[field].text]] : [])),
   )
-  const everything = fold(Object.values(raw).join(' '))
   const event = {
     concept,
     currency: rule.currency,
-    flags: flagWords.filter((word) => everything.includes(fold(word))),
+    flags: flagsIn(Object.values(raw)),
     period: period.status === 'ok' ? period.value : undefined,
     dueDate: due.status === 'ok' ? due.value : undefined,
     paidDate: paid.status === 'ok' ? paid.value : undefined,
@@ -156,12 +98,11 @@ function toEvent(row: Row, cutoff: string): Omit<ImportEvent, 'id' | 'source'> {
 }
 
 export function readSierra(workbook: Workbook, options: { cutoff: string }): ImportEvent[] {
-  const sheet = workbook.worksheets.find((candidate) => fold(candidate.name) === fold(tabName))
-  if (!sheet) throw new Error(`The workbook has no ${tabName} tab`)
+  const sheet = findSheet(workbook, tabName)
   const header = findHeader(sheet)
 
   const events: ImportEvent[] = []
-  const seen = new Map<string, number>()
+  const nextId = eventIds()
   for (let number = header.row + 1; number <= sheet.rowCount; number += 1) {
     const row = Object.fromEntries(
       fields.map((field) => {
@@ -173,16 +114,12 @@ export function readSierra(workbook: Workbook, options: { cutoff: string }): Imp
     if (fields.every((field) => !row[field].text)) continue
 
     const event = toEvent(row, options.cutoff)
-    // Keyed by content, so inserting a row does not rename the ones below it.
-    const key = JSON.stringify([
+    const id = nextId([
       tabName,
       fold(event.concept),
       event.period ?? fold(row.period.text),
       event.amountMinor ?? fold(row.amount.text),
     ])
-    const ordinal = seen.get(key) ?? 0
-    seen.set(key, ordinal + 1)
-    const id = createHash('sha256').update(`${key}#${ordinal}`).digest('hex').slice(0, 32)
 
     events.push({ id, source: { tab: tabName, row: number }, ...event })
   }

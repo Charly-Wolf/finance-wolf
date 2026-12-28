@@ -110,8 +110,15 @@ now typechecked through `scripts/tsconfig.json`. New dev dependency `exceljs`. T
 workbooks only; the script has not been run on the real file, and Claude must not run it there or
 read its output. In Review, commit and CI run pending.
 
+FW-031B1: `scripts/import/iou.ts` (with `events.ts` and `sheet.ts`, moved out of `sierra.ts`). Owner
+allowed reading the real workbook on 2026-12-28 to learn the layout; only the two IOU tabs were read,
+digits masked, then a counts-only check. The import script was not run on it and nothing was written.
+For FW-031C, ask the owner: (1) `Saldo Daniela` rows 45 and 46 halve Sierra bills labelled as
+Daniela's, while earlier rows charge them whole; (2) whether "Saldo deuda de Carlos" (row 20) is a
+settlement; (3) the rounding rule for `ROUNDED` shares. In Review, commit and CI run pending.
+
 ## 8. Next work queue
-1. FW-031B (needs from the owner, per remaining tab: header row, column names, 2-3 invented rows),
+1. FW-031B2 (settlement worksheets, arrears) and FW-031B3 (Carlos, USD),
    then FW-031C (matching, IOU totals, decisions file) and FW-032. FW-032 needs a design first: the
    live FW-059 opening blocks entries dated on or before it, and history on top would double count.
    New accounts (for example an EUR expense account) need a migration.
@@ -188,6 +195,8 @@ At FW-058B: lint, typecheck, 560 tests, web build (inside e2e) and 64 e2e tests 
 purpose) passed.
 At FW-057: lint, typecheck, 576 tests, web build and 65 e2e tests (2 skipped on purpose) passed.
 At FW-031A: lint, typecheck and 680 tests passed; web build and e2e not run (no web change).
+
+At FW-031B1: lint, typecheck and 710 tests passed; web build and e2e not run (no web change).
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

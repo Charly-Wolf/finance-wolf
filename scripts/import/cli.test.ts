@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { paidBill, sierraWorkbook } from './test-workbook.ts'
+import { addIouTabs, paidBill, sierraWorkbook } from './test-workbook.ts'
 
 const script = join(import.meta.dirname, '../import-excel.ts')
 let dir: string
@@ -21,16 +21,18 @@ const run = (args: readonly string[]) =>
 describe('import-excel', () => {
   it('writes the manifest and report and prints no row content', async () => {
     const input = join(dir, 'book.xlsx')
-    await sierraWorkbook([{ ...paidBill, note: 'nota-inventada' }]).xlsx.writeFile(input)
+    const workbook = sierraWorkbook([{ ...paidBill, note: 'nota-inventada' }])
+    addIouTabs(workbook, [[paidBill.paid, 'Regalo inventado', -5]])
+    await workbook.xlsx.writeFile(input)
 
     const out = run([input, '--cutoff', '2026-06-30', '--out', join(dir, 'out')])
 
     const manifest = JSON.parse(await readFile(join(dir, 'out/import-manifest.json'), 'utf8'))
     expect(manifest).toMatchObject({ version: 1, cutoff: '2026-06-30' })
-    expect(manifest.events).toHaveLength(1)
+    expect(manifest.events).toHaveLength(2)
     expect(await readFile(join(dir, 'out/import-report.md'), 'utf8')).toContain('| ready | 1 |')
     expect(out).toContain('ready: 1')
-    expect(out).not.toMatch(/Sanitario|1000|nota-inventada/)
+    expect(out).not.toMatch(/Sanitario|1000|Regalo|nota-inventada/)
   })
 
   it.each([

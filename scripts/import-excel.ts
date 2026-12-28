@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import ExcelJS from 'exceljs'
 import { dateOnlySchema } from '../packages/shared/src/transaction-schemas.ts'
+import { readIou } from './import/iou.ts'
 import { countByStatus, renderReport } from './import/report.ts'
 import { readSierra } from './import/sierra.ts'
 
@@ -23,7 +24,8 @@ if (!file || positionals.length > 1 || !cutoff.success) {
 
 const workbook = new ExcelJS.Workbook()
 await workbook.xlsx.readFile(file)
-const events = readSierra(workbook, { cutoff: cutoff.data })
+const options = { cutoff: cutoff.data }
+const events = [...readSierra(workbook, options), ...readIou(workbook, options)]
 
 const out = values.out ?? join(import.meta.dirname, '../docs/private')
 const manifestPath = join(out, 'import-manifest.json')

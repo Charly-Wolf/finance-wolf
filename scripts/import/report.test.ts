@@ -1,7 +1,9 @@
+import ExcelJS from 'exceljs'
 import { describe, expect, it } from 'vitest'
+import { readIou } from './iou.ts'
 import { iouTotals, renderReport } from './report.ts'
 import { readSierra } from './sierra.ts'
-import { paidBill, sierraWorkbook, type Row } from './test-workbook.ts'
+import { addIouTabs, day, paidBill, sierraWorkbook, type Row } from './test-workbook.ts'
 
 const read = (rows: readonly Row[]) => readSierra(sierraWorkbook(rows), { cutoff: '2026-06-30' })
 
@@ -60,5 +62,28 @@ describe('renderReport', () => {
     const odd = renderReport(read([{ ...paidBill, concept: 'a|b\nc' }]), '2026-06-30')
 
     expect(odd).toContain('a\\|b c')
+  })
+})
+
+describe('renderReport with the IOU tabs', () => {
+  const date = day('2025-05-08')
+  const workbook = addIouTabs(new ExcelJS.Workbook(), [
+    [date, 'Regalo', -500],
+    [date, 'Comida', 200],
+    [day('2026-07-01'), 'Posterior', -900],
+  ])
+  const report = renderReport(readIou(workbook, { cutoff: '2026-06-30' }), '2026-06-30')
+
+  it('counts events per tab', () => {
+    expect(report).toContain('| Saldo Daniela | 0 | 0 | 1 | 2 |')
+  })
+
+  it('totals what each IOU tab says, apart from the ready events', () => {
+    expect(report).toMatch(/## IOU written in the ledger tabs[\s\S]*\| Saldo Daniela \| 300\.00 \|/)
+    expect(report).toContain('| ARS | 0.00 |')
+  })
+
+  it('shows the signed IOU change of a row', () => {
+    expect(report).toContain('-200.00 ARS')
   })
 })

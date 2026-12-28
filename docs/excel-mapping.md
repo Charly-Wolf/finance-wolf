@@ -37,6 +37,18 @@ Source: the family spreadsheet (8 tabs). It is private and stays outside git. Th
 | Fecha Pago       | paid date                                                             |
 | Comentario       | note; keep verbatim                                                   |
 
+## IOU tab layouts (FW-031B1)
+
+- **Saldo Daniela:** header `Fecha`, `Concepto`, an unnamed column (empty), `Pagos (...)`, `Saldo`.
+  The amount is already the share that changes the debt: negative when Carlos paid. Side columns
+  after `Saldo` are scratch and are ignored.
+- **Saldo con Daniela VIEJO:** no header; date, concept, amount, note. The sign of an amount does not
+  say who paid: the next "Saldo a favor..." formula adds or subtracts it, and that running balance
+  is positive in Daniela's favour. A line like `=C2/2` books a share; row 2 is its total.
+- Many amounts are formulas over Sierra rows; the events keep those row numbers for the matching.
+- A share with a fraction of a centavo is rounded and flagged `ROUNDED`.
+- The sheet is not up to date; what it holds is mostly right.
+
 ## Allocation rules found
 
 - Rotation (Sierra water, ABL, electricity): 100% to the month's owner.

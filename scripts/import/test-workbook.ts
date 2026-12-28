@@ -62,3 +62,44 @@ export function sierraWorkbook(rows: readonly Row[], tab = 'Sierra'): ExcelJS.Wo
   }
   return workbook
 }
+
+/** A formula with its cached result, as a saved workbook holds it. */
+export const calc = (formula: string, result: number): ExcelJS.CellValue => ({ formula, result })
+
+/** Date, concept and the signed share: negative when Carlos paid. */
+export type IouRow = readonly [
+  date: ExcelJS.CellValue,
+  concept: ExcelJS.CellValue,
+  amount: ExcelJS.CellValue,
+  received?: ExcelJS.CellValue,
+]
+
+/** The old ledger has no header: its balance lines are placed by the test. */
+export type OldRow = readonly [
+  date: ExcelJS.CellValue,
+  concept: ExcelJS.CellValue,
+  amount: ExcelJS.CellValue,
+  note?: ExcelJS.CellValue,
+]
+
+export function addIouTabs(
+  workbook: ExcelJS.Workbook,
+  current: readonly IouRow[] = [],
+  old: readonly OldRow[] = [],
+): ExcelJS.Workbook {
+  const sheet = workbook.addWorksheet('Saldo Daniela')
+  sheet.addRow([
+    'Fecha',
+    'Concepto',
+    null,
+    'Pagos (negativo = pagó Carlos; todo dividido por 2)',
+    'Saldo',
+  ])
+  for (const [date, concept, amount, received] of current) {
+    sheet.addRow([date, concept, received, amount, calc('C2-D2', 0), 'texto-lateral'])
+  }
+  // The real tab name ends in a space.
+  const oldSheet = workbook.addWorksheet('Saldo con Daniela VIEJO ')
+  for (const row of old) oldSheet.addRow([...row])
+  return workbook
+}
