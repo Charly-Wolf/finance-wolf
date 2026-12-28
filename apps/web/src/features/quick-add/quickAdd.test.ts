@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildQuickAddPreset } from './quick-add'
+import { buildQuickAddPreset } from './quickAdd'
 
 describe('buildQuickAddPreset', () => {
   const base = {

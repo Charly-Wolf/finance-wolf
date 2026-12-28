@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import QuickAdd from './QuickAdd.vue'
-import { createI18nInstance } from './i18n'
+import QuickAddScreen from './QuickAddScreen.vue'
+import { createI18nInstance } from '../../i18n'
 
 const accounts = [
   {
@@ -60,7 +60,7 @@ function stubApi(postStatus = 201) {
 }
 
 function mountForm() {
-  return mount(QuickAdd, { global: { plugins: [createI18nInstance()] } })
+  return mount(QuickAddScreen, { global: { plugins: [createI18nInstance()] } })
 }
 
 afterEach(() => {
@@ -69,7 +69,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-describe('QuickAdd', () => {
+describe('QuickAddScreen', () => {
   it('defaults the date to today in Buenos Aires', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))

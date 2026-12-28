@@ -2,7 +2,7 @@ import type { Currency, PresetTransactionRequest } from '@finance-wolf/shared'
 
 export type SettlementDirection = 'd-to-c' | 'c-to-d' | 'settled'
 
-type SettlementInput = {
+export type SettlementInput = {
   id: string
   date: string
   description: string

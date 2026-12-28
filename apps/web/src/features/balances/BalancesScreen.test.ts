@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import BalanceScreen from './BalanceScreen.vue'
-import { createI18nInstance } from './i18n'
+import BalancesScreen from './BalancesScreen.vue'
+import { createI18nInstance } from '../../i18n'
 
 const balances = {
   provisional: true,
@@ -62,7 +62,7 @@ function stubApi(postStatus = 201) {
 }
 
 function mountView() {
-  return mount(BalanceScreen, { global: { plugins: [createI18nInstance()] } })
+  return mount(BalancesScreen, { global: { plugins: [createI18nInstance()] } })
 }
 
 afterEach(() => {

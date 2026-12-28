@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-053 on top of commit `93e74d5` (FW-052). Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-054 on top of commit `984767a` (FW-053). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,7 +32,7 @@ Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Sp
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-FW-053 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
+FW-054 changes are uncommitted until the user commits them. Check: `git status --short --branch`.
 
 ## 7. Completed slices
 FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
@@ -46,17 +46,18 @@ Login: the owner made Passkeys the only Access login method (One-time PIN remove
 iPhone is tested after the owner approves the whole app on Android.
 In Review, owner action pending: FW-001, FW-006, FW-009, FW-044 (CI run), FW-045 (logout and sign-in on a real device), FW-046 (CI run), FW-029B (CI run), FW-047 (CI run), FW-048 (CI run, screen check on Android).
 FW-051: `App.vue` split; web layout rules are in `CLAUDE.md`. In Review, CI run pending.
-FW-052: shared logic is in `apps/web/src/lib/` and `composables/`. Screen-only logic (`balances.ts`,
-`quick-add.ts`) stays at the top level until FW-054. In Review, CI run pending.
+FW-052: shared logic is in `apps/web/src/lib/` and `composables/`. In Review, CI run pending.
 FW-053: Obligations lives in `features/obligations/`; the screen keeps the API calls and `PaymentSheet`
 only emits the request. Shared style rules are in `obligations.css`. In Review, CI run pending.
+FW-054: Pulse, Quick Add and Balances live in `features/{pulse,quick-add,balances}/`; `SettlementForm`
+only emits the request. A parent's scoped rules also reach a child component's root element, so check
+specificity when extracting one. No screens remain at the top of `src/`. In Review, CI run pending.
 
 ## 8. Next work queue
-1. FW-054 split Pulse, Quick Add and Balances. No behavior or visual changes, no new dependencies.
-2. FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet, no Opus.
-3. FW-029C: Balances and Quick Add visual parity.
-4. FW-030: ICS from open instances.
-5. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+1. FW-049 replace endpoint, FW-050 history screen (see KANBAN). Stay on Sonnet, no Opus.
+2. FW-029C: Balances and Quick Add visual parity.
+3. FW-030: ICS from open instances.
+4. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
 - Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
@@ -80,6 +81,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 
 ## 13. Known risks and deviations
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
+- The settlement form's error text is grey, not red (`.settlement p` overrides `.error`). No card yet.
 - Copying a reference on Obligations shows no error if it fails (Pulse does). No card yet.
 - Mockup features without an API: change rotation, attach receipt, PDF prefill. Left out of FW-029B.
 - Generated instances have no expected amount, so payment shares start empty. The API would need to
@@ -91,7 +93,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
-At FW-053: lint, typecheck, 305 tests, web build and 33 e2e tests passed.
+At FW-054: lint, typecheck, 311 tests, web build and 33 e2e tests passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

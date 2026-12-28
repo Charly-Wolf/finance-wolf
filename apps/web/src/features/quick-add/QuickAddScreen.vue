@@ -2,12 +2,12 @@
 import type { Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { accountKey } from './lib/accounts'
-import { fetchAccounts, postTransaction, type Account } from './lib/api'
-import { todayInBuenosAires } from './lib/dates'
-import { parseAmountMinor } from './lib/money'
-import { createRetryId } from './lib/retryId'
-import { buildQuickAddPreset, type QuickAddPreset, type QuickAddPresetInput } from './quick-add'
+import { accountKey } from '../../lib/accounts'
+import { fetchAccounts, postTransaction, type Account } from '../../lib/api'
+import { todayInBuenosAires } from '../../lib/dates'
+import { parseAmountMinor } from '../../lib/money'
+import { createRetryId } from '../../lib/retryId'
+import { buildQuickAddPreset, type QuickAddPreset, type QuickAddPresetInput } from './quickAdd'
 
 const { t } = useI18n()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']

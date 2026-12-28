@@ -5,7 +5,7 @@ description: Bring a Finance Wolf Vue screen to parity with docs/mockups while k
 
 # Match a mockup
 
-1. Read the mockup, `docs/mockups/styles.css`, the Vue screen, its tests and `PulseScreen.vue`.
+1. Read the mockup, `docs/mockups/styles.css`, the Vue screen, its tests and `features/pulse/PulseScreen.vue`.
 2. List the differences as: visual, behavior, or missing API. Propose only the approved scope.
 3. Protect current behavior with tests before changing markup.
 4. Reuse the app shell, `AppIcon.vue` and existing styles. Keep stable `data-testid` values.

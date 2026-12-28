@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import BalanceScreen from './BalanceScreen.vue'
 import AppBar from './components/AppBar.vue'
 import BottomNav from './components/BottomNav.vue'
 import type { Screen } from './components/screen'
 import SessionGate from './components/SessionGate.vue'
+import BalancesScreen from './features/balances/BalancesScreen.vue'
 import MoreScreen from './features/more/MoreScreen.vue'
 import { fetchHealth, type Health } from './lib/health'
 import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
+import PulseScreen from './features/pulse/PulseScreen.vue'
+import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
 import { currentPeriod, monthLabel } from './lib/dates'
-import PulseScreen from './PulseScreen.vue'
-import QuickAdd from './QuickAdd.vue'
 import { checkSession, session } from './composables/useSession'
 
 const { t } = useI18n()
@@ -65,8 +65,8 @@ onMounted(checkSession)
 
       <div v-else class="screen-content" tabindex="0">
         <PulseScreen v-if="screen === 'pulse'" @open-obligations="screen = 'obligations'" />
-        <QuickAdd v-else-if="screen === 'quick-add'" />
-        <BalanceScreen v-else-if="screen === 'balances'" />
+        <QuickAddScreen v-else-if="screen === 'quick-add'" />
+        <BalancesScreen v-else-if="screen === 'balances'" />
         <ObligationsScreen
           v-else-if="screen === 'obligations'"
           @summary="obligationSummary = $event"
