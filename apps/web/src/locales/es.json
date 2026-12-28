@@ -172,7 +172,14 @@
       "danielaOwes": "Después de este pago, Daniela te debe {amount}.",
       "carlosOwes": "Después de este pago, le debes {amount} a Daniela."
     },
-    "settle": "Saldar"
+    "settle": "Saldar",
+    "why": {
+      "heading": "Por qué este saldo",
+      "viewAll": "Ver todos",
+      "earlier": "Movimientos anteriores",
+      "loadError": "No se pudo cargar el detalle del saldo",
+      "retry": "Reintentar"
+    }
   },
   "obligations": {
     "heading": "Facturas",

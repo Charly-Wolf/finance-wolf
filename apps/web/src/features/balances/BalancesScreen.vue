@@ -9,7 +9,9 @@ import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
 import SettlementForm from './SettlementForm.vue'
+import WhyBalance from './WhyBalance.vue'
 
+const emit = defineEmits<{ open: [screen: 'history'] }>()
 const { t } = useI18n()
 const summary = ref<BalancesResponse | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
@@ -137,6 +139,8 @@ onMounted(load)
           </div>
         </template>
       </article>
+
+      <WhyBalance :iou="summary.iou" @history="emit('open', 'history')" />
 
       <article class="card">
         <h2>

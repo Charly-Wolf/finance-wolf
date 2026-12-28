@@ -84,7 +84,7 @@ onMounted(checkSession)
         />
         <PulseScreen v-if="screen === 'pulse'" @open="screen = $event" />
         <QuickAddScreen v-else-if="screen === 'quick-add'" />
-        <BalancesScreen v-else-if="screen === 'balances'" />
+        <BalancesScreen v-else-if="screen === 'balances'" @open="screen = $event" />
         <HistoryScreen v-else-if="screen === 'history'" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
         <OpeningScreen v-else-if="screen === 'opening'" @open="screen = $event" />

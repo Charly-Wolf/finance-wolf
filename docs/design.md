@@ -62,7 +62,8 @@ Facturas. Mockups: `docs/mockups/`.
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
 4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her; a Gasto | Ingreso switch also records shared income (rent,
    pension: ARS, always 50/50, into any account)
-5. Balances & settle-up
+5. Balances & settle-up; for each currency with a debt, the last five movements that changed it
+   plus one line for the earlier ones
 6. Property vault (partida, nomenclatura catastral, account numbers, portal links, contracts, tenant,
    rent-adjustment clause)
 7. Documents inbox + archive

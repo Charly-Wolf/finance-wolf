@@ -58,8 +58,14 @@ test('Quick add buying dollars has no accessibility violations', async ({ page }
 })
 
 test('Balances has no accessibility violations', async ({ page }) => {
+  // A debt makes the explanation show up; it is fixed because other tests settle the real one.
+  await page.route('**/api/balances', async (route) => {
+    const balances = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...balances, iou: [{ currency: 'ARS', minor: 4_832_000 }] } })
+  })
   await page.getByTestId('screen-balances').click()
   await expect(page.locator('.balances[aria-busy="false"]')).toBeVisible()
+  await expect(page.getByTestId('why-ARS')).toBeVisible()
   await expectNoViolations(page)
 })
 

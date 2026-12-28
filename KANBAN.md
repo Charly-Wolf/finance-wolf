@@ -16,11 +16,7 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-057, FW-031, FW-032, then Facturas.
-
-### Cuentas (current focus)
-
-- **FW-057 — "Por qué este saldo" on Saldos**
+Order of the next work: FW-031, FW-032, then Facturas.
 
 ### M2 — Facturas (parked; using Cuentas does not wait for it)
 
@@ -61,6 +57,7 @@ Balances stay provisional until the Excel import.
 
 ## Review
 
+- **FW-057 — "Por qué este saldo" on Saldos** → per currency with a debt: the five newest movements that changed it (voided ones hidden), "Movimientos anteriores" for the rest, the total from `/api/balances`, and "Ver todos" to Movimientos. Web only; mockup `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-058B — Web: record USD purchases** → third option Gasto | Ingreso | Dólares in Quick Add with its own form (pesos debited, dollars received, derived rate, for whom, debt effect); History tags it "Compra USD" with both amounts, rate, split and peso effect, void only; mockups `quick-add.html#usd`, `movements.html`, `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-058A — USD purchases: ledger, migration and API** → preset `usd-daniela` beside `usd-shared` and `usd-carlos`; `deriveFxRate` (ARS per USD, four decimals); migration `0006_daniela_usd` adds `D:BancoNacion:USD:Daniela`, named "Banco Nación de Daniela" and preselected for her in USD. Web form done in FW-058B. Remaining AC: CI green after push; migration applied by the next deploy
 - **FW-060B — Web: record shared income** → Gasto | Ingreso switch in Quick Add (ARS only; concept Alquiler Ezeiza or Pensión; receiving account, pool preselected; debt effect); History tags it "Ingreso" and allows edit and void; the switch is hidden when editing; mockups `quick-add.html#income` and `movements.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android

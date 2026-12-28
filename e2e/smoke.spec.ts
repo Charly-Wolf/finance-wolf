@@ -45,6 +45,21 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByText('Pago registrado')).toBeVisible()
 })
 
+test('explains the balance and leads to the movements', async ({ page }) => {
+  // Other tests settle the shared database at any moment, so the debt is fixed here.
+  await page.route('**/api/balances', async (route) => {
+    const balances = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...balances, iou: [{ currency: 'ARS', minor: 4_832_000 }] } })
+  })
+  await page.goto('/')
+
+  await page.getByTestId('screen-balances').click()
+  await expect(page.getByTestId('why-ARS')).toContainText('Daniela te debe')
+  await page.getByTestId('why-history').click()
+
+  await expect(page.getByTestId('history-show-voided')).toBeVisible()
+})
+
 test('shows obligations for the selected month', async ({ page }) => {
   await page.goto('/')
 

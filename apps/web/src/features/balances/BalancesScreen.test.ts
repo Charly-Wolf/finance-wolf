@@ -55,6 +55,8 @@ function stubApi(postStatus = 201, postBody: object = {}) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(balances))
+    // The explanation of the balance lists the accounts and every entry.
+    if (!init?.method) return Promise.resolve(Response.json([]))
     return Promise.resolve(Response.json(postBody, { status: postStatus }))
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -108,7 +110,9 @@ describe('Balances', () => {
     await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
     await flushPromises()
 
-    const post = fetchMock.mock.calls.find(([url]) => String(url) === '/api/transactions')
+    const post = fetchMock.mock.calls.find(
+      ([url, init]) => String(url) === '/api/transactions' && init?.method === 'POST',
+    )
     expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
       preset: 'settlement',
       amountMinor: 4_832_000,
