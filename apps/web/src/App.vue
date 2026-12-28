@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { PERSON_NAMES } from '@finance-wolf/shared'
 import AppBar from './components/AppBar.vue'
 import AreaSwitch from './components/AreaSwitch.vue'
 import BottomNav from './components/BottomNav.vue'
@@ -16,7 +17,7 @@ import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
 import PulseScreen from './features/pulse/PulseScreen.vue'
 import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
 import { currentPeriod, monthLabel } from './lib/dates'
-import { checkSession, session } from './composables/useSession'
+import { checkSession, person, session } from './composables/useSession'
 
 const { t } = useI18n()
 const health = ref<Health | null>(null)
@@ -46,7 +47,8 @@ const subtitle = computed(() => {
       day: 'numeric',
       month: 'short',
     }).format(new Date())
-    return t('app.pulseSubtitle', { day })
+    const name = person.value && PERSON_NAMES[person.value]
+    return t('app.pulseSubtitle', { name, day })
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
   if (screen.value === 'opening') return t('opening.subtitle')
@@ -74,7 +76,7 @@ onMounted(checkSession)
         :title="title"
         :subtitle="subtitle"
         :area="area"
-        :signed-in="session === 'signed-in'"
+        :person="session === 'signed-in' ? person : undefined"
       />
 
       <SessionGate v-if="session !== 'signed-in'" class="screen-content" />

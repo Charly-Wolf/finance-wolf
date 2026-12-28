@@ -134,6 +134,22 @@ describe('App', () => {
     expect(wrapper.find('[data-testid="open-history"]').exists()).toBe(false)
   })
 
+  it.each([
+    ['C', 'Carlos'],
+    ['D', 'Daniela'],
+  ])('greets member %s by name', async (person, name) => {
+    stubHealth(
+      Response.json({ status: 'ok', db: 'ok' }),
+      Response.json({ email: 'member@example.test', person }),
+    )
+
+    const wrapper = mountApp()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain(`Hola ${name} ·`)
+    expect(wrapper.get('.avatar').text()).toBe(person)
+  })
+
   it('shows the database failure reported by the API', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'error' }, { status: 503 }))
 

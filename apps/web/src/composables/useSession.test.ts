@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { apiFetch } from '../lib/apiFetch'
-import { checkSession, session } from './useSession'
+import { checkSession, person, session } from './useSession'
 
 const member = { email: 'c@example.test', person: 'C' }
 
@@ -34,12 +34,21 @@ describe('checkSession', () => {
     expect(session.value).toBe('signed-in')
   })
 
+  it('keeps who signed in', async () => {
+    stubFetch(Response.json({ email: 'd@example.test', person: 'D' }))
+
+    await checkSession()
+
+    expect(person.value).toBe('D')
+  })
+
   it.each([
     ['an Access login redirect', accessRedirect(), 'signed-out'],
     ['a 401', new Response('', { status: 401 }), 'signed-out'],
     ['a 403', new Response('', { status: 403 }), 'not-member'],
     ['a 503', new Response('', { status: 503 }), 'unavailable'],
     ['a page that is not the API', new Response('<html></html>'), 'unavailable'],
+    ['JSON without a member', Response.json({}), 'unavailable'],
     ['a network failure', new TypeError('offline'), 'unavailable'],
   ])('treats %s as %s', async (_name, result, expected) => {
     stubFetch(result)

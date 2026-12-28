@@ -157,6 +157,11 @@ cannot be archived or deleted (409). Archived ones are hidden and cannot be rest
 the category group, not the code prefix. `D:Personal:Other` is archived. In Review, commit, CI run and
 deploy pending.
 
+FW-066: `person` in `composables/useSession.ts` holds the signed-in member; `PERSON_NAMES` in shared.
+Only the avatar and greeting use it. Saldos and Pulso still treat `C` as "mine" (`personAmounts(…, 'C')`),
+so Daniela sees Carlos's balance as "Tu saldo" and the debt wording from his side. Needs its own card.
+Lint, typecheck, 840 tests and 77 e2e tests (2 skipped) passed.
+
 ## 8. Next work queue
 1. FW-065 (hide EUR).
 2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a

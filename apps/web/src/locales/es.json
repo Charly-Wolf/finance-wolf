@@ -17,7 +17,7 @@
     "retry": "Reintentar"
   },
   "app": {
-    "pulseSubtitle": "Hola Carlos · hoy {day}",
+    "pulseSubtitle": "Hola {name} · hoy {day}",
     "settingsSubtitle": "Preferencias y estado"
   },
   "navigation": {

@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { PERSON_NAMES, type Person } from '@finance-wolf/shared'
 import AppIcon from './AppIcon.vue'
 
 defineProps<{
   title: string
   subtitle: string
-  signedIn: boolean
+  person?: Person | undefined
   area?: 'money' | 'bills' | undefined
 }>()
 </script>
@@ -21,7 +22,9 @@ defineProps<{
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
     </div>
-    <span v-if="signedIn" class="avatar" role="img" aria-label="Carlos">C</span>
+    <span v-if="person" class="avatar" role="img" :aria-label="PERSON_NAMES[person]">{{
+      person
+    }}</span>
   </header>
 </template>
 

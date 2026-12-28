@@ -32,7 +32,9 @@ describe('SessionGate', () => {
   })
 
   it('checks the session again on retry', async () => {
-    const fetchMock = vi.fn(() => Promise.resolve(Response.json({})))
+    const fetchMock = vi.fn(() =>
+      Promise.resolve(Response.json({ email: 'c@example.test', person: 'C' })),
+    )
     vi.stubGlobal('fetch', fetchMock)
     const wrapper = mountGate('unavailable')
 
