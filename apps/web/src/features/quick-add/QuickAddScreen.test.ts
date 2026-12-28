@@ -49,11 +49,11 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
-function stubApi(postStatus = 201) {
+function stubApi(postStatus = 201, postBody: object = {}) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
-    return Promise.resolve(Response.json({}, { status: postStatus }))
+    return Promise.resolve(Response.json(postBody, { status: postStatus }))
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -141,6 +141,19 @@ describe('QuickAddScreen', () => {
     expect(
       (wrapper.get('[data-testid="quick-add-amount"]').element as HTMLInputElement).value,
     ).toBe('10')
+  })
+
+  it('says when the date falls under the opening balances', async () => {
+    stubApi(409, { error: { code: 'before_cutoff' } })
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Old entry')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('saldos iniciales')
   })
 
   it('reuses the transaction ID when retrying the same failed request', async () => {

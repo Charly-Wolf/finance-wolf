@@ -29,7 +29,8 @@
     "more": "Más"
   },
   "more": {
-    "heading": "Más"
+    "heading": "Más",
+    "ledger": "Cuentas"
   },
   "pulse": {
     "heading": "Pulso",
@@ -261,7 +262,13 @@
       "danielaOwes": "Pago de Carlos a Daniela.",
       "carlosOwes": "Pago de Daniela a Carlos."
     },
-    "paymentTag": "Factura"
+    "paymentTag": "Factura",
+    "openingTag": "Saldo inicial",
+    "opening": {
+      "none": "Sin deuda",
+      "danielaOwes": "Daniela debe {amount}",
+      "carlosOwes": "Carlos debe {amount}"
+    }
   },
   "areas": {
     "money": {
@@ -273,5 +280,52 @@
       "title": "Facturas",
       "subtitle": "Pagos por propiedad"
     }
+  },
+  "errors": {
+    "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior."
+  },
+  "opening": {
+    "heading": "Saldos iniciales",
+    "subtitle": "Se cargan una sola vez",
+    "intro": "Lo que había al final del día de corte. Los movimientos posteriores se cargan aparte. Vacío cuenta como 0.",
+    "date": "Fecha de corte",
+    "carlosHeading": "Mis cuentas",
+    "poolHeading": "Cuenta común",
+    "debtHeading": "Deuda entre ustedes",
+    "owesLabel": "Quién debe en {currency}",
+    "debtLabel": "Deuda en {currency}",
+    "owes": {
+      "daniela": "Daniela me debe",
+      "carlos": "Le debo a Daniela"
+    },
+    "accounts": {
+      "galicia": "Mi Galicia",
+      "mercadoPago": "Mi Mercado Pago",
+      "bancoNacion": "Mi Banco Nación",
+      "shared": "Cuenta común"
+    },
+    "review": "Revisar",
+    "reviewTitle": "Revisar saldos iniciales",
+    "asOf": "Al final del {date}",
+    "close": "Cerrar",
+    "danielaOwes": "Daniela te debe {amount}.",
+    "carlosOwes": "Le debes {amount} a Daniela.",
+    "noDebt": "No hay deuda entre ustedes.",
+    "confirm": "Confirmar saldos iniciales",
+    "saving": "Guardando…",
+    "error": {
+      "amount": "Revisa los importes: solo números sin separador de miles, con hasta dos decimales.",
+      "date": "Elige una fecha de corte que no sea futura.",
+      "empty": "Carga al menos un saldo o una deuda."
+    },
+    "saveError": "No se pudieron guardar los saldos iniciales",
+    "exists": "Ya hay saldos iniciales cargados. Para corregirlos, anúlalos en Movimientos.",
+    "entriesBefore": "Hay movimientos en esa fecha o antes. Anúlalos en Movimientos o elige una fecha anterior.",
+    "loaded": "Saldos iniciales cargados al {date}",
+    "correct": "Para corregirlos, anúlalos en Movimientos ({month}) y vuelve a cargarlos.",
+    "goToHistory": "Ir a Movimientos",
+    "loadError": "No se pudieron cargar las cuentas",
+    "retry": "Reintentar",
+    "description": "Saldo inicial"
   }
 }

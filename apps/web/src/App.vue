@@ -10,6 +10,7 @@ import BalancesScreen from './features/balances/BalancesScreen.vue'
 import HistoryScreen from './features/history/HistoryScreen.vue'
 import MoreScreen from './features/more/MoreScreen.vue'
 import { fetchHealth, type Health } from './lib/health'
+import OpeningScreen from './features/opening/OpeningScreen.vue'
 import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
 import PulseScreen from './features/pulse/PulseScreen.vue'
 import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
@@ -31,6 +32,7 @@ const title = computed(() => {
   if (area.value) return t(`areas.${area.value}.title`)
   if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
+  if (screen.value === 'opening') return t('opening.heading')
   return t('quickAdd.heading')
 })
 const subtitle = computed(() => {
@@ -45,6 +47,7 @@ const subtitle = computed(() => {
     return t('app.pulseSubtitle', { day })
   }
   if (screen.value === 'more') return t('app.settingsSubtitle')
+  if (screen.value === 'opening') return t('opening.subtitle')
   return ''
 })
 
@@ -84,13 +87,14 @@ onMounted(checkSession)
         <BalancesScreen v-else-if="screen === 'balances'" />
         <HistoryScreen v-else-if="screen === 'history'" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
-        <MoreScreen v-else :health="health" :unreachable="unreachable" />
+        <OpeningScreen v-else-if="screen === 'opening'" @open="screen = $event" />
+        <MoreScreen v-else :health="health" :unreachable="unreachable" @open="screen = $event" />
       </div>
 
-      <!-- Movimientos is part of Cuentas, so that tab stays selected. -->
+      <!-- Movimientos is part of Cuentas and the opening of Más, so those tabs stay selected. -->
       <BottomNav
         v-if="session === 'signed-in'"
-        :model-value="screen === 'history' ? 'balances' : screen"
+        :model-value="screen === 'history' ? 'balances' : screen === 'opening' ? 'more' : screen"
         @update:model-value="screen = $event"
       />
     </main>

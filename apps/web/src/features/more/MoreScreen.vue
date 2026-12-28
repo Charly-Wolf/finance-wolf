@@ -1,13 +1,26 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { Screen } from '../../components/screen'
 import type { Health } from '../../lib/health'
 
 defineProps<{ health: Health | null; unreachable: boolean }>()
+const emit = defineEmits<{ open: [screen: Screen] }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <section class="more-panel">
+    <article class="mockup-card">
+      <h2>{{ t('more.ledger') }}</h2>
+      <button
+        type="button"
+        class="row-action"
+        data-testid="open-opening"
+        @click="emit('open', 'opening')"
+      >
+        {{ t('opening.heading') }}
+      </button>
+    </article>
     <article class="mockup-card session">
       <h2>{{ t('session.heading') }}</h2>
       <a class="session-action" data-testid="logout" href="/cdn-cgi/access/logout">{{
@@ -50,6 +63,20 @@ p {
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+.row-action {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding: 9px 13px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
 }
 
 .session {

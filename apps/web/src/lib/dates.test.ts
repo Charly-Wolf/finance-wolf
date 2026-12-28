@@ -8,6 +8,7 @@ import {
   shortDate,
   shortMonthLabel,
   todayInBuenosAires,
+  previousDay,
 } from './dates'
 
 describe('obligation month helpers', () => {
@@ -28,6 +29,13 @@ describe('obligation month helpers', () => {
 describe('date helpers', () => {
   it('takes today from Buenos Aires', () => {
     expect(todayInBuenosAires(new Date('2026-12-01T02:30:00.000Z'))).toBe('2026-11-30')
+  })
+
+  it('steps back one day across months, years and leap days', () => {
+    expect(previousDay('2026-12-28')).toBe('2026-12-27')
+    expect(previousDay('2027-01-01')).toBe('2026-12-31')
+    expect(previousDay('2028-03-01')).toBe('2028-02-29')
+    expect(previousDay('2026-10-10')).toBe('2026-10-09')
   })
 
   it('counts calendar days across months, years and leap days', () => {

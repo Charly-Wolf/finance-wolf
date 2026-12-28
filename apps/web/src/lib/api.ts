@@ -4,6 +4,7 @@ import {
   pulseResponseSchema,
   transactionListSchema,
   type BalancesResponse,
+  type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
   type ObligationListItem,
@@ -11,7 +12,6 @@ import {
   type PulseResponse,
   type ReplaceTransactionRequest,
   type ReversalRequest,
-  type PresetTransactionRequest,
   type SkipObligationRequest,
 } from '@finance-wolf/shared'
 import { apiFetch } from './apiFetch'
@@ -45,14 +45,30 @@ function isAccount(value: unknown): value is Account {
 }
 
 export class RequestError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    /** The API's `error.code`, when the answer has one. */
+    readonly code?: string,
+  ) {
     super(`Request failed with status ${status}`)
   }
 }
 
+/** The write was refused because its date is covered by the opening balances. */
+export function isBeforeCutoff(error: unknown): boolean {
+  return error instanceof RequestError && error.code === 'before_cutoff'
+}
+
+async function errorCode(response: Response): Promise<string | undefined> {
+  // A proxy or Access may answer with something that is not JSON.
+  const body: unknown = await response.json().catch(() => undefined)
+  if (!isRecord(body) || !isRecord(body.error)) return undefined
+  return typeof body.error.code === 'string' ? body.error.code : undefined
+}
+
 async function requestJson(url: string, init?: RequestInit): Promise<unknown> {
   const response = await apiFetch(url, init)
-  if (!response.ok) throw new RequestError(response.status)
+  if (!response.ok) throw new RequestError(response.status, await errorCode(response))
   if (response.status === 204) return undefined
   return response.json()
 }
@@ -65,7 +81,7 @@ export async function fetchAccounts(): Promise<Account[]> {
   return body
 }
 
-export async function postTransaction(request: PresetTransactionRequest): Promise<void> {
+export async function postTransaction(request: CreateTransactionRequest): Promise<void> {
   await requestJson('/api/transactions', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -73,8 +89,10 @@ export async function postTransaction(request: PresetTransactionRequest): Promis
   })
 }
 
-export async function fetchTransactions(from: string, to: string): Promise<ListedTransaction[]> {
-  const body = await requestJson(`/api/transactions?from=${from}&to=${to}`)
+/** Without a range it lists every entry. */
+export async function fetchTransactions(from?: string, to?: string): Promise<ListedTransaction[]> {
+  const range = from && to ? `?from=${from}&to=${to}` : ''
+  const body = await requestJson(`/api/transactions${range}`)
   const parsed = transactionListSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid transaction response')
   return parsed.data

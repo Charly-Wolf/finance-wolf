@@ -20,6 +20,7 @@ const props = defineProps<{
   accounts: Account[]
   submitting: boolean
   failed: boolean
+  beforeCutoff?: boolean
 }>()
 const emit = defineEmits<{ close: []; submit: [request: Omit<PayObligationRequest, 'id'>] }>()
 const { t } = useI18n()
@@ -185,7 +186,7 @@ function submit() {
     <p class="hint">{{ t('obligations.sharesHint') }}</p>
     <IouEffect v-if="effectLabel" data-testid="pay-effect">{{ effectLabel }}</IouEffect>
     <p v-if="invalid || failed" class="message error" role="alert">
-      {{ t('obligations.saveError') }}
+      {{ t(!invalid && beforeCutoff ? 'errors.beforeCutoff' : 'obligations.saveError') }}
     </p>
     <button class="submit" data-testid="pay-submit" :disabled="submitting">
       {{ submitting ? t('obligations.saving') : t('obligations.confirmPayment') }}

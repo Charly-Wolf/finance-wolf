@@ -51,11 +51,11 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
-function stubApi(postStatus = 201) {
+function stubApi(postStatus = 201, postBody: object = {}) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(balances))
-    return Promise.resolve(Response.json({}, { status: postStatus }))
+    return Promise.resolve(Response.json(postBody, { status: postStatus }))
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -117,6 +117,18 @@ describe('Balances', () => {
       toAccountId: '00000000-0000-4000-8000-000000000302',
     })
     expect(wrapper.text()).toContain('Pago registrado')
+  })
+
+  it('says when the settlement date falls under the opening balances', async () => {
+    stubApi(409, { error: { code: 'before_cutoff' } })
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain('saldos iniciales')
   })
 
   it('defaults the settlement date to today in Buenos Aires', async () => {

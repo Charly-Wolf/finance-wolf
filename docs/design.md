@@ -67,6 +67,9 @@ Facturas. Mockups: `docs/mockups/`.
 7. Documents inbox + archive
 8. Invoices (monthly checklist, record number + PDF)
 9. Settings (accounts, categories, rotation, notifications, export)
+10. Opening balances (from Más): cutoff date (yesterday by default), the balances of Carlos's and the
+    pool accounts and the IOU per currency, review and confirm. Only one can be live; to correct it,
+    void it in Movimientos and enter it again.
 
 Phone input: Android Web Share Target; iOS Shortcut posting to the API; in-app upload.
 

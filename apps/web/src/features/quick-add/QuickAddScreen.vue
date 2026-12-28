@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
-import { fetchAccounts, postTransaction, type Account } from '../../lib/api'
+import { fetchAccounts, isBeforeCutoff, postTransaction, type Account } from '../../lib/api'
 import { buildQuickAddPreset } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 
@@ -12,7 +12,7 @@ const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const loadingAccounts = ref(true)
 const submitting = ref(false)
 const loadFailed = ref(false)
-const formError = ref(false)
+const formError = ref<'quickAdd.saveError' | 'errors.beforeCutoff' | null>(null)
 const saved = ref(false)
 const retry = createRetryId()
 
@@ -28,11 +28,11 @@ onMounted(async () => {
 
 async function submit() {
   saved.value = false
-  formError.value = false
+  formError.value = null
 
   const values = form.value?.read()
   if (!values) {
-    formError.value = true
+    formError.value = 'quickAdd.saveError'
     return
   }
 
@@ -43,8 +43,8 @@ async function submit() {
     saved.value = true
     form.value?.clear()
     retry.reset()
-  } catch {
-    formError.value = true
+  } catch (error) {
+    formError.value = isBeforeCutoff(error) ? 'errors.beforeCutoff' : 'quickAdd.saveError'
   } finally {
     submitting.value = false
   }
@@ -56,7 +56,7 @@ async function submit() {
     <form class="quick-add__form" @submit.prevent="submit">
       <MovementForm ref="form" :accounts="accounts" />
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
-      <p v-if="formError" class="message error">{{ t('quickAdd.saveError') }}</p>
+      <p v-if="formError" class="message error">{{ t(formError) }}</p>
       <p v-if="saved" class="message success">{{ t('quickAdd.saved') }}</p>
 
       <button class="submit" data-testid="quick-add-submit" :disabled="submitting">

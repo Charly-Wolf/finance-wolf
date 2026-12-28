@@ -13,6 +13,7 @@ defineProps<{
   accounts: Account[]
   submitting: boolean
   failed: boolean
+  beforeCutoff?: boolean
 }>()
 const emit = defineEmits<{ close: []; submit: [values: MovementValues] }>()
 const { t } = useI18n()
@@ -37,7 +38,9 @@ function submit() {
     <p class="hint">{{ t('history.editHint') }}</p>
     <MovementForm ref="form" :accounts="accounts" :initial="initial" />
     <p v-if="invalid" class="error" role="alert">{{ t('history.editIncomplete') }}</p>
-    <p v-else-if="failed" class="error" role="alert">{{ t('history.editError') }}</p>
+    <p v-else-if="failed" class="error" role="alert">
+      {{ t(beforeCutoff ? 'errors.beforeCutoff' : 'history.editError') }}
+    </p>
     <button class="confirm" data-testid="edit-submit" :disabled="submitting">
       {{ submitting ? t('history.saving') : t('history.save') }}
     </button>

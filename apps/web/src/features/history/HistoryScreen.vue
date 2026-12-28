@@ -5,6 +5,7 @@ import { useLoad } from '../../composables/useLoad'
 import {
   fetchAccounts,
   fetchTransactions,
+  isBeforeCutoff,
   replaceTransaction,
   RequestError,
   reverseTransaction,
@@ -29,6 +30,7 @@ const selected = ref<HistoryRowModel | null>(null)
 const editing = ref<HistoryRowModel | null>(null)
 const submitting = ref(false)
 const failed = ref(false)
+const beforeCutoff = ref(false)
 const notice = ref<{ kind: Outcome; month?: string } | null>(null)
 const retry = createRetryId()
 // Kept while the screen lives, so reopening a failed edit replays it instead of writing twice.
@@ -63,6 +65,7 @@ function open(target: 'void' | 'edit', row: HistoryRowModel, event: Event) {
   if (target === 'void') selected.value = row
   else editing.value = row
   failed.value = false
+  beforeCutoff.value = false
   notice.value = null
 }
 
@@ -89,11 +92,15 @@ async function finish(kind: Outcome, month?: string) {
 async function send(write: () => Promise<void>, done: () => Promise<void>) {
   submitting.value = true
   failed.value = false
+  beforeCutoff.value = false
   try {
     await write()
     await done()
   } catch (error) {
-    if (error instanceof RequestError && error.status === 409) await finish('conflict')
+    // Also a 409, but the entry is untouched: the sheet stays open to fix the date.
+    beforeCutoff.value = isBeforeCutoff(error)
+    const conflict = error instanceof RequestError && error.status === 409
+    if (conflict && !beforeCutoff.value) await finish('conflict')
     else failed.value = true
   } finally {
     submitting.value = false
@@ -210,6 +217,7 @@ async function submitEdit(values: MovementValues) {
       :accounts="loaded.accounts"
       :submitting="submitting"
       :failed="failed"
+      :before-cutoff="beforeCutoff"
       @close="closeSheet"
       @submit="submitEdit"
     />

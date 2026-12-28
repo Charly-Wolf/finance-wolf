@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, FW-059A (opening balances: ledger, migration, API) on top of commit `10fef84`. Verify against Git before relying on it.
+Snapshot: 2026-12-28, FW-059B (opening balances screen) on top of commit `d929780`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -71,12 +71,15 @@ plan changes the design. Committed in `10fef84`. In Review, CI run pending.
 
 FW-059A: `buildOpening` in `packages/shared/src/ledger.ts`; migration `0005_opening.sql` (equity accounts
 and trigger `txn_finalize_opening_rules`); 409 codes via `openingRuleResponse` in `transactions.ts`.
-The web app does not know the codes or show an opening yet (FW-059B). In Review, commit and CI run pending.
+Committed in `d929780`. In Review, CI run pending.
+
+FW-059B: `features/opening/`, opened from Más. The entry is built in the browser with `buildOpening`; the
+live opening is found by listing every transaction. `RequestError` carries the API error code and
+`isBeforeCutoff` drives the message on Quick Add, settlement, Mark Paid and History edit. In Review,
+commit and CI run pending.
 
 ## 8. Next work queue
-1. FW-059B (web, mockup first; approved plan in
-   `~/.claude/plans/pasted-content-id-30f9-start-noble-meerkat-of-dd58d094-7ebb-4b47-9ed0-78084432197d.md`),
-   then FW-060 (income), FW-058 (USD), FW-057.
+1. FW-060 (income), then FW-058 (USD), FW-057.
 2. FW-031/032 Excel import; it must reverse the FW-059 entry and stop at its date.
 3. Facturas and FW-030 are parked. FW-017 is blocked on real bills.
 
@@ -104,6 +107,8 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 - Opening rules: reversing the reversal of a voided opening (API only; History hides reversals) brings
   its amounts back without counting as a live opening, so a second one could be entered. Not guarded.
 - The API accepts any balanced `kind: 'opening'`; only `buildOpening` enforces the encoding.
+- Opening screen: amounts take no thousands separator, like the other forms. The API still lets the
+  reversal of a voided opening be reversed (see above), and the screen would not list that as live.
 - E2E uses its own D1 (`apps/api/.wrangler/e2e`) and `e2e/seed.sql`; a new migration must keep the seed valid.
 - Quick add shows the raw code `C:Unreconciled:ARS` on its account tile. No card yet.
 - Not in mockup parity: balance-changing movements, other split, USD purchase, attach receipt. No cards yet.
@@ -125,6 +130,7 @@ At FW-050A: lint, typecheck, 371 tests, web build and 42 e2e tests passed.
 At FW-050B: lint, typecheck, 404 tests, web build (inside e2e) and 45 e2e tests passed.
 At FW-056: lint, typecheck, 412 tests, web build and 48 e2e tests passed.
 At FW-059A: lint, typecheck, 443 tests and 48 e2e tests (with web build) passed.
+At FW-059B: lint, typecheck, 472 tests, web build and 52 e2e tests (2 skipped on purpose) passed.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.

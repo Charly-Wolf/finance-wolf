@@ -69,6 +69,12 @@ export function daysUntil(date: string, today: string): number {
   return dayNumber(date) - dayNumber(today)
 }
 
+export function previousDay(date: string): string {
+  const day = Number(date.slice(8))
+  if (day === 1) return monthBounds(shiftPeriod(date.slice(0, 7), -1)).to
+  return `${date.slice(0, 8)}${String(day - 1).padStart(2, '0')}`
+}
+
 /** First and last day of a `YYYY-MM` period. */
 export function monthBounds(period: string): { from: string; to: string } {
   const year = Number(period.slice(0, 4))

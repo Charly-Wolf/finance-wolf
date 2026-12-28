@@ -94,3 +94,42 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
     page.getByRole('listitem').filter({ has: page.getByText(description, { exact: true }) }),
   ).toContainText('Anulado')
 })
+
+// All devices share one database, which allows a single live opening.
+test('loads the opening balances once', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one writer for the shared database')
+  // Older than every other entry, so it neither is refused nor blocks the other tests.
+  const cutoff = '2020-01-31'
+  const voidLiveOpening = async () => {
+    const listed = await page.request.get('/api/transactions')
+    const transactions = (await listed.json()) as {
+      id: string
+      date: string
+      kind: string
+      reversedById: string | null
+    }[]
+    for (const { id, date, kind, reversedById } of transactions) {
+      if (kind !== 'opening' || reversedById !== null) continue
+      const reversed = await page.request.post(`/api/transactions/${id}/reverse`, {
+        data: { id: crypto.randomUUID(), date },
+      })
+      expect(reversed.ok()).toBe(true)
+    }
+  }
+
+  await voidLiveOpening()
+  await page.goto('/')
+  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-opening').click()
+  await page.getByTestId('opening-date').fill(cutoff)
+  await page.getByRole('textbox', { name: 'Cuenta común · ARS' }).fill('1000')
+  await page.getByTestId('opening-review').click()
+  await expect(page.getByRole('dialog')).toContainText('No hay deuda entre ustedes.')
+  await page.getByTestId('opening-confirm').click()
+
+  await expect(page.getByRole('status')).toHaveText('Saldos iniciales cargados al 31 ene 2020')
+  await page.getByTestId('opening-history').click()
+  await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
+
+  await voidLiveOpening()
+})

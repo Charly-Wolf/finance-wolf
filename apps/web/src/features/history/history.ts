@@ -17,6 +17,7 @@ export type HistoryRowModel = {
   voided: boolean
   isPayment: boolean
   isSettlement: boolean
+  isOpening: boolean
   amounts: Money[]
   /** Codes of the asset accounts that paid and that received. */
   from: string[]
@@ -67,10 +68,12 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
     voided: transaction.reversedById !== null,
     isPayment: transaction.instanceId !== null,
     isSettlement: transaction.kind === 'settlement',
+    isOpening: transaction.kind === 'opening',
     amounts: [...amounts].map(([currency, minor]) => ({ currency, minor })),
     from: [...from],
     to: [...to],
-    split: splitOf(transaction.allocations),
+    // The opening's shares only encode the declared debt; they are not a split.
+    split: transaction.kind === 'opening' ? undefined : splitOf(transaction.allocations),
     effects:
       deltas &&
       (['ARS', 'USD', 'EUR'] as const)

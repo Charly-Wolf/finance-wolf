@@ -4,8 +4,11 @@ import {
   fetchBalances,
   fetchObligations,
   fetchPulse,
+  fetchTransactions,
   payObligation,
   postTransaction,
+  isBeforeCutoff,
+  RequestError,
   skipObligation,
   undoSkipObligation,
 } from './api'
@@ -35,6 +38,43 @@ describe('fetchAccounts', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 503 })))
 
     await expect(fetchAccounts()).rejects.toThrow('Request failed with status 503')
+  })
+})
+
+describe('RequestError', () => {
+  it('carries the API error code', async () => {
+    const body = { error: { code: 'before_cutoff', message: 'refused' } }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body, { status: 409 })))
+
+    const error = await fetchAccounts().catch((caught: unknown) => caught)
+
+    expect(error).toBeInstanceOf(RequestError)
+    expect(error).toMatchObject({ status: 409, code: 'before_cutoff' })
+    expect(isBeforeCutoff(error)).toBe(true)
+  })
+
+  it('has no code when the answer is not the API error shape', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>', { status: 502 })))
+
+    const error = await fetchAccounts().catch((caught: unknown) => caught)
+
+    expect(error).toMatchObject({ status: 502, code: undefined })
+    expect(isBeforeCutoff(error)).toBe(false)
+  })
+})
+
+describe('fetchTransactions', () => {
+  it('asks for a range, or for every entry', async () => {
+    const fetchMock = vi.fn(() => Promise.resolve(Response.json([])))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchTransactions('2026-12-01', '2026-12-31')
+    await fetchTransactions()
+
+    expect(fetchMock.mock.calls.map((call: unknown[]) => call[0])).toEqual([
+      '/api/transactions?from=2026-12-01&to=2026-12-31',
+      '/api/transactions',
+    ])
   })
 })
 

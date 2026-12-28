@@ -96,3 +96,18 @@ test('More has no accessibility violations', async ({ page }) => {
   await expect(page.getByText('API: ok')).toBeVisible()
   await expectNoViolations(page)
 })
+
+test('Opening balances and its review have no accessibility violations', async ({ page }) => {
+  // Hide any live opening, so the form shows whatever runs at the same time. Nothing is written.
+  await page.route('**/api/transactions', (route) => route.fulfill({ json: [] }))
+
+  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-opening').click()
+  await expect(page.locator('.opening[aria-busy="false"]')).toBeVisible()
+  await expectNoViolations(page)
+
+  await page.getByTestId('opening-iou-ARS').fill('100')
+  await page.getByTestId('opening-review').click()
+  await expect(page.getByTestId('opening-confirm')).toBeVisible()
+  await expectNoViolations(page)
+})

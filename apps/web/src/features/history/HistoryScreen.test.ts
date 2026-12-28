@@ -93,6 +93,45 @@ describe('History', () => {
     expect(wrapper.get('li .figures').text()).toContain('Sin cambio')
   })
 
+  it('shows the opening as a starting point, with only void', async () => {
+    const equity = {
+      id: entry(50).id,
+      code: 'Equity:Opening:ARS',
+      kind: 'equity',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    const opening = entry(1, {
+      kind: 'opening',
+      description: 'Saldo inicial',
+      postings: [
+        { accountId: accounts[0]?.id ?? '', amountMinor: 10_000, currency: 'ARS' },
+        { accountId: equity.id, amountMinor: -10_000, currency: 'ARS' },
+      ],
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: -10_000 },
+        { currency: 'ARS', person: 'D', shareMinor: 0 },
+      ],
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? [...accounts, equity] : [opening])),
+      ),
+    )
+    const wrapper = await mountScreen()
+    const row = wrapper.get('li')
+
+    expect(row.get('.tag').text()).toBe('Saldo inicial')
+    expect(row.get('.meta').text()).toBe('27 dic · Cuenta común')
+    // Carlos owns half the pool (5000) and is owed 5000 more, with no "más".
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00')
+    expect(row.get('.figures').text()).not.toContain('más')
+    expect(row.find('[data-testid^="edit-"]').exists()).toBe(false)
+    expect(row.find('[data-testid^="void-"]').exists()).toBe(true)
+  })
+
   it('shows voided entries only on request, without actions', async () => {
     stubApi()
     const wrapper = await mountScreen()
@@ -216,12 +255,15 @@ describe('History', () => {
 describe('History editing', () => {
   const open = accounts.map((account) => ({ ...account, archived: false }))
 
-  function stubEdit(options: { statuses?: number[]; listed?: unknown[]; known?: unknown[] } = {}) {
-    const { statuses = [201], listed = [entry(1)], known = open } = options
+  function stubEdit(
+    options: { statuses?: number[]; listed?: unknown[]; known?: unknown[]; code?: string } = {},
+  ) {
+    const { statuses = [201], listed = [entry(1)], known = open, code } = options
     const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
       if (String(url) === '/api/accounts') return Promise.resolve(Response.json(known))
       if (init?.method === 'POST') {
-        return Promise.resolve(Response.json({}, { status: statuses.shift() ?? 201 }))
+        const status = statuses.shift() ?? 201
+        return Promise.resolve(Response.json({ error: { code } }, { status }))
       }
       return Promise.resolve(Response.json(listed))
     })
@@ -315,6 +357,16 @@ describe('History editing', () => {
     await save()
     expect(body(2).reversalId).not.toBe(body(0).reversalId)
     expect(body(2).transaction.id).not.toBe(body(0).transaction.id)
+  })
+
+  it('says when the new date falls under the opening balances', async () => {
+    stubEdit({ statuses: [409], code: 'before_cutoff' })
+    const { wrapper, set, save } = await openSheet()
+    await set('quick-add-date', '2026-11-30')
+    await save()
+
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain('saldos iniciales')
+    expect(wrapper.text()).not.toContain('ya estaba anulado')
   })
 
   it('says where the entry went when its month changes', async () => {

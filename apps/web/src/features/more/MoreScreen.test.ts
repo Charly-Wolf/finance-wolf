@@ -16,6 +16,14 @@ describe('MoreScreen', () => {
     expect(wrapper.text()).toContain('Base de datos: ok')
   })
 
+  it('opens the opening balances screen', async () => {
+    const wrapper = mountMore({ health: null, unreachable: false })
+
+    await wrapper.get('[data-testid="open-opening"]').trigger('click')
+
+    expect(wrapper.emitted('open')).toEqual([['opening']])
+  })
+
   it('says when the API is unreachable', () => {
     const wrapper = mountMore({ health: null, unreachable: true })
 

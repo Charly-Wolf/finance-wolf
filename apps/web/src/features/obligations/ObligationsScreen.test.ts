@@ -46,12 +46,12 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
-function stubApi(status = 201, items: readonly object[] = [obligation]) {
+function stubApi(status = 201, items: readonly object[] = [obligation], body: object = {}) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url).startsWith('/api/obligations?')) return Promise.resolve(Response.json(items))
     if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
-    return Promise.resolve(Response.json({}, { status }))
+    return Promise.resolve(Response.json(body, { status }))
   })
   vi.stubGlobal('fetch', fetchMock)
   Object.defineProperty(navigator, 'clipboard', {
@@ -161,6 +161,19 @@ describe('ObligationsScreen', () => {
 
     expect(wrapper.get('[role="status"]').text()).toBe('Pago registrado')
     expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  })
+
+  it('says when the payment date falls under the opening balances', async () => {
+    stubApi(409, [obligation], { error: { code: 'before_cutoff' } })
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.get(row).trigger('click')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="pay-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain('saldos iniciales')
   })
 
   it('skips and undoes a resolution', async () => {

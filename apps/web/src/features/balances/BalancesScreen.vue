@@ -3,7 +3,7 @@ import type { BalancesResponse, Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLoad } from '../../composables/useLoad'
-import { fetchBalances, postTransaction } from '../../lib/api'
+import { fetchBalances, isBeforeCutoff, postTransaction } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
 import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
@@ -15,6 +15,7 @@ const summary = ref<BalancesResponse | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
 const submitting = ref(false)
 const saveError = ref(false)
+const beforeCutoff = ref(false)
 const saved = ref(false)
 // Remounts the form on each opening, so every field starts fresh.
 const openings = ref(0)
@@ -48,6 +49,7 @@ function openSettlement(currency: Currency) {
   selectedCurrency.value = currency
   openings.value += 1
   saveError.value = false
+  beforeCutoff.value = false
   saved.value = false
 }
 
@@ -58,6 +60,7 @@ function closeSettlement() {
 
 async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description'>) {
   saveError.value = false
+  beforeCutoff.value = false
   submitting.value = true
   try {
     await postTransaction(
@@ -70,8 +73,9 @@ async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description
     saved.value = true
     await load()
     closeSettlement()
-  } catch {
+  } catch (error) {
     saveError.value = true
+    beforeCutoff.value = isBeforeCutoff(error)
   } finally {
     submitting.value = false
   }
@@ -163,6 +167,7 @@ onMounted(load)
       :accounts="selectedAccounts"
       :submitting="submitting"
       :failed="saveError"
+      :before-cutoff="beforeCutoff"
       @close="closeSettlement"
       @submit="submitSettlement"
     />

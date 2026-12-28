@@ -12,6 +12,7 @@ describe('history rows', () => {
         voided: false,
         isPayment: false,
         isSettlement: false,
+        isOpening: false,
         amounts: [{ currency: 'ARS', minor: 10_000 }],
         from: ['C:Galicia:ARS'],
         to: [],

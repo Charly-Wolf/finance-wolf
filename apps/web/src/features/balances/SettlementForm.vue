@@ -19,6 +19,7 @@ const props = defineProps<{
   accounts: BalancesResponse['accounts']
   submitting: boolean
   failed: boolean
+  beforeCutoff?: boolean
 }>()
 const emit = defineEmits<{
   close: []
@@ -124,7 +125,9 @@ function submit() {
       :options="tiles(danielaAccounts)"
     />
     <IouEffect v-if="effectLabel" data-testid="settlement-effect">{{ effectLabel }}</IouEffect>
-    <p v-if="invalid || failed" class="banner error" role="alert">{{ t('balances.saveError') }}</p>
+    <p v-if="invalid || failed" class="banner error" role="alert">
+      {{ t(!invalid && beforeCutoff ? 'errors.beforeCutoff' : 'balances.saveError') }}
+    </p>
     <button class="primary submit" data-testid="settlement-submit" :disabled="submitting">
       {{ submitting ? t('balances.saving') : t('balances.save') }}
     </button>

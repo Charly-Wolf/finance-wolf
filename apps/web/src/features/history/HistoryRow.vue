@@ -26,6 +26,8 @@ const amount = computed(() =>
 const movement = computed(() => {
   const from = names(props.row.from)
   const to = names(props.row.to)
+  // The opening states where money is; it did not move there.
+  if (props.row.isOpening) return to
   return to ? `${from} → ${to}`.trim() : from
 })
 const details = computed(() =>
@@ -39,9 +41,15 @@ const details = computed(() =>
 )
 const effects = computed(() => {
   if (!props.row.effects) return []
-  if (props.row.effects.length === 0) return [{ text: t('history.effect.none'), tone: 'same' }]
-  // A settlement pays a debt off; wording it as one more debt would read backwards.
-  const wording = props.row.isSettlement ? 'history.settlement' : 'history.effect'
+  // A settlement pays a debt off, and the opening states one: neither is "one more debt".
+  const wording = props.row.isSettlement
+    ? 'history.settlement'
+    : props.row.isOpening
+      ? 'history.opening'
+      : 'history.effect'
+  if (props.row.effects.length === 0) {
+    return [{ text: t(`${props.row.isOpening ? wording : 'history.effect'}.none`), tone: 'same' }]
+  }
   return props.row.effects.map(({ minor, currency }) => ({
     text: t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
       amount: formatMoney(Math.abs(minor), currency),
@@ -57,6 +65,7 @@ const effects = computed(() => {
       <div class="entry">
         <strong class="description">{{ row.description }}</strong>
         <span v-if="row.isPayment" class="tag">{{ t('history.paymentTag') }}</span>
+        <span v-if="row.isOpening" class="tag">{{ t('history.openingTag') }}</span>
         <p class="meta">{{ details }}</p>
       </div>
       <div class="figures">

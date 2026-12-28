@@ -11,6 +11,7 @@ import {
   skipObligation,
   undoSkipObligation,
   type Account,
+  isBeforeCutoff,
 } from '../../lib/api'
 import { currentPeriod, monthLabel, shiftPeriod, shortMonthLabel } from '../../lib/dates'
 import { createRetryId } from '../../lib/retryId'
@@ -26,6 +27,7 @@ const pendingOnly = ref(false)
 const selected = ref<ObligationListItem | null>(null)
 const submitting = ref(false)
 const payFailed = ref(false)
+const beforeCutoff = ref(false)
 const saved = ref(false)
 const retry = createRetryId()
 
@@ -70,6 +72,7 @@ function openPayment(item: ObligationListItem, event: Event) {
   opener = event.currentTarget as HTMLElement
   selected.value = item
   payFailed.value = false
+  beforeCutoff.value = false
   saved.value = false
   retry.reset()
 }
@@ -87,13 +90,15 @@ async function submitPayment(request: Omit<PayObligationRequest, 'id'>) {
 
   submitting.value = true
   payFailed.value = false
+  beforeCutoff.value = false
   try {
     await payObligation(selected.value.id, { id, ...request })
     saved.value = true
     closePayment()
     await load()
-  } catch {
+  } catch (error) {
     payFailed.value = true
+    beforeCutoff.value = isBeforeCutoff(error)
   } finally {
     submitting.value = false
   }
@@ -186,6 +191,7 @@ async function skip(item: ObligationListItem) {
       :accounts="accounts"
       :submitting="submitting"
       :failed="payFailed"
+      :before-cutoff="beforeCutoff"
       @close="closePayment"
       @submit="submitPayment"
     />
