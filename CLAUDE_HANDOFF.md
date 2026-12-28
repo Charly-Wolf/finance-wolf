@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-28, on top of commit `08ce56f` (FW-041). Verify against Git before relying on it.
+Snapshot: 2026-12-28, on top of commit `ffabfae` (FW-042). Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -32,25 +32,24 @@ Ledger, balances, quick add, obligations and Pulse are implemented.
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
 
 ## 6. Working tree
-Before FW-042: clean, `main` equal to `origin/main`. Check: `git status --short --branch`.
+Before FW-043: clean, `main` equal to `origin/main`. Check: `git status --short --branch`.
 
 ## 7. Completed slices
-FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041, FW-042.
+FW-002 to FW-005, FW-007, FW-008, FW-010 to FW-016, FW-018 to FW-029, FW-029A, FW-041 to FW-043.
 In Review, owner action pending: FW-001, FW-006, FW-009.
 
 ## 8. Next work queue
-1. FW-043: project skills (slice, ledger, web mockup). Drafts: approved plan in
-   `~/.claude/plans/07f4231f-7500-483f-b1d3-8b9af99833ae-drafts/plan-for-review.md`.
-2. FW-044: accessibility and core-flow e2e checks, including the hidden-list fix.
+1. FW-044: accessibility and core-flow e2e checks, including the hidden-list fix.
    Approved: `@axe-core/playwright` on the five screens at desktop, Android (Chromium) and
    iPhone (WebKit); pay, skip and undo e2e; edits `playwright.config.ts` and `ci.yml`.
-3. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
+2. FW-029B: Obligations and Mark Paid visual parity. Also fix the mockups that place the pool
    at Galicia (`pulse.html`, `mark-paid.html`, `balances.html`); it is Banco Nación.
-4. FW-029C: Balances and Quick Add visual parity.
-5. FW-030: ICS from open instances.
-6. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
+3. FW-029C: Balances and Quick Add visual parity.
+4. FW-030: ICS from open instances.
+5. FW-031 onwards, per KANBAN. FW-017 is blocked on real bills.
 
 ## 9. Important files
+- Project skills: `.claude/skills/finance-wolf-{slice,ledger,web-mockup}/SKILL.md`
 - Ledger: `packages/shared/src/ledger.ts`, `apps/api/src/transactions.ts`
 - Obligations: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; routes: `apps/api/src/app.ts`
@@ -79,7 +78,7 @@ Deploy and restore: `docs/deploy.md`, `docs/backup.md`. Daniela's Access setup i
 ## 14. Verification
 `npm run lint`, `npm run typecheck`, `npm test`,
 `npm run build -w @finance-wolf/web`, `npm run test:e2e`.
-At FW-041: lint, typecheck and 218 tests passed; build and e2e not run.
+At FW-043: lint, typecheck and 218 tests passed; build and e2e not run.
 
 ## 15. First action
 Run the session start in `CLAUDE.md`, then propose the first unfinished card of section 8 and wait for approval.
