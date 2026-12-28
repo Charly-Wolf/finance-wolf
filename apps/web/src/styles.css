@@ -60,6 +60,18 @@ button {
   min-height: 100vh;
 }
 
+.session-action {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--brand);
+  background: var(--card);
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
 @media (max-width: 459px) {
   :root {
     background: var(--bg);

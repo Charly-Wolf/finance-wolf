@@ -1,0 +1,80 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import type { Health } from '../../health'
+
+defineProps<{ health: Health | null; unreachable: boolean }>()
+const { t } = useI18n()
+</script>
+
+<template>
+  <section class="more-panel">
+    <article class="mockup-card session">
+      <h2>{{ t('session.heading') }}</h2>
+      <a class="session-action" data-testid="logout" href="/cdn-cgi/access/logout">{{
+        t('session.logout')
+      }}</a>
+    </article>
+    <article class="mockup-card health">
+      <h2>{{ t('health.heading') }}</h2>
+      <p v-if="unreachable">{{ t('health.unreachable') }}</p>
+      <ul v-else-if="health">
+        <li>{{ t('health.api', { status: health.status }) }}</li>
+        <li>{{ t('health.db', { status: health.db }) }}</li>
+      </ul>
+    </article>
+  </section>
+</template>
+
+<style scoped>
+p {
+  margin: 0;
+}
+
+.more-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.mockup-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.mockup-card h2 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.session {
+  display: grid;
+  gap: 8px;
+}
+
+.session h2 {
+  margin-bottom: 4px;
+}
+
+.health {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.health p {
+  color: var(--bad);
+}
+
+.health ul {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+</style>

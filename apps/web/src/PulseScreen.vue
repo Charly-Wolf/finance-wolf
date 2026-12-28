@@ -2,7 +2,7 @@
 import type { Currency, PulseResponse } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppIcon from './AppIcon.vue'
+import AppIcon from './components/AppIcon.vue'
 import { fetchPulse } from './api'
 import { formatMoneyMinor } from './balances'
 import { obligationIcon } from './obligations'

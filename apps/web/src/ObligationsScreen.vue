@@ -2,7 +2,7 @@
 import type { ObligationListItem } from '@finance-wolf/shared'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppIcon from './AppIcon.vue'
+import AppIcon from './components/AppIcon.vue'
 import {
   fetchAccounts,
   fetchObligations,

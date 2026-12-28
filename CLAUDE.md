@@ -20,6 +20,14 @@
 - Pinia, TanStack Query, Tailwind and `hono/client` are documented but not installed.
   Do not add them without approval.
 
+## Web layout (`apps/web/src`)
+- `features/<screen>/`: a screen, its own components, logic and tests.
+- `components/`: UI used by the shell or by more than one feature.
+- `composables/`: shared stateful Vue logic (`useX.ts`).
+- `lib/`: framework-free helpers and the API client.
+- Features do not import from each other; move shared code up first.
+- Tests sit next to the file they cover.
+
 ## Slice workflow
 - One card in progress. Failing test first, then implementation.
 - Finish with lint, typecheck and tests; for web changes also build and e2e.
