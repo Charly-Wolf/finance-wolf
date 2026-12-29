@@ -2,6 +2,7 @@ import {
   balancesResponseSchema,
   categoryGroupSchema,
   categoryListSchema,
+  liveOpeningResponseSchema,
   obligationListItemSchema,
   pulseResponseSchema,
   rotationTurnSchema,
@@ -13,6 +14,7 @@ import {
   type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
+  type LiveOpening,
   type ObligationListItem,
   type ObligationResponsible,
   type PayObligationRequest,
@@ -73,6 +75,13 @@ export function isBeforeCutoff(error: unknown): boolean {
   return error instanceof RequestError && error.code === 'before_cutoff'
 }
 
+/** The write was refused over its opening answer: missing, or given about another opening. */
+export function isOpeningRefusal(error: unknown): boolean {
+  return (
+    isBeforeCutoff(error) || (error instanceof RequestError && error.code === 'not_before_cutoff')
+  )
+}
+
 async function errorCode(response: Response): Promise<string | undefined> {
   // A proxy or Access may answer with something that is not JSON.
   const body: unknown = await response.json().catch(() => undefined)
@@ -93,6 +102,12 @@ export async function fetchAccounts(): Promise<Account[]> {
     throw new Error('The account response is invalid')
   }
   return body
+}
+
+export async function fetchOpening(): Promise<LiveOpening | null> {
+  const parsed = liveOpeningResponseSchema.safeParse(await requestJson('/api/opening'))
+  if (!parsed.success) throw new Error('Invalid opening response')
+  return parsed.data.opening
 }
 
 export async function fetchCategories(): Promise<Category[]> {

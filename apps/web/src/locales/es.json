@@ -345,6 +345,11 @@
     "openingTag": "Saldo inicial",
     "incomeTag": "Ingreso",
     "purchaseTag": "Compra USD",
+    "beforeOpeningTag": {
+      "included": "Ya incluido",
+      "forgotten": "Olvidado"
+    },
+    "includedEffect": "No cambia los saldos",
     "rate": "{rate} por dólar",
     "opening": {
       "none": "Sin deuda",
@@ -362,6 +367,18 @@
       "title": "Facturas",
       "subtitle": "Pagos por propiedad"
     }
+  },
+  "beforeOpening": {
+    "question": "Esta fecha es anterior a los saldos iniciales ({date}). ¿Ya estaba incluido en esos saldos?",
+    "included": "Ya estaba incluido",
+    "forgotten": "Me lo había olvidado",
+    "details": {
+      "included": "No cambia los saldos",
+      "forgotten": "Cambia los saldos"
+    },
+    "noEffect": "Queda anotado. No cambia los saldos ni la deuda.",
+    "answer": "Responde si ya estaba incluido en los saldos iniciales.",
+    "changed": "Los saldos iniciales cambiaron. Revisa la respuesta y guarda otra vez."
   },
   "errors": {
     "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior."
@@ -403,6 +420,7 @@
     "saveError": "No se pudieron guardar los saldos iniciales",
     "exists": "Ya hay saldos iniciales cargados. Para corregirlos, anúlalos en Movimientos.",
     "entriesBefore": "Hay movimientos en esa fecha o antes. Anúlalos en Movimientos o elige una fecha anterior.",
+    "markedAfter": "Hay movimientos cargados como anteriores con una fecha posterior a esta. Anúlalos en Movimientos o elige una fecha más tarde.",
     "loaded": "Saldos iniciales cargados al {date}",
     "correct": "Para corregirlos, anúlalos en Movimientos ({month}) y vuelve a cargarlos.",
     "goToHistory": "Ir a Movimientos",

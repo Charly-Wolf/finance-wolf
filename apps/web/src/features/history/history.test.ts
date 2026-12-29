@@ -17,6 +17,7 @@ describe('history rows', () => {
         rate: undefined,
         isSettlement: false,
         isOpening: false,
+        beforeOpening: null,
         isIncome: false,
         amounts: [{ currency: 'ARS', minor: 10_000 }],
         from: ['C:Galicia:ARS'],

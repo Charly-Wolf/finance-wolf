@@ -83,3 +83,6 @@ export function monthBounds(period: string): { from: string; to: string } {
   const days = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
   return { from: `${period}-01`, to: `${period}-${days}` }
 }
+
+/** `shortDate` with the year. */
+export const fullDate = (date: string) => `${shortDate(date)} ${date.slice(0, 4)}`

@@ -130,6 +130,7 @@ describe('OpeningScreen', () => {
   it.each([
     ['entries_before_cutoff', 'Hay movimientos en esa fecha o antes'],
     ['opening_exists', 'Ya hay saldos iniciales cargados'],
+    ['marked_after_cutoff', 'cargados como anteriores'],
     [undefined, 'No se pudieron guardar los saldos iniciales'],
   ])('explains a refused opening (%s)', async (code, message) => {
     stubApi([{ status: code ? 409 : 500, ...(code ? { code } : {}) }])

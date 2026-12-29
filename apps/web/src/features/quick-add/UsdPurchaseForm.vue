@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { deriveFxRate, splitPoolAmount } from '@finance-wolf/shared'
+import { deriveFxRate, splitPoolAmount, type LiveOpening } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import AmountInput from '../../components/AmountInput.vue'
+import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
 import { todayInBuenosAires } from '../../lib/dates'
@@ -11,7 +13,7 @@ import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, formatRate, parseAmountMinor } from '../../lib/money'
 import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
 
-const props = defineProps<{ accounts: Account[] }>()
+const props = defineProps<{ accounts: Account[]; opening?: LiveOpening | null }>()
 const { t } = useI18n()
 const { me } = useViewer()
 const owners = computed<UsdOwner[]>(() => [
@@ -45,6 +47,12 @@ const usd = ref('')
 const description = ref('')
 const date = ref(todayInBuenosAires())
 const owner = ref<UsdOwner>('half')
+const before = useBeforeOpening(
+  () => date.value,
+  () => props.opening,
+)
+const { answer, openingDate } = before
+const unanswered = computed(() => !before.mark.value)
 
 function accountId(code: string) {
   return props.accounts.find((account) => account.code === code && !account.archived)?.id
@@ -108,8 +116,9 @@ const effectLabel = computed(() => {
 /** The values as typed, or undefined while something is missing or invalid. */
 function read(): UsdPurchaseValues | undefined {
   const text = description.value.trim()
-  if (!purchase.value || !date.value || !text) return undefined
-  return { date: date.value, description: text, ...purchase.value }
+  const mark = before.mark.value
+  if (!purchase.value || !date.value || !text || !mark) return undefined
+  return { date: date.value, description: text, ...mark, ...purchase.value }
 }
 
 /** Ready for the next purchase; date and owner stay. */
@@ -117,9 +126,10 @@ function clear() {
   ars.value = ''
   usd.value = ''
   description.value = ''
+  before.reset()
 }
 
-defineExpose({ read, clear, blocked })
+defineExpose({ read, clear, blocked, unanswered, askAgain: before.reset })
 </script>
 
 <template>
@@ -145,6 +155,8 @@ defineExpose({ read, clear, blocked })
       <input v-model="date" data-testid="usd-date" type="date" required />
     </label>
 
+    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
+
     <fieldset>
       <legend>{{ t('quickAdd.usd.forWhom') }}</legend>
       <div class="owners">
@@ -165,7 +177,12 @@ defineExpose({ read, clear, blocked })
 
     <p class="note">{{ t('quickAdd.usd.hint') }}</p>
     <p v-if="blocked && accounts.length" class="missing">{{ t('quickAdd.usd.missingAccount') }}</p>
-    <IouEffect v-if="effectLabel" data-testid="usd-effect">{{ effectLabel }}</IouEffect>
+    <IouEffect v-if="answer === 'included' && openingDate" data-testid="usd-effect">
+      {{ t('beforeOpening.noEffect') }}
+    </IouEffect>
+    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="usd-effect">
+      {{ effectLabel }}
+    </IouEffect>
   </div>
 </template>
 

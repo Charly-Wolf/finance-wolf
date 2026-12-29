@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import type { LiveOpening } from '@finance-wolf/shared'
+import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
-import { fetchAccounts, isBeforeCutoff, postTransaction, type Account } from '../../lib/api'
+import {
+  fetchAccounts,
+  fetchOpening,
+  isOpeningRefusal,
+  postTransaction,
+  type Account,
+} from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
@@ -11,6 +18,7 @@ import UsdPurchaseForm from './UsdPurchaseForm.vue'
 const { t } = useI18n()
 const eurInUse = useEurInUse()
 const accounts = ref<Account[]>([])
+const opening = ref<LiveOpening | null>(null)
 const kinds = ['expense', 'income', 'usd'] as const
 const kind = ref<(typeof kinds)[number]>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
@@ -18,13 +26,26 @@ const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
 const loadingAccounts = ref(true)
 const submitting = ref(false)
 const loadFailed = ref(false)
-const formError = ref<'quickAdd.saveError' | 'errors.beforeCutoff' | null>(null)
+type FormError =
+  'quickAdd.saveError' | 'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed'
+const formError = ref<FormError | null>(null)
 const saved = ref(false)
 // One per form: saving on one side must not forget the ID of a failed write on the other.
 const movementRetry = createRetryId()
 const usdRetry = createRetryId()
 
+/** False when it cannot be read: the API still refuses an unanswered earlier date. */
+async function loadOpening(): Promise<boolean> {
+  try {
+    opening.value = await fetchOpening()
+    return true
+  } catch {
+    return false
+  }
+}
+
 onMounted(async () => {
+  void loadOpening()
   try {
     accounts.value = await fetchAccounts()
   } catch {
@@ -70,7 +91,8 @@ async function submit() {
 
   const current = reading()
   if (!current) {
-    formError.value = 'quickAdd.saveError'
+    const shown = kind.value === 'usd' ? usdForm.value : form.value
+    formError.value = shown?.unanswered ? 'beforeOpening.answer' : 'quickAdd.saveError'
     return
   }
 
@@ -82,7 +104,16 @@ async function submit() {
     current.form.clear()
     current.retry.reset()
   } catch (error) {
-    formError.value = isBeforeCutoff(error) ? 'errors.beforeCutoff' : 'quickAdd.saveError'
+    if (!isOpeningRefusal(error)) formError.value = 'quickAdd.saveError'
+    else if (!(await loadOpening())) formError.value = 'errors.beforeCutoff'
+    else if ('beforeOpening' in current.values) {
+      current.form.askAgain()
+      formError.value = 'beforeOpening.changed'
+    } else {
+      // Wait for the question to appear with the opening just read.
+      await nextTick()
+      formError.value = current.form.unanswered ? 'beforeOpening.answer' : 'errors.beforeCutoff'
+    }
   } finally {
     submitting.value = false
   }
@@ -108,13 +139,19 @@ async function submit() {
       </div>
       <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
       <KeepAlive>
-        <UsdPurchaseForm v-if="kind === 'usd'" ref="usdForm" :accounts="accounts" />
+        <UsdPurchaseForm
+          v-if="kind === 'usd'"
+          ref="usdForm"
+          :accounts="accounts"
+          :opening="opening"
+        />
         <MovementForm
           v-else
           ref="form"
           :accounts="accounts"
           :income="kind === 'income'"
           :show-eur="eurInUse"
+          :opening="opening"
         />
       </KeepAlive>
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>

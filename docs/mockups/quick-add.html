@@ -27,12 +27,22 @@
     #fx:target ~ .phone .segmented.fx { display: flex !important; }
     #fx:target ~ .phone .effect.fx { display: flex !important; }
     #fx:target ~ .phone .ars { display: none !important; }
+    /* A date on or before the opening: #before (unanswered), #included and #forgotten. */
+    .before, .included, .forgotten { display: none !important; }
+    #before:target ~ .phone .field.before, #included:target ~ .phone .field.before,
+    #forgotten:target ~ .phone .field.before { display: flex !important; }
+    #before:target ~ .phone .effect.expense, #included:target ~ .phone .effect.expense { display: none !important; }
+    #included:target ~ .phone .effect.included { display: flex !important; }
+    #included:target ~ .phone .option.yes, #forgotten:target ~ .phone .option.no { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
   </style>
 </head>
 <body>
 <span id="income"></span>
 <span id="usd"></span>
 <span id="fx"></span>
+<span id="before"></span>
+<span id="included"></span>
+<span id="forgotten"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
@@ -95,6 +105,14 @@
       <div class="field grow expense ars">
         <label>Categoría</label>
         <div class="input"><span>Sierra · Luz</span><svg class="i sm faint"><use href="#down"/></svg></div>
+      </div>
+    </div>
+
+    <div class="field before">
+      <label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label>
+      <div class="options">
+        <a class="option yes" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a>
+        <a class="option no" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a>
       </div>
     </div>
 
@@ -177,6 +195,11 @@
     <div class="effect fx">
       <svg class="i warn"><use href="#swap"/></svg>
       <div>Con este movimiento, Daniela te debe <b>US$ 50,00</b> más.</div>
+    </div>
+
+    <div class="effect included">
+      <svg class="i ok"><use href="#check"/></svg>
+      <div>Queda anotado. <b>No cambia los saldos ni la deuda.</b></div>
     </div>
 
     <div class="effect expense ars">

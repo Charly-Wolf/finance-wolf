@@ -9,6 +9,10 @@
     /* The review sheet is shown with opening.html#review. */
     #review { display: none; }
     #review:target { display: block; }
+    /* The refusal for entries marked as earlier is shown with opening.html#marked. */
+    .refusal { display: none; }
+    #marked:target ~ .phone #review { display: block; }
+    #marked:target ~ .phone .refusal { display: flex; }
     .amountrow { display: flex; align-items: center; gap: 10px; }
     .amountrow + .amountrow { margin-top: 8px; }
     .amountrow .grow { font-size: 14px; font-weight: 600; }
@@ -17,6 +21,7 @@
   </style>
 </head>
 <body>
+<span id="marked"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
   <div class="appbar">
@@ -75,6 +80,7 @@
         <div class="item"><span class="grow">Cuenta común · ARS</span><span class="num bold">$ 900.000,00</span></div>
       </div>
       <div class="effect"><div>Daniela te debe <b>$ 48.320,00</b>.<br />Le debes <b>US$ 25,00</b> a Daniela.</div></div>
+      <div class="banner warn refusal">Hay movimientos cargados como anteriores con una fecha posterior a esta. Anúlalos en Movimientos o elige una fecha más tarde.</div>
       <div class="btn primary block">Confirmar saldos iniciales</div>
     </div>
   </div>

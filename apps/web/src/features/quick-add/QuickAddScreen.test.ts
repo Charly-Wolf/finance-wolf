@@ -213,6 +213,7 @@ describe('QuickAddScreen', () => {
       if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       if (String(url) === '/api/balances') return Promise.resolve(noBalances())
+      if (String(url) === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
       attempts += 1
       return Promise.resolve(Response.json({}, { status: attempts === 1 ? 503 : 201 }))
     })
@@ -290,6 +291,7 @@ describe('QuickAddScreen buying dollars', () => {
       if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       if (String(url) === '/api/balances') return Promise.resolve(noBalances())
+      if (String(url) === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
       const { status, body } = statuses.shift() ?? { status: 201 }
       return Promise.resolve(Response.json(body ?? {}, { status }))
     })
@@ -411,5 +413,131 @@ describe('QuickAddScreen buying dollars', () => {
     const { wrapper } = await openDollars()
 
     expect(wrapper.get('[data-testid="quick-add-submit"]').attributes('disabled')).toBeDefined()
+  })
+})
+
+describe('a movement dated on or before the opening', () => {
+  const opening = { id: '00000000-0000-4000-8000-000000000099', date: '2026-12-28' }
+  const corrected = { id: '00000000-0000-4000-8000-000000000098', date: '2026-12-28' }
+
+  function stub(answers: { status: number; code?: string }[] = [], openings = [opening]) {
+    let asked = 0
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (url === '/api/balances') return Promise.resolve(noBalances())
+      if (url === '/api/opening') {
+        const current = openings[Math.min(asked++, openings.length - 1)]
+        return Promise.resolve(Response.json({ opening: current }))
+      }
+      if (init?.method !== 'POST') return Promise.resolve(noBalances())
+      const { status, code } = answers.shift() ?? { status: 201 }
+      return Promise.resolve(Response.json({ error: { code } }, { status }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return () =>
+      fetchMock.mock.calls
+        .filter(([, init]) => init?.method === 'POST')
+        .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
+  }
+
+  async function fill(date: string) {
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Gas')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue(date)
+    const submit = async () => {
+      await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+      await flushPromises()
+    }
+    const answer = (value: 'included' | 'forgotten') =>
+      wrapper.get(`[data-testid="before-opening-${value}"]`).trigger('click')
+    const question = () => wrapper.find('[data-testid="before-opening"]')
+    return { wrapper, submit, answer, question }
+  }
+
+  it('is not asked for a later date', async () => {
+    const posts = stub()
+    const { submit, question } = await fill('2026-12-29')
+
+    expect(question().exists()).toBe(false)
+    await submit()
+    expect(posts()[0]).not.toHaveProperty('beforeOpening')
+  })
+
+  it.each(['2026-12-28', '2026-12-27'])('needs an answer for %s', async (date) => {
+    const posts = stub()
+    const { wrapper, submit, question } = await fill(date)
+
+    expect(question().text()).toContain('28 dic 2026')
+    await submit()
+    expect(posts()).toHaveLength(0)
+    expect(wrapper.text()).toContain('Responde si ya estaba incluido')
+  })
+
+  it('sends an included one without the opening, and asks again for the next', async () => {
+    const posts = stub()
+    const { wrapper, submit, answer } = await fill('2026-12-27')
+    await answer('included')
+    expect(wrapper.text()).toContain('No cambia los saldos ni la deuda')
+    await submit()
+
+    expect(posts()[0]).toMatchObject({ beforeOpening: 'included' })
+    expect(posts()[0]).not.toHaveProperty('openingId')
+    const chosen = wrapper.get('[data-testid="before-opening-included"]')
+    expect(chosen.attributes('aria-pressed')).toBe('false')
+  })
+
+  it('names the opening a forgotten one was missing from', async () => {
+    const posts = stub()
+    const { submit, answer } = await fill('2026-12-27')
+    await answer('forgotten')
+    await submit()
+
+    expect(posts()[0]).toMatchObject({ beforeOpening: 'forgotten', openingId: opening.id })
+  })
+
+  it('asks again when the opening changed meanwhile', async () => {
+    const posts = stub([{ status: 409, code: 'not_before_cutoff' }], [opening, corrected])
+    const { wrapper, submit, answer } = await fill('2026-12-27')
+    await answer('forgotten')
+    await submit()
+
+    expect(wrapper.text()).toContain('Los saldos iniciales cambiaron')
+    await submit()
+    expect(posts()).toHaveLength(1)
+
+    await answer('forgotten')
+    await submit()
+    expect(posts()[1]).toMatchObject({ openingId: corrected.id })
+    expect(posts()[1]!.id).not.toBe(posts()[0]!.id)
+  })
+
+  it('asks when the API says the date is covered and the opening was not known', async () => {
+    stub([{ status: 409, code: 'before_cutoff' }], [{ ...opening, date: '2026-11-30' }, opening])
+    const { wrapper, submit, question } = await fill('2026-12-27')
+    expect(question().exists()).toBe(false)
+    await submit()
+
+    expect(question().exists()).toBe(true)
+    expect(wrapper.text()).toContain('Responde si ya estaba incluido')
+  })
+
+  it('asks for a dollar purchase too', async () => {
+    stub()
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    await wrapper.get('[data-testid="usd-date"]').setValue('2026-12-27')
+
+    expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(true)
+  })
+
+  it('asks for an income too', async () => {
+    stub()
+    const { wrapper, question } = await fill('2026-12-27')
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+
+    expect(question().exists()).toBe(true)
   })
 })

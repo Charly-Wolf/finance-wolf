@@ -206,6 +206,45 @@ test('loads the opening balances once', async ({ page }, testInfo) => {
   await page.getByTestId('opening-history').click()
   await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
 
+  // Only this test uses Mercado Pago, so its balance moves with these two entries alone.
+  const mercadoPago = async () => {
+    const response = await page.request.get('/api/balances')
+    const { accounts } = (await response.json()) as { accounts: { code: string; minor: number }[] }
+    return accounts.find(({ code }) => code === 'C:MercadoPago:ARS')!.minor
+  }
+  const before = await mercadoPago()
+  const earlier = '2020-01-15'
+  const record = async (answer: 'included' | 'forgotten') => {
+    await page.getByTestId('screen-quick-add').click()
+    await page.getByTestId('quick-add-amount').fill('100')
+    await page.getByTestId('quick-add-description').fill(`E2E ${answer} ${testInfo.retry}`)
+    await page.getByTestId('quick-add-date').fill(earlier)
+    await page.getByTestId('preset-mine').click()
+    await page.getByRole('radio', { name: 'Mi Mercado Pago' }).check()
+    await page.getByTestId(`before-opening-${answer}`).click()
+    await page.getByTestId('quick-add-submit').click()
+    await expect(page.getByText('Movimiento guardado')).toBeVisible()
+  }
+  await record('included')
+  expect(await mercadoPago()).toBe(before)
+  await record('forgotten')
+  expect(await mercadoPago()).toBe(before - 10_000)
+
+  // Voided, so a retry can load the opening again.
+  const listed = await page.request.get(`/api/transactions?from=${earlier}&to=${earlier}`)
+  for (const { id, kind, reversedById } of (await listed.json()) as {
+    id: string
+    kind: string
+    reversedById: string | null
+  }[]) {
+    if (kind === 'reversal' || reversedById !== null) continue
+    const reversed = await page.request.post(`/api/transactions/${id}/reverse`, {
+      data: { id: crypto.randomUUID(), date: earlier },
+    })
+    expect(reversed.ok()).toBe(true)
+  }
+  expect(await mercadoPago()).toBe(before)
+
   await voidLiveOpening()
 })
 

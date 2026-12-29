@@ -32,6 +32,13 @@ export const dateOnlySchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine(isDateOnly, 'Expected a valid YYYY-MM-DD date')
 
+/** What the forms need to ask about an earlier date: no amounts, which may be private. */
+export const liveOpeningResponseSchema = z.object({
+  opening: z.object({ id: z.string().uuid(), date: dateOnlySchema }).nullable(),
+})
+
+export type LiveOpening = NonNullable<z.infer<typeof liveOpeningResponseSchema>['opening']>
+
 const requestMetadata = {
   id: z.string().uuid(),
   date: dateOnlySchema,

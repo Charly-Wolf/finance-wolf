@@ -7,6 +7,7 @@ import { balanceRoutes } from './balances'
 import { categoryRoutes } from './categories'
 import { devPickerRoutes } from './dev-picker'
 import { obligationRoutes } from './obligations'
+import { openingRoutes } from './opening'
 import { pulseRoutes } from './pulse'
 import { transactionRoutes } from './transactions'
 
@@ -20,6 +21,7 @@ app.route('/', balanceRoutes)
 app.route('/', categoryRoutes)
 app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
+app.route('/', openingRoutes)
 app.route('/', pulseRoutes)
 
 function constantTimeEqual(a: string, b: string): boolean {

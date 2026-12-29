@@ -405,3 +405,21 @@ describe('entries dated on or before the opening', () => {
     expect(await listed(back.id)).toMatchObject({ beforeOpening: null })
   })
 })
+
+describe('the live opening for the forms', () => {
+  const read = (bindings = testBindings) => app.request('/api/opening', {}, bindings)
+
+  it('gives only the ID and date of the live opening', async () => {
+    expect(await (await read()).json()).toEqual({ opening: null })
+
+    const opening = await created(await openingBody())
+    expect(await (await read()).json()).toEqual({ opening: { id: opening.id, date: cutoff } })
+
+    expect((await voidEntry(opening.id)).status).toBe(201)
+    expect(await (await read()).json()).toEqual({ opening: null })
+  })
+
+  it('is refused without a session', async () => {
+    expect((await read({ ...testBindings, ENVIRONMENT: 'production' })).status).toBe(401)
+  })
+})

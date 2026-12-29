@@ -18,7 +18,7 @@ import {
   RequestError,
   type Account,
 } from '../../lib/api'
-import { monthLabel, previousDay, shortDate, todayInBuenosAires } from '../../lib/dates'
+import { fullDate, monthLabel, previousDay, todayInBuenosAires } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 import { createRetryId } from '../../lib/retryId'
 import {
@@ -35,6 +35,7 @@ import {
 const refusals: Record<string, string> = {
   opening_exists: 'opening.exists',
   entries_before_cutoff: 'opening.entriesBefore',
+  marked_after_cutoff: 'opening.markedAfter',
 }
 
 const emit = defineEmits<{ open: [screen: Screen] }>()
@@ -94,8 +95,6 @@ const headingLabel = (heading: 'carlosHeading' | 'poolHeading') =>
   heading === 'carlosHeading' && me.value === 'D'
     ? t('opening.otherHeading', { name: otherName.value })
     : t(`opening.${heading}`)
-
-const fullDate = (date: string) => `${shortDate(date)} ${date.slice(0, 4)}`
 
 const reviewRows = computed(() =>
   groups.value

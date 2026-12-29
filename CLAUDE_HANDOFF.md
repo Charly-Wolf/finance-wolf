@@ -1,24 +1,24 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `e511f40`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `ce2bf98`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- FW-070A (rules and API for entries before the opening) is built, not committed. **Migration 0008.**
-  Nothing changes on screen until FW-070B.
-- FW-090, FW-091, FW-073A and FW-092 are deployed and in Review: four, because the owner said to go on
-  before checking them. Ask for the checks.
-- CI has problems, reported by the owner on 2026-12-29 and left for later. Look at it before deploying 0008.
+- FW-070A is committed (`ce2bf98`, **migration 0008**). FW-070B (the question in quick add, tags in
+  Movimientos, `GET /api/opening`) is built, not committed. Deploy B together with C: edit and
+  settlement sheets still refuse earlier dates.
+- Six cards in Review (limit three): FW-090, FW-091, FW-073A, FW-092 (deployed), FW-070A, FW-070B.
+  Ask for the checks, and whether 0008 is deployed. CI has problems (owner, 2026-12-29): look first.
 - Decided: transfers and settlements also ask; dollar purchases and settlements are voided and entered
   again, not edited (assumed: confirm with the owner); bill payments before the opening stay refused.
 - E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
   The settlement sheet test's debt colour check fails in some parallel runs (shared D1).
-- Next: **FW-070B** (Opus for the plan and mockup), then C, D. FW-069 after them.
+- Next: **FW-070C**, then D. FW-069 after them.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
-  Entries dated on or before it are refused in the app until FW-070B.
+  Entries dated on or before it are refused in the deployed app until FW-070B is deployed.
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
 - No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
 - The calendar feed serves a fake event for "tomorrow", so it seems to repeat every day (FW-074).

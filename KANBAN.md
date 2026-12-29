@@ -13,11 +13,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-- **FW-070A (M) Earlier entries: rules and API**
-  - An entry dated on or before the opening can be stored as "included" (changes no figure) or "forgotten" (it does).
-  - A forgotten one counts only while the opening it was missing from is live; a corrected opening has it.
-  - Voiding restores the previous figures. Without an answer the date is still refused. No screen changes.
-
 ## Review
 
 - **FW-090 (M) Dollars always belong to someone** (before FW-087)
@@ -43,13 +38,21 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
   - To check: Más → Categorías, create or edit one and pick its icon.
 
-## Phase 1: Cuentas (current), in order
+- **FW-070A (M) Earlier entries: rules and API**
+  - An entry dated on or before the opening can be stored as "included" (changes no figure) or "forgotten" (it does).
+  - A forgotten one counts only while the opening it was missing from is live; a corrected opening has it.
+  - Voiding restores the previous figures. Without an answer the date is still refused. No screen changes.
+  - To check: deploy with migration 0008, after looking at CI.
 
 - **FW-070B (M) Earlier entries: enter them** (mockup first)
   - Entering an expense, income, dollar purchase or transfer from the common money with a date on or before the
     opening asks "ya estaba incluido" or "me lo había olvidado", and shows the effect on the debt.
   - The form needs the live opening's ID and date from the API; on `not_before_cutoff` it asks again.
   - Movimientos labels both under their month. The opening screen explains `marked_after_cutoff`.
+  - To check: commit, deploy with FW-070C, then an included and a forgotten movement on the phone.
+
+## Phase 1: Cuentas (current), in order
+
 - **FW-070C (S) Earlier entries: edit the date** (deploy with FW-070B)
   - The edit sheet asks the same when the new date needs it, and keeps the answer an entry already had.
 - **FW-070D (S) Earlier entries: settle a debt** (mockup first)

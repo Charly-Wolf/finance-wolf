@@ -46,7 +46,10 @@ const details = computed(() =>
     .filter(Boolean)
     .join(' · '),
 )
+const included = computed(() => props.row.beforeOpening === 'included')
 const effects = computed(() => {
+  // The opening's figures already have it, so it moves nothing.
+  if (included.value) return [{ text: t('history.includedEffect'), tone: 'same' }]
   if (!props.row.effects) return []
   // A settlement pays a debt off, and the opening states one: neither is "one more debt".
   const wording = props.row.isSettlement
@@ -75,6 +78,9 @@ const effects = computed(() => {
         <span v-if="row.isOpening" class="tag">{{ t('history.openingTag') }}</span>
         <span v-if="row.isIncome" class="tag">{{ t('history.incomeTag') }}</span>
         <span v-if="row.isPurchase" class="tag">{{ t('history.purchaseTag') }}</span>
+        <span v-if="row.beforeOpening" class="tag">
+          {{ t(`history.beforeOpeningTag.${row.beforeOpening}`) }}
+        </span>
         <p class="meta">{{ details }}</p>
         <p v-if="row.rate" class="rate">{{ t('history.rate', { rate: formatRate(row.rate) }) }}</p>
       </div>

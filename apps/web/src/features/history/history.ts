@@ -19,6 +19,8 @@ export type HistoryRowModel = {
   isPayment: boolean
   isSettlement: boolean
   isOpening: boolean
+  /** Set for an entry dated on or before the opening, as it counts today. */
+  beforeOpening: ListedTransaction['beforeOpening']
   isIncome: boolean
   isPurchase: boolean
   /** Pesos per dollar of a purchase. */
@@ -101,6 +103,7 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
     isPayment: transaction.instanceId !== null,
     isSettlement: transaction.kind === 'settlement',
     isOpening: transaction.kind === 'opening',
+    beforeOpening: transaction.beforeOpening,
     isIncome: transaction.kind === 'income',
     isPurchase,
     rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,

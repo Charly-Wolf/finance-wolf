@@ -527,3 +527,31 @@ describe('signed in as Daniela', () => {
     expect(asDaniela).not.toEqual(asCarlos)
   })
 })
+
+describe('entries dated before the opening', () => {
+  async function row(beforeOpening: 'included' | 'forgotten') {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(url === '/api/accounts' ? accounts : [entry(1, { beforeOpening })]),
+        ),
+      ),
+    )
+    return (await mountScreen()).get('li')
+  }
+
+  it('says an included one changes no balance, instead of its debt effect', async () => {
+    const included = await row('included')
+
+    expect(included.get('.tag').text()).toBe('Ya incluido')
+    expect(included.get('.effect').text()).toBe('No cambia los saldos')
+  })
+
+  it('tags a forgotten one and keeps its effect', async () => {
+    const forgotten = await row('forgotten')
+
+    expect(forgotten.get('.tag').text()).toBe('Olvidado')
+    expect(forgotten.get('.effect').text()).not.toBe('No cambia los saldos')
+  })
+})

@@ -5,9 +5,11 @@ import {
   isOwnCommonAccount,
   rotationBearer,
   type Currency,
+  type LiveOpening,
 } from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
 import { accountKey, accountMessage } from '../lib/accounts'
 import { fetchRotationTurn, type Account } from '../lib/api'
@@ -17,6 +19,7 @@ import { formatMoney, minorToAmountInput, parseAmountMinor } from '../lib/money'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
+import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
 import AmountInput from './AmountInput.vue'
@@ -28,6 +31,8 @@ const props = defineProps<{
   initial?: MovementValues | undefined
   income?: boolean
   showEur?: boolean
+  /** Given, an earlier date asks whether the opening had the movement. */
+  opening?: LiveOpening | null | undefined
 }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
@@ -64,6 +69,11 @@ const categoryAccountId = ref(expense?.categoryAccountId ?? '')
 const poolAccountId = ref(transfer?.poolAccountId ?? '')
 const recipientAccountId = ref(transfer?.recipientAccountId ?? '')
 const receivingAccountId = ref(received?.receivingAccountId ?? '')
+const before = useBeforeOpening(
+  () => date.value,
+  () => props.opening,
+)
+const { answer, openingDate } = before
 const incomeAccountId = ref(received?.incomeAccountId ?? '')
 
 const isIncome = computed(() => preset.value === 'shared-income')
@@ -441,7 +451,9 @@ function read(): MovementValues | undefined {
   const chosen = selection()
   // Every remaining value is an account ID, blank until one is chosen.
   if (Object.values(chosen).some((value) => !value)) return undefined
-  return { ...common, amountMinor, ...chosen }
+  const mark = before.mark.value
+  if (!mark) return undefined
+  return { ...common, ...mark, amountMinor, ...chosen }
 }
 
 /** Ready for the next movement; date, preset and accounts stay. */
@@ -452,9 +464,12 @@ function clear() {
   pickedTurn.value = ''
   splitChosen = false
   applySuggestion()
+  before.reset()
 }
 
-defineExpose({ read, clear })
+const unanswered = computed(() => !before.mark.value)
+
+defineExpose({ read, clear, unanswered, askAgain: before.reset })
 </script>
 
 <template>
@@ -520,6 +535,8 @@ defineExpose({ read, clear })
         </select>
       </label>
     </div>
+
+    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
 
     <template v-if="isIncome">
       <label class="field">
@@ -587,7 +604,12 @@ defineExpose({ read, clear })
     </template>
 
     <p v-if="needsAccount" class="hint">{{ t('history.archivedHint') }}</p>
-    <IouEffect v-if="effectLabel" data-testid="quick-add-effect">{{ effectLabel }}</IouEffect>
+    <IouEffect v-if="answer === 'included' && openingDate" data-testid="quick-add-effect">
+      {{ t('beforeOpening.noEffect') }}
+    </IouEffect>
+    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="quick-add-effect">
+      {{ effectLabel }}
+    </IouEffect>
   </div>
 </template>
 

@@ -1,9 +1,19 @@
-import type { Currency, PresetTransactionRequest } from '@finance-wolf/shared'
+import type { BeforeOpening, Currency, PresetTransactionRequest } from '@finance-wolf/shared'
 
 export type QuickAddPreset =
   'mine' | 'hers' | 'shared' | 'pool-to-me' | 'pool-to-her' | 'shared-income'
 
-type QuickAddBase = {
+/** The answer about a date on or before the opening; empty for any other date. */
+export type OpeningAnswer = { beforeOpening?: BeforeOpening; openingId?: string }
+
+function openingAnswer({ beforeOpening, openingId }: OpeningAnswer): OpeningAnswer {
+  return {
+    ...(beforeOpening && { beforeOpening }),
+    ...(openingId && { openingId }),
+  }
+}
+
+type QuickAddBase = OpeningAnswer & {
   id: string
   date: string
   description: string
@@ -38,6 +48,7 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
       id: input.id,
       date: input.date,
       description: input.description,
+      ...openingAnswer(input),
       preset: input.preset,
       amountMinor: input.amountMinor,
       currency: input.currency,
@@ -51,6 +62,7 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
       id: input.id,
       date: input.date,
       description: input.description,
+      ...openingAnswer(input),
       preset: input.preset,
       amountMinor: input.amountMinor,
       currency: input.currency,
@@ -63,6 +75,7 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
     id: input.id,
     date: input.date,
     description: input.description,
+    ...openingAnswer(input),
     preset: input.preset,
     amountMinor: input.amountMinor,
     currency: input.currency,
@@ -73,7 +86,7 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
 
 export type UsdOwner = 'half' | 'carlos' | 'daniela'
 
-export type UsdPurchaseInput = {
+export type UsdPurchaseInput = OpeningAnswer & {
   id: string
   date: string
   description: string
@@ -97,6 +110,7 @@ export function buildUsdPurchase(input: UsdPurchaseInput) {
     id: input.id,
     date: input.date,
     description: input.description,
+    ...openingAnswer(input),
     arsMinor: input.arsMinor,
     usdMinor: input.usdMinor,
     poolArsAccountId: input.poolArsAccountId,

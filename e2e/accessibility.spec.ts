@@ -47,6 +47,16 @@ test('Quick add recording an income has no accessibility violations', async ({ p
   await expectNoViolations(page)
 })
 
+test('Quick add asking about an earlier date has no accessibility violations', async ({ page }) => {
+  // An opening later than today, so the question shows. Nothing is written.
+  const opening = { id: '00000000-0000-4000-8000-000000000099', date: '2999-01-01' }
+  await page.route('**/api/opening', (route) => route.fulfill({ json: { opening } }))
+
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('before-opening-included').click()
+  await expectNoViolations(page)
+})
+
 test('Quick add buying dollars has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-usd').click()
