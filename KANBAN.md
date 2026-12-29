@@ -169,6 +169,11 @@ Not approved. The owner decides if and when an idea becomes a card.
 - Missing entries: compare a bank statement with the app and point out what nobody entered (needs phase 3).
 - Month close signed with both passkeys, so a later change shows (after FW-104).
 - Pay bills from the app: only if an official, safe and free way appears. Bank passwords are never stored.
+- Carlos's accounts in Germany (nice to have): N26 (EUR), Revolut (several currencies) and Trade Republic (EUR,
+  with ETFs, shares and other investments). A private area that never reaches Daniela, not even through the API,
+  and stays out of the debt and of the balances of the common money. Money sent from there to the common account
+  or to her is shared; its rule is agreed first. No bank connection or stored passwords. To define before a card:
+  what to see (balances, spending by category, savings), which currencies, and how investments are valued.
 
 ## To verify
 
