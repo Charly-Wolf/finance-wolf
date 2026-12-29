@@ -81,6 +81,15 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-balances').click()
+  // The sentence takes the colour of its amount, which only a real browser can tell.
+  const amountColour = await page
+    .getByTestId('balance-main')
+    .locator('strong')
+    .evaluate((element) => getComputedStyle(element).color)
+  await expect(page.getByTestId('balance-main-sentence')).toHaveCSS('color', amountColour)
+  await page.getByTestId('screen-pulse').click()
+  await expect(page.getByTestId('pulse-debt-ARS')).toHaveCSS('color', amountColour)
+  await page.getByTestId('screen-balances').click()
   await page.getByTestId('balance-settle-ARS').click()
   await expect(page.getByTestId('settlement-submit')).toBeVisible()
   await expectNoViolations(page)

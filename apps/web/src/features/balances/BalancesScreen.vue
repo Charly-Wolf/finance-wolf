@@ -410,4 +410,12 @@ onMounted(load)
 .balance-row:last-child {
   border-bottom: 0;
 }
+
+.up {
+  color: var(--ok);
+}
+
+.down {
+  color: var(--bad);
+}
 </style>
