@@ -16,6 +16,9 @@ Foreign keys are checked after loading, because the dump loads table by table.
 
 `backups/` is git-ignored: dumps are plaintext, never commit them.
 
+`backup:export` prints a link that downloads the whole database for one hour. Do not paste its output
+anywhere; the workflow discards it, because the logs of this repo are public.
+
 ## Nightly encrypted backup (FW-016)
 
 `.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: Actions → Backup → Run workflow). It exports D1, runs the restore drill, encrypts with `age` and commits `finance-wolf-YYYY-MM-DD.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups`. A failure emails you.

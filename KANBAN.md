@@ -17,10 +17,8 @@ None.
 
 ## Review
 
-- **FW-086 (M) Local copy of the production data**
-  - `npm run db:copy-prod` exports production, read only, into a separate local D1
-    (`apps/api/.wrangler/prod-copy`); `npm run dev:prod-copy` builds, migrates and serves it.
-  - The normal local D1 and the e2e one are not touched. The owner runs both; agents never read the dump.
+- **FW-089 (S) The backup log does not publish the database**
+  - The export step of the Backup workflow shows no download link, and the backup is still stored.
 
 ## Phase 1: Cuentas (current), in order
 

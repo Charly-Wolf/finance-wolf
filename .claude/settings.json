@@ -11,6 +11,7 @@
       "Read(//**/sparks_copilot-configs/**)",
       "Read(/docs/private/**)",
       "Read(/backups/**)",
+      "Read(/apps/api/.wrangler/prod-copy*/**)",
       "Read(.dev.vars*)",
       "Read(.env*)",
       "Bash(git commit *)",

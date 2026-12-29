@@ -1,12 +1,12 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `1965aa8`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is in Review: commit, then the owner
-  runs `npm run db:copy-prod` and `npm run dev:prod-copy`. The real dump has not been loaded yet.
-- **Open security issue:** `backup.yml` runs `wrangler d1 export --remote`, which prints a one-hour download
-  link to the whole database into the log of this public repo. Fix proposed to the owner, not applied.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is committed (`ea866f9`); the owner ran it
+  and reports the local app works.
+- FW-089 (no download link in the public Backup log) is in Review: commit, push, run Backup by hand and
+  check its "Export D1" step shows no link. The owner deleted the 14:48 UTC run of 2026-12-29.
 - FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
 - FW-068 is committed and waits for deploy.
 - Next card: **FW-087**, Sonnet, new session. Then FW-069 (Opus).

@@ -27,7 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Export D1
-        run: npm run backup:export
+        # The repo is public: wrangler prints a link that downloads the whole database.
+        run: npm run backup:export > /dev/null
       - name: Restore drill
         run: npm run backup:drill
       - name: Encrypt with age

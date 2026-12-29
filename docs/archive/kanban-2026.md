@@ -8,6 +8,7 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 One line per card, newest first.
 
+- **FW-086** Local copy of the production data (`db:copy-prod`, `dev:prod-copy`)
 - **FW-088** Restore drill loads the dump again (foreign keys checked after loading)
 - **FW-085** Try the app locally as either sibling (`/api/dev`, `*.localhost`)
 - **FW-068** Daniela gets no balance of Carlos's Galicia and Mercado Pago from the API
