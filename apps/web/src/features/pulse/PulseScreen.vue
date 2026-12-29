@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import ComingSoon from '../../components/ComingSoon.vue'
+import PersonTotals from '../../components/PersonTotals.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchPulse } from '../../lib/api'
@@ -51,26 +52,12 @@ onMounted(load)
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
         <p class="muted small">{{ t('balances.mine') }}</p>
-        <strong :class="['balance-amount mine', `person-${me.toLowerCase()}`]">{{
-          money(mine.ars, 'ARS')
-        }}</strong>
-        <strong :class="['mine', `person-${me.toLowerCase()}`]">{{
-          money(mine.usd, 'USD')
-        }}</strong>
-        <strong v-if="mine.eur !== 0" :class="['mine', `person-${me.toLowerCase()}`]">{{
-          money(mine.eur, 'EUR')
-        }}</strong>
+        <PersonTotals :person="me" :amounts="mine" data-testid="pulse-mine" />
         <small v-if="me === 'D'" class="muted">{{ t('pulse.mineHint') }}</small>
-        <div class="pool">
-          <div>
-            <strong>{{ t('balances.hers', { name: otherName }) }}</strong>
-            <small v-if="other === 'D'">{{ t('pulse.hersHint') }}</small>
-          </div>
-          <div :class="['pool-amounts', `person-${other.toLowerCase()}`]">
-            <strong>{{ money(hers.ars, 'ARS') }}</strong>
-            <small>{{ money(hers.usd, 'USD') }}</small>
-            <small v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</small>
-          </div>
+        <div class="hers">
+          <p class="muted small">{{ t('balances.hers', { name: otherName }) }}</p>
+          <PersonTotals :person="other" :amounts="hers" data-testid="pulse-hers" />
+          <small v-if="other === 'D'" class="muted">{{ t('pulse.hersHint') }}</small>
         </div>
         <p class="muted secondary">
           <span
@@ -267,31 +254,6 @@ onMounted(load)
   font-size: 13px;
 }
 
-.balance-amount {
-  display: block;
-  overflow-wrap: anywhere;
-  font-size: 30px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-}
-
-.mine {
-  display: block;
-  font-variant-numeric: tabular-nums;
-}
-
-.person-c,
-.person-c strong,
-.person-c small {
-  color: var(--carlos);
-}
-
-.person-d,
-.person-d strong,
-.person-d small {
-  color: var(--dani);
-}
-
 .secondary {
   display: flex;
   flex-wrap: wrap;
@@ -300,24 +262,10 @@ onMounted(load)
   font-size: 11.5px;
 }
 
-.pool {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+.hers {
   margin-top: 12px;
   border-top: 1px solid var(--line);
   padding-top: 12px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.pool small {
-  display: block;
-  font-size: 11.5px;
-}
-
-.pool-amounts {
-  text-align: right;
 }
 
 .linkrow {

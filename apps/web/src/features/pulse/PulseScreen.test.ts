@@ -189,8 +189,9 @@ describe('signed in as Daniela', () => {
     const card = wrapper.get('[data-testid="pulse-money-card"]')
     const text = card.text().replace(/\s+/g, ' ')
 
-    expect(card.get('.balance-amount').text()).toContain('574.330,25')
-    expect(card.get('.balance-amount').classes()).toContain('person-d')
+    const mine = card.get('[data-testid="pulse-mine"]')
+    expect(mine.text()).toContain('574.330,25')
+    expect(mine.classes()).toContain('person-d')
     expect(text).toContain('Saldo de Carlos')
     expect(text).toContain('Sin tus dólares iniciales')
     expect(text).toContain('Debes a Carlos')

@@ -32,6 +32,11 @@
     "heading": "Más",
     "ledger": "Cuentas"
   },
+  "totals": {
+    "ARS": "Pesos",
+    "USD": "Dólares",
+    "EUR": "Euros"
+  },
   "pulse": {
     "heading": "Resumen",
     "loading": "Cargando resumen…",

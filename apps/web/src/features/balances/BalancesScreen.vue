@@ -21,6 +21,7 @@ import { personAmounts } from '../../lib/personAmounts'
 import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
+import PersonTotals from '../../components/PersonTotals.vue'
 import SettlementForm from './SettlementForm.vue'
 import WhyBalance from './WhyBalance.vue'
 
@@ -182,9 +183,7 @@ onMounted(load)
         data-testid="balance-mine"
       >
         <h2>{{ t('balances.mine') }}</h2>
-        <strong class="big">{{ money(mine.ars, 'ARS') }}</strong>
-        <strong class="mid">{{ money(mine.usd, 'USD') }}</strong>
-        <strong v-if="mine.eur !== 0" class="mid">{{ money(mine.eur, 'EUR') }}</strong>
+        <PersonTotals :person="me" :amounts="mine" />
         <small>{{ t('balances.mineHint') }}</small>
         <small v-if="me === 'D'">{{ t('balances.mineMissing') }}</small>
       </article>
@@ -194,9 +193,7 @@ onMounted(load)
         data-testid="balance-hers"
       >
         <h2>{{ t('balances.hers', { name: otherName }) }}</h2>
-        <strong class="mid">{{ money(hers.ars, 'ARS') }}</strong>
-        <strong>{{ money(hers.usd, 'USD') }}</strong>
-        <strong v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</strong>
+        <PersonTotals :person="other" :amounts="hers" />
         <small v-if="other === 'D'">{{ t('balances.hersHint') }}</small>
       </article>
 
@@ -336,32 +333,12 @@ onMounted(load)
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
 
 .person small {
   margin-top: 4px;
   color: var(--muted);
   font-size: 11.5px;
-}
-
-.person-c strong {
-  color: var(--carlos);
-}
-
-.person-d strong {
-  color: var(--dani);
-}
-
-.person .big {
-  font-size: 30px;
-  letter-spacing: -0.03em;
-}
-
-.person .mid {
-  font-size: 20px;
-  letter-spacing: -0.02em;
 }
 
 .main-balance {

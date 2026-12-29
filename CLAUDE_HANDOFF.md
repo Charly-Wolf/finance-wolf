@@ -9,7 +9,7 @@ Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over thi
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- FW-105 is done (dollar purchase wording and suggested description), not deployed yet.
+- FW-105 (dollar purchase wording) and FW-109 (pesos and dollars side by side) are done, not deployed.
 - FW-074 is done, not deployed: Facturas says it is not available (`lib/features.ts`), no PDF share target,
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
