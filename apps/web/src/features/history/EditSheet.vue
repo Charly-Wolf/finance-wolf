@@ -61,7 +61,7 @@ defineExpose({
     <p v-if="invalid" class="error" role="alert">{{ t(invalid) }}</p>
     <p v-else-if="refusal" class="error" role="alert">{{ t(refusal) }}</p>
     <p v-else-if="failed" class="error" role="alert">{{ t('history.editError') }}</p>
-    <button class="confirm" data-testid="edit-submit" :disabled="submitting">
+    <button class="confirm" data-testid="edit-submit" :disabled="submitting || form?.unanswered">
       {{ submitting ? t('history.saving') : t('history.save') }}
     </button>
     <button
@@ -127,6 +127,11 @@ h3 {
   font: inherit;
   font-size: 15px;
   font-weight: 700;
+}
+
+.confirm:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .confirm {

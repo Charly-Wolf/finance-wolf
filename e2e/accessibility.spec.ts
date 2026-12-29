@@ -14,6 +14,10 @@ async function expectNoViolations(page: Page) {
   ).toEqual([])
 }
 
+// Some tests fake API answers. On WebKit a service worker that controls the page takes the requests
+// past `page.route`, so the fake is used or not depending on how fast the worker starts.
+test.use({ serviceWorkers: 'block' })
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })

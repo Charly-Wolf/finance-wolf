@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { LiveOpening } from '@finance-wolf/shared'
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
@@ -30,6 +30,8 @@ type FormError =
   'quickAdd.saveError' | 'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed'
 const formError = ref<FormError | null>(null)
 const saved = ref(false)
+/** The form on screen asks about the opening and has no answer yet. */
+const unanswered = computed(() => !!(kind.value === 'usd' ? usdForm.value : form.value)?.unanswered)
 // One per form: saving on one side must not forget the ID of a failed write on the other.
 const movementRetry = createRetryId()
 const usdRetry = createRetryId()
@@ -161,8 +163,8 @@ async function submit() {
       <button
         class="submit"
         data-testid="quick-add-submit"
-        :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
-        :disabled="submitting || (kind === 'usd' && usdForm?.blocked)"
+        :class="{ blocked: unanswered || (kind === 'usd' && usdForm?.blocked) }"
+        :disabled="submitting || unanswered || (kind === 'usd' && usdForm?.blocked)"
       >
         {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
       </button>

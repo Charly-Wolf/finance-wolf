@@ -654,6 +654,8 @@ describe('editing an entry dated before the opening', () => {
     expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(false)
 
     await set('quick-add-date', '2026-12-19')
+    const button = () => wrapper.get('[data-testid="edit-submit"]').attributes('disabled')
+    expect(button()).toBeDefined()
     await save()
     expect(posted()).toHaveLength(0)
     expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toBe(
@@ -661,6 +663,7 @@ describe('editing an entry dated before the opening', () => {
     )
 
     await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
+    expect(button()).toBeUndefined()
     await save()
     expect(posted()[0]).toMatchObject({ date: '2026-12-19', beforeOpening: 'included' })
   })

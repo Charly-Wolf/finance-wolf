@@ -467,10 +467,12 @@ describe('a movement dated on or before the opening', () => {
 
   it.each(['2026-12-28', '2026-12-27'])('needs an answer for %s', async (date) => {
     const posts = stub()
-    const { wrapper, submit, question } = await fill(date)
+    const { wrapper, question } = await fill(date)
 
     expect(question().text()).toContain('28 dic 2026')
-    await submit()
+    // Sent past the disabled button: the form itself must refuse too.
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
     expect(posts()).toHaveLength(0)
     expect(wrapper.text()).toContain('Responde si ya estaba incluido')
   })
@@ -523,6 +525,16 @@ describe('a movement dated on or before the opening', () => {
     expect(wrapper.text()).toContain('Responde si ya estaba incluido')
   })
 
+  it('keeps save disabled until the question is answered', async () => {
+    stub()
+    const { wrapper, answer } = await fill('2026-12-27')
+    const save = () => wrapper.get('[data-testid="quick-add-submit"]').attributes('disabled')
+
+    expect(save()).toBeDefined()
+    await answer('included')
+    expect(save()).toBeUndefined()
+  })
+
   it('asks for a dollar purchase too', async () => {
     stub()
     const wrapper = mountForm()
@@ -531,6 +543,8 @@ describe('a movement dated on or before the opening', () => {
     await wrapper.get('[data-testid="usd-date"]').setValue('2026-12-27')
 
     expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(true)
+    const save = wrapper.get('[data-testid="quick-add-submit"]')
+    expect(save.attributes('disabled')).toBeDefined()
   })
 
   it('asks for an income too', async () => {
