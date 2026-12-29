@@ -18,6 +18,16 @@ const owners = computed<UsdOwner[]>(() => [
   ...(me.value === 'C' ? (['carlos', 'daniela'] as const) : (['daniela', 'carlos'] as const)),
 ])
 
+/** Each one's dollars once they are typed; the proportion until then. */
+function ownerDetail(option: UsdOwner): string {
+  const usdMinor = option === 'half' ? parseAmountMinor(usd.value) : undefined
+  if (usdMinor === undefined) return t(`quickAdd.usd.ownerDetails.${option}`)
+  const { carlosMinor, sisterMinor } = splitPoolAmount(usdMinor)
+  const amount = formatMoney(carlosMinor, 'USD')
+  if (carlosMinor === sisterMinor) return t('quickAdd.usd.eachGets', { amount })
+  return t('quickAdd.usd.bothGet', { amount, other: formatMoney(sisterMinor, 'USD') })
+}
+
 function ownerLabel(option: UsdOwner): string {
   // "Míos" is written under `carlos`.
   if (me.value === 'D' && option === 'daniela') return t('quickAdd.usd.owners.carlos')
@@ -161,7 +171,7 @@ defineExpose({ read, clear, blocked })
           @click="owner = option"
         >
           <strong>{{ ownerLabel(option) }}</strong>
-          <small>{{ t(`quickAdd.usd.ownerDetails.${option}`) }}</small>
+          <small>{{ ownerDetail(option) }}</small>
         </button>
       </div>
     </fieldset>

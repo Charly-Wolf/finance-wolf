@@ -82,6 +82,20 @@ describe('UsdPurchaseForm', () => {
     expect(text('usd-effect')).toContain('Daniela le debe $ 26.680,00 más a Carlos')
   })
 
+  it('says on the button how many dollars each one gets', async () => {
+    const { wrapper, fill } = mountForm()
+    const half = () =>
+      wrapper.get('[data-testid="usd-owner-half"] small').text().replace(/\s/g, ' ')
+    expect(half()).toBe('50 / 50')
+
+    await fill('53360', '100')
+    expect(half()).toBe('US$ 50,00 cada uno')
+
+    // Carlos, then Daniela.
+    await fill('53360', '100,01')
+    expect(half()).toBe('US$ 50,01 y US$ 50,00')
+  })
+
   it.each([
     ['', '100'],
     ['100', ''],
