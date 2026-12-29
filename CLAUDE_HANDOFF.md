@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, FW-064 (expense categories) on top of commit `cc914c3`. Verify against Git before relying on it.
+Snapshot: 2026-12-29, FW-063 split fixes on top of commit `328e87e`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -150,6 +150,10 @@ FW-063: `suggestRotationSplit` and `rotationBearer` in `packages/shared/src/obli
 `allocationRule` on obligation items; `GET /api/rotation?period=`. `components/TurnSelect.vue` is used by
 `PaymentSheet` and `MovementForm`. In `MovementForm` account defaults now follow a preset only when the
 user taps it and has not picked an account. In Review, commit and CI run pending.
+
+FW-063 fix (`components/MovementForm.vue`): any hand-picked split stands until the turn is changed or the
+movement saved; without a suggestion the split before it comes back. Open: a hand-picked split also
+survives a month change, even if the stored turn differs.
 
 FW-064: migration `0007_categories.sql` (hand-written: drizzle-kit wanted to rebuild `account`, which
 would drop its trigger); `apps/api/src/categories.ts`; `features/categories/`. A category a bill uses

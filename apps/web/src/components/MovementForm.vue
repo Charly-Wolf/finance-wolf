@@ -310,7 +310,8 @@ function applySuggestion() {
   if (suggestion.value) {
     beforeSuggestion ??= preset.value
     preset.value = suggestion.value
-  } else if (!isSierra.value && beforeSuggestion) {
+  } else if (beforeSuggestion) {
+    // Also inside Sierra: a suggestion from another month must not outlive its turn.
     preset.value = beforeSuggestion
     beforeSuggestion = undefined
   }
@@ -320,7 +321,7 @@ watch([isSierra, suggestion], applySuggestion, { immediate: true })
 
 /** A split picked by hand stands, and leaves the chosen accounts alone. */
 function choosePreset(next: QuickAddPreset) {
-  splitChosen = isSierra.value
+  splitChosen = true
   beforeSuggestion = undefined
   preset.value = next
   if (initial) return

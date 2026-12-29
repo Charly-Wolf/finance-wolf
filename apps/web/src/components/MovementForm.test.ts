@@ -333,6 +333,37 @@ describe('MovementForm for a Sierra expense', () => {
     wrapper.unmount()
   })
 
+  it('keeps a split picked before choosing a Sierra category', async () => {
+    stubTurn('C')
+    const { wrapper, read, category, tap } = await mountNew()
+    await category(8)
+    await tap('hers')
+
+    await category(2)
+    expect(read()).toMatchObject({ preset: 'hers', categoryAccountId: id(2) })
+    wrapper.unmount()
+  })
+
+  it('drops the suggested split when the turn of another month cannot be read', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string | URL | Request) => {
+        const period = new URL(String(url), 'http://local').searchParams.get('period')
+        const status = period === '2027-01' ? 500 : 200
+        return Promise.resolve(Response.json({ period, responsible: 'D' }, { status }))
+      }),
+    )
+    const { wrapper, read, payFrom } = await mountNew()
+    await payFrom(4)
+    expect(read()).toMatchObject({ preset: 'hers' })
+
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2027-01-10')
+    await flushPromises()
+    expect(read()).toMatchObject({ preset: 'shared', fundingAccountId: id(4) })
+    expect(wrapper.text()).toContain('No se pudo leer el turno')
+    wrapper.unmount()
+  })
+
   it('suggests nothing outside Sierra and restores the split on leaving it', async () => {
     stubTurn('C')
     const { wrapper, read, payFrom, category } = await mountNew()
