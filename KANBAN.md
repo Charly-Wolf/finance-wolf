@@ -15,11 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-101 (M) The server refuses impossible entries**
-  - Preset amounts are positive, the FX rate matches the two amounts and the accounts match the preset.
-  - An opening is accepted only as `buildOpening` makes it, and the reversal of a voided opening is refused.
-  - No new entry has a date after today in Buenos Aires; the forms do not offer one either.
-  - Existing entries and voids keep working; what production already holds is checked by the owner first.
+- **FW-106 (S) Deploy from GitHub Actions, only when chosen** (owner request)
+  - A deploy runs only after the checks pass on `main`: from a `deploy-*` tag, or by hand with "deploy" ticked.
+  - `./ship` commits and pushes; `./ship --deploy` also pushes the tag.
+  - A new push no longer cancels a running workflow.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -160,9 +159,6 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
-- Deploy from GitHub Actions, only when chosen and only after the checks pass on `main`: `./ship --deploy` pushes a
-  `deploy-*` tag that the workflow reacts to; running the workflow by hand offers "deploy", off by default.
-  Needs a deploy token.
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - The debt also shown in official dollars, for information only, if a free and reliable rate source exists.
 - AI, by steps, after FW-103: ask questions; dictate an entry and confirm the draft; prepare the month close.

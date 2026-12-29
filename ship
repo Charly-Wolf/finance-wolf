@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
-# Commit everything, push and deploy. Run from the repo root: ./ship
+# Commit everything and push; with --deploy, also ask GitHub Actions to deploy. Run from the repo root: ./ship
 set -euo pipefail
 cd "$(dirname "$0")"
 
-usage='Usage: ./ship [--no-push] [--no-deploy] [--ask]
-  Commits everything, pushes and deploys. It only asks for the commit message.
-  --no-push    do not push
-  --no-deploy  do not deploy
-  --ask        also ask whether to push and to deploy'
+usage='Usage: ./ship [--deploy] [--no-push] [--ask]
+  Commits everything and pushes. It only asks for the commit message.
+  --deploy    also push a deploy-* tag: GitHub Actions deploys it if the checks pass
+  --no-push   only commit
+  --ask       also ask whether to push and to deploy'
+actions='https://github.com/Charly-Wolf/finance-wolf/actions'
 
-push=1 deploy=1 ask=0
+push=1 deploy=0 ask=0
 for arg in "$@"; do
   case "$arg" in
+    --deploy) deploy=1 ;;
     --no-push) push=0 ;;
-    --no-deploy) deploy=0 ;;
     --ask) ask=1 ;;
     -h | --help) echo "$usage"; exit 0 ;;
     *) printf 'Unknown option: %s\n%s\n' "$arg" "$usage" >&2; exit 2 ;;
   esac
 done
+if [[ $deploy == 1 && $push == 0 ]]; then
+  printf 'A deploy needs the push: drop --no-push.\n%s\n' "$usage" >&2
+  exit 2
+fi
 
 # Enter means yes.
 confirm() {
@@ -46,9 +51,21 @@ else
   echo 'Nothing to commit.'
 fi
 
+# GitHub runs nothing for a commit carrying one of these, not even for its tag.
+if [[ $deploy == 1 ]]; then
+  newest="$message"
+  if [[ -z "$changes" ]]; then newest="$(git log -1 --format=%B)"; fi
+  case "$newest" in
+    *'[skip ci]'* | *'[ci skip]'* | *'[no ci]'* | *'[skip actions]'* | *'[actions skip]'* | *'skip-checks:'*)
+      echo 'The commit asks GitHub to skip CI, so nothing would deploy. Nothing was done.' >&2
+      exit 1
+      ;;
+  esac
+fi
+
 # Every question comes before the first change.
 if [[ $ask == 1 ]]; then
-  if [[ $push == 1 ]] && ! confirm 'Push?'; then push=0; fi
+  if [[ $push == 1 ]] && ! confirm 'Push?'; then push=0 deploy=0; fi
   if [[ $deploy == 1 ]] && ! confirm 'Deploy to production?'; then deploy=0; fi
 fi
 
@@ -57,4 +74,10 @@ if [[ -n "$changes" ]]; then
   git commit -m "$message"
 fi
 if [[ $push == 1 ]]; then git push; fi
-if [[ $deploy == 1 ]]; then npm run deploy; fi
+# After the branch, so the tagged commit is already on main.
+if [[ $deploy == 1 ]]; then
+  tag="deploy-$(date -u +%Y%m%d-%H%M%S)"
+  git tag "$tag"
+  git push origin "$tag"
+  echo "Deploy requested. Follow it at $actions"
+fi

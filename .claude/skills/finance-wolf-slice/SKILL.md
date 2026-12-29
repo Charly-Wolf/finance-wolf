@@ -16,7 +16,8 @@ description: Plan and deliver one Finance Wolf KANBAN card with TDD, validation 
 7. Run `code-review` and fix what it confirms; run the checks again if code changed.
    Update KANBAN and the handoff. Report failures and skipped checks plainly, and any difference between
    the screen and its mockup.
-8. Propose one conventional commit with the card ID, plus deploy, migration, seed and manual steps.
+8. Propose one conventional commit with the card ID, as in "Proposing a commit" in `CLAUDE.md`, plus deploy,
+   migration, seed and manual steps.
 9. If the user reports a deploy and asks for a check, follow the production check in `CLAUDE.md`
    at phone and desktop widths, and report differences from local.
 

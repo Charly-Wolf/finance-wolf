@@ -4,15 +4,15 @@ Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
-- Everything up to FW-096 and FW-069 is deployed and checked by the owner (2026-12-29).
+- Everything up to FW-096, FW-069 and FW-101 is deployed and checked by the owner (2026-12-29).
 - Phase 1 has part A (figures to trust) and part B (easy to understand); order in `KANBAN.md`.
 - The API still does not check where a write comes from (FW-102).
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
 - No browser test signs in as Daniela; her rules are covered by API and component tests.
-- In Review: **FW-101**, not committed or deployed. No migration. Before the deploy the owner runs three
-  read-only queries on production (future dates, wrong signs, revived opening).
+- In Review: **FW-106** (deploy from GitHub Actions). The owner adds the `CLOUDFLARE_DEPLOY_TOKEN` secret; the
+  first `./ship --deploy` proves it.
 - Next: **FW-105** (mockup first), then FW-074.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
@@ -45,4 +45,4 @@ Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep
 - Accepted gaps: `docs/technical-plan.md` §8.
 
 ## Manual operations
-Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.
+Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.

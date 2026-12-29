@@ -3,14 +3,24 @@ name: CI
 on:
   push:
     branches: [main]
+    # `./ship --deploy` pushes one of these.
+    tags: ['deploy-*']
   pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to production after the checks pass (main only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # By event too, so that a push never replaces a deploy asked for by hand.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  # A newer run waits for this one. GitHub keeps only the newest of those waiting.
+  cancel-in-progress: false
 
 jobs:
   verify:
@@ -37,3 +47,46 @@ jobs:
             playwright-report
             test-results
           if-no-files-found: ignore
+
+  deploy:
+    needs: verify
+    if: >-
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/deploy-')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds the deploy token, readable only from main and deploy-* tags.
+    environment: production
+    # One deploy at a time, and never cut in the middle of a migration.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # An older commit would publish old code over a newer database.
+      - name: Refuse a commit that is not the newest of main
+        run: |
+          git fetch origin main
+          test "$GITHUB_SHA" = "$(git rev-parse origin/main)" || {
+            echo '::error::main has moved on: ask for the deploy again'
+            exit 1
+          }
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w @finance-wolf/web
+      # Not interactive here, so Wrangler applies pending migrations without asking.
+      - name: Migrate the cloud D1
+        run: npm run db:migrate:remote -w @finance-wolf/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy the Worker
+        run: npm run deploy -w @finance-wolf/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

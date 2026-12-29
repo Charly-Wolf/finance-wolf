@@ -40,21 +40,20 @@
 - Move a finished card to `docs/archive/kanban-2026.md` as one line.
 - Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
-- List deploy, migration, seed and manual steps. The user commits, pushes and deploys.
+- List deploy, migration, seed and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
 
 ## Proposing a commit
 The user commits, pushes and deploys with `./ship`, the script at the repo root. Never run it, and never
 commit or push. Do not hand over `git add` or `git commit` commands: say in the chat which `./ship` variant
 to run. This applies to every commit, also docs-only ones and ones outside a card.
 
-- `./ship` asks for the message, commits everything (`git add -A`), pushes and deploys. It deploys only
-  from `main`.
-- `./ship --no-deploy`: commit and push. Use it for docs, tests or tooling, and when something must happen
-  before the deploy: CI green, or a check or query on production.
-- `./ship --no-push`: commit and deploy, so production gets code that GitHub does not have. Suggest it only
-  if the user asks for that.
+- `./ship`: asks for the message, commits everything (`git add -A`) and pushes. It does not deploy.
+- `./ship --deploy`: also pushes a `deploy-*` tag, so GitHub Actions deploys if the checks pass. Suggest it
+  when the change affects the app or the database and nothing has to happen first (a query or check on
+  production, a secret). Migrations are applied without asking. Docs, tests and tooling do not need it.
+- `./ship --no-push`: only commits. Suggest it only if the user asks for that.
 - `./ship --ask`: asks before pushing and before deploying.
-- With nothing to commit it goes on to push and deploy, so after `--no-deploy` a plain `./ship` deploys.
+- With nothing to commit it goes on to push, so a later `./ship --deploy` deploys what is already there.
 - Check `./ship -h` first: the script is the source of truth for its flags.
 
 Each proposal has, in this order:
@@ -98,7 +97,8 @@ and read the code yourself before changing it. Ask before using any other subage
 - Never read or print `docs/private/`, `backups/`, `.dev.vars*`, `.env*`, SSH keys or Keychain.
 - Report secret names and presence only. Do not assume private data; ask.
 - Do not use `gh` with an inherited token. Do not add MCP servers without approval.
-- Remote migrations, secrets and deploys are manual and user-run.
+- Remote migrations, secrets and deploys are the user's. A deploy runs in GitHub Actions only when the user asks
+  for it; never push a tag or run the workflow. Secrets are set by hand.
 
 ## Connectors and skills
 - Cloudflare connector: use `docs` freely. Use `execute` for GET requests only, and `d1_studio`

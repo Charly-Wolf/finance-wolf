@@ -256,3 +256,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-087** Command sheet in `README.md`
 - **FW-096** Go to the movements after saving and ask before discarding
 - **FW-069** Correct the opening balances
+- **FW-101** The server refuses impossible entries

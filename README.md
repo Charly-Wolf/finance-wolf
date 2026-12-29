@@ -64,21 +64,25 @@ npm run test:e2e
 
 ## Ship
 
-Commits everything, pushes and deploys, stopping at the first error. It only asks for the commit
-message; with nothing to commit it goes on to push and deploy. It deploys only from `main`.
+Commits everything and pushes, stopping at the first error. It only asks for the commit message; with
+nothing to commit it goes on to push. It deploys only when asked, from `main`.
 
 ```bash
-./ship               # 🔴 commit, push, deploy
-./ship --no-deploy   # commit and push
-./ship --no-push     # 🔴 commit and deploy: production gets code that GitHub does not have
-./ship --ask         # 🔴 also asks whether to push and to deploy
+./ship               # commit and push
+./ship --deploy      # 🔴 commit, push and ask GitHub Actions to deploy
+./ship --no-push     # only commit
+./ship --ask         # also asks whether to push and to deploy
 ```
 
-The checks of `npm run deploy` run after the push: if they fail, the commit is already on GitHub.
+`--deploy` pushes a `deploy-*` tag. The deploy happens in GitHub Actions, only if the checks pass, so follow
+it in the Actions tab: the terminal does not wait.
 
 ## Deploy
 
-After CI is green on the commit. Details: [docs/deploy.md](docs/deploy.md).
+With `./ship --deploy`, or in GitHub: Actions → CI → Run workflow → tick "deploy" (off by default).
+Details and the one-time setup: [docs/deploy.md](docs/deploy.md).
+
+Only if GitHub Actions is not available, from your machine:
 
 ```bash
 npm run deploy   # 🔴 checks, builds, migrates the cloud D1 and deploys

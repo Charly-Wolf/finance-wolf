@@ -69,6 +69,8 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, web build and e2e on every push to `main` and on pull requests. Keep it green; Node version comes from `.nvmrc`.
 
+Deploys run in the same workflow, only when the owner asks: `./ship --deploy` (pushes a `deploy-*` tag) or Run workflow with "deploy" ticked. A push alone never deploys. Agents never run `./ship`, push tags or trigger the workflow.
+
 ```bash
 npm install
 npm test            # vitest: shared (Node) + api (Workers runtime)
@@ -85,5 +87,5 @@ npm run test:e2e                     # Playwright: desktop, Android and iPhone (
 npm run icons -w @finance-wolf/web   # regenerate PWA icons from apps/web/public/icon.svg
 npm run backup:export                # D1 dump to backups/ (needs `wrangler login`); `npm run backup:drill` loads it into SQLite. Details: docs/backup.md
 npx tsx scripts/parse-bills.ts       # parse the PDFs in docs/private/bills (git-ignored real bills); `scripts/` is a Vitest project too
-npm run deploy                       # manual and gated: lint, typecheck, tests must pass, then build web, migrate remote D1, deploy Worker (needs `wrangler login`); no CI deploy, so Cloudflare Access is never bypassed. Details: docs/deploy.md
+npm run deploy                       # fallback from your machine (needs `wrangler login`); the normal deploy is GitHub Actions. Details: docs/deploy.md
 ```

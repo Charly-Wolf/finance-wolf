@@ -1,7 +1,7 @@
 # Deploying Finance Wolf
 
 Production is one Cloudflare Worker (`finance-wolf`) serving the web app and the API, with a D1 database,
-behind Cloudflare Access. Deploys are manual: CI never deploys.
+behind Cloudflare Access. A deploy happens only when the owner asks for it: a push alone never deploys.
 
 ## Deploy
 
@@ -10,6 +10,42 @@ One-time, before the first deploy that has the `DOCS` binding (R2 must be enable
 ```bash
 npx wrangler r2 bucket create finance-wolf-docs
 ```
+
+### From GitHub Actions (the normal way)
+
+Either of:
+
+- `./ship --deploy`: commits, pushes and pushes a `deploy-<date>-<time>` tag. With nothing to commit it deploys
+  what is already on `main`.
+- GitHub → Actions → CI → Run workflow → branch `main`, tick **deploy** (off by default).
+
+The workflow (`.github/workflows/ci.yml`) runs the checks first (lint, typecheck, tests, web build and e2e).
+Only if they pass does the `deploy` job build the web app, apply pending migrations to the cloud D1 and run
+`wrangler deploy`.
+
+- The migrations are applied **without asking**. Run any check on production data before asking for the deploy.
+- Only the newest commit of `main` is deployed. If `main` moved on while the checks ran, the deploy fails: ask for
+  it again. Pull requests never deploy.
+- A running workflow is not canceled by a newer push. Of the pushes to `main` only the newest waits in line; a
+  deploy asked for by hand waits apart.
+- Two deploys never run at once.
+- The repo is public, so the logs are too: they show migration names and the app URL, never secrets.
+- If it fails, read the failed step, fix it and run `./ship --deploy` again.
+
+One-time setup:
+
+1. Cloudflare dashboard → Manage account → Account API tokens → Create Token, custom, only this account:
+   the Workers **Editor** role for the Worker `finance-wolf`, and **D1 Edit**. If the dashboard does not offer
+   that role, use the "Edit Cloudflare Workers" template and add D1 Edit.
+2. GitHub → repo → Settings → Environments → New environment `production`. Under **Deployment branches and
+   tags** choose "Selected branches and tags" and add the branch `main` and the tag `deploy-*`. No reviewers.
+3. In that environment → Add environment secret: `CLOUDFLARE_DEPLOY_TOKEN`. Not as a repository secret, which
+   any pushed branch could read. `CLOUDFLARE_ACCOUNT_ID` is already there for the backup.
+
+Keep this token separate from the backup's `CLOUDFLARE_API_TOKEN`, so each can be revoked alone. Whoever
+controls the GitHub account or can push to the repo can use it to change the app: keep two-factor on.
+
+### From your machine (fallback)
 
 From the repo root, after CI is green on the commit you want to ship:
 
@@ -121,7 +157,7 @@ Source: [Cloudflare passkeys docs](https://developers.cloudflare.com/cloudflare-
 
 1. Edit `apps/api/src/db/schema.ts`.
 2. `npm run db:generate -w @finance-wolf/api` and commit the new file in `apps/api/drizzle/`.
-3. `npm run deploy` applies it. Migrations are forward-only: never edit a migration that was already deployed.
+3. The deploy applies it. Migrations are forward-only: never edit a migration that was already deployed.
 
 ## Troubleshooting
 
