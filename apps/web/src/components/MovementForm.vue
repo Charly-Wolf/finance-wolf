@@ -20,6 +20,7 @@ const props = defineProps<{
   accounts: Account[]
   initial?: MovementValues | undefined
   income?: boolean
+  showEur?: boolean
 }>()
 const { t } = useI18n()
 const { me } = useViewer()
@@ -44,6 +45,9 @@ const expense = initial && 'fundingAccountId' in initial ? initial : undefined
 const received = initial && 'receivingAccountId' in initial ? initial : undefined
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
+const offeredCurrencies = computed(() =>
+  currencies.filter((code) => code !== 'EUR' || props.showEur || initial?.currency === 'EUR'),
+)
 const preset = ref<QuickAddPreset>(initial?.preset ?? (props.income ? 'shared-income' : 'shared'))
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
 const description = ref(initial?.description ?? '')
@@ -431,7 +435,7 @@ defineExpose({ read, clear })
   <div class="movement">
     <div v-if="!isIncome" class="segmented" role="group" aria-label="currency">
       <button
-        v-for="code in currencies"
+        v-for="code in offeredCurrencies"
         :key="code"
         type="button"
         :class="{ selected: currency === code }"

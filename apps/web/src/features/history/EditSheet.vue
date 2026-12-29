@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import MovementForm from '../../components/MovementForm.vue'
+import { useEurInUse } from '../../composables/useEurInUse'
 import type { Account } from '../../lib/api'
 import type { MovementValues } from '../../lib/quickAdd'
 
@@ -17,6 +18,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ close: []; submit: [values: MovementValues] }>()
 const { t } = useI18n()
+const eurInUse = useEurInUse()
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const invalid = ref(false)
 
@@ -36,7 +38,7 @@ function submit() {
       </button>
     </div>
     <p class="hint">{{ t('history.editHint') }}</p>
-    <MovementForm ref="form" :accounts="accounts" :initial="initial" />
+    <MovementForm ref="form" :accounts="accounts" :initial="initial" :show-eur="eurInUse" />
     <p v-if="invalid" class="error" role="alert">{{ t('history.editIncomplete') }}</p>
     <p v-else-if="failed" class="error" role="alert">
       {{ t(beforeCutoff ? 'errors.beforeCutoff' : 'history.editError') }}

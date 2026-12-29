@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, FW-063 split fixes on top of commit `328e87e`. Verify against Git before relying on it.
+Snapshot: 2026-12-29, FW-065 on top of commit `c6730e1`. Verify against Git before relying on it.
 
 ## 1. Scope and source of truth
 Product: `docs/design.md`. Contracts and backlog: `docs/technical-plan.md`. Status: `KANBAN.md`.
@@ -30,6 +30,11 @@ Obligation template -> monthly instance -> paid or skipped resolution.
 ## 5. Current implementation state
 Ledger, balances, quick add, obligations and Pulse are implemented. The UI is Spanish only.
 The ICS endpoint still serves the FW-004 fake event. The inbox stores PDFs in R2 without a DB row.
+
+FW-065: `hasEur` (`lib/eur.ts`) over `/api/balances`; `composables/useEurInUse.ts` is called by
+`QuickAddScreen`, `EditSheet` and `OpeningScreen`; `MovementForm` takes `showEur`. While loading or on
+failure EUR stays hidden. With every EUR amount at zero the app cannot record a first EUR movement.
+Lint, typecheck, 864 tests, web build and 78 e2e tests (2 skipped) passed. In Review, commit pending.
 
 ## 6. Working tree
 Uncommitted changes belong to the user until committed. Check: `git status --short --branch`.
@@ -172,7 +177,7 @@ names from the signed-in member; stored data and IOU sign are unchanged. `accoun
 Lint, typecheck, 849 tests, web build and 78 e2e tests (2 skipped) passed. In Review.
 
 ## 8. Next work queue
-1. FW-065 (hide EUR).
+1. No card is ordered; ask the owner.
 2. Parked: FW-031C and FW-032, documents, rent invoice, Daniela's opening dollars. FW-032 needs a
    design first: the live FW-059 opening blocks entries dated on or before it, and history on top
    would double count. Facturas and FW-030 are parked; FW-017 is blocked on real bills.
@@ -260,6 +265,7 @@ At FW-031A1: lint, typecheck and 742 tests passed; web build and e2e not run (no
 At FW-031B3: lint, typecheck and 769 tests passed; web build and e2e not run (no web change).
 At FW-062: lint, typecheck, 784 tests, web build (inside e2e) and e2e passed.
 At FW-063: lint, typecheck, 809 tests, web build and 71 e2e tests (2 skipped on purpose) passed.
+At FW-065: lint, typecheck, 864 tests, web build and 78 e2e tests (2 skipped) passed.
 At FW-064: see the card report; lint, typecheck, tests, web build and e2e passed.
 
 ## 15. First action

@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import { accounts, entry } from './fixtures'
+import { euroDebt } from '../../lib/eurFixtures'
 import HistoryScreen from './HistoryScreen.vue'
 
 import { person } from '../../composables/useSession'
@@ -9,6 +10,7 @@ function stubApi(reverseStatuses: number[] = [201]) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     const path = String(url)
     if (path === '/api/accounts') return Promise.resolve(Response.json(accounts))
+    if (path === '/api/balances') return Promise.resolve(Response.json(euroDebt))
     if (init?.method === 'POST') {
       return Promise.resolve(Response.json({}, { status: reverseStatuses.shift() ?? 201 }))
     }
@@ -143,6 +145,16 @@ describe('History', () => {
     expect(wrapper.text()).toContain('Old taxi')
     expect(wrapper.text()).toContain('Anulado')
     expect(wrapper.find(`[data-testid="void-${entry(2).id}"]`).exists()).toBe(false)
+  })
+
+  it('offers euros in the edit form while some are held or owed', async () => {
+    stubApi()
+    const wrapper = await mountScreen()
+
+    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[aria-label="currency"]').text()).toContain('EUR')
   })
 
   it('voids after confirmation, dated as the original, and reloads', async () => {

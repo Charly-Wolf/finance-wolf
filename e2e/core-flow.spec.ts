@@ -64,6 +64,8 @@ test('suggests the split of a Sierra bill from the paying account', async ({ pag
 test('suggests the split of a Sierra expense in quick add', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
+  const currencies = page.getByRole('group', { name: 'currency' }).getByRole('button')
+  await expect(currencies).toHaveText(['ARS', 'USD'])
   await page.getByTestId('quick-add-category').selectOption('00000000-0000-4000-8000-000000000026')
   await expect(page.getByTestId('quick-add-turn')).toHaveValue('C')
   await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')

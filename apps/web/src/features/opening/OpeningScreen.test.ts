@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import { entry } from '../history/fixtures'
 import { accountId, accounts } from './fixtures'
+import { euroDebt } from '../../lib/eurFixtures'
 import OpeningScreen from './OpeningScreen.vue'
 
 import { person } from '../../composables/useSession'
@@ -63,6 +64,26 @@ describe('OpeningScreen', () => {
     expect(wrapper.text()).toContain('Mi Banco Nación · USD')
     expect(wrapper.text()).toContain('Cuenta común · ARS')
     expect(wrapper.text()).not.toContain('Unreconciled')
+  })
+
+  it('asks for a debt in euros only while there are some', async () => {
+    stubApi()
+    const without = await mountScreen()
+    expect(without.find('[data-testid="opening-iou-EUR"]').exists()).toBe(false)
+    expect(without.find('[data-testid="opening-iou-USD"]').exists()).toBe(true)
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          Response.json(
+            url === '/api/balances' ? euroDebt : url === '/api/accounts' ? accounts : [],
+          ),
+        ),
+      ),
+    )
+    const held = await mountScreen()
+    expect(held.find('[data-testid="opening-iou-EUR"]').exists()).toBe(true)
   })
 
   it('reviews the figures before writing them, then shows the loaded opening', async () => {

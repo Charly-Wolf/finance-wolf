@@ -2,12 +2,14 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
+import { useEurInUse } from '../../composables/useEurInUse'
 import { fetchAccounts, isBeforeCutoff, postTransaction, type Account } from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
 
 const { t } = useI18n()
+const eurInUse = useEurInUse()
 const accounts = ref<Account[]>([])
 const kinds = ['expense', 'income', 'usd'] as const
 const kind = ref<(typeof kinds)[number]>('expense')
@@ -107,7 +109,13 @@ async function submit() {
       <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
       <KeepAlive>
         <UsdPurchaseForm v-if="kind === 'usd'" ref="usdForm" :accounts="accounts" />
-        <MovementForm v-else ref="form" :accounts="accounts" :income="kind === 'income'" />
+        <MovementForm
+          v-else
+          ref="form"
+          :accounts="accounts"
+          :income="kind === 'income'"
+          :show-eur="eurInUse"
+        />
       </KeepAlive>
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
       <p v-if="formError" class="message error">{{ t(formError) }}</p>

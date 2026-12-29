@@ -16,11 +16,10 @@ Local-first workflow:
 
 Details per card: `docs/technical-plan.md` §5.
 
-Order of the next work: FW-065.
+No next card is ordered.
 
 ### Cuentas — balance per person (current focus)
 
-- **FW-065 — Hide EUR**
 
 ### Parked
 
@@ -54,8 +53,10 @@ Balances stay provisional until the opening balances are entered.
 ## In Progress
 
 
+
 ## Review
 
+- **FW-065 — Hide EUR** → Quick Add, History edit and the opening debt offer EUR only while some is held or owed (`lib/eur.ts`, `useEurInUse`); editing a EUR entry keeps it. Saldos and Pulso already hid it. Web only, no migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-067 — Saldos, Pulso and debt wording follow the signed-in member** → `useViewer` in web; with D, "Tu saldo", colours, debt wording, signs, "Mío" and account names are Daniela's; with C nothing changes. Web only, no migration. Remaining AC: CI green after push; after deploy, Daniela checks Saldos and Pulso on her iPhone
 - **FW-064 — Editable expense categories in ARS and USD** → migration `0007_categories.sql` (14 categories, one expense account per currency); `GET/POST/PATCH/DELETE /api/categories`; "Categorías de gasto" under Más; Quick Add groups them by name. Remaining AC: CI green after push; `npm run deploy` (applies 0007); owner checks it on Android
 - **FW-063 — Suggest the split from the paying account** → `suggestRotationSplit` in shared; `allocationRule` on `/api/obligations` and new `GET /api/rotation`; "Turno" on Mark Paid and, for Sierra categories, on Quick Add; picking a split no longer resets category or a chosen account. Fix: a split picked before choosing a Sierra category stands, and another month's suggestion is dropped when its turn is not known. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android

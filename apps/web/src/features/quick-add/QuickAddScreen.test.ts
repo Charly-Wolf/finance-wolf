@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
 import { createI18nInstance } from '../../i18n'
 import { usdAccounts } from '../../lib/usdFixtures'
+import { euroDebt } from '../../lib/eurFixtures'
 
 const accounts = [
   {
@@ -50,12 +51,15 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
+const noBalances = () => Response.json({}, { status: 500 })
+
 const turnResponse = () => Response.json({ period: '2026-12', responsible: 'C' })
 
-function stubApi(postStatus = 201, postBody: object = {}) {
+function stubApi(postStatus = 201, postBody: object = {}, listed: object[] = [...accounts]) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
-    if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+    if (String(url) === '/api/accounts') return Promise.resolve(Response.json(listed))
+    if (String(url) === '/api/balances') return Promise.resolve(noBalances())
     return Promise.resolve(Response.json(postBody, { status: postStatus }))
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -82,6 +86,19 @@ describe('QuickAddScreen', () => {
 
     const date = wrapper.get('[data-testid="quick-add-date"]').element as HTMLInputElement
     expect(date.value).toBe('2026-12-28')
+  })
+
+  it('offers euros only while some are held or owed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/balances' ? euroDebt : accounts)),
+      ),
+    )
+    const wrapper = mountForm()
+    await flushPromises()
+
+    expect(wrapper.get('[aria-label="currency"]').text()).toContain('EUR')
   })
 
   it('submits a shared expense with integer minor units', async () => {
@@ -130,7 +147,6 @@ describe('QuickAddScreen', () => {
   })
 
   it('submits a shared income', async () => {
-    const fetchMock = stubApi()
     const rent = {
       id: '00000000-0000-4000-8000-000000000005',
       code: 'P:Rent-Ezeiza2',
@@ -139,7 +155,7 @@ describe('QuickAddScreen', () => {
       currency: 'ARS',
       archived: false,
     }
-    fetchMock.mockImplementationOnce(() => Promise.resolve(Response.json([...accounts, rent])))
+    const fetchMock = stubApi(201, {}, [...accounts, rent])
     const wrapper = mountForm()
     await flushPromises()
 
@@ -196,6 +212,7 @@ describe('QuickAddScreen', () => {
       void init
       if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       attempts += 1
       return Promise.resolve(Response.json({}, { status: attempts === 1 ? 503 : 201 }))
     })
@@ -242,7 +259,11 @@ describe('QuickAddScreen', () => {
       currency: 'ARS',
       archived: false,
     }))
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(funding)))
+    vi.stubGlobal(
+      'fetch',
+      // A body is read once, and the screen also asks for the balances.
+      vi.fn(() => Promise.resolve(Response.json(funding))),
+    )
     const wrapper = mountForm()
     await flushPromises()
 
@@ -266,7 +287,9 @@ describe('QuickAddScreen buying dollars', () => {
       if (String(url) === '/api/accounts') {
         return Promise.resolve(Response.json([...accounts.slice(0, 1), ...usdAccounts]))
       }
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       const { status, body } = statuses.shift() ?? { status: 201 }
       return Promise.resolve(Response.json(body ?? {}, { status }))
     })

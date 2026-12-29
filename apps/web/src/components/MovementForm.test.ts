@@ -44,7 +44,9 @@ const initial: MovementValues = {
   categoryAccountId: id(2),
 }
 
-function mountForm(props: { initial?: MovementValues | undefined; accounts?: Account[] } = {}) {
+function mountForm(
+  props: { initial?: MovementValues | undefined; accounts?: Account[]; showEur?: boolean } = {},
+) {
   const wrapper = mount(MovementForm, {
     props: { accounts, initial, ...props },
     global: { plugins: [createI18nInstance()] },
@@ -451,7 +453,7 @@ describe('MovementForm categories', () => {
   })
 
   it('keeps the category through a currency that has none', async () => {
-    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+    const { wrapper } = mountForm({ accounts: all, initial: undefined, showEur: true })
     const currency = (code: string) =>
       wrapper
         .findAll('button')
@@ -491,5 +493,28 @@ describe('signed in as Daniela', () => {
     expect(presets[0]?.text()).toContain('Mío')
     expect(presets[0]?.text()).toContain('Daniela 100%')
     expect(wrapper.get('[data-testid="preset-mine"]').text()).toContain('De Carlos')
+  })
+})
+
+describe('MovementForm currencies', () => {
+  const offered = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
+    wrapper.findAll('[aria-label="currency"] button').map((button) => button.text())
+
+  it('leaves euros out while there are none', () => {
+    const { wrapper } = mountForm({ initial: undefined })
+
+    expect(offered(wrapper)).toEqual(['ARS', 'USD'])
+  })
+
+  it('offers euros while some are held or owed', () => {
+    const { wrapper } = mountForm({ initial: undefined, showEur: true })
+
+    expect(offered(wrapper)).toEqual(['ARS', 'USD', 'EUR'])
+  })
+
+  it('keeps euros when editing an entry in euros', () => {
+    const { wrapper } = mountForm({ initial: { ...initial, currency: 'EUR' } })
+
+    expect(offered(wrapper)).toEqual(['ARS', 'USD', 'EUR'])
   })
 })

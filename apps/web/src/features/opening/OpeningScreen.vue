@@ -6,6 +6,7 @@ import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import type { Screen } from '../../components/screen'
+import { useEurInUse } from '../../composables/useEurInUse'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { accountMessage } from '../../lib/accounts'
@@ -39,6 +40,10 @@ const emit = defineEmits<{ open: [screen: Screen] }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
 const today = todayInBuenosAires()
+const eurInUse = useEurInUse()
+const debtCurrencies = computed(() =>
+  currencies.filter((currency) => currency !== 'EUR' || eurInUse.value),
+)
 const accounts = ref<Account[]>([])
 const live = ref<ListedTransaction>()
 const loaded = ref(false)
@@ -205,7 +210,7 @@ onMounted(load)
 
         <fieldset class="card">
           <legend>{{ t('opening.debtHeading') }}</legend>
-          <div v-for="currency in currencies" :key="currency" class="row">
+          <div v-for="currency in debtCurrencies" :key="currency" class="row">
             <select
               v-model="form.iou[currency].owes"
               :data-testid="`opening-owes-${currency}`"
