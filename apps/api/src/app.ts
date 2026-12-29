@@ -1,6 +1,8 @@
 import { drizzle } from 'drizzle-orm/d1'
 import { sql } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { HTTPException } from 'hono/http-exception'
+import { routePath } from 'hono/route'
 import { buildIcs } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
@@ -8,9 +10,11 @@ import { bankCheckRoutes } from './bank-checks'
 import { categoryRoutes } from './categories'
 import { incomeConceptRoutes } from './income-concepts'
 import { devPickerRoutes } from './dev-picker'
+import { logError } from './log-error'
 import { obligationRoutes } from './obligations'
 import { openingRoutes } from './opening'
 import { pulseRoutes } from './pulse'
+import { apiHeaders, refuseCrossSiteWrites } from './request-origin'
 import { transactionRoutes } from './transactions'
 
 type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
@@ -18,7 +22,7 @@ type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
 export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>()
 
 app.route('/', devPickerRoutes)
-app.use('/api/*', accessAuth)
+app.use('/api/*', apiHeaders, refuseCrossSiteWrites, accessAuth)
 app.route('/', balanceRoutes)
 app.route('/', bankCheckRoutes)
 app.route('/', categoryRoutes)
@@ -27,6 +31,12 @@ app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', openingRoutes)
 app.route('/', pulseRoutes)
+
+app.onError((error, c) => {
+  if (error instanceof HTTPException) return error.getResponse()
+  logError(`${c.req.method} ${routePath(c, -1)}`, error)
+  return c.json({ error: { code: 'internal_error', message: 'Unexpected error' } }, 500)
+})
 
 function constantTimeEqual(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a)

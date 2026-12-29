@@ -1,23 +1,22 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `ba05620` plus FW-083. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `4a7f883` plus FW-102. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
-- Everything up to FW-110 is deployed (owner, 2026-12-29), migration `0010` included; backup green.
+- Everything up to FW-083 is deployed (owner, 2026-12-30), migration `0011` included; backup green.
 - Phase 1 has part A (figures to trust) and part B (easy to understand); order in `KANBAN.md`.
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed.
-- FW-111 (total of the common money, `components/CommonTotal.vue`) is done, not deployed.
-- FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
-- FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it. A `./backup` run was green on real data (2026-12-29), drill included.
-- FW-083 (check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`) is done, not
-  deployed: migration `0011` adds `bank_check` and the category "Gastos bancarios". Backup before deploying.
+- FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
   The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
   Mercado Pago are checked too, by Carlos only.
-- Next: **FW-102** (web security layer), the last card of part A.
+- FW-102 (web security layer) is done, not deployed; no migration. Origin check and API headers: `apps/api/src/request-origin.ts`;
+  page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
+  sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
+- Part A is complete. Next: **FW-084** (UI/UX audit), first card of part B; the owner reviews the `/impeccable` skill first.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
@@ -36,6 +35,8 @@ Snapshot: 2026-12-30, on top of commit `ba05620` plus FW-083. Trust Git over thi
 - The entry form is `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`
 
 ## Watch out
+- Log errors only with `logError`: Drizzle puts amounts and descriptions in the message.
+- The content policy blocks inline scripts, `style=""` attributes, `data:`/`blob:` and other hosts; `e2e/security.spec.ts` checks it.
 - `drizzle-kit` may rebuild `account` and drop its trigger; write such migrations by hand.
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
 - A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`).

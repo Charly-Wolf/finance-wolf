@@ -1,3 +1,5 @@
+import './zod-config'
+
 export * from './money'
 export * from './ledger'
 export * from './before-opening'

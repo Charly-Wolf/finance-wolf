@@ -19,6 +19,7 @@ import {
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
+import { logError } from './log-error'
 import {
   hashPayload,
   loadLedgerAccounts,
@@ -329,7 +330,7 @@ obligationRoutes.post('/api/obligations/generate', async (c) => {
     return c.json({ until: parsed.data, generated })
   } catch (error) {
     if (error instanceof ObligationGenerationUnavailable) {
-      console.error('Obligation generation is unavailable', error)
+      logError('Obligation generation', error)
       return c.json(
         {
           error: {

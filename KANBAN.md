@@ -19,10 +19,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ### Part A: figures to trust
 
-- **FW-102 (S) Web security layer**
-  - The API refuses writes that come from another site; signing in still works.
-  - The page sends protective headers (content policy, no framing, no sniffing), also with the service worker.
-  - Unexpected errors are logged without amounts, descriptions or emails. The Access cookie setting is reviewed by the owner.
+All its cards are done.
 
 When part A is deployed, the two weeks without Excel start, in parallel with part B.
 

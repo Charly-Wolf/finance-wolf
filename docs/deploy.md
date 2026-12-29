@@ -131,6 +131,8 @@ If the token leaks, run step 1 again with a new value and re-subscribe.
 | Allowed users | Access policy "Allow Carlos" (both emails) |
 | Login method | Passkeys only; see [Login with passkeys](#login-with-passkeys) |
 | Session length | Access application, Session Duration (30 days) |
+| Session cookie | Access application → Advanced settings → Cookie settings: SameSite `Lax`, HttpOnly on (2026-12-30). Not `Strict`: it can cause a redirect loop |
+| Protective headers | Page: `apps/web/public/_headers`. API: `apps/api/src/request-origin.ts`, because Cloudflare does not apply `_headers` to Worker responses |
 
 There are no passwords or connection strings in the repo. The Worker reaches D1 through the binding.
 

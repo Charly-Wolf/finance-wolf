@@ -1,6 +1,10 @@
+import { readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { withHeadersRevision } from './precacheHeaders.ts'
+
+const headers = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8')
 
 export default defineConfig({
   plugins: [
@@ -28,7 +32,12 @@ export default defineConfig({
           },
         ],
       },
-      workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//] },
+      workbox: {
+        navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//],
+        manifestTransforms: [
+          (entries) => ({ manifest: withHeadersRevision(entries, headers), warnings: [] }),
+        ],
+      },
     }),
   ],
   server: {

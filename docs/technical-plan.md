@@ -219,6 +219,10 @@ Notes:
   pinning issuer (team domain), audience (app AUD tag), algorithm (RS256) and expiry. Only after
   verification map the email through `MEMBERS`, else 403. Today the Worker trusts the network edge
   only; if the Access app is ever misconfigured, the API is open.
+- **Writes from another site** are refused with 403 `cross_site_request` before the session is checked:
+  `Sec-Fetch-Site` must be `same-origin` or `none`, or, when missing, `Origin` must be the app's own.
+- Unexpected errors answer 500 `internal_error`; the log has only the route pattern, the kind of error
+  and the SQLite code.
 - Local dev: `DEV_AUTH_EMAIL` exists only in `.dev.vars` (git-ignored, never deployed). A test asserts
   that `wrangler.jsonc` defines no such var, and the middleware ignores it unless
   `ENVIRONMENT = "development"` (also only in `.dev.vars`).

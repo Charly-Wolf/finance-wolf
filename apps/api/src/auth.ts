@@ -2,6 +2,7 @@ import { createRemoteJWKSet, errors, jwtVerify } from 'jose'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
 import { pickedPerson } from './dev-picker'
+import { logError } from './log-error'
 
 export type Person = 'C' | 'D'
 
@@ -101,7 +102,7 @@ export const accessAuth = createMiddleware<{
       if (error instanceof errors.JOSEError) {
         return jsonError(c, 401, 'unauthorized', 'The Cloudflare Access JWT is invalid')
       }
-      console.error('Cloudflare Access JWT verification is unavailable', error)
+      logError('Cloudflare Access JWT verification', error)
       return jsonError(c, 503, 'auth_unavailable', 'Cloudflare Access verification is unavailable')
     }
   }

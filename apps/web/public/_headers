@@ -1,0 +1,11 @@
+# Sent with the page and its files. The API sets its own in apps/api/src/request-origin.ts.
+/*
+  Content-Security-Policy: default-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+# Local only: /api/dev shows both siblings in frames.
+https://:person.localhost/*
+  ! Content-Security-Policy
+  ! X-Frame-Options

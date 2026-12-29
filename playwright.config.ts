@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 // Own port and database: e2e never touches the dev server on :8787 or its local data.
 const port = 8788
 const state = '.wrangler/e2e' // relative to apps/api
-const mobileSpecs = /(accessibility|core-flow)\.spec\.ts/
+const mobileSpecs = /(accessibility|core-flow|security)\.spec\.ts/
 
 export default defineConfig({
   testDir: 'e2e',
