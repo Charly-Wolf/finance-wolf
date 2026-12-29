@@ -48,6 +48,21 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByText('Pago registrado')).toBeVisible()
 })
 
+test('checks the common pesos against the bank', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('bank-row-P').getByRole('button').click()
+  // Far from what the other tests leave in the shared database.
+  await page.getByTestId('bank-check-amount').fill('99999999')
+  await page.getByTestId('bank-check-submit').click()
+
+  await expect(page.getByTestId('bank-check-result')).toContainText('No se cambió nada')
+  await page.getByTestId('bank-check-submit').click()
+  await expect(page.getByTestId('quick-add-effect')).toHaveText('No cambia la deuda entre ustedes.')
+  await page.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(page.getByTestId('bank-row-P')).toContainText('No coincidía el')
+})
+
 test('explains the balance and leads to the movements', async ({ page }) => {
   // Other tests settle the shared database at any moment, so the debt is fixed here.
   await page.route('**/api/balances', async (route) => {

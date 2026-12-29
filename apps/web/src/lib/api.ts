@@ -1,5 +1,7 @@
 import {
   balancesResponseSchema,
+  bankCheckListSchema,
+  bankCheckSchema,
   categoryGroupSchema,
   categoryListSchema,
   incomeConceptListSchema,
@@ -9,12 +11,15 @@ import {
   rotationTurnSchema,
   transactionListSchema,
   type BalancesResponse,
+  type BankCheck,
   type Category,
   type CategoryGroup,
+  type CreateBankCheckRequest,
   type CreateCategoryRequest,
   type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
+  type LastBankCheck,
   type LiveOpening,
   type ObligationListItem,
   type ObligationResponsible,
@@ -203,6 +208,26 @@ export async function fetchBalances(): Promise<BalancesResponse> {
   const body = await requestJson('/api/balances')
   const parsed = balancesResponseSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid balance response')
+  return parsed.data
+}
+
+/** The last check of each account that has one. */
+export async function fetchBankChecks(): Promise<LastBankCheck[]> {
+  const parsed = bankCheckListSchema.safeParse(await requestJson('/api/bank-checks'))
+  if (!parsed.success) throw new Error('Invalid bank check response')
+  return parsed.data
+}
+
+export async function postBankCheck(request: CreateBankCheckRequest): Promise<BankCheck> {
+  const body = await requestJson('/api/bank-checks', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+    // The sheet cannot be closed while it saves.
+    signal: AbortSignal.timeout(20_000),
+  })
+  const parsed = bankCheckSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid bank check response')
   return parsed.data
 }
 

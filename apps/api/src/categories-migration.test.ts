@@ -16,6 +16,7 @@ const expected = [
   ['other', 'Monotributo', 'C:Tax:Monotributo'],
   ['other', 'Personal', 'C:Personal:Other'],
   ['other', 'Otros', 'Expense:Other'],
+  ['other', 'Gastos bancarios', 'Expense:BankFees'],
 ]
 
 describe('category migration', () => {
@@ -71,6 +72,6 @@ describe('category migration', () => {
       "SELECT name FROM sqlite_master WHERE type = 'trigger'",
     ).all()
 
-    expect(results).toHaveLength(15)
+    expect(results).toHaveLength(17)
   })
 })

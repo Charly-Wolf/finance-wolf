@@ -149,8 +149,8 @@
     "debtHeading": "Deuda entre ustedes",
     "debtIncluded": "Ya está incluida en los saldos.",
     "ownDollars": {
-      "C": "Dólares de Carlos (en su cuenta)",
-      "D": "Dólares de Daniela (en su cuenta)"
+      "C": "USD de Carlos",
+      "D": "USD de Daniela"
     },
     "outside": "fuera de tu saldo",
     "hersAccounts": "Cuentas de {name}",
@@ -184,7 +184,7 @@
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "accountsHeading": "Mis cuentas",
-    "poolHolder": "Banco Nación · titular Daniela",
+    "poolHolder": "BNA + Deel + otros",
     "poolCurrencies": {
       "ARS": "Pesos (50/50)",
       "USD": "Dólares compartidos",
@@ -203,6 +203,11 @@
       "earlier": "Movimientos anteriores",
       "loadError": "No se pudo cargar el detalle del saldo",
       "retry": "Reintentar"
+    },
+    "myAccounts": {
+      "galicia": "Galicia {currency}",
+      "mercadoPago": "Mercado Pago",
+      "mercadoPagoForeign": "Mercado Pago {currency}"
     }
   },
   "turn": {
@@ -560,5 +565,39 @@
     "mercadoPago": "Mercado Pago de Carlos",
     "bancoNacion": "Banco Nación de Carlos",
     "danielaBancoNacion": "Mi Banco Nación"
+  },
+  "bankCheck": {
+    "verify": "Verificar",
+    "titles": {
+      "P": "Verificar pesos",
+      "C": "Verificar USD de Carlos",
+      "D": "Verificar USD de Daniela",
+      "own": "Verificar {name}"
+    },
+    "never": "Sin verificar todavía",
+    "unknown": "No se pudo leer la última verificación",
+    "matches": "Coincide con el banco al {date}",
+    "less": "No coincidía el {date}: faltaban {amount}",
+    "more": "No coincidía el {date}: había {amount} de más",
+    "matchedOn": "Coincidió por última vez el {date}",
+    "app": "Según la app",
+    "bank": "El banco muestra",
+    "bankInput": "Lo que muestra el banco ({currency})",
+    "hint": "Guardar anota la verificación. No cambia los saldos.",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "done": "Listo",
+    "close": "Cerrar",
+    "invalid": "Escribe el saldo que muestra el banco.",
+    "saveError": "No se pudo guardar la verificación",
+    "resultLess": "En el banco hay {amount} menos. No se cambió nada.",
+    "resultMore": "En el banco hay {amount} más. No se cambió nada.",
+    "missing": "Revisa si falta anotar un movimiento.",
+    "record": "Registrar la diferencia",
+    "recordDescription": "Diferencia con el banco",
+    "recordError": "No se pudo guardar el movimiento",
+    "recordIncomplete": "Completa todos los campos.",
+    "accountsError": "No se pudieron cargar las cuentas",
+    "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guarda otra vez."
   }
 }

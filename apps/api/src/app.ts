@@ -4,6 +4,7 @@ import { Hono } from 'hono'
 import { buildIcs } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
+import { bankCheckRoutes } from './bank-checks'
 import { categoryRoutes } from './categories'
 import { incomeConceptRoutes } from './income-concepts'
 import { devPickerRoutes } from './dev-picker'
@@ -19,6 +20,7 @@ export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>
 app.route('/', devPickerRoutes)
 app.use('/api/*', accessAuth)
 app.route('/', balanceRoutes)
+app.route('/', bankCheckRoutes)
 app.route('/', categoryRoutes)
 app.route('/', incomeConceptRoutes)
 app.route('/', transactionRoutes)

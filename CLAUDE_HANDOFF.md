@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `a76ec56` plus FW-111. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `ba05620` plus FW-083. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -13,7 +13,11 @@ Snapshot: 2026-12-30, on top of commit `a76ec56` plus FW-111. Trust Git over thi
 - FW-111 (total of the common money, `components/CommonTotal.vue`) is done, not deployed.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
 - FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it. A `./backup` run was green on real data (2026-12-29), drill included.
-- Next: **FW-083** (mockup first). Bank interest accounts: `P:BankInterest(:USD)`.
+- FW-083 (check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`) is done, not
+  deployed: migration `0011` adds `bank_check` and the category "Gastos bancarios". Backup before deploying.
+  The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
+  Mercado Pago are checked too, by Carlos only.
+- Next: **FW-102** (web security layer), the last card of part A.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

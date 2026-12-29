@@ -19,12 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ### Part A: figures to trust
 
-- **FW-083 (M) Check against the bank** (mockup first)
-  - Either sibling enters what the bank shows; if it matches, Saldos says "Coincide con el banco al" and the date.
-  - If it does not, the difference is shown and nothing is changed by itself. "Registrar la diferencia" opens
-    a bank interest or a bank expense already filled in; the user saves it.
-  - Pesos are checked against the common account; dollars per person, against what each one really holds (D27).
-  - The date stays visible on Saldos, also when the last check is old or there is none.
 - **FW-102 (S) Web security layer**
   - The API refuses writes that come from another site; signing in still works.
   - The page sends protective headers (content policy, no framing, no sniffing), also with the service worker.
@@ -144,6 +138,8 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 Not approved. The owner decides if and when an idea becomes a card.
 
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
+- Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
+  check (FW-083) can only show that difference.
 - The debt also shown in official dollars, for information only, if a free and reliable rate source exists.
 - AI, by steps, after FW-103: ask questions; dictate an entry and confirm the draft; prepare the month close.
   The AI only proposes and never saves; the app does the sums.

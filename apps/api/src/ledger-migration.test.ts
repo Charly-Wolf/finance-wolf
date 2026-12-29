@@ -68,6 +68,8 @@ const expectedAccounts: AccountSeed[] = [
   { code: 'Expense:Gifts:USD', kind: 'expense', owner: null, currency: 'USD' },
   { code: 'Expense:Other', kind: 'expense', owner: null, currency: 'ARS' },
   { code: 'Expense:Other:USD', kind: 'expense', owner: null, currency: 'USD' },
+  { code: 'Expense:BankFees', kind: 'expense', owner: null, currency: 'ARS' },
+  { code: 'Expense:BankFees:USD', kind: 'expense', owner: null, currency: 'USD' },
 ]
 
 async function accountId(code: string): Promise<string> {

@@ -77,3 +77,6 @@ export function monthBounds(period: string): { from: string; to: string } {
 
 /** `shortDate` with the year. */
 export const fullDate = (date: string) => `${shortDate(date)} ${date.slice(0, 4)}`
+
+/** `DD/MM/YYYY`. */
+export const numericDate = (date: string) => date.split('-').reverse().join('/')

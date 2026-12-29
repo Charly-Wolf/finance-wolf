@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import {
+  isBankCheckAccount,
   isOwnCommonAccount,
   type BalancesResponse,
   type Currency,
+  type LastBankCheck,
   type LiveOpening,
 } from '@finance-wolf/shared'
 import { computed, nextTick, onMounted, ref } from 'vue'
@@ -11,6 +13,7 @@ import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import {
   fetchBalances,
+  fetchBankChecks,
   fetchOpening,
   isBeforeCutoff,
   isOpeningRefusal,
@@ -20,9 +23,12 @@ import { formatMoney as money } from '../../lib/money'
 import { commonAmounts, personAmounts } from '../../lib/personAmounts'
 import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
-import { accountLabel } from './labels'
+import { accountLabel, myAccountLabel } from './labels'
 import CommonTotal from '../../components/CommonTotal.vue'
 import PersonTotals from '../../components/PersonTotals.vue'
+import BankCheckSheet from './BankCheckSheet.vue'
+import BankRow from './BankRow.vue'
+import type { CheckedAccount } from './bankCheck'
 import SettlementForm from './SettlementForm.vue'
 import WhyBalance from './WhyBalance.vue'
 
@@ -30,6 +36,9 @@ const emit = defineEmits<{ open: [screen: 'history'] }>()
 const { t } = useI18n()
 const { me, other, otherName, fromMe } = useViewer()
 const summary = ref<BalancesResponse | null>(null)
+/** Null when the last checks could not be read. */
+const checks = ref<LastBankCheck[] | null>(null)
+const checkingId = ref<string | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
 const submitting = ref(false)
 const saveError = ref(false)
@@ -59,15 +68,18 @@ const hers = computed(() => personAmounts(summary.value?.people ?? [], other.val
 const pool = computed(
   () => summary.value?.pool.filter((b) => b.currency === 'ARS' || b.minor !== 0) ?? [],
 )
-const ownInCommon = computed(
-  () =>
-    summary.value?.accounts.flatMap((account) =>
-      account.minor !== null && isOwnCommonAccount(account)
-        ? [{ ...account, minor: account.minor }]
-        : [],
-    ) ?? [],
+const checked = computed(() =>
+  (summary.value?.accounts ?? []).flatMap((account): CheckedAccount[] =>
+    account.minor !== null && isBankCheckAccount(account, me.value)
+      ? [{ ...account, minor: account.minor }]
+      : [],
+  ),
 )
-// Carlos's everyday accounts always show to him; any other one only while it holds money.
+// Read from the balances, so the sheet follows them when they are loaded again.
+const checking = computed(() => checked.value.find((account) => account.id === checkingId.value))
+const pesos = computed(() => checked.value.find((account) => account.owner === 'P'))
+const ownInCommon = computed(() => checked.value.filter(isOwnCommonAccount))
+// The accounts the viewer can check always show, or an empty one could never be checked; any other one only while it holds money.
 // A withheld balance is never listed.
 const outsideAll = computed(
   () =>
@@ -77,7 +89,7 @@ const outsideAll = computed(
         minor !== null &&
         account.owner !== 'P' &&
         !isOwnCommonAccount(account) &&
-        (minor !== 0 || /^C:(Galicia|MercadoPago):ARS$/.test(account.code))
+        (minor !== 0 || isBankCheckAccount(account, me.value))
       return listed ? [{ ...account, minor }] : []
     }) ?? [],
 )
@@ -96,9 +108,25 @@ function iouText(minor: number): string {
   return t('balances.settled')
 }
 
-const { loading, loadFailed, load } = useLoad(async () => {
-  summary.value = await fetchBalances()
+const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
+  // The balances are shown even when the checks cannot be read.
+  const [balances, last] = await Promise.all([fetchBalances(), fetchBankChecks().catch(() => null)])
+  // Recording a difference loads twice in a row: a slow first answer must not win.
+  if (!isCurrent()) return
+  summary.value = balances
+  checks.value = last
 })
+
+function lastCheck(account: CheckedAccount): LastBankCheck | null | undefined {
+  if (!checks.value) return undefined
+  return checks.value.find((check) => check.accountId === account.id) ?? null
+}
+
+function checkTitle(account: CheckedAccount): string {
+  return account.owner === 'P' || isOwnCommonAccount(account)
+    ? t(`bankCheck.titles.${account.owner}`)
+    : t('bankCheck.titles.own', { name: myAccountLabel(t, account, me.value) })
+}
 
 /** False when it cannot be read: the API still refuses an unanswered earlier date. */
 async function loadOpening(): Promise<boolean> {
@@ -251,24 +279,56 @@ onMounted(load)
         <h2>
           {{ t('balances.poolHeading') }} <small>{{ t('balances.poolHolder') }}</small>
         </h2>
-        <div v-for="balance in pool" :key="balance.currency" class="balance-row">
-          <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
-          <strong>{{ money(balance.minor, balance.currency) }}</strong>
-        </div>
-        <div v-for="account in ownInCommon" :key="account.id" class="balance-row">
-          <span>{{ t(`balances.ownDollars.${account.owner}`) }}</span>
-          <strong>{{ money(account.minor, account.currency) }}</strong>
-        </div>
+        <template v-for="balance in pool" :key="balance.currency">
+          <BankRow
+            v-if="balance.currency === 'ARS' && pesos"
+            :label="t('balances.poolCurrencies.ARS')"
+            :minor="balance.minor"
+            currency="ARS"
+            :check="lastCheck(pesos)"
+            :verify-label="checkTitle(pesos)"
+            data-testid="bank-row-P"
+            @verify="checkingId = pesos.id"
+          />
+          <div v-else class="balance-row">
+            <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
+            <strong>{{ money(balance.minor, balance.currency) }}</strong>
+          </div>
+        </template>
+        <BankRow
+          v-for="account in ownInCommon"
+          :key="account.id"
+          :label="t(`balances.ownDollars.${account.owner}`)"
+          :minor="account.minor"
+          :currency="account.currency"
+          :person="account.owner === 'D' ? 'D' : 'C'"
+          :check="lastCheck(account)"
+          :verify-label="checkTitle(account)"
+          :data-testid="`bank-row-${account.owner}`"
+          @verify="checkingId = account.id"
+        />
       </article>
 
       <article v-if="me === 'C' || outside.length" class="card" data-testid="balance-outside">
         <h2>
           {{ t('balances.accountsHeading') }} <small>{{ t('balances.outside') }}</small>
         </h2>
-        <div v-for="account in outside" :key="account.id" class="balance-row">
-          <span>{{ accountLabel(t, account.code, me) }}</span>
-          <strong>{{ money(account.minor, account.currency) }}</strong>
-        </div>
+        <template v-for="account in outside" :key="account.id">
+          <BankRow
+            v-if="isBankCheckAccount(account, me)"
+            :label="myAccountLabel(t, account, me)"
+            :minor="account.minor"
+            :currency="account.currency"
+            :check="lastCheck(account)"
+            :verify-label="checkTitle(account)"
+            :data-testid="`bank-row-${account.code}`"
+            @verify="checkingId = account.id"
+          />
+          <div v-else class="balance-row">
+            <span>{{ myAccountLabel(t, account, me) }}</span>
+            <strong>{{ money(account.minor, account.currency) }}</strong>
+          </div>
+        </template>
       </article>
 
       <article v-if="outsideHers.length" class="card" data-testid="balance-outside-hers">
@@ -284,6 +344,14 @@ onMounted(load)
     </template>
 
     <p v-if="saved" class="banner success">{{ t('balances.saved') }}</p>
+
+    <BankCheckSheet
+      v-if="checking"
+      :account="checking"
+      :title="checkTitle(checking)"
+      @close="checkingId = null"
+      @changed="load"
+    />
 
     <SettlementForm
       v-if="selectedCurrency"

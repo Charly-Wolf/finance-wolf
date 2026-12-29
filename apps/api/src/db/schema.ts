@@ -200,6 +200,30 @@ export const allocation = sqliteTable(
   ],
 )
 
+/** What the bank showed for one account on a day, next to what the app said. Append-only. */
+export const bankCheck = sqliteTable(
+  'bank_check',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id')
+      .notNull()
+      .references(() => account.id, { onDelete: 'restrict' }),
+    date: text('date').notNull(),
+    bankMinor: integer('bank_minor').notNull(),
+    appMinor: integer('app_minor').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (table) => [
+    index('bank_check_account_id_idx').on(table.accountId),
+    check(
+      'bank_check_bank_minor_check',
+      sql`typeof(${table.bankMinor}) = 'integer' AND ${table.bankMinor} >= 0`,
+    ),
+    check('bank_check_app_minor_check', sql`typeof(${table.appMinor}) = 'integer'`),
+  ],
+)
+
 export const property = sqliteTable(
   'property',
   {

@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BalancesScreen from './BalancesScreen.vue'
+import BankCheckSheet from './BankCheckSheet.vue'
 import { createI18nInstance } from '../../i18n'
 
 import { person } from '../../composables/useSession'
@@ -79,11 +80,13 @@ function stubApi(
   postBody: object = {},
   summary: object = balances,
   openings: ({ id: string; date: string } | null)[] = [null],
+  checks: () => Response = () => Response.json([]),
 ) {
   let read = 0
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(summary))
+    if (String(url) === '/api/bank-checks' && !init?.method) return Promise.resolve(checks())
     if (String(url) === '/api/opening') {
       // Each read takes the next opening; the last one stays.
       const opening = openings[Math.min(read++, openings.length - 1)]
@@ -131,7 +134,7 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('USD · Al día')
     expect(wrapper.find('[data-testid="balance-settle-USD"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="balance-settle-EUR"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Banco Nación · titular Daniela')
+    expect(wrapper.text()).toContain('BNA + Deel + otros')
   })
 
   it.each([
@@ -341,15 +344,115 @@ describe('Balances', () => {
     await flushPromises()
 
     const common = wrapper.get('[data-testid="balance-common"]').text()
-    expect(common).toContain('Dólares de Carlos (en su cuenta)')
+    expect(common).toContain('USD de Carlos')
     expect(common).not.toContain('Euros')
 
-    const outside = wrapper.findAll('[data-testid="balance-outside"] .balance-row span')
-    expect(outside.map((row) => row.text())).toEqual(['Mi Galicia'])
+    const outside = wrapper.findAll(
+      '[data-testid="balance-outside"] .label, [data-testid="balance-outside"] .balance-row span',
+    )
+    expect(outside.map((row) => row.text())).toEqual(['Galicia ARS', 'Mercado Pago USD'])
     // Her money outside the common account is not listed as one of mine.
     expect(wrapper.get('[data-testid="balance-outside-hers"]').text()).toContain(
       'Cuenta por conciliar de Daniela',
     )
+  })
+
+  it('says when each account was last checked against the bank', async () => {
+    const check = { id: '00000000-0000-4000-8000-000000000801', date: '2026-12-29' }
+    const [pesos, , , carlos] = balances.accounts
+    const checks = [
+      { ...check, accountId: pesos.id, bankMinor: 5, appMinor: 5, matchedOn: '2026-12-29' },
+      { ...check, accountId: carlos.id, bankMinor: 0, appMinor: 2_000, matchedOn: '2026-11-20' },
+    ]
+    stubApi(201, {}, balances, [null], () => Response.json(checks))
+    const wrapper = mountView()
+    await flushPromises()
+    const row = (owner: string) =>
+      wrapper.get(`[data-testid="bank-row-${owner}"]`).text().replace(/\s+/g, ' ')
+
+    expect(row('P')).toContain('Coincide con el banco al 29/12/2026')
+    expect(row('C')).toContain('No coincidía el 29/12/2026: faltaban US$ 20,00')
+    expect(row('C')).toContain('Coincidió por última vez el 20/11/2026')
+  })
+
+  it('checks each of my accounts, told apart by currency', async () => {
+    const mine = (
+      ['Galicia:ARS', 'Galicia:USD', 'MercadoPago:ARS', 'MercadoPago:USD'] as const
+    ).map((name, index) => ({
+      id: `00000000-0000-4000-8000-00000000060${index}`,
+      code: `C:${name}`,
+      owner: 'C',
+      currency: name.slice(-3),
+      // Empty in the app, which is what a check may put right.
+      minor: 0,
+    }))
+    stubApi(201, {}, { ...balances, accounts: mine })
+    const wrapper = mountView()
+    await flushPromises()
+
+    const card = wrapper.get('[data-testid="balance-outside"]')
+    expect(card.findAll('.label').map((label) => label.text())).toEqual([
+      'Galicia ARS',
+      'Galicia USD',
+      'Mercado Pago',
+      'Mercado Pago USD',
+    ])
+    await wrapper.get('[data-testid="bank-row-C:Galicia:USD"] button').trigger('click')
+    expect(wrapper.get('[role="dialog"]').text()).toContain('Verificar Galicia USD')
+  })
+
+  it('tells an account never checked from checks that cannot be read', async () => {
+    stubApi()
+    const never = mountView()
+    await flushPromises()
+    expect(never.get('[data-testid="bank-row-P"]').text()).toContain('Sin verificar todavía')
+
+    stubApi(201, {}, balances, [null], () => new Response(null, { status: 500 }))
+    const unread = mountView()
+    await flushPromises()
+    expect(unread.get('[data-testid="bank-row-P"]').text()).toContain(
+      'No se pudo leer la última verificación',
+    )
+    expect(unread.find('[data-testid="balance-mine"]').exists()).toBe(true)
+  })
+
+  it('keeps the newest balances when an earlier load answers last', async () => {
+    const loads: ((response: Response) => void)[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string | URL | Request) =>
+        String(url) === '/api/balances'
+          ? new Promise<Response>((resolve) => loads.push(resolve))
+          : Promise.resolve(Response.json([])),
+      ),
+    )
+    const wrapper = mountView()
+    await flushPromises()
+    loads[0]?.(Response.json(balances))
+    await flushPromises()
+    await wrapper.get('[data-testid="bank-row-P"] button').trigger('click')
+    const sheet = wrapper.getComponent(BankCheckSheet)
+    sheet.vm.$emit('changed')
+    sheet.vm.$emit('changed')
+    await flushPromises()
+
+    const pool = (minor: number) => ({ ...balances, pool: [{ currency: 'ARS', minor }] })
+    loads[2]?.(Response.json(pool(200)))
+    await flushPromises()
+    loads[1]?.(Response.json(pool(100)))
+    await flushPromises()
+    expect(wrapper.get('[data-testid="bank-row-P"]').text()).toContain('2,00')
+  })
+
+  it('opens the check of the chosen account', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.get('[data-testid="bank-row-C"] button').trigger('click')
+
+    const sheet = wrapper.get('[role="dialog"]').text().replace(/\s+/g, ' ')
+    expect(sheet).toContain('Verificar USD de Carlos')
+    expect(sheet).toContain('US$ 800,00')
   })
 
   it('labels each account outside the common money', async () => {
@@ -367,10 +470,12 @@ describe('Balances', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    const rows = wrapper.findAll('[data-testid="balance-outside"] .balance-row span')
+    const rows = wrapper.findAll(
+      '[data-testid="balance-outside"] .label, [data-testid="balance-outside"] .balance-row span',
+    )
     expect(rows.map((row) => row.text())).toEqual([
-      'Mi Galicia',
-      'Mi Mercado Pago',
+      'Galicia ARS',
+      'Mercado Pago',
       'Mi Banco Nación',
       'Cuenta por conciliar de Carlos',
       'X:Unknown:ARS',

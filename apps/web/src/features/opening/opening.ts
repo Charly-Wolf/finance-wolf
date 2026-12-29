@@ -9,7 +9,7 @@ import {
 import { accountKey } from '../../lib/accounts'
 import type { Account } from '../../lib/api'
 import { toLedgerAccounts } from '../../lib/iouEffect'
-import { minorToAmountInput, parseAmountMinor } from '../../lib/money'
+import { minorToAmountInput, parseBalanceMinor } from '../../lib/money'
 
 export const currencies = ['ARS', 'USD', 'EUR'] as const
 
@@ -110,12 +110,6 @@ export function sameFigures(
   return summary(a) === summary(b)
 }
 
-function typedAmount(value: string): number | undefined {
-  // `parseAmountMinor` only takes positive amounts.
-  if (/^\s*(0([.,]0{1,2})?)?\s*$/.test(value)) return 0
-  return parseAmountMinor(value)
-}
-
 export function readOpening(
   form: OpeningForm,
   today: string,
@@ -126,7 +120,7 @@ export function readOpening(
 
   const balances: OpeningValues['balances'] = []
   for (const [accountId, typed] of Object.entries(form.balances)) {
-    const amountMinor = typedAmount(typed)
+    const amountMinor = parseBalanceMinor(typed)
     if (amountMinor === undefined) return { error: 'amount' }
     if (amountMinor !== 0) balances.push({ accountId, amountMinor })
   }
@@ -134,7 +128,7 @@ export function readOpening(
   const iou: OpeningValues['iou'] = {}
   for (const currency of currencies) {
     const { owes, amount } = form.iou[currency]
-    const minor = typedAmount(amount)
+    const minor = parseBalanceMinor(amount)
     if (minor === undefined) return { error: 'amount' }
     if (minor !== 0) iou[currency] = owes === 'daniela' ? minor : -minor
   }

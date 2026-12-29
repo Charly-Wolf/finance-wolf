@@ -267,3 +267,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-109** Each one's pesos and dollars side by side on Resumen and Saldos
 - **FW-110** Movimientos rows show an effect only when the debt changes
 - **FW-111** "Total en común" on Resumen and Saldos; the notices about missing opening dollars are gone
+- **FW-083** Check pesos, each one's dollars and Carlos's accounts against the bank, and record the difference (migration 0011)

@@ -100,6 +100,20 @@ test('Balances has no accessibility violations', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('The bank check has no accessibility violations', async ({ page }) => {
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('bank-row-P').getByRole('button').click()
+  await expect(page.getByTestId('bank-check-amount')).toBeVisible()
+  await expectNoViolations(page)
+  await page.getByTestId('bank-check-amount').fill('99999999')
+  await page.getByTestId('bank-check-submit').click()
+  await expect(page.getByTestId('bank-check-result')).toBeVisible()
+  await expectNoViolations(page)
+  await page.getByTestId('bank-check-submit').click()
+  await expect(page.getByTestId('quick-add-effect')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('The settlement sheet has no accessibility violations', async ({ page }) => {
   // Fixed because other tests change the real debt between one screen and the next.
   const iou = [{ currency: 'ARS', minor: 4_832_000 }]

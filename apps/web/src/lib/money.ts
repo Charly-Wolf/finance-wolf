@@ -74,3 +74,9 @@ export function parseAmountMinor(value: string): number | undefined {
   if (minor <= 0n || minor > BigInt(Number.MAX_SAFE_INTEGER)) return undefined
   return Number(minor)
 }
+
+/** An account's balance, which unlike an amount can be zero; blank is zero too. */
+export function parseBalanceMinor(text: string): number | undefined {
+  if (/^\s*(0([.,]0{1,2})?)?\s*$/.test(text)) return 0
+  return parseAmountMinor(text)
+}

@@ -109,6 +109,13 @@ Rules:
   `C:BancoNacion:USD:Carlos` and `D:BancoNacion:USD:Daniela`). Galicia, Mercado Pago and
   `Unreconciled` are excluded. The pool half uses the rounding rule above, so
   `B_C + B_D` equals the common money exactly. A pure function in `packages/shared`.
+- **Bank check** (FW-083, design D27): pesos against `P:BancoNacion:ARS`, dollars against each one's own
+  Banco Nación account. Either sibling can check any of the three. Carlos also checks Galicia and Mercado
+  Pago; those checks never reach Daniela (D23). A check is the picture of one day and
+  never changes the ledger; an entry added later with an earlier date does not undo it. The user can save
+  the difference as an ordinary entry that leaves the IOU alone (`differencePreset`): more pesos,
+  `P:BankInterest` 50/50; fewer pesos, `Expense:BankFees` 50/50; less in someone's own account,
+  `Expense:BankFees(:USD)`, all on its owner. More in an own account is only shown: income is always 50/50 and would change the debt.
 
 ### 1.3 Obligations and rotation
 
@@ -140,6 +147,7 @@ erDiagram
   txn ||--|{ posting : ""
   txn ||--|{ allocation : ""
   txn |o--o| txn : reverses
+  account ||--o{ bank_check : ""
   property ||--o{ obligation_template : ""
   biller ||--o{ obligation_template : ""
   account ||--o{ obligation_template : "default expense"
@@ -162,6 +170,7 @@ erDiagram
 | `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, before_opening (included/forgotten, null for an ordinary entry), opening_id (forgotten only), finalized, created_by, created_at |
 | `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
 | `allocation`          | txn_id, currency, person (C/D), share_minor                                                                        |
+| `bank_check`          | FW-083: id (client UUID), account_id, date, bank_minor (zero or more), app_minor (the app's balance then), created_by, created_at; append-only by trigger |
 | `property`            | id, code, name, owner (C/P), partida, nomenclatura, supply/account numbers (JSON), notes                           |
 | `biller`              | id, code, name, portal_url, parser_key                                                                             |
 | `obligation_template` | id, property_id, biller_id, kind (payment/invoice), label, reference (partida, supply no.), schedule (JSON), allocation_rule, split (JSON), expense_account_id, currency, active_from, active_to |
@@ -237,6 +246,8 @@ Notes:
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |
 | `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
+| `GET /api/bank-checks`                      | last check of each account the member may check, with `matchedOn`, the last day both agreed | FW-083 |
+| `POST /api/bank-checks`                     | `{ id, accountId, bankMinor }`; the server adds the date and its own balance; same ID replays or 409 | FW-083 |
 | `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
 | `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |
 | `GET /api/rotation?period=YYYY-MM`          | `{ period, responsible }` of the month, null without rotation | FW-063 |
@@ -389,6 +400,7 @@ remove that gap here when done.
   from `opening_needs_carlos` whether it exceeds the balance.
 - `GET /api/transactions` is unpaginated and Saldos and the opening screen read all of it.
 - An archived category cannot be restored.
+- More money in someone's own account than in the app cannot be recorded as one person's income (FW-083).
 - A hand-picked split survives a month change, even if the stored turn differs.
 - Copying a reference on Facturas shows no error if it fails (Pulso does).
 - Mockup features without an API: change rotation, attach receipt, PDF prefill, month owner on Pulso,
