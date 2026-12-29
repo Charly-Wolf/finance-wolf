@@ -73,7 +73,7 @@ test('shows obligations for the selected month', async ({ page }) => {
 test('shows the Pulse dashboard by default', async ({ page }) => {
   await page.goto('/')
 
-  await expect(page.getByTestId('pulse-heading')).toHaveText('Pulso')
+  await expect(page.getByTestId('pulse-heading')).toHaveText('Resumen')
   await expect(page.getByTestId('pulse-summary')).toBeVisible()
   await expect(page.getByTestId('pulse-money-card')).toContainText('Saldo de Daniela')
 })

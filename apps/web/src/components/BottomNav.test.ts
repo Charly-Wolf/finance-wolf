@@ -11,7 +11,7 @@ describe('BottomNav', () => {
     })
 
     expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
-      'Pulso',
+      'Resumen',
       'Cuentas',
       '',
       'Facturas',

@@ -89,7 +89,7 @@ onMounted(load)
             </b>
           </li>
         </ul>
-        <p class="total">
+        <p :class="['total', fromMe(block.totalMinor) > 0 ? 'up' : 'down']">
           <span>{{
             t(fromMe(block.totalMinor) > 0 ? 'balances.owesMe' : 'balances.iOwe', {
               name: otherName,

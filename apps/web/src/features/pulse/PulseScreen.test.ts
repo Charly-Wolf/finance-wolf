@@ -72,7 +72,7 @@ describe('PulseScreen', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="pulse-heading"]').text()).toContain('Pulso')
+    expect(wrapper.get('[data-testid="pulse-heading"]').text()).toContain('Resumen')
     expect(wrapper.get('[data-testid="pulse-summary"]').text()).toContain('1 / 3 pagadas')
     expect(wrapper.text()).toContain('ABL Sierra')
     expect(wrapper.text()).toContain('Vencida')
@@ -174,5 +174,6 @@ describe('signed in as Daniela', () => {
     expect(text).toContain('Sin tus dólares iniciales')
     expect(text).toContain('Debes a Carlos')
     expect(text).not.toContain('Carlos te debe')
+    expect(card.get('[data-testid="pulse-debt-ARS"]').classes()).toContain('down')
   })
 })

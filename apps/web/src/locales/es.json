@@ -22,7 +22,7 @@
   },
   "navigation": {
     "label": "Navegación principal",
-    "pulse": "Pulso",
+    "pulse": "Resumen",
     "quickAdd": "Carga rápida",
     "balances": "Cuentas",
     "obligations": "Facturas",
@@ -33,7 +33,7 @@
     "ledger": "Cuentas"
   },
   "pulse": {
-    "heading": "Pulso",
+    "heading": "Resumen",
     "loading": "Cargando resumen…",
     "loadError": "No se pudo cargar el pulso",
     "refresh": "Actualizar",

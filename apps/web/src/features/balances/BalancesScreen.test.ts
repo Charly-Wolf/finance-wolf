@@ -282,6 +282,7 @@ describe('signed in as Daniela', () => {
     expect(text('balance-hers')).not.toContain('iniciales')
     expect(text('balance-main')).toContain('Debes a Carlos')
     expect(wrapper.get('[data-testid="balance-main"] strong').classes()).toContain('negative')
+    expect(wrapper.get('[data-testid="balance-main-sentence"]').classes()).toContain('down')
     expect(text('balance-outside')).toContain('Cuenta por conciliar de Daniela')
     expect(text('balance-outside')).not.toContain('Galicia')
     expect(text('balance-outside-hers')).toContain('Cuentas de Carlos')

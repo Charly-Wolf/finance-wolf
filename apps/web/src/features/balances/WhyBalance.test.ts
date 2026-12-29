@@ -86,6 +86,7 @@ describe('WhyBalance', () => {
     expect(text(wrapper)).toContain('+ $ 75.000,00')
     expect(text(wrapper)).toMatch(/Movimientos anteriores\s*− \$ 26\.680,00/)
     expect(text(wrapper)).toMatch(/Daniela te debe\s*\$ 48\.320,00/)
+    expect(wrapper.get('.total').classes()).toContain('up')
   })
 
   it('opens the movements', async () => {

@@ -8,8 +8,7 @@ Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep
 - FW-089 is done (`6a3b4b9`): the owner checked that the Backup log shows no link.
 - FW-090 (no shared dollars) is in Review: waits for commit and deploy; no migration. Production shows
   US$ 0,00 shared dollars.
-- After `69a715f`, not committed yet: "Seleccionar" in the category list, and the auth test no longer
-  reads local variables (it stopped `npm run deploy`).
+- FW-091 ("Resumen", coloured debt sentences) is in Review: waits for commit and deploy.
 - E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
 - FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
 - FW-068 is committed and waits for deploy.

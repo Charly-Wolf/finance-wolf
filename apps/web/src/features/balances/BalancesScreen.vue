@@ -159,7 +159,11 @@ onMounted(load)
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
         <h2>{{ t('balances.debtHeading') }}</h2>
         <div class="debt">
-          <span>{{ iouText(mainBalance.minor) }}</span>
+          <span
+            :class="{ up: fromMe(mainBalance.minor) > 0, down: fromMe(mainBalance.minor) < 0 }"
+            data-testid="balance-main-sentence"
+            >{{ iouText(mainBalance.minor) }}</span
+          >
           <strong :class="{ negative: fromMe(mainBalance.minor) < 0 }">
             {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
           </strong>
@@ -174,7 +178,7 @@ onMounted(load)
         </small>
         <template v-for="balance in otherBalances" :key="balance.currency">
           <div v-if="balance.minor !== 0" class="other">
-            <span>
+            <span :class="fromMe(balance.minor) > 0 ? 'up' : 'down'">
               {{ iouText(balance.minor) }}
               <b>{{ money(Math.abs(balance.minor), balance.currency) }}</b>
             </span>

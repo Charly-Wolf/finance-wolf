@@ -25,6 +25,11 @@ None.
   - Saldos shows the common dollars only while they are not zero, so no money is hidden.
   - To check: commit, deploy, then Saldos, a dollar purchase and a dollar expense on the phone.
 
+- **FW-091 (S) "Resumen" and coloured debt sentences**
+  - The first screen is called "Resumen" instead of "Pulso"; code keeps `pulse`.
+  - On Resumen and Saldos the debt sentence and its amount are green for who is owed and red for who owes.
+  - With no debt the text stays grey.
+
 ## Phase 1: Cuentas (current), in order
 
 - **FW-087 (S) Command sheet** (after FW-086)
@@ -52,7 +57,7 @@ None.
   - One card says who owes, how much and since when, per currency, with "Saldar".
   - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
 - **FW-072 (S) Fewer colours, with a meaning** (mockup first)
-  - Red when the viewer owes, green when they are owed, for the sentence and the amount, on Saldos and Pulso.
+  - The debt sentence and amount are done in FW-091; this card covers the other colours.
   - Other amounts are in the text colour; blue and purple only identify Carlos and Daniela.
   - The wording still says it without colour; contrast passes the accessibility tests.
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)

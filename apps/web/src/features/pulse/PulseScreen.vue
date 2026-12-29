@@ -71,7 +71,12 @@ onMounted(load)
           </div>
         </div>
         <p class="muted secondary">
-          <span v-for="balance in debts" :key="balance.currency">
+          <span
+            v-for="balance in debts"
+            :key="balance.currency"
+            :class="fromMe(balance.minor) > 0 ? 'up' : 'down'"
+            :data-testid="`pulse-debt-${balance.currency}`"
+          >
             {{ iouLabel(balance.minor) }}
             {{ money(Math.abs(balance.minor), balance.currency) }} {{ t('pulse.included') }}
           </span>
