@@ -39,9 +39,30 @@
 - E2E starts its own Worker on :8788; stop a stale one that you started there.
 - Move a finished card to `docs/archive/kanban-2026.md` as one line.
 - Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
-- Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose a conventional commit with the card ID.
-  Never commit or push: the user does.
+- Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
 - List deploy, migration, seed and manual steps. The user commits, pushes and deploys.
+
+## Proposing a commit
+The user commits, pushes and deploys with `./ship`, the script at the repo root. Never run it, and never
+commit or push. Do not hand over `git add` or `git commit` commands: say in the chat which `./ship` variant
+to run. This applies to every commit, also docs-only ones and ones outside a card.
+
+- `./ship` asks for the message, commits everything (`git add -A`), pushes and deploys. It deploys only
+  from `main`.
+- `./ship --no-deploy`: commit and push. Use it for docs, tests or tooling, and when something must happen
+  before the deploy: CI green, or a check or query on production.
+- `./ship --no-push`: commit and deploy, so production gets code that GitHub does not have. Suggest it only
+  if the user asks for that.
+- `./ship --ask`: asks before pushing and before deploying.
+- With nothing to commit it goes on to push and deploy, so after `--no-deploy` a plain `./ship` deploys.
+- Check `./ship -h` first: the script is the source of truth for its flags.
+
+Each proposal has, in this order:
+1. The command in its own copy-paste block.
+2. The message to type at the prompt, in its own block: conventional commit with the card ID, without
+   `Co-Authored-By`.
+3. The manual steps in order, saying which go before the deploy (queries, migration, seed, secrets).
+4. A warning if the tree holds changes that do not belong in this commit, because `./ship` takes all of them.
 
 ## Session and model
 - Tell the user, without being asked, whenever a new session would save tokens:
