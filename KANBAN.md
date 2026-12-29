@@ -160,6 +160,9 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+- Deploy from GitHub Actions, only when chosen and only after the checks pass on `main`: `./ship --deploy` pushes a
+  `deploy-*` tag that the workflow reacts to; running the workflow by hand offers "deploy", off by default.
+  Needs a deploy token.
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - The debt also shown in official dollars, for information only, if a free and reliable rate source exists.
 - AI, by steps, after FW-103: ask questions; dictate an entry and confirm the draft; prepare the month close.
