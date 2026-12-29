@@ -15,11 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-070D (S) Earlier entries: settle a debt** (mockup first)
-  - The settlement sheet asks the same. The amount stays limited to today's debt.
-  - A refusal reads the opening and the debt again; with nothing left to pay the sheet closes.
-  - To check: commit, deploy, then "Registrar pago" with a date of 28 dic or earlier on the phone.
-
 ## Phase 1: Cuentas (current), in order
 
 - **FW-096 (M) Save and go back from a new movement** (mockup first)
@@ -34,6 +29,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
   - Entries dated after the opening are kept. If Daniela saves, Carlos's hidden balances are not lost.
+- **FW-097 (M) Edit income concepts** (mockup first)
+  - Más → Categorías switches between Gastos and Ingresos; a concept is created, renamed, given an icon or archived.
+  - Every concept works in ARS and USD and is always split 50/50. "Intereses Banco Nación" is there from the start.
+  - Saved entries do not change. The migration should not rebuild `account`. Replaces the income part of D19.
 - **FW-083 (M) Check against the bank** (after FW-069, mockup first)
   - Either sibling enters what the bank shows; if it matches, Saldos says "Coincide con el banco al" and the date.
   - If it does not, the difference is shown and nothing is changed by itself.
@@ -112,6 +111,17 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## No phase yet
 
+- **FW-098 (S) See and copy the bank details** (mockup first) → first one after phase 1.
+  - Saldos → Cuenta común → "Datos para transferir": holder, CBU and alias, for pesos and for dollars, each with Copiar.
+  - Entered from the app by either sibling; the values never go to the repo or the audit log.
+- **FW-099A (S) Spike: passkey encryption** → after FW-098.
+  - A passkey (WebAuthn PRF) encrypts and decrypts a test value on Carlos's Android and Daniela's iPhone.
+  - If it fails on either phone, FW-099B is dropped and the card goes in a shared password manager.
+- **FW-099B (M) Debit card details** (mockup first) → only if FW-099A works.
+  - In the same sheet, locked, with only the last 4 digits; both siblings can open it, each with their own passkey.
+  - Encrypted on the phone: the API, D1 and the backups only hold ciphertext. The details hide again after a while.
+  - The security code is stored too (the owner accepted the risk), shown apart and asking for the passkey again.
+  - If the passkeys are lost, the card is entered again.
 - **FW-080 (M) Sell dollars for pesos** → moves to phase 1 if a sale is coming.
 - **FW-081 (M) Taxes of the shared Ezeiza house** → needs an agreement between the siblings first.
 - **FW-036 (M) Property details screen**

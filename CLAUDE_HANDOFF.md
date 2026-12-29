@@ -1,11 +1,11 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `45b9aa5` plus FW-070D uncommitted. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `5ae0cca`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- CI was green on `103bb76`. FW-093 and FW-094 are checked by the owner and archived.
-- In Review: FW-070D (settlements ask about an earlier date), not committed or deployed; no migration.
+- Everything up to FW-070D is deployed and checked by the owner (2026-12-29). Nothing in Review.
+- New cards: FW-097 (income concepts, phase 1, before FW-083); FW-098 and FW-099 (bank and card details), later.
 - The owner's new cards: FW-095 (suggested description, after FW-082) and FW-096 (save and go back).
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening

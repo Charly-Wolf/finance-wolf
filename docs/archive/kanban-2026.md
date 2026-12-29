@@ -252,3 +252,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-070C** Earlier entries: edit the date
 - **FW-093** Sign, colour and icon in Movimientos
 - **FW-094** Turns only where the category says so
+- **FW-070D** Earlier entries: settle a debt
