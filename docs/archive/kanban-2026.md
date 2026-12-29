@@ -254,3 +254,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-094** Turns only where the category says so
 - **FW-070D** Earlier entries: settle a debt
 - **FW-087** Command sheet in `README.md`
+- **FW-096** Go to the movements after saving and ask before discarding

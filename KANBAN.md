@@ -15,12 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-096 (M) Save and go back from a new movement**
-  - Saving opens Cuentas → Movimientos on the month of the entry's date and says it was saved.
-  - A ✕ and the Android back gesture return to the screen you came from.
-  - With an amount or a description typed, leaving asks first.
-  - To check after deploy: the back gesture on Carlos's Android.
-
 ## Phase 1: Cuentas (current), in order
 
 - **FW-069 (M) Correct the opening balances** (after FW-070)
@@ -142,13 +136,4 @@ Not approved. The owner decides if and when an idea becomes a card.
 
 Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
 
-- **CI green on `d823d75`** (GitHub → Actions) closes: FW-029B, FW-029C, FW-044, FW-046, FW-047,
-  FW-049 to FW-054, FW-056, FW-058A, FW-059A, FW-060A.
-- **CI green and a look on Carlos's phone:**
-  - Log out and in again (FW-045, FW-048).
-  - Record a shared income and a dollar purchase (FW-058B, FW-060B).
-  - Create a category and use it (FW-064).
-  - Saldos and Pulso: each one's balance, "Por qué este saldo", no euros (FW-057, FW-062, FW-065).
-- **After the FW-068 deploy, on Daniela's phone:** Saldos and Movimientos show no Galicia or Mercado Pago
-  balance.
 - FW-059B is checked with FW-069; FW-063 with FW-076.

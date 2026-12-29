@@ -1,11 +1,10 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `48901aa`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `4dde867`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- Everything up to FW-070D is deployed and checked by the owner (2026-12-29).
-- FW-096 in Review: built, not deployed; the back gesture needs a check on a real Android.
+- Everything up to FW-096 is deployed and checked by the owner (2026-12-29).
 - New cards: FW-097 (income concepts, phase 1, before FW-083); FW-098 and FW-099 (bank and card details), later.
 - The owner's new cards: FW-095 (suggested description, after FW-082) and FW-100 (all movements with
   filters, after FW-095; changes where FW-096 lands).
