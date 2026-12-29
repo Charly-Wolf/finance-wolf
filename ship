@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Commit everything, push and deploy. Run from the repo root: ./ship
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage='Usage: ./ship [--no-push] [--no-deploy] [--ask]
+  Commits everything, pushes and deploys. It only asks for the commit message.
+  --no-push    do not push
+  --no-deploy  do not deploy
+  --ask        also ask whether to push and to deploy'
+
+push=1 deploy=1 ask=0
+for arg in "$@"; do
+  case "$arg" in
+    --no-push) push=0 ;;
+    --no-deploy) deploy=0 ;;
+    --ask) ask=1 ;;
+    -h | --help) echo "$usage"; exit 0 ;;
+    *) printf 'Unknown option: %s\n%s\n' "$arg" "$usage" >&2; exit 2 ;;
+  esac
+done
+
+# Enter means yes.
+confirm() {
+  local reply
+  read -r -p "$1 [Y/n] " reply
+  [[ ! "$reply" =~ ^[nN] ]]
+}
+
+branch="$(git branch --show-current)"
+if [[ $deploy == 1 && "$branch" != main ]]; then
+  echo "On branch '$branch', not main: it will not be deployed."
+  deploy=0
+fi
+
+changes="$(git status --porcelain)"
+message=''
+if [[ -n "$changes" ]]; then
+  git status --short
+  read -r -p 'Commit message (empty cancels): ' message
+  if [[ -z "${message// /}" ]]; then
+    echo 'Cancelled: nothing was done.'
+    exit 1
+  fi
+else
+  echo 'Nothing to commit.'
+fi
+
+# Every question comes before the first change.
+if [[ $ask == 1 ]]; then
+  if [[ $push == 1 ]] && ! confirm 'Push?'; then push=0; fi
+  if [[ $deploy == 1 ]] && ! confirm 'Deploy to production?'; then deploy=0; fi
+fi
+
+if [[ -n "$changes" ]]; then
+  git add -A
+  git commit -m "$message"
+fi
+if [[ $push == 1 ]]; then git push; fi
+if [[ $deploy == 1 ]]; then npm run deploy; fi

@@ -62,6 +62,20 @@ npx playwright install chromium webkit   # once
 npm run test:e2e
 ```
 
+## Ship
+
+Commits everything, pushes and deploys, stopping at the first error. It only asks for the commit
+message; with nothing to commit it goes on to push and deploy. It deploys only from `main`.
+
+```bash
+./ship               # 🔴 commit, push, deploy
+./ship --no-deploy   # commit and push
+./ship --no-push     # 🔴 commit and deploy: production gets code that GitHub does not have
+./ship --ask         # 🔴 also asks whether to push and to deploy
+```
+
+The checks of `npm run deploy` run after the push: if they fail, the commit is already on GitHub.
+
 ## Deploy
 
 After CI is green on the commit. Details: [docs/deploy.md](docs/deploy.md).
