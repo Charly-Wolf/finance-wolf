@@ -258,3 +258,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-069** Correct the opening balances
 - **FW-101** The server refuses impossible entries
 - **FW-106** Deploy from GitHub Actions, only when chosen
+- **FW-107** No CI run for docs-only pushes

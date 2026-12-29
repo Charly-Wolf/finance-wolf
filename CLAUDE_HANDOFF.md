@@ -12,8 +12,7 @@ Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep
   stay refused; a settlement stays limited to today's debt.
 - No browser test signs in as Daniela; her rules are covered by API and component tests.
 - FW-106 is done: `./ship --deploy` deployed from GitHub Actions (2026-12-29).
-- In Review: **FW-107**, no CI for docs-only pushes. Proven by the first such push showing no run, and a
-  `./ship --deploy` after it still running.
+- FW-107 is done: docs-only pushes run no CI.
 - Next: **FW-105** (mockup first), then FW-074.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 

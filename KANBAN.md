@@ -15,10 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-107 (S) No CI run for docs-only pushes** (owner request)
-  - A push to `main` that only changes the kanban, handoff, agent instructions or `docs/` starts no run.
-  - Any other change runs everything; `./ship --deploy` still deploys.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
