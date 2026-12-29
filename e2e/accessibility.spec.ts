@@ -84,7 +84,16 @@ test('Balances has no accessibility violations', async ({ page }) => {
 })
 
 test('The settlement sheet has no accessibility violations', async ({ page }) => {
-  // Make sure there is a debt to settle, whatever ran before.
+  // Fixed because other tests change the real debt between one screen and the next.
+  const iou = [{ currency: 'ARS', minor: 4_832_000 }]
+  await page.route('**/api/balances', async (route) => {
+    const balances = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...balances, iou } })
+  })
+  await page.route('**/api/pulse', async (route) => {
+    const pulse = await (await route.fetch()).json()
+    await route.fulfill({ json: { ...pulse, balances: { ...pulse.balances, iou } } })
+  })
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('preset-hers').click()
   await page.getByTestId('quick-add-amount').fill('10000')

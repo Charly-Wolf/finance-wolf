@@ -240,3 +240,13 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-039** Restore drill checks Σ postings = 0 per currency
 - **FW-040** R2 documents backup
 
+
+## Phase 1: Cuentas (checked by the owner on 2026-12-29)
+
+- **FW-090** Dollars always belong to someone; only pesos are 50/50
+- **FW-091** "Resumen" and coloured debt sentences
+- **FW-073A** Thousands dots while typing an amount
+- **FW-092** Pick the icon of a category
+- **FW-070A** Earlier entries: rules and API
+- **FW-070B** Earlier entries: enter them
+- **FW-070C** Earlier entries: edit the date

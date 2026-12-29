@@ -160,11 +160,14 @@ async function submit() {
       <p v-if="formError" class="message error">{{ t(formError) }}</p>
       <p v-if="saved" class="message success">{{ t('quickAdd.saved') }}</p>
 
+      <!-- Without accounts the browser's required check would swallow the click silently. -->
       <button
         class="submit"
         data-testid="quick-add-submit"
         :class="{ blocked: unanswered || (kind === 'usd' && usdForm?.blocked) }"
-        :disabled="submitting || unanswered || (kind === 'usd' && usdForm?.blocked)"
+        :disabled="
+          loadingAccounts || submitting || unanswered || (kind === 'usd' && usdForm?.blocked)
+        "
       >
         {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
       </button>

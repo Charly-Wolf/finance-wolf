@@ -77,6 +77,28 @@ afterEach(() => {
 })
 
 describe('QuickAddScreen', () => {
+  it('cannot save until the accounts have arrived', async () => {
+    let deliver = () => {}
+    const slow = new Promise<Response>((resolve) => {
+      deliver = () => resolve(Response.json(accounts))
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string | URL | Request) =>
+        String(url) === '/api/accounts' ? slow : Promise.resolve(noBalances()),
+      ),
+    )
+    const wrapper = mountForm()
+    await flushPromises()
+    const save = () => wrapper.get('[data-testid="quick-add-submit"]')
+
+    expect(save().attributes('disabled')).toBeDefined()
+
+    deliver()
+    await flushPromises()
+    expect(save().attributes('disabled')).toBeUndefined()
+  })
+
   it('defaults the date to today in Buenos Aires', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-12-29T01:00:00Z'))

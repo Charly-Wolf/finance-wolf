@@ -1,19 +1,15 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `167440c`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `b0a5f0a`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- FW-070B and C are committed (`167440c`), not deployed. Uncommitted: save stays disabled until the
-  opening question is answered, and the CI fix for the WebKit service worker.
-- Seven cards in Review (limit three): FW-090, FW-091, FW-073A, FW-092, FW-070A, B, C. Ask for checks.
+- Latest fix: quick add cannot save while the accounts load (the CI e2e failure). Check that CI is green.
+- The owner approved all cards in Review; none is waiting.
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
-  dollar purchases and settlements are voided and entered again (assumed: confirm with the owner);
-  bill payments before the opening stay refused.
-- E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
-  The settlement sheet test's debt colour check fails in some parallel runs (shared D1).
+  dollar purchases and settlements are voided and entered again; bill payments before the opening
+  stay refused; a settlement stays limited to today's debt.
 - Next: **FW-070D** (settle a debt, mockup first), then FW-069.
-- CI was red on `f925c45` (fake answer skipped by a WebKit worker) and on `167440c`: check the next run.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
