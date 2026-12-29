@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
+import { person } from '../../composables/useSession'
 import type { Account } from '../../lib/api'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
 import { usdAccounts } from '../../lib/usdFixtures'
@@ -139,5 +140,26 @@ describe('UsdPurchaseForm', () => {
 
     expect(wrapper.vm.blocked).toBe(true)
     expect(wrapper.text()).not.toContain('Falta una cuenta')
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('names the owners from her side', () => {
+    const { wrapper } = mountForm()
+    const owners = wrapper.findAll('[data-testid^="usd-owner-"]')
+
+    expect(owners.map((owner) => owner.attributes('data-testid'))).toEqual([
+      'usd-owner-shared',
+      'usd-owner-daniela',
+      'usd-owner-carlos',
+    ])
+    expect(owners[1]?.text()).toContain('Míos')
+    expect(owners[2]?.text()).toContain('De Carlos')
   })
 })

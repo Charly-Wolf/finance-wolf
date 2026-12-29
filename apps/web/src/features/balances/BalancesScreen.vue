@@ -2,6 +2,7 @@
 import { isOwnCommonAccount, type BalancesResponse, type Currency } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchBalances, isBeforeCutoff, postTransaction } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
@@ -14,6 +15,7 @@ import WhyBalance from './WhyBalance.vue'
 
 const emit = defineEmits<{ open: [screen: 'history'] }>()
 const { t } = useI18n()
+const { me, other, otherName, fromMe } = useViewer()
 const summary = ref<BalancesResponse | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
 const submitting = ref(false)
@@ -36,8 +38,8 @@ const otherBalances = computed(
       (b) => b.currency === 'USD' || (b.currency === 'EUR' && b.minor !== 0),
     ) ?? [],
 )
-const mine = computed(() => personAmounts(summary.value?.people ?? [], 'C'))
-const hers = computed(() => personAmounts(summary.value?.people ?? [], 'D'))
+const mine = computed(() => personAmounts(summary.value?.people ?? [], me.value))
+const hers = computed(() => personAmounts(summary.value?.people ?? [], other.value))
 const pool = computed(
   () => summary.value?.pool.filter((b) => b.currency !== 'EUR' || b.minor !== 0) ?? [],
 )
@@ -52,15 +54,18 @@ const outsideAll = computed(
         (account.minor !== 0 || /^C:(Galicia|MercadoPago):ARS$/.test(account.code)),
     ) ?? [],
 )
-const outside = computed(() => outsideAll.value.filter((account) => account.owner !== 'D'))
-const outsideHers = computed(() => outsideAll.value.filter((account) => account.owner === 'D'))
+const outside = computed(() => outsideAll.value.filter((account) => account.owner === me.value))
+const outsideHers = computed(() =>
+  outsideAll.value.filter((account) => account.owner === other.value),
+)
 const selectedAccounts = computed(
   () =>
     summary.value?.accounts.filter((account) => account.currency === selectedCurrency.value) ?? [],
 )
 function iouText(minor: number): string {
-  if (minor > 0) return t('balances.danielaOwes')
-  if (minor < 0) return t('balances.carlosOwes')
+  const name = otherName.value
+  if (fromMe(minor) > 0) return t('balances.owesMe', { name })
+  if (fromMe(minor) < 0) return t('balances.iOwe', { name })
   return t('balances.settled')
 }
 
@@ -117,27 +122,34 @@ onMounted(load)
     <template v-else-if="summary">
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
-      <article class="card person mine" data-testid="balance-mine">
+      <article
+        :class="['card person mine', `person-${me.toLowerCase()}`]"
+        data-testid="balance-mine"
+      >
         <h2>{{ t('balances.mine') }}</h2>
         <strong class="big">{{ money(mine.ars, 'ARS') }}</strong>
         <strong class="mid">{{ money(mine.usd, 'USD') }}</strong>
         <strong v-if="mine.eur !== 0" class="mid">{{ money(mine.eur, 'EUR') }}</strong>
         <small>{{ t('balances.mineHint') }}</small>
+        <small v-if="me === 'D'">{{ t('balances.mineMissing') }}</small>
       </article>
 
-      <article class="card person hers" data-testid="balance-hers">
-        <h2>{{ t('balances.hers') }}</h2>
+      <article
+        :class="['card person hers', `person-${other.toLowerCase()}`]"
+        data-testid="balance-hers"
+      >
+        <h2>{{ t('balances.hers', { name: otherName }) }}</h2>
         <strong class="mid">{{ money(hers.ars, 'ARS') }}</strong>
         <strong>{{ money(hers.usd, 'USD') }}</strong>
         <strong v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</strong>
-        <small>{{ t('balances.hersHint') }}</small>
+        <small v-if="other === 'D'">{{ t('balances.hersHint') }}</small>
       </article>
 
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
         <h2>{{ t('balances.debtHeading') }}</h2>
         <div class="debt">
           <span>{{ iouText(mainBalance.minor) }}</span>
-          <strong :class="{ negative: mainBalance.minor < 0 }">
+          <strong :class="{ negative: fromMe(mainBalance.minor) < 0 }">
             {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
           </strong>
         </div>
@@ -192,22 +204,23 @@ onMounted(load)
         </div>
       </article>
 
-      <article class="card" data-testid="balance-outside">
+      <article v-if="me === 'C' || outside.length" class="card" data-testid="balance-outside">
         <h2>
           {{ t('balances.accountsHeading') }} <small>{{ t('balances.outside') }}</small>
         </h2>
         <div v-for="account in outside" :key="account.id" class="balance-row">
-          <span>{{ accountLabel(t, account.code) }}</span>
+          <span>{{ accountLabel(t, account.code, me) }}</span>
           <strong>{{ money(account.minor, account.currency) }}</strong>
         </div>
       </article>
 
       <article v-if="outsideHers.length" class="card" data-testid="balance-outside-hers">
         <h2>
-          {{ t('balances.hersAccounts') }} <small>{{ t('balances.outsideHers') }}</small>
+          {{ t('balances.hersAccounts', { name: otherName }) }}
+          <small>{{ t('balances.outsideHers') }}</small>
         </h2>
         <div v-for="account in outsideHers" :key="account.id" class="balance-row">
-          <span>{{ accountLabel(t, account.code) }}</span>
+          <span>{{ accountLabel(t, account.code, me) }}</span>
           <strong>{{ money(account.minor, account.currency) }}</strong>
         </div>
       </article>
@@ -272,11 +285,11 @@ onMounted(load)
   font-size: 11.5px;
 }
 
-.mine strong {
+.person-c strong {
   color: var(--carlos);
 }
 
-.hers strong {
+.person-d strong {
   color: var(--dani);
 }
 

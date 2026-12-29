@@ -1,8 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import WhyBalance from './WhyBalance.vue'
 import { createI18nInstance } from '../../i18n'
 
+import { person } from '../../composables/useSession'
 const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
 
 const accounts = [
@@ -147,5 +148,24 @@ describe('WhyBalance', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(text(wrapper)).toMatch(/Daniela te debe\s*\$ 1,00/)
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('flips the signs and the total', async () => {
+    stubApi()
+    const wrapper = await mountCard(7_500_000)
+
+    expect(text(wrapper)).toContain('Debes a Carlos')
+    const amounts = wrapper.findAll('li b')
+    expect(amounts.length).toBeGreaterThan(0)
+    expect(amounts[0]?.text()).toContain('−')
+    expect(amounts[0]?.classes()).toContain('down')
   })
 })

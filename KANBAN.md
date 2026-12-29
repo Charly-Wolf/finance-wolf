@@ -56,7 +56,7 @@ Balances stay provisional until the opening balances are entered.
 
 ## Review
 
-- **FW-066 — Header and greeting follow the signed-in member** → avatar and Pulso greeting use `person` from `/api/me`; names in `shared/src/members.ts`. The rest of the UI still speaks as Carlos. Remaining AC: CI green after push; after deploy, Daniela checks it on her iPhone
+- **FW-067 — Saldos, Pulso and debt wording follow the signed-in member** → `useViewer` in web; with D, "Tu saldo", colours, debt wording, signs, "Mío" and account names are Daniela's; with C nothing changes. Web only, no migration. Remaining AC: CI green after push; after deploy, Daniela checks Saldos and Pulso on her iPhone
 - **FW-064 — Editable expense categories in ARS and USD** → migration `0007_categories.sql` (14 categories, one expense account per currency); `GET/POST/PATCH/DELETE /api/categories`; "Categorías de gasto" under Más; Quick Add groups them by name. Remaining AC: CI green after push; `npm run deploy` (applies 0007); owner checks it on Android
 - **FW-063 — Suggest the split from the paying account** → `suggestRotationSplit` in shared; `allocationRule` on `/api/obligations` and new `GET /api/rotation`; "Turno" on Mark Paid and, for Sierra categories, on Quick Add; picking a split no longer resets category or a chosen account. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
 - **FW-062 — "Tu saldo" and Daniela's balance** → `calculatePersonBalances` in shared; `people` in `/api/balances` and `/api/pulse`; Saldos and Pulso follow the mockups; "Provisorio" goes away while an opening is live. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
@@ -95,6 +95,7 @@ Balances stay provisional until the opening balances are entered.
 
 ## Done
 
+- **FW-066 — Header and greeting follow the signed-in member** → avatar and Pulso greeting use `person` from `/api/me`; names in `shared/src/members.ts`. Deployed; Daniela sees her name. Saldos and Pulso followed in FW-067
 - **FW-055 — Mockups for two areas, Cuentas and Facturas** → navigation A (Pulso · Cuentas · + · Facturas · Más), Movimientos mockup, area colours and headings; `design.md` §4 and `AGENTS.md` updated; no app code.
 - **FW-043 — Project skills** → `.claude/skills/` with `finance-wolf-slice` (card delivery and session checkpoints), `finance-wolf-ledger` (money and IOU rules) and `finance-wolf-web-mockup` (mockup parity)
 - **FW-042 — Claude instructions + handoff** → `CLAUDE.md` imports `AGENTS.md` and adds brief replies, session and model notices, and isolation rules; `CLAUDE_HANDOFF.md` carries state and the next work queue

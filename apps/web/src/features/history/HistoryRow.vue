@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { accountKey } from '../../lib/accounts'
+import { useViewer } from '../../composables/useViewer'
+import { accountMessage } from '../../lib/accounts'
 import { shortDate } from '../../lib/dates'
 import { formatMoney, formatRate } from '../../lib/money'
 import type { HistoryRowModel } from './history'
@@ -9,12 +10,13 @@ import type { HistoryRowModel } from './history'
 const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ edit: [event: Event]; void: [event: Event] }>()
 const { t } = useI18n()
+const { me, fromMe } = useViewer()
 
 function names(codes: string[]): string {
   return codes
     .map((code) => {
-      const key = accountKey(code)
-      return key ? t(`history.accounts.${key}`) : code
+      const message = accountMessage('history', code, me.value)
+      return message ? t(message) : code
     })
     .join(', ')
 }
@@ -59,7 +61,7 @@ const effects = computed(() => {
     text: t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
       amount: formatMoney(Math.abs(minor), currency),
     }),
-    tone: minor > 0 ? 'up' : 'down',
+    tone: fromMe(minor) > 0 ? 'up' : 'down',
   }))
 })
 </script>

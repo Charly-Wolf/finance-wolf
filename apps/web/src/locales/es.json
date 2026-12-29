@@ -44,8 +44,8 @@
     "hersHint": "Sin sus dólares iniciales",
     "included": "(incluido)",
     "noDebt": "Sin deuda entre ustedes",
-    "danielaOwes": "Daniela te debe",
-    "carlosOwes": "Debes a Daniela",
+    "owesMe": "{name} te debe",
+    "iOwe": "Debes a {name}",
     "settled": "Saldo en cero",
     "viewAll": "Ver todas las facturas",
     "noneDue": "No hay vencimientos pendientes este mes.",
@@ -53,7 +53,8 @@
     "portal": "Portal",
     "copyReference": "Copiar referencia",
     "copyError": "No se pudo copiar la referencia",
-    "pay": "Pagar"
+    "pay": "Pagar",
+    "mineHint": "Sin tus dólares iniciales"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
@@ -71,7 +72,8 @@
       "owners": {
         "shared": "Compartidos",
         "carlos": "Míos",
-        "daniela": "De Daniela"
+        "daniela": "De Daniela",
+        "otherCarlos": "De Carlos"
       },
       "ownerDetails": {
         "shared": "50 / 50",
@@ -106,7 +108,8 @@
       "hers": "De Daniela",
       "shared": "Compartido",
       "pool-to-me": "Fondo a Carlos",
-      "pool-to-her": "Fondo a Daniela"
+      "pool-to-her": "Fondo a Daniela",
+      "carlos": "De Carlos"
     },
     "presetDetails": {
       "mine": "Carlos 100%",
@@ -133,7 +136,7 @@
     "heading": "Saldos",
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
     "mine": "Tu saldo",
-    "hers": "Saldo de Daniela",
+    "hers": "Saldo de {name}",
     "mineHint": "Tus dólares + la mitad de lo común. La deuda entre ustedes ya está incluida.",
     "hersHint": "Sus dólares iniciales todavía no están cargados.",
     "debtHeading": "Deuda entre ustedes",
@@ -143,11 +146,11 @@
       "D": "Dólares de Daniela (en su cuenta)"
     },
     "outside": "fuera de tu saldo",
-    "hersAccounts": "Cuentas de Daniela",
+    "hersAccounts": "Cuentas de {name}",
     "outsideHers": "fuera de su saldo",
     "loadError": "No se pudieron cargar los saldos",
-    "danielaOwes": "Daniela te debe",
-    "carlosOwes": "Debes a Daniela",
+    "owesMe": "{name} te debe",
+    "iOwe": "Debes a {name}",
     "settled": "Saldo en cero",
     "upToDate": "Al día",
     "recordPayment": "Registrar pago entre nosotros",
@@ -183,8 +186,8 @@
     "close": "Cerrar",
     "after": {
       "settled": "Con este pago quedan al día.",
-      "danielaOwes": "Después de este pago, Daniela te debe {amount}.",
-      "carlosOwes": "Después de este pago, le debes {amount} a Daniela."
+      "owesMe": "Después de este pago, {name} te debe {amount}.",
+      "iOwe": "Después de este pago, le debes {amount} a {name}."
     },
     "settle": "Saldar",
     "why": {
@@ -193,7 +196,8 @@
       "earlier": "Movimientos anteriores",
       "loadError": "No se pudo cargar el detalle del saldo",
       "retry": "Reintentar"
-    }
+    },
+    "mineMissing": "Tus dólares iniciales todavía no están cargados."
   },
   "turn": {
     "label": "Turno",
@@ -365,8 +369,8 @@
     "owesLabel": "Quién debe en {currency}",
     "debtLabel": "Deuda en {currency}",
     "owes": {
-      "daniela": "Daniela me debe",
-      "carlos": "Le debo a Daniela"
+      "theyOwe": "{name} me debe",
+      "iOwe": "Le debo a {name}"
     },
     "accounts": {
       "galicia": "Mi Galicia",
@@ -378,8 +382,8 @@
     "reviewTitle": "Revisar saldos iniciales",
     "asOf": "Al final del {date}",
     "close": "Cerrar",
-    "danielaOwes": "Daniela te debe {amount}.",
-    "carlosOwes": "Le debes {amount} a Daniela.",
+    "owesMe": "{name} te debe {amount}.",
+    "iOwe": "Le debes {amount} a {name}.",
     "noDebt": "No hay deuda entre ustedes.",
     "confirm": "Confirmar saldos iniciales",
     "saving": "Guardando…",
@@ -396,7 +400,8 @@
     "goToHistory": "Ir a Movimientos",
     "loadError": "No se pudieron cargar las cuentas",
     "retry": "Reintentar",
-    "description": "Saldo inicial"
+    "description": "Saldo inicial",
+    "otherHeading": "Cuentas de {name}"
   },
   "categories": {
     "heading": "Categorías de gasto",
@@ -430,5 +435,11 @@
       "category_in_use": "Ya tiene movimientos o facturas. Volvé a abrirla para archivarla.",
       "unknown": "No se pudo guardar la categoría"
     }
+  },
+  "viewerAccounts": {
+    "galicia": "Galicia de Carlos",
+    "mercadoPago": "Mercado Pago de Carlos",
+    "bancoNacion": "Banco Nación de Carlos",
+    "danielaBancoNacion": "Mi Banco Nación"
   }
 }

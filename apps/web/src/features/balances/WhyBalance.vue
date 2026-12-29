@@ -3,6 +3,7 @@ import type { BalancesResponse, ListedTransaction } from '@finance-wolf/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchAccounts, fetchTransactions, type Account } from '../../lib/api'
 import { shortDate } from '../../lib/dates'
@@ -13,6 +14,7 @@ import { balanceReasons, type WhyRow } from './balanceReasons'
 const props = defineProps<{ iou: BalancesResponse['iou'] }>()
 const emit = defineEmits<{ history: [] }>()
 const { t } = useI18n()
+const { me, otherName, fromMe } = useViewer()
 // The debt is kept with the movements loaded for it: a newer total over an older list would show
 // the difference as earlier movements.
 const loaded = ref<{
@@ -37,11 +39,11 @@ const blocks = computed(() =>
 )
 
 function signed(minor: number, currency: BalancesResponse['iou'][number]['currency']): string {
-  return `${minor > 0 ? '+' : '−'} ${formatMoney(Math.abs(minor), currency)}`
+  return `${fromMe(minor) > 0 ? '+' : '−'} ${formatMoney(Math.abs(minor), currency)}`
 }
 
 function details(row: WhyRow): string {
-  const names = (codes: string[]) => codes.map((code) => accountLabel(t, code)).join(', ')
+  const names = (codes: string[]) => codes.map((code) => accountLabel(t, code, me.value)).join(', ')
   const from = names(row.from)
   const to = names(row.to)
   // Shared dollars stay in the common account: naming it twice would say nothing.
@@ -76,18 +78,22 @@ onMounted(load)
               <strong>{{ row.description }}</strong>
               <small>{{ details(row) }}</small>
             </span>
-            <b :class="row.minor > 0 ? 'up' : 'down'">{{ signed(row.minor, block.currency) }}</b>
+            <b :class="fromMe(row.minor) > 0 ? 'up' : 'down'">{{
+              signed(row.minor, block.currency)
+            }}</b>
           </li>
           <li v-if="block.earlierMinor !== 0">
             <span class="entry">{{ t('balances.why.earlier') }}</span>
-            <b :class="block.earlierMinor > 0 ? 'up' : 'down'">
+            <b :class="fromMe(block.earlierMinor) > 0 ? 'up' : 'down'">
               {{ signed(block.earlierMinor, block.currency) }}
             </b>
           </li>
         </ul>
         <p class="total">
           <span>{{
-            t(block.totalMinor > 0 ? 'balances.danielaOwes' : 'balances.carlosOwes')
+            t(fromMe(block.totalMinor) > 0 ? 'balances.owesMe' : 'balances.iOwe', {
+              name: otherName,
+            })
           }}</span>
           <span>{{ formatMoney(Math.abs(block.totalMinor), block.currency) }}</span>
         </p>

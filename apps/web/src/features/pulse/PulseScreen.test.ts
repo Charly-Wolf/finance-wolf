@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PulseScreen from './PulseScreen.vue'
+import { person } from '../../composables/useSession'
 import { formatMoneyMinor } from '../../lib/money'
 import { createI18nInstance } from '../../i18n'
 
@@ -151,5 +152,27 @@ describe('PulseScreen', () => {
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith('12345')
     expect(wrapper.emitted('open')).toEqual([['obligations']])
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('puts her balance first and words the debt from her side', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+    const card = wrapper.get('[data-testid="pulse-money-card"]')
+    const text = card.text().replace(/\s+/g, ' ')
+
+    expect(card.get('.balance-amount').text()).toContain('574.330,25')
+    expect(card.get('.balance-amount').classes()).toContain('person-d')
+    expect(text).toContain('Saldo de Carlos')
+    expect(text).toContain('Sin tus dólares iniciales')
+    expect(text).toContain('Debes a Carlos')
+    expect(text).not.toContain('Carlos te debe')
   })
 })

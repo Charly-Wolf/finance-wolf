@@ -3,6 +3,7 @@ import type { PulseResponse } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchPulse } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
@@ -11,15 +12,17 @@ import PulseDueCard from './PulseDueCard.vue'
 
 const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
 const { t } = useI18n()
+const { me, other, otherName, fromMe } = useViewer()
 const pulse = ref<PulseResponse | null>(null)
 
 const debts = computed(() => pulse.value?.balances.iou.filter((b) => b.minor !== 0) ?? [])
-const mine = computed(() => personAmounts(pulse.value?.balances.people ?? [], 'C'))
-const hers = computed(() => personAmounts(pulse.value?.balances.people ?? [], 'D'))
+const mine = computed(() => personAmounts(pulse.value?.balances.people ?? [], me.value))
+const hers = computed(() => personAmounts(pulse.value?.balances.people ?? [], other.value))
 
 function iouLabel(minor: number): string {
-  if (minor > 0) return t('pulse.danielaOwes')
-  if (minor < 0) return t('pulse.carlosOwes')
+  const name = otherName.value
+  if (fromMe(minor) > 0) return t('pulse.owesMe', { name })
+  if (fromMe(minor) < 0) return t('pulse.iOwe', { name })
   return t('pulse.settled')
 }
 
@@ -46,15 +49,22 @@ onMounted(load)
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
         <p class="muted small">{{ t('balances.mine') }}</p>
-        <strong class="balance-amount mine">{{ money(mine.ars, 'ARS') }}</strong>
-        <strong class="mine">{{ money(mine.usd, 'USD') }}</strong>
-        <strong v-if="mine.eur !== 0" class="mine">{{ money(mine.eur, 'EUR') }}</strong>
+        <strong :class="['balance-amount mine', `person-${me.toLowerCase()}`]">{{
+          money(mine.ars, 'ARS')
+        }}</strong>
+        <strong :class="['mine', `person-${me.toLowerCase()}`]">{{
+          money(mine.usd, 'USD')
+        }}</strong>
+        <strong v-if="mine.eur !== 0" :class="['mine', `person-${me.toLowerCase()}`]">{{
+          money(mine.eur, 'EUR')
+        }}</strong>
+        <small v-if="me === 'D'" class="muted">{{ t('pulse.mineHint') }}</small>
         <div class="pool">
           <div>
-            <strong>{{ t('balances.hers') }}</strong>
-            <small>{{ t('pulse.hersHint') }}</small>
+            <strong>{{ t('balances.hers', { name: otherName }) }}</strong>
+            <small v-if="other === 'D'">{{ t('pulse.hersHint') }}</small>
           </div>
-          <div class="pool-amounts hers">
+          <div :class="['pool-amounts', `person-${other.toLowerCase()}`]">
             <strong>{{ money(hers.ars, 'ARS') }}</strong>
             <small>{{ money(hers.usd, 'USD') }}</small>
             <small v-if="hers.eur !== 0">{{ money(hers.eur, 'EUR') }}</small>
@@ -257,12 +267,18 @@ onMounted(load)
 
 .mine {
   display: block;
-  color: var(--carlos);
   font-variant-numeric: tabular-nums;
 }
 
-.hers strong,
-.hers small {
+.person-c,
+.person-c strong,
+.person-c small {
+  color: var(--carlos);
+}
+
+.person-d,
+.person-d strong,
+.person-d small {
   color: var(--dani);
 }
 

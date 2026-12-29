@@ -4,6 +4,7 @@ import { createI18nInstance } from '../../i18n'
 import { accounts, entry } from './fixtures'
 import HistoryScreen from './HistoryScreen.vue'
 
+import { person } from '../../composables/useSession'
 function stubApi(reverseStatuses: number[] = [201]) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     const path = String(url)
@@ -491,5 +492,26 @@ describe('History editing', () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
     await flushPromises()
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('colours a debt change from her side', async () => {
+    stubApi()
+    const asDaniela = (await mountScreen()).findAll('.effect').map((e) => e.classes())
+    person.value = 'C'
+    stubApi()
+    const asCarlos = (await mountScreen()).findAll('.effect').map((e) => e.classes())
+
+    const flip = (name: string) => (name === 'up' ? 'down' : name === 'down' ? 'up' : name)
+    expect(asCarlos.length).toBeGreaterThan(0)
+    expect(asDaniela).toEqual(asCarlos.map((classes) => classes.map(flip)))
+    expect(asDaniela).not.toEqual(asCarlos)
   })
 })

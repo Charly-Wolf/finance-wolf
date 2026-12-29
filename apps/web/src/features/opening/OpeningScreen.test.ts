@@ -5,6 +5,7 @@ import { entry } from '../history/fixtures'
 import { accountId, accounts } from './fixtures'
 import OpeningScreen from './OpeningScreen.vue'
 
+import { person } from '../../composables/useSession'
 /** Each POST takes the next answer; lists show what a successful one stored. */
 function stubApi(answers: { status: number; code?: string }[] = [], existing = [] as unknown[]) {
   let stored = existing
@@ -139,5 +140,27 @@ describe('OpeningScreen', () => {
 
     expect(wrapper.text()).toContain('No se pudieron cargar las cuentas')
     expect(wrapper.find('form').exists()).toBe(false)
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('words accounts and debt from her side without changing what is saved', async () => {
+    const { posts } = stubApi()
+    const wrapper = await mountScreen()
+
+    expect(wrapper.text()).toContain('Cuentas de Carlos')
+    expect(wrapper.text()).toContain('Galicia de Carlos')
+    expect(wrapper.text()).not.toContain('Mis cuentas')
+    expect(wrapper.get('[data-testid="opening-owes-ARS"]').text()).toContain('Le debo a Carlos')
+
+    await review(wrapper)
+    expect(text(wrapper.text())).toMatch(/Carlos te debe \$ 300,00\./)
+    expect(posts()).toEqual([])
   })
 })

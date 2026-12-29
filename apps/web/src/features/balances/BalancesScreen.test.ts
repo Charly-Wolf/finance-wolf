@@ -1,8 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BalancesScreen from './BalancesScreen.vue'
 import { createI18nInstance } from '../../i18n'
 
+import { person } from '../../composables/useSession'
 const balances = {
   provisional: true,
   iou: [
@@ -244,5 +245,35 @@ describe('Balances', () => {
       'Cuenta por conciliar de Daniela',
       'D:Other:ARS',
     ])
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('shows her balance, debt and accounts from her side', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+    const text = (testId: string) =>
+      wrapper.get(`[data-testid="${testId}"]`).text().replace(/\s+/g, ' ')
+
+    expect(text('balance-mine')).toContain('Tu saldo')
+    expect(text('balance-mine')).toContain('574.330,25')
+    expect(text('balance-mine')).toContain('Tus dólares iniciales')
+    expect(wrapper.get('[data-testid="balance-mine"]').classes()).toContain('person-d')
+    expect(text('balance-hers')).toContain('Saldo de Carlos')
+    expect(text('balance-hers')).toContain('670.970,25')
+    expect(text('balance-hers')).not.toContain('iniciales')
+    expect(text('balance-main')).toContain('Debes a Carlos')
+    expect(wrapper.get('[data-testid="balance-main"] strong').classes()).toContain('negative')
+    expect(text('balance-outside')).toContain('Cuenta por conciliar de Daniela')
+    expect(text('balance-outside')).not.toContain('Galicia')
+    expect(text('balance-outside-hers')).toContain('Cuentas de Carlos')
+    expect(text('balance-outside-hers')).toContain('Galicia de Carlos')
   })
 })

@@ -3,6 +3,7 @@ import { deriveFxRate } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IouEffect from '../../components/IouEffect.vue'
+import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
 import { todayInBuenosAires } from '../../lib/dates'
 import { presetIouDelta } from '../../lib/iouEffect'
@@ -11,7 +12,18 @@ import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../l
 
 const props = defineProps<{ accounts: Account[] }>()
 const { t } = useI18n()
-const owners: UsdOwner[] = ['shared', 'carlos', 'daniela']
+const { me } = useViewer()
+const owners = computed<UsdOwner[]>(() => [
+  'shared',
+  ...(me.value === 'C' ? (['carlos', 'daniela'] as const) : (['daniela', 'carlos'] as const)),
+])
+
+function ownerLabel(option: UsdOwner): string {
+  // "Míos" is written under `carlos`.
+  if (me.value === 'D' && option === 'daniela') return t('quickAdd.usd.owners.carlos')
+  if (me.value === 'D' && option === 'carlos') return t('quickAdd.usd.owners.otherCarlos')
+  return t(`quickAdd.usd.owners.${option}`)
+}
 const usdCodes: Record<UsdOwner, string> = {
   shared: 'P:BancoNacion:USD:Shared',
   carlos: 'C:BancoNacion:USD:Carlos',
@@ -130,7 +142,7 @@ defineExpose({ read, clear, blocked })
           :aria-pressed="owner === option"
           @click="owner = option"
         >
-          <strong>{{ t(`quickAdd.usd.owners.${option}`) }}</strong>
+          <strong>{{ ownerLabel(option) }}</strong>
           <small>{{ t(`quickAdd.usd.ownerDetails.${option}`) }}</small>
         </button>
       </div>

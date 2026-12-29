@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { Currency, ListedTransaction } from '@finance-wolf/shared'
+import type { Currency, ListedTransaction, Person } from '@finance-wolf/shared'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import type { Screen } from '../../components/screen'
+import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
-import { accountKey } from '../../lib/accounts'
+import { accountMessage } from '../../lib/accounts'
 import {
   fetchAccounts,
   fetchTransactions,
@@ -36,6 +37,7 @@ const refusals: Record<string, string> = {
 
 const emit = defineEmits<{ open: [screen: Screen] }>()
 const { t } = useI18n()
+const { me, otherName } = useViewer()
 const today = todayInBuenosAires()
 const accounts = ref<Account[]>([])
 const live = ref<ListedTransaction>()
@@ -78,9 +80,14 @@ const groups = computed(() => {
 })
 
 function label(account: Account): string {
-  const key = accountKey(account.code)
-  return key ? `${t(`opening.accounts.${key}`)} · ${account.currency}` : account.code
+  const message = accountMessage('opening', account.code, me.value)
+  return message ? `${t(message)} · ${account.currency}` : account.code
 }
+
+const headingLabel = (heading: 'carlosHeading' | 'poolHeading') =>
+  heading === 'carlosHeading' && me.value === 'D'
+    ? t('opening.otherHeading', { name: otherName.value })
+    : t(`opening.${heading}`)
 
 const fullDate = (date: string) => `${shortDate(date)} ${date.slice(0, 4)}`
 
@@ -99,7 +106,8 @@ const reviewDebts = computed(() => {
     const minor = review.value?.iou[currency]
     if (!minor) return []
     return [
-      t(`opening.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+      t(`opening.${minor > 0 === (me.value === 'C') ? 'owesMe' : 'iOwe'}`, {
+        name: otherName.value,
         amount: formatMoney(Math.abs(minor), currency),
       }),
     ]
@@ -107,6 +115,9 @@ const reviewDebts = computed(() => {
   const debts = currencies.flatMap(debt)
   return debts.length ? debts : [t('opening.noDebt')]
 })
+
+const debtorLabel = (debtor: Person) =>
+  t(`opening.owes.${debtor === me.value ? 'iOwe' : 'theyOwe'}`, { name: otherName.value })
 
 function openReview() {
   const read = readOpening(form, today)
@@ -179,7 +190,7 @@ onMounted(load)
         </label>
 
         <fieldset v-for="group in groups" :key="group.heading" class="card">
-          <legend>{{ t(`opening.${group.heading}`) }}</legend>
+          <legend>{{ headingLabel(group.heading) }}</legend>
           <label v-for="account in group.accounts" :key="account.id" class="row">
             <span>{{ label(account) }}</span>
             <input
@@ -200,8 +211,8 @@ onMounted(load)
               :data-testid="`opening-owes-${currency}`"
               :aria-label="t('opening.owesLabel', { currency })"
             >
-              <option value="daniela">{{ t('opening.owes.daniela') }}</option>
-              <option value="carlos">{{ t('opening.owes.carlos') }}</option>
+              <option value="daniela">{{ debtorLabel('D') }}</option>
+              <option value="carlos">{{ debtorLabel('C') }}</option>
             </select>
             <span class="currency" aria-hidden="true">{{ currency }}</span>
             <input

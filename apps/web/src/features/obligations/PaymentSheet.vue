@@ -11,6 +11,7 @@ import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import TurnSelect from '../../components/TurnSelect.vue'
+import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
 import { monthLabel, todayInBuenosAires } from '../../lib/dates'
 import { paymentIouDelta } from '../../lib/iouEffect'
@@ -35,6 +36,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; submit: [request: Omit<PayObligationRequest, 'id'>] }>()
 const { t } = useI18n()
+const { me } = useViewer()
 const fundingAccounts = computed(() =>
   props.accounts.filter(
     (account) =>
@@ -120,7 +122,7 @@ const paymentFields = computed(() => {
 const fundingOptions = computed(() =>
   fundingAccounts.value.map((account) => ({
     id: account.id,
-    label: accountLabel(t, account.code),
+    label: accountLabel(t, account.code, me.value),
     detail: account.owner ? t(`obligations.accountOwners.${account.owner}`) : undefined,
   })),
 )

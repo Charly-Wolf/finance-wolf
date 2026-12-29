@@ -1,5 +1,5 @@
-import type { ObligationListItem } from '@finance-wolf/shared'
-import { accountKey } from '../../lib/accounts'
+import type { ObligationListItem, Person } from '@finance-wolf/shared'
+import { accountMessage } from '../../lib/accounts'
 import { shortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 
@@ -21,7 +21,7 @@ export function moneyLabel(
   return minor === null ? t('obligations.amountPending') : formatMoney(minor, currency)
 }
 
-export function accountLabel(t: Translate, code: string): string {
-  const key = accountKey(code)
-  return key ? t(`obligations.accounts.${key}`) : code
+export function accountLabel(t: Translate, code: string, viewer: Person): string {
+  const message = accountMessage('obligations', code, viewer)
+  return message ? t(message) : code
 }

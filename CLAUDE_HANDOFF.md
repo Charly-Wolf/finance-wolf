@@ -157,10 +157,15 @@ cannot be archived or deleted (409). Archived ones are hidden and cannot be rest
 the category group, not the code prefix. `D:Personal:Other` is archived. In Review, commit, CI run and
 deploy pending.
 
-FW-066: `person` in `composables/useSession.ts` holds the signed-in member; `PERSON_NAMES` in shared.
+FW-066 (Done, deployed; CI green per owner): `person` in `composables/useSession.ts` holds the signed-in member; `PERSON_NAMES` in shared.
 Only the avatar and greeting use it. Saldos and Pulso still treat `C` as "mine" (`personAmounts(…, 'C')`),
-so Daniela sees Carlos's balance as "Tu saldo" and the debt wording from his side. Needs its own card.
+so Daniela sees Carlos's balance as "Tu saldo" and the debt wording from his side. Fixed by FW-067.
 Lint, typecheck, 840 tests and 77 e2e tests (2 skipped) passed.
+
+FW-067: `composables/useViewer.ts` (`me`, `other`, `fromMe`) words Saldos, Pulso, forms and account
+names from the signed-in member; stored data and IOU sign are unchanged. `accountMessage` in
+`lib/accounts.ts` picks `viewerAccounts.*` for D. Movement and payment effects stay in the third person.
+Lint, typecheck, 849 tests, web build and 78 e2e tests (2 skipped) passed. In Review.
 
 ## 8. Next work queue
 1. FW-065 (hide EUR).

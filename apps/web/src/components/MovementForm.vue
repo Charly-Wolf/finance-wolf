@@ -2,7 +2,8 @@
 import { categoryGroups, rotationBearer, type Currency } from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { accountKey } from '../lib/accounts'
+import { useViewer } from '../composables/useViewer'
+import { accountKey, accountMessage } from '../lib/accounts'
 import { fetchRotationTurn, type Account } from '../lib/api'
 import { todayInBuenosAires } from '../lib/dates'
 import { presetIouDelta } from '../lib/iouEffect'
@@ -21,8 +22,21 @@ const props = defineProps<{
   income?: boolean
 }>()
 const { t } = useI18n()
+const { me } = useViewer()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
-const presets: QuickAddPreset[] = ['mine', 'hers', 'shared', 'pool-to-me', 'pool-to-her']
+// `mine` is stored as Carlos's and `hers` as Daniela's: the viewer's own goes first.
+const presets = computed<QuickAddPreset[]>(() => [
+  ...(me.value === 'C' ? (['mine', 'hers'] as const) : (['hers', 'mine'] as const)),
+  'shared',
+  'pool-to-me',
+  'pool-to-her',
+])
+
+function presetLabel(option: QuickAddPreset): string {
+  if (me.value === 'D' && option === 'hers') return t('quickAdd.presets.mine')
+  if (me.value === 'D' && option === 'mine') return t('quickAdd.presets.carlos')
+  return t(`quickAdd.presets.${option}`)
+}
 
 const initial = props.initial
 const transfer = initial && 'poolAccountId' in initial ? initial : undefined
@@ -329,7 +343,8 @@ function accountLabel(account: Account): string {
     return t('quickAdd.accounts.daniela')
   }
   // Quick add has no name for Carlos's unreconciled account.
-  return key && key !== 'carlosUnreconciled' ? t(`quickAdd.accounts.${key}`) : account.code
+  const message = accountMessage('quickAdd', account.code, me.value)
+  return message && key !== 'carlosUnreconciled' ? t(message) : account.code
 }
 
 function incomeLabel(account: Account): string {
@@ -508,7 +523,7 @@ defineExpose({ read, clear })
           :aria-pressed="preset === option"
           @click="choosePreset(option)"
         >
-          <strong>{{ t(`quickAdd.presets.${option}`) }}</strong>
+          <strong>{{ presetLabel(option) }}</strong>
           <small>{{ t(`quickAdd.presetDetails.${option}`) }}</small>
         </button>
       </div>

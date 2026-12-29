@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../i18n'
+import { person } from '../composables/useSession'
 import type { Account } from '../lib/api'
 import type { MovementValues } from '../lib/quickAdd'
 import MovementForm from './MovementForm.vue'
@@ -441,5 +442,23 @@ describe('MovementForm categories', () => {
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
 
     expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(true)
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('calls her own split Mío, first, and names the other one', () => {
+    const { wrapper } = mountForm({ initial: undefined })
+    const presets = wrapper.findAll('[data-testid^="preset-"]')
+
+    expect(presets[0]?.attributes('data-testid')).toBe('preset-hers')
+    expect(presets[0]?.text()).toContain('Mío')
+    expect(presets[0]?.text()).toContain('Daniela 100%')
+    expect(wrapper.get('[data-testid="preset-mine"]').text()).toContain('De Carlos')
   })
 })

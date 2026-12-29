@@ -6,6 +6,7 @@ import AccountTiles from '../../components/AccountTiles.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
+import { useViewer } from '../../composables/useViewer'
 import { todayInBuenosAires } from '../../lib/dates'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../../lib/money'
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   submit: [input: Omit<SettlementInput, 'id' | 'description'>]
 }>()
 const { t } = useI18n()
+const { me, otherName, fromMe } = useViewer()
 
 const carlosAccounts = computed(() => props.accounts.filter((account) => account.owner === 'C'))
 const danielaAccounts = computed(() => props.accounts.filter((account) => account.owner === 'D'))
@@ -37,7 +39,10 @@ const danielaAccountId = ref(danielaAccounts.value[0]?.id ?? '')
 const invalid = ref(false)
 
 function tiles(accounts: BalancesResponse['accounts']) {
-  return accounts.map((account) => ({ id: account.id, label: accountLabel(t, account.code) }))
+  return accounts.map((account) => ({
+    id: account.id,
+    label: accountLabel(t, account.code, me.value),
+  }))
 }
 
 const effectLabel = computed(() => {
@@ -61,7 +66,8 @@ const effectLabel = computed(() => {
   if (delta === undefined) return undefined
   const left = props.iouMinor + delta
   if (left === 0) return t('balances.after.settled')
-  return t(`balances.after.${left > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+  return t(`balances.after.${fromMe(left) > 0 ? 'owesMe' : 'iOwe'}`, {
+    name: otherName.value,
     amount: formatMoney(Math.abs(left), props.currency),
   })
 })

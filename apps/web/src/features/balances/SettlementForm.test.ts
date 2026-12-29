@@ -1,9 +1,10 @@
 import type { BalancesResponse } from '@finance-wolf/shared'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import SettlementForm from './SettlementForm.vue'
 
+import { person } from '../../composables/useSession'
 const accounts: BalancesResponse['accounts'] = [
   {
     id: '00000000-0000-4000-8000-000000000302',
@@ -102,5 +103,22 @@ describe('SettlementForm', () => {
       .filter((label) => label.find('input[type="radio"]:checked').exists())
       .map((label) => label.text())
     expect(checked).toContain('Banco Nación de Daniela')
+  })
+})
+
+describe('signed in as Daniela', () => {
+  beforeEach(() => {
+    person.value = 'D'
+  })
+  afterEach(() => {
+    person.value = undefined
+  })
+  it('says what is left in the second person', async () => {
+    const wrapper = mountForm()
+    await wrapper.get('input.amount').setValue('20')
+
+    const effect = wrapper.get('[data-testid="settlement-effect"]').text().replace(/\s+/g, ' ')
+    expect(effect).toMatch(/Carlos te debe \$ 30,00/)
+    expect(wrapper.text()).toContain('Galicia de Carlos')
   })
 })

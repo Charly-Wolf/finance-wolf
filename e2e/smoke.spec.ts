@@ -77,3 +77,20 @@ test('shows the Pulse dashboard by default', async ({ page }) => {
   await expect(page.getByTestId('pulse-summary')).toBeVisible()
   await expect(page.getByTestId('pulse-money-card')).toContainText('Saldo de Daniela')
 })
+
+test.describe('as Daniela', () => {
+  // page.route only sees requests that bypass the service worker.
+  test.use({ serviceWorkers: 'block' })
+
+  test('shows balances from her side', async ({ page }) => {
+    await page.route('**/api/me', (route) =>
+      route.fulfill({ json: { email: 'd@example.test', person: 'D' } }),
+    )
+    await page.goto('/')
+
+    await page.getByTestId('screen-balances').click()
+    await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
+    await expect(page.getByTestId('balance-mine')).toContainText('Tus dólares iniciales')
+    await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Carlos')
+  })
+})

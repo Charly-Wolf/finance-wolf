@@ -17,8 +17,13 @@ describe('obligation labels', () => {
   })
 
   it('names known accounts and falls back to the code', () => {
-    expect(accountLabel(t, 'P:BancoNacion:ARS')).toBe('Cuenta común')
-    expect(accountLabel(t, 'D:BancoNacion:USD:Daniela')).toBe('Banco Nación de Daniela')
-    expect(accountLabel(t, 'X:Unknown:ARS')).toBe('X:Unknown:ARS')
+    expect(accountLabel(t, 'P:BancoNacion:ARS', 'C')).toBe('Cuenta común')
+    expect(accountLabel(t, 'D:BancoNacion:USD:Daniela', 'C')).toBe('Banco Nación de Daniela')
+    expect(accountLabel(t, 'X:Unknown:ARS', 'C')).toBe('X:Unknown:ARS')
+  })
+  it('words "Mi" accounts from the viewer side', () => {
+    expect(accountLabel(t, 'C:Galicia:ARS', 'D')).toBe('Galicia de Carlos')
+    expect(accountLabel(t, 'D:BancoNacion:USD:Daniela', 'D')).toBe('Mi Banco Nación')
+    expect(accountLabel(t, 'P:BancoNacion:ARS', 'D')).toBe('Cuenta común')
   })
 })
