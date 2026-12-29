@@ -164,7 +164,7 @@ test('records a shared income and shows it in the history', async ({ page }, tes
   const row = page.getByRole('listitem').filter({ hasText: description })
   await expect(row).toContainText('Ingreso')
   await expect(row).toContainText('→ Cuenta común · 50 / 50')
-  await expect(row).toContainText('Sin cambio')
+  await expect(row).not.toContainText('Sin cambio')
 })
 
 test('records a USD purchase and shows it in the history', async ({ page }, testInfo) => {

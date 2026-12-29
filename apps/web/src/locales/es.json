@@ -329,7 +329,6 @@
       "daniela": "Daniela 100%"
     },
     "effect": {
-      "none": "Sin cambio",
       "danielaOwes": "Daniela debe {amount} más",
       "carlosOwes": "Carlos debe {amount} más"
     },
@@ -365,7 +364,6 @@
       "included": "Ya incluido",
       "forgotten": "Olvidado"
     },
-    "includedEffect": "No cambia los saldos",
     "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
     "rate": "{rate} por dólar",
     "opening": {

@@ -52,19 +52,20 @@ const details = computed(() =>
 )
 // Entering it again would lose the balances of Carlos that she cannot see.
 const canVoid = computed(() => !(props.row.isOpening && me.value === 'D'))
-const included = computed(() => props.row.beforeOpening === 'included')
+// A row only speaks when the debt changes.
 const effects = computed(() => {
-  // The opening's figures already have it, so it moves nothing.
-  if (included.value) return [{ text: t('history.includedEffect'), tone: 'same' }]
-  if (!props.row.effects) return []
+  // The opening's figures already have it: its tag says so. A settlement still says who paid whom.
+  const included = props.row.beforeOpening === 'included' && !props.row.isSettlement
+  if (included || !props.row.effects) return []
   // A settlement pays a debt off, and the opening states one: neither is "one more debt".
   const wording = props.row.isSettlement
     ? 'history.settlement'
     : props.row.isOpening
       ? 'history.opening'
       : 'history.effect'
-  if (props.row.effects.length === 0) {
-    return [{ text: t(`${props.row.isOpening ? wording : 'history.effect'}.none`), tone: 'same' }]
+  // The opening states where the debt starts, also when there is none.
+  if (props.row.isOpening && props.row.effects.length === 0) {
+    return [{ text: t('history.opening.none'), tone: 'same' }]
   }
   return props.row.effects.map(({ minor, currency }) => ({
     text: t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {

@@ -93,7 +93,7 @@ describe('History', () => {
     expect(row.find('.tag').exists()).toBe(false)
   })
 
-  it('tags bill payments and says when the debt does not change', async () => {
+  it('tags bill payments and says nothing when the debt does not change', async () => {
     const payment = entry(1, {
       instanceId: entry(9).id,
       allocations: [
@@ -110,7 +110,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
 
     expect(wrapper.get('li .tag').text()).toBe('Factura')
-    expect(wrapper.get('li .figures').text()).toContain('Sin cambio')
+    expect(wrapper.find('li .effect').exists()).toBe(false)
   })
 
   it('shows the opening as a starting point, with only void', async () => {
@@ -571,30 +571,38 @@ describe('signed in as Daniela', () => {
 })
 
 describe('entries dated before the opening', () => {
-  async function row(beforeOpening: 'included' | 'forgotten') {
+  async function row(
+    beforeOpening: 'included' | 'forgotten',
+    overrides: Parameters<typeof entry>[1] = {},
+  ) {
+    const listed = entry(1, { beforeOpening, ...overrides })
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
-        Promise.resolve(
-          Response.json(url === '/api/accounts' ? accounts : [entry(1, { beforeOpening })]),
-        ),
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [listed])),
       ),
     )
     return (await mountScreen()).get('li')
   }
 
-  it('says an included one changes no balance, instead of its debt effect', async () => {
+  it('only tags an included one, without a debt effect', async () => {
     const included = await row('included')
 
     expect(included.get('.tag').text()).toBe('Ya incluido')
-    expect(included.get('.effect').text()).toBe('No cambia los saldos')
+    expect(included.find('.effect').exists()).toBe(false)
+  })
+
+  it('still says who paid whom in an included settlement', async () => {
+    const settlement = await row('included', { kind: 'settlement' })
+
+    expect(settlement.text()).toMatch(/Pago de (Carlos a Daniela|Daniela a Carlos)\./)
   })
 
   it('tags a forgotten one and keeps its effect', async () => {
     const forgotten = await row('forgotten')
 
     expect(forgotten.get('.tag').text()).toBe('Olvidado')
-    expect(forgotten.get('.effect').text()).not.toBe('No cambia los saldos')
+    expect(forgotten.get('.effect').text()).toContain('debe')
   })
 })
 

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `e33a762` plus FW-110. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -9,7 +9,8 @@ Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over thi
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- FW-105 (dollar purchase wording) and FW-109 (pesos and dollars side by side) are done, not deployed.
+- FW-105 (dollar purchase wording), FW-109 (pesos and dollars side by side) and FW-110 (quiet Movimientos
+  rows) are done, not deployed.
 - FW-074 is done, not deployed: Facturas says it is not available (`lib/features.ts`), no PDF share target,
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
@@ -21,7 +22,7 @@ Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over thi
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
   Entries dated on or before it ask whether they were already included.
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
-- No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
+- No bills are loaded; both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
 - Until FW-074 is deployed, the calendar feed serves a fake event every day.
 
 ## Where things are
@@ -31,15 +32,14 @@ Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over thi
 - Bills: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`
 - Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`
-- Web screens and the back gesture: `composables/useNavigation.ts` (no router)
+- Web screens and the back gesture: `composables/useNavigation.ts` (no router). Parent scoped styles reach a child's root element.
 - Web: `apps/web/src/features/`; `composables/useViewer.ts` words everything from the viewer's side
 - The entry form is `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`
 
 ## Watch out
 - `drizzle-kit` may rebuild `account` and drop its trigger; write such migrations by hand.
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
-- A category used by a bill cannot be archived or deleted.
-- Local user picker: `/api/dev` (`docs/deploy.md`). Parent scoped styles reach a child's root element.
+- A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`).
 - Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
 - The import scripts are archived; do not run them on the real workbook.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.

@@ -17,7 +17,6 @@
     .noopening-tag { display: none; }
     #no-opening:target ~ .phone .forgot { display: none; }
     #no-opening:target ~ .phone span.noopening-tag { display: inline-block; }
-    #no-opening:target ~ .phone div.noopening-tag { display: block; }
     /* An expense carries a minus and income a green plus; red and green below say who owes. */
     .effectcol { max-width: 42%; white-space: normal; }
     .effectcol .in { color: var(--ok); }
@@ -65,7 +64,7 @@
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile doc"><svg class="i"><use href="#cart"/></svg></div>
             <div class="grow"><div class="title">Supermercado <span class="tag">Ya incluido</span></div><div class="meta">27 dic · Cuenta común · 50 / 50</div></div>
-            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;42.000,00</div><div class="xs bold muted">No cambia los saldos</div></div>
+            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;42.000,00</div></div>
           </div>
           <div class="xs muted noopening">Para editarlo, carga primero los saldos iniciales.</div>
           <div class="actions"><a class="btn edit" href="#edit">Editar</a><span class="btn">Anular</span></div>
@@ -74,7 +73,7 @@
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile tax"><svg class="i"><use href="#flame"/></svg></div>
             <div class="grow"><div class="title">Gas Sierra <span class="tag forgot">Olvidado</span><span class="tag noopening-tag">Ya incluido</span></div><div class="meta">26 dic · Mi Galicia · 50 / 50</div></div>
-            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;18.000,00</div><div class="xs bold ok forgot">Daniela debe $ 9.000 más</div><div class="xs bold muted noopening-tag">No cambia los saldos</div></div>
+            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;18.000,00</div><div class="xs bold ok forgot">Daniela debe $ 9.000 más</div></div>
           </div>
           <div class="xs muted noopening">Para editarlo, carga primero los saldos iniciales.</div>
           <div class="actions"><a class="btn edit" href="#edit">Editar</a><span class="btn">Anular</span></div>
@@ -91,7 +90,7 @@
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile elec"><svg class="i"><use href="#zap"/></svg></div>
             <div class="grow"><div class="title">Luz Sierra <span class="tag">Factura</span></div><div class="meta">19 dic · Mi Galicia · Carlos 100%</div></div>
-            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;30.840,54</div><div class="xs bold muted">Sin cambio</div></div>
+            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;30.840,54</div></div>
           </div>
           <div class="actions"><span class="btn">Anular</span></div>
         </div>
@@ -99,7 +98,7 @@
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile work"><svg class="i"><use href="#wrench"/></svg></div>
             <div class="grow"><div class="title">Arreglo techo Sierra</div><div class="meta">12 dic · Cuenta común · 50 / 50</div></div>
-            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;85.000,00</div><div class="xs bold muted">Sin cambio</div></div>
+            <div class="effectcol"><div class="num bold small">−&nbsp;$&nbsp;85.000,00</div></div>
           </div>
           <div class="actions"><span class="btn">Editar</span><span class="btn">Anular</span></div>
         </div>
@@ -107,7 +106,7 @@
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile doc"><svg class="i"><use href="#house"/></svg></div>
             <div class="grow"><div class="title">Alquiler diciembre <span class="tag">Ingreso</span></div><div class="meta">10 dic · → Cuenta común · 50 / 50</div></div>
-            <div class="effectcol"><div class="num bold small in">+&nbsp;$&nbsp;450.000,00</div><div class="xs bold muted">Sin cambio</div></div>
+            <div class="effectcol"><div class="num bold small in">+&nbsp;$&nbsp;450.000,00</div></div>
           </div>
           <div class="actions"><span class="btn">Editar</span><span class="btn">Anular</span></div>
         </div>

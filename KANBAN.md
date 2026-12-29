@@ -53,7 +53,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together; the code is on
     taken out, and what is left (D28).
   - Daniela's `Unreconciled` account gets a clear name: it is her only own account in pesos.
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
-  - A row shows what, when, amount and debt effect; tapping it opens the detail with Editar and Anular.
+  - A row shows what, when, amount and debt effect (only if there is one, FW-110); tapping it opens the detail with Editar and Anular.
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
   - No category is chosen in advance, and "Guardar" is always visible above the navigation.
