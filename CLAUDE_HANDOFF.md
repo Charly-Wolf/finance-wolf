@@ -4,7 +4,7 @@ Snapshot: 2026-12-29, on top of commit `ab13168`. Trust Git over this file. Keep
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). FW-068 is done and waits for the owner's commit and deploy.
-- Next card: **FW-069**, Opus, plan mode, new session.
+- Next card: **FW-085**, Opus, new session; plan approved. Then FW-086, FW-087 and FW-069.
 - With FW-068: lint, typecheck, 882 tests, build and e2e passed (78, 2 skipped) on 2026-12-29.
 - CI is green on `ab13168`. The last Backup run failed at "Restore drill" (`d823d75`), cause unknown.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.

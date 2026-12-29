@@ -21,6 +21,20 @@ None.
 
 ## Phase 1: Cuentas (current), in order
 
+- **FW-085 (M) Try the app locally as either sibling** (Opus)
+  - `carlos.localhost:8787` and `daniela.localhost:8787` sign in as that person, without a cookie.
+  - A page served by the API offers Carlos, Daniela and both side by side at phone width.
+  - Only with `ENVIRONMENT=development`, `DEV_USER_PICKER` and a local host; tests in `auth.test.ts`
+    prove that the host name gives no access in production. The e2e sign-in keeps working.
+  - Check first that Wrangler keeps the host name (else use two ports); the Vite proxy may rewrite it.
+- **FW-086 (M) Local copy of the production data** (Opus, after FW-085)
+  - `npm run db:copy-prod` exports production, read only, into a separate local D1
+    (`apps/api/.wrangler/prod-copy`); `npm run dev:prod-copy` builds, migrates and serves it.
+  - The normal local D1 and the e2e one are not touched. The owner runs both; agents never read the dump.
+  - The restore drill failed on the last backup, so loading the dump may fail too.
+- **FW-087 (S) Command sheet** (after FW-086)
+  - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
+  - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
 - **FW-069 (M) Correct the opening balances**
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
