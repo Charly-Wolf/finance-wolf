@@ -78,7 +78,8 @@ export function copyProd(apiDir: string, run: (args: string[]) => void): Record<
   try {
     run(['d1', 'export', DATABASE, '--remote', '--skip-confirmation', '--output', exported])
     const sql = readFileSync(exported, 'utf8')
-    const counts = restoreDrill(sql)
+    // No ledger check: an unbalanced production database is one you need a local copy of.
+    const counts = restoreDrill(sql, { ledger: false })
     writeFileSync(ordered, reorderDump(sql), { mode: 0o600 })
     mkdirSync(staging, { mode: 0o700 })
     run(['d1', 'execute', DATABASE, '--local', '--persist-to', STAGING, '--file', ordered])

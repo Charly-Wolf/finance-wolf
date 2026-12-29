@@ -33,7 +33,7 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | R23 | Carlos's apartment: rent and taxes | idea 1 | Partial | expense categories in migration `0007` | Its rent cannot be recorded in the app: FW-079 |
 | R24 | Full Excel history | design0 D9 | Archived | `scripts/import/` | Replaced by the opening balances (D22) |
 | R25 | Nightly encrypted backup | design0 §9 | Done | `.github/workflows/backup.yml` | Last run not checked |
-| R26 | Restore drill checks the ledger | design0 §9 | Partial | `scripts/restore-drill.ts` | Counts rows, not the zero sum: FW-039 |
+| R26 | Restore drill checks the ledger | design0 §9 | Done | `scripts/restore-drill.ts`, `.github/workflows/backup.yml` | Per transaction and currency (FW-039) |
 | R27 | Documents backup | design0 §9 | Not started | | FW-040 |
 | R28 | CSV and Beancount export | design0 §5 | Not started | | FW-038 |
 | R29 | Settings: accounts, categories, rotation, notifications, export | design0 §4 | Partial | `CategoriesScreen.vue` | Categories only |

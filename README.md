@@ -45,7 +45,7 @@ Decrypts a nightly backup and checks that it loads. It overwrites `backups/finan
 ```bash
 git clone git@github-charly:Charly-Wolf/finance-wolf-backups.git ../finance-wolf-backups
 mkdir -p backups
-age -d -i age-key.txt ../finance-wolf-backups/finance-wolf-YYYY-MM-DD.sql.age > backups/finance-wolf.sql
+age -d -i age-key.txt ../finance-wolf-backups/finance-wolf-YYYY-MM-DD-HHMM.sql.age > backups/finance-wolf.sql
 npm run backup:drill
 ```
 

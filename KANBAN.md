@@ -13,14 +13,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+
 ## Review
 
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
 
-- **FW-039 (S) Restore drill checks the ledger**
-  - The drill fails unless postings add up to 0 per currency; the nightly backup runs it.
 - **FW-097 (M) Edit income concepts** (mockup first)
   - Más → Categorías switches between Gastos and Ingresos; a concept is created, renamed, given an icon or archived.
   - Every concept works in ARS and USD and is always split 50/50. "Intereses Banco Nación" is there from the start.

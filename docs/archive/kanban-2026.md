@@ -261,3 +261,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-107** No CI run for docs-only pushes
 - **FW-105** Dollar purchase form wording and suggested description
 - **FW-074** Say Facturas is not available yet; no PDF share target; empty calendar feed
+- **FW-039** The restore drill checks that every transaction adds up to 0 per currency

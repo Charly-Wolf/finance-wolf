@@ -14,6 +14,9 @@ Bad: `Restore failed: ...` or "no tables". Do not trust that backup.
 
 Foreign keys are checked after loading, because the dump loads table by table.
 
+Then the ledger: the postings of every transaction must add up to 0 in each currency. A failure says only
+the currency and how many transactions.
+
 `backups/` is git-ignored: dumps are plaintext, never commit them.
 
 `backup:export` prints a link that downloads the whole database for one hour. Do not paste its output
@@ -21,7 +24,7 @@ anywhere; the workflow discards it, because the logs of this repo are public.
 
 ## Nightly encrypted backup (FW-016)
 
-`.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: Actions → Backup → Run workflow). It exports D1, runs the restore drill, encrypts with `age` and commits `finance-wolf-YYYY-MM-DD.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups`. A failure emails you.
+`.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: Actions → Backup → Run workflow). It exports D1, encrypts with `age`, commits `finance-wolf-YYYY-MM-DD-HHMM.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups` and then runs the restore drill. A failure emails you. If only the drill failed, that night's copy is stored anyway: do not trust it, and keep the earlier ones.
 
 ### One-time setup
 
@@ -36,12 +39,8 @@ anywhere; the workflow discards it, because the logs of this repo are public.
 
 ```
 git clone git@github-charly:Charly-Wolf/finance-wolf-backups.git
-age -d -i age-key.txt finance-wolf-YYYY-MM-DD.sql.age > backups/finance-wolf.sql
+age -d -i age-key.txt finance-wolf-YYYY-MM-DD-HHMM.sql.age > backups/finance-wolf.sql
 npm run backup:drill
 ```
 
 Loading it into a new D1 database is a Phase 2 runbook item.
-
-## Not done yet
-
-- Ledger check (Σ postings = 0) in the drill, once the ledger tables exist.

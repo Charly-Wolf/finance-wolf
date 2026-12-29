@@ -29,18 +29,15 @@ jobs:
       - name: Export D1
         # The repo is public: wrangler prints a link that downloads the whole database.
         run: npm run backup:export > /dev/null
-      - name: Restore drill
-        run: npm run backup:drill
       - name: Encrypt with age
         env:
           AGE_PUBLIC_KEY: ${{ secrets.AGE_PUBLIC_KEY }}
         run: |
           curl -fsSL https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz | tar -xz -C "$RUNNER_TEMP"
           export PATH="$RUNNER_TEMP/age:$PATH"
-          stamp="$(date -u +%F)"
+          stamp="$(date -u +%F-%H%M)"
           age -r "$AGE_PUBLIC_KEY" -o "finance-wolf-$stamp.sql.age" backups/finance-wolf.sql
           echo "STAMP=$stamp" >> "$GITHUB_ENV"
-          rm backups/finance-wolf.sql
       - name: Push to private backups repo
         env:
           DEPLOY_KEY: ${{ secrets.BACKUPS_DEPLOY_KEY }}
@@ -56,3 +53,9 @@ jobs:
           git add .
           git commit -m "backup $STAMP"
           git push
+      # After the push: a copy that fails the drill is still kept, and the job fails.
+      - name: Restore drill
+        run: npm run backup:drill
+      - name: Remove the plain dump
+        if: always()
+        run: rm -f backups/finance-wolf.sql

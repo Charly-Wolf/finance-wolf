@@ -12,4 +12,18 @@ describe('backup workflow', () => {
 
     expect(exports.map((line) => line.trim())).toEqual(['run: npm run backup:export > /dev/null'])
   })
+
+  // A failed drill must not leave the night without a copy.
+  it('stores the copy, then runs the restore drill, then removes the plain dump', () => {
+    const workflow = readFileSync(
+      new URL('../.github/workflows/backup.yml', import.meta.url),
+      'utf8',
+    )
+    const positions = ['git push', 'npm run backup:drill', 'rm -f backups/finance-wolf.sql'].map(
+      (command) => workflow.indexOf(command),
+    )
+
+    expect(positions).not.toContain(-1)
+    expect(positions).toEqual([...positions].sort((a, b) => a - b))
+  })
 })

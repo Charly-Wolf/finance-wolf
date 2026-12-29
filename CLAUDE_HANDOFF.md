@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `d1ff1e5`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `77330df`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -10,12 +10,12 @@ Snapshot: 2026-12-29, on top of commit `d1ff1e5`. Trust Git over this file. Keep
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- No browser test signs in as Daniela; her rules are covered by API and component tests.
-- FW-106 and FW-107 are done: deploy only when asked; docs-only pushes run no CI.
 - FW-105 is done (dollar purchase wording and suggested description), not deployed yet.
 - FW-074 is done, not deployed: Facturas says it is not available (`lib/features.ts`), no PDF share target,
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
-- Next: **FW-039**.
+- FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
+  Not yet run on real data.
+- Next: **FW-097** (mockup first).
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
@@ -43,7 +43,7 @@ Snapshot: 2026-12-29, on top of commit `d1ff1e5`. Trust Git over this file. Keep
 - Never read `apps/api/.wrangler/prod-copy`: it is real data.
 - The import scripts are archived; do not run them on the real workbook.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
-- Accepted gaps: `docs/technical-plan.md` §8.
+- Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
 
 ## Manual operations
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.
