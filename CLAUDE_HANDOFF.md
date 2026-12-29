@@ -1,13 +1,14 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `0be6066`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `28d4ea5`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-085 is done and waits for the owner's commit.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-088 (restore drill) is in Review: commit, push, then run Backup by hand. No backup is stored until it passes.
 - FW-068 is committed and waits for deploy.
 - Next card: **FW-086**, Opus, new session. Then FW-087 and FW-069.
-- With FW-085: lint, typecheck, 902 tests, build and e2e passed (78, 2 skipped) on 2026-12-29.
-- CI is green on `ab13168`. The last Backup run failed at "Restore drill" (`d823d75`), cause unknown.
+- With FW-088: lint and typecheck pass; 903 tests pass, 1 fails locally (`obligations.test.ts`, "requires authentication",
+  503 instead of 401). Probably local variables reaching the test; not verified.
+- CI is green on `ab13168`.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

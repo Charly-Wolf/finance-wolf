@@ -12,6 +12,8 @@ npm run backup:drill    # loads the dump into a throwaway SQLite and prints rows
 Good: `Restore drill OK` and a row count for every table (`app_meta` has rows).
 Bad: `Restore failed: ...` or "no tables". Do not trust that backup.
 
+Foreign keys are checked after loading, because the dump loads table by table.
+
 `backups/` is git-ignored: dumps are plaintext, never commit them.
 
 ## Nightly encrypted backup (FW-016)

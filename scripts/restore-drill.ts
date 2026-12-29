@@ -4,10 +4,19 @@ import { pathToFileURL } from 'node:url'
 
 /** Loads a D1 SQL dump into a throwaway in-memory SQLite and returns the row count per table. */
 export function restoreDrill(sql: string): Record<string, number> {
-  const db = new DatabaseSync(':memory:')
+  // The dump loads table by table, so foreign keys are checked after loading, not during it.
+  const db = new DatabaseSync(':memory:', { enableForeignKeyConstraints: false })
   try {
     try {
       db.exec(sql)
+      // Table names only: the output goes to CI logs.
+      const broken = db
+        .prepare('SELECT DISTINCT "table", "parent" FROM pragma_foreign_key_check')
+        .all() as { table: string; parent: string }[]
+      if (broken.length > 0) {
+        const pairs = broken.map((row) => `${row.table} -> ${row.parent}`)
+        throw new Error(`broken foreign keys: ${pairs.join(', ')}`)
+      }
     } catch (error) {
       throw new Error(`Restore failed: ${(error as Error).message}`, {
         cause: error,

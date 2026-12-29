@@ -17,7 +17,9 @@ None.
 
 ## Review
 
-None.
+- **FW-088 (S) Restore drill loads the dump again**
+  - A dump whose rows come before the referenced table restores; a missing referenced row fails the drill.
+  - The nightly backup passes "Restore drill" and stores the encrypted dump.
 
 ## Phase 1: Cuentas (current), in order
 
