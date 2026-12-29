@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `1b8f6d1`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `48901aa`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
@@ -12,7 +12,7 @@ Snapshot: 2026-12-29, on top of commit `1b8f6d1`. Trust Git over this file. Keep
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- Next: **FW-087**.
+- FW-087 done (`README.md`, checked by `scripts/readme.test.ts`). Next: **FW-069**.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

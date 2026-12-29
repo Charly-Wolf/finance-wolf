@@ -23,9 +23,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Phase 1: Cuentas (current), in order
 
-- **FW-087 (S) Command sheet**
-  - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
-  - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
 - **FW-069 (M) Correct the opening balances** (after FW-070)
   - The figures shown to correct already have the forgotten entries: they count only for the old opening.
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
