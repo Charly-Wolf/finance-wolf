@@ -101,7 +101,7 @@ test.describe('as Daniela', () => {
 
     await page.getByTestId('screen-balances').click()
     await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
-    await expect(page.getByTestId('balance-mine')).toContainText('Tus dólares iniciales')
+    await expect(page.getByTestId('common-total')).toContainText('Total en común')
     await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Carlos')
   })
 })

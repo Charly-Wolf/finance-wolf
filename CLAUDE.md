@@ -123,8 +123,11 @@ and read the code yourself before changing it. Ask before using any other subage
   for it; never push a tag or run the workflow. Secrets are set by hand.
 
 ## Connectors and skills
-- Cloudflare connector: use `docs` freely. Use `execute` for GET requests only, and `d1_studio`
-  only when the user asks; it returns real financial data. Never write to production with them.
+- Cloudflare connector: use `docs` freely. Use `execute` for GET requests only.
+- Reading the D1 databases, local and production, is always allowed (owner, 2026-12-29): use it to check
+  balances and entries, and quote the figures in the chat. Production is read with `d1_studio`, `SELECT` only.
+  Never write to production. Figures from production never go into the repo (files or commit messages).
+  This does not open `backups/` or `apps/api/.wrangler/prod-copy*`.
 - Prefer local D1 through Wrangler for development and debugging.
 - Playwright (repo dependency or connector): local app and mockups only.
 - Production check: only after the user says a deploy is done and asks for it. The user signs in;

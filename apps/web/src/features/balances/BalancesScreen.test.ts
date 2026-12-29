@@ -322,7 +322,14 @@ describe('Balances', () => {
     expect(hers).toContain('Saldo de Daniela')
     expect(hers).toContain('$ 574.330,25')
     expect(hers).toContain('US$ 1.500,00')
-    expect(hers).toContain('dólares iniciales todavía no están cargados')
+    expect(hers).not.toContain('iniciales')
+    const common = wrapper.get('[data-testid="common-total"]').text().replace(/\s/g, ' ')
+    expect(common).toContain('Total en común')
+    expect(common).toContain('$ 1.245.300,50')
+    expect(common).toContain('US$ 3.500,00')
+    expect(wrapper.html().indexOf('common-total')).toBeLessThan(
+      wrapper.html().indexOf('balance-mine'),
+    )
     expect(wrapper.html().indexOf('balance-mine')).toBeLessThan(
       wrapper.html().indexOf('balance-hers'),
     )
@@ -392,11 +399,10 @@ describe('signed in as Daniela', () => {
 
     expect(text('balance-mine')).toContain('Tu saldo')
     expect(text('balance-mine')).toContain('574.330,25')
-    expect(text('balance-mine')).toContain('Tus dólares iniciales')
+    expect(text('common-total')).toContain('1.245.300,50')
     expect(wrapper.get('[data-testid="balance-mine"]').classes()).toContain('person-d')
     expect(text('balance-hers')).toContain('Saldo de Carlos')
     expect(text('balance-hers')).toContain('670.970,25')
-    expect(text('balance-hers')).not.toContain('iniciales')
     expect(text('balance-main')).toContain('Debes a Carlos')
     expect(wrapper.get('[data-testid="balance-main"] strong').classes()).toContain('negative')
     expect(wrapper.get('[data-testid="balance-main-sentence"]').classes()).toContain('down')

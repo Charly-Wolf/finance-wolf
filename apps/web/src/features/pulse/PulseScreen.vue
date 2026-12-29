@@ -4,13 +4,14 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import ComingSoon from '../../components/ComingSoon.vue'
+import CommonTotal from '../../components/CommonTotal.vue'
 import PersonTotals from '../../components/PersonTotals.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchPulse } from '../../lib/api'
 import { BILLS_ENABLED } from '../../lib/features'
 import { formatMoney as money } from '../../lib/money'
-import { personAmounts } from '../../lib/personAmounts'
+import { commonAmounts, personAmounts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
 
 const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
@@ -19,6 +20,7 @@ const { me, other, otherName, fromMe } = useViewer()
 const pulse = ref<PulseResponse | null>(null)
 
 const debts = computed(() => pulse.value?.balances.iou.filter((b) => b.minor !== 0) ?? [])
+const common = computed(() => commonAmounts(pulse.value?.balances.people ?? []))
 const mine = computed(() => personAmounts(pulse.value?.balances.people ?? [], me.value))
 const hers = computed(() => personAmounts(pulse.value?.balances.people ?? [], other.value))
 
@@ -51,13 +53,12 @@ onMounted(load)
         <span><AppIcon name="wallet" /></span>{{ t('areas.money.title') }}
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
+        <CommonTotal :amounts="common" class="pulse-common" />
         <p class="muted small">{{ t('balances.mine') }}</p>
         <PersonTotals :person="me" :amounts="mine" data-testid="pulse-mine" />
-        <small v-if="me === 'D'" class="muted">{{ t('pulse.mineHint') }}</small>
         <div class="hers">
           <p class="muted small">{{ t('balances.hers', { name: otherName }) }}</p>
           <PersonTotals :person="other" :amounts="hers" data-testid="pulse-hers" />
-          <small v-if="other === 'D'" class="muted">{{ t('pulse.hersHint') }}</small>
         </div>
         <p class="muted secondary">
           <span
@@ -260,6 +261,10 @@ onMounted(load)
   gap: 2px 10px;
   margin: 2px 0 0;
   font-size: 11.5px;
+}
+
+.pulse-common {
+  margin-bottom: 12px;
 }
 
 .hers {

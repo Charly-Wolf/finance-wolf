@@ -41,7 +41,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together; the code is on
   - It evaluates the Cuentas screens and changes nothing; findings are listed with a priority.
   - The owner picks which ones become cards; a design change updates its mockup first.
 - **FW-071A (M) Show how each balance is made** (mockup first)
-  - Saldos starts with the total common money in ARS and USD, then each one's part; the parts add up to it.
+  - Saldos starts with the total common money (shown since FW-111), then each one's part; the parts add up to it.
   - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
   - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
   - Colours have a meaning (was FW-072): blue and purple only identify Carlos and Daniela, other amounts use the

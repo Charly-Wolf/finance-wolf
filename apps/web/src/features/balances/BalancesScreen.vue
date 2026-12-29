@@ -17,10 +17,11 @@ import {
   postTransaction,
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
-import { personAmounts } from '../../lib/personAmounts'
+import { commonAmounts, personAmounts } from '../../lib/personAmounts'
 import { createRetryId } from '../../lib/retryId'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
+import CommonTotal from '../../components/CommonTotal.vue'
 import PersonTotals from '../../components/PersonTotals.vue'
 import SettlementForm from './SettlementForm.vue'
 import WhyBalance from './WhyBalance.vue'
@@ -52,6 +53,7 @@ const otherBalances = computed(
       (b) => b.currency === 'USD' || (b.currency === 'EUR' && b.minor !== 0),
     ) ?? [],
 )
+const common = computed(() => commonAmounts(summary.value?.people ?? []))
 const mine = computed(() => personAmounts(summary.value?.people ?? [], me.value))
 const hers = computed(() => personAmounts(summary.value?.people ?? [], other.value))
 const pool = computed(
@@ -178,14 +180,14 @@ onMounted(load)
     <template v-else-if="summary">
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
+      <CommonTotal :amounts="common" class="balances-common" />
+
       <article
         :class="['card person mine', `person-${me.toLowerCase()}`]"
         data-testid="balance-mine"
       >
         <h2>{{ t('balances.mine') }}</h2>
         <PersonTotals :person="me" :amounts="mine" />
-        <small>{{ t('balances.mineHint') }}</small>
-        <small v-if="me === 'D'">{{ t('balances.mineMissing') }}</small>
       </article>
 
       <article
@@ -194,7 +196,6 @@ onMounted(load)
       >
         <h2>{{ t('balances.hers', { name: otherName }) }}</h2>
         <PersonTotals :person="other" :amounts="hers" />
-        <small v-if="other === 'D'">{{ t('balances.hersHint') }}</small>
       </article>
 
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
@@ -329,16 +330,14 @@ onMounted(load)
   box-shadow: var(--shadow);
 }
 
+.balances-common {
+  margin-bottom: 12px;
+}
+
 .person {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.person small {
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 11.5px;
 }
 
 .main-balance {

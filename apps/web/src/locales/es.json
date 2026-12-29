@@ -46,7 +46,6 @@
     "paidSummary": "{paid} / {total} pagadas",
     "dueSoonCount": "{count} por vencer",
     "overdueCount": "{count} vencidas",
-    "hersHint": "Sin sus dólares iniciales",
     "included": "(incluido)",
     "noDebt": "Sin deuda entre ustedes",
     "owesMe": "{name} te debe",
@@ -58,8 +57,7 @@
     "portal": "Portal",
     "copyReference": "Copiar referencia",
     "copyError": "No se pudo copiar la referencia",
-    "pay": "Pagar",
-    "mineHint": "Sin tus dólares iniciales"
+    "pay": "Pagar"
   },
   "quickAdd": {
     "heading": "Nuevo movimiento",
@@ -145,10 +143,9 @@
   "balances": {
     "heading": "Saldos",
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
+    "common": "Total en común",
     "mine": "Tu saldo",
     "hers": "Saldo de {name}",
-    "mineHint": "Tus dólares + la mitad de lo común. La deuda entre ustedes ya está incluida.",
-    "hersHint": "Sus dólares iniciales todavía no están cargados.",
     "debtHeading": "Deuda entre ustedes",
     "debtIncluded": "Ya está incluida en los saldos.",
     "ownDollars": {
@@ -206,8 +203,7 @@
       "earlier": "Movimientos anteriores",
       "loadError": "No se pudo cargar el detalle del saldo",
       "retry": "Reintentar"
-    },
-    "mineMissing": "Tus dólares iniciales todavía no están cargados."
+    }
   },
   "turn": {
     "label": "Turno",
