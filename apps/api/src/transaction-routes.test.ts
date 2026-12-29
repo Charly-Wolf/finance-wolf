@@ -377,6 +377,24 @@ describe('POST /api/transactions/:id/replace', () => {
     expect(after.iou - before.iou).toBe(37)
   })
 
+  it('refuses a replacement on common dollars and leaves the original', async () => {
+    const original = await createdOriginal()
+    const before = await rowCounts()
+
+    const response = await replace(original.id, {
+      reversalId: crypto.randomUUID(),
+      transaction: {
+        ...(await sharedPreset(75, 'P:BancoNacion:USD:Shared')),
+        currency: 'USD',
+        categoryAccountId: await accountId('P:Sierra:Water:USD'),
+      },
+    })
+
+    expect(response.status).toBe(400)
+    expect(await response.text()).toContain('one person')
+    expect(await rowCounts()).toEqual(before)
+  })
+
   it('dates the reversal as the original and audits both entries', async () => {
     const original = await createdOriginal()
     const body = await replacement('2027-01-05')
@@ -611,7 +629,7 @@ describe('USD purchases from the pool', () => {
     return [held('P:BancoNacion:ARS'), held(usdCode), owed('ARS'), owed('USD')]
   }
 
-  const purchase = async (preset: string, accountField: string, usdCode: string) => ({
+  const purchase = async (preset: string, fields: Record<string, string>) => ({
     id: crypto.randomUUID(),
     date: '2026-12-28',
     description: 'USD purchase',
@@ -619,21 +637,34 @@ describe('USD purchases from the pool', () => {
     arsMinor: 14_501,
     usdMinor: 11,
     poolArsAccountId: await accountId('P:BancoNacion:ARS'),
-    [accountField]: await accountId(usdCode),
+    ...Object.fromEntries(
+      await Promise.all(
+        Object.entries(fields).map(async ([field, code]) => [field, await accountId(code)]),
+      ),
+    ),
     fxArsAccountId: await accountId('FX:ARS'),
     fxUsdAccountId: await accountId('FX:USD'),
     fxRate: '1318.2727',
     fxSource: 'Banco Nación',
   })
 
+  const carlosUsd = 'C:BancoNacion:USD:Carlos'
+  const danielaUsd = 'D:BancoNacion:USD:Daniela'
+
   it.each([
-    ['usd-shared', 'poolUsdAccountId', 'P:BancoNacion:USD:Shared', 0],
-    ['usd-carlos', 'carlosUsdAccountId', 'C:BancoNacion:USD:Carlos', -7_250],
-    ['usd-daniela', 'danielaUsdAccountId', 'D:BancoNacion:USD:Daniela', 7_251],
-  ])('records and reverses %s', async (preset, accountField, usdCode, owedArs) => {
+    [
+      'usd-half',
+      { carlosUsdAccountId: carlosUsd, danielaUsdAccountId: danielaUsd },
+      carlosUsd,
+      6,
+      0,
+    ],
+    ['usd-carlos', { carlosUsdAccountId: carlosUsd }, carlosUsd, 11, -7_250],
+    ['usd-daniela', { danielaUsdAccountId: danielaUsd }, danielaUsd, 11, 7_251],
+  ])('records and reverses %s', async (preset, fields, usdCode, bought, owedArs) => {
     const before = await snapshot(usdCode)
     const change = async () => (await snapshot(usdCode)).map((minor, i) => minor - before[i]!)
-    const body = await purchase(preset, accountField, usdCode)
+    const body = await purchase(preset, fields)
 
     const response = await createTransaction(body)
     expect(response.status).toBe(201)
@@ -643,11 +674,11 @@ describe('USD purchases from the pool', () => {
       fxSource: 'Banco Nación',
       finalized: true,
     })
-    expect(await change()).toEqual([-14_501, 11, owedArs, 0])
+    expect(await change()).toEqual([-14_501, bought, owedArs, 0])
 
     expect((await createTransaction(body)).status).toBe(200)
     expect((await createTransaction({ ...body, usdMinor: 12 })).status).toBe(409)
-    expect(await change()).toEqual([-14_501, 11, owedArs, 0])
+    expect(await change()).toEqual([-14_501, bought, owedArs, 0])
 
     const reversal = await app.request(
       `/api/transactions/${body.id}/reverse`,
@@ -660,5 +691,21 @@ describe('USD purchases from the pool', () => {
     )
     expect(reversal.status).toBe(201)
     expect(await change()).toEqual([0, 0, 0, 0])
+  })
+
+  it('refuses a new entry on common dollars', async () => {
+    const response = await createTransaction({
+      id: crypto.randomUUID(),
+      date: '2026-12-28',
+      description: 'Common dollars',
+      preset: 'shared',
+      amountMinor: 100,
+      currency: 'USD',
+      fundingAccountId: await accountId('P:BancoNacion:USD:Shared'),
+      categoryAccountId: await accountId('P:Sierra:Water:USD'),
+    })
+
+    expect(response.status).toBe(400)
+    expect(await response.text()).toContain('one person')
   })
 })

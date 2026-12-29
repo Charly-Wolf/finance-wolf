@@ -1,5 +1,6 @@
 import {
   buildOpening,
+  isCommonForeignAccount,
   type CreateTransactionRequest,
   type Currency,
   type ListedTransaction,
@@ -39,11 +40,12 @@ function bankRank(code: string): number {
 export function openingAccounts(accounts: readonly Account[]): Account[] {
   return accounts
     .filter(
-      ({ kind, owner, archived, code }) =>
-        kind === 'asset' &&
-        (owner === 'C' || owner === 'P') &&
-        !archived &&
-        !code.includes(':Unreconciled:'),
+      (account) =>
+        account.kind === 'asset' &&
+        (account.owner === 'C' || account.owner === 'P') &&
+        !account.archived &&
+        !isCommonForeignAccount(account) &&
+        !account.code.includes(':Unreconciled:'),
     )
     .sort((a, b) => bankRank(a.code) - bankRank(b.code) || a.code.localeCompare(b.code))
 }

@@ -5,11 +5,13 @@ Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is committed (`ea866f9`); the owner ran it
   and reports the local app works.
-- FW-089 (no download link in the public Backup log) is in Review: commit, push, run Backup by hand and
-  check its "Export D1" step shows no link. The owner deleted the 14:48 UTC run of 2026-12-29.
+- FW-089 is done (`6a3b4b9`): the owner checked that the Backup log shows no link.
+- FW-090 (no shared dollars) is in Review: waits for commit and deploy; no migration. Production shows
+  US$ 0,00 shared dollars.
+- One e2e save (`History and the void sheet`, android) timed out once in parallel and passed on rerun.
 - FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
 - FW-068 is committed and waits for deploy.
-- Next card: **FW-087**, Sonnet, new session. Then FW-069 (Opus).
+- After FW-090: **FW-087**, Sonnet, new session. Then FW-069 (Opus).
 - With FW-086: lint and typecheck pass; one test fails locally (`obligations.test.ts`, "requires
   authentication", 503 instead of 401). Probably local variables reaching the test; not verified.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.

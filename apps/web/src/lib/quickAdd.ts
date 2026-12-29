@@ -71,7 +71,7 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
   }
 }
 
-export type UsdOwner = 'shared' | 'carlos' | 'daniela'
+export type UsdOwner = 'half' | 'carlos' | 'daniela'
 
 export type UsdPurchaseInput = {
   id: string
@@ -81,8 +81,9 @@ export type UsdPurchaseInput = {
   arsMinor: number
   usdMinor: number
   poolArsAccountId: string
-  /** Where the dollars go: the pool's, Carlos's or Daniela's, as `owner` says. */
-  usdAccountId: string
+  /** Where the dollars go: one of the two, or half in each, as `owner` says. */
+  carlosUsdAccountId: string
+  danielaUsdAccountId: string
   fxArsAccountId: string
   fxUsdAccountId: string
   fxRate: string
@@ -105,11 +106,12 @@ export function buildUsdPurchase(input: UsdPurchaseInput) {
     // The pool only buys dollars at its own bank.
     fxSource: 'Banco Nación',
   }
-  if (input.owner === 'shared') {
-    return { ...common, preset: 'usd-shared' as const, poolUsdAccountId: input.usdAccountId }
+  const { carlosUsdAccountId, danielaUsdAccountId } = input
+  if (input.owner === 'half') {
+    return { ...common, preset: 'usd-half' as const, carlosUsdAccountId, danielaUsdAccountId }
   }
   if (input.owner === 'carlos') {
-    return { ...common, preset: 'usd-carlos' as const, carlosUsdAccountId: input.usdAccountId }
+    return { ...common, preset: 'usd-carlos' as const, carlosUsdAccountId }
   }
-  return { ...common, preset: 'usd-daniela' as const, danielaUsdAccountId: input.usdAccountId }
+  return { ...common, preset: 'usd-daniela' as const, danielaUsdAccountId }
 }

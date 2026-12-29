@@ -123,6 +123,17 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('Banco Nación · titular Daniela')
   })
 
+  it.each([
+    [0, false],
+    [240_000, true],
+  ])('lists %i common dollars only when there are any', async (minor, listed) => {
+    stubApi(201, {}, { ...balances, pool: [balances.pool[0], { currency: 'USD', minor }] })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text().includes('Dólares compartidos')).toBe(listed)
+  })
+
   it('records a settlement from Daniela to Carlos with the displayed IOU', async () => {
     const fetchMock = stubApi()
     const wrapper = mountView()

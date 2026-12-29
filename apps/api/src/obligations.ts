@@ -13,6 +13,7 @@ import {
   type LedgerTransaction,
   type ObligationListItem,
   type ObligationResponsible,
+  usesCommonForeignMoney,
   validateTransaction,
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
@@ -23,6 +24,7 @@ import {
   openingRuleResponse,
   readTransaction,
   transactionWriteStatements,
+  commonForeignMessage,
 } from './transactions'
 
 type RouteEnv = {
@@ -431,6 +433,9 @@ obligationRoutes.post('/api/obligations/:id/pay', async (c) => {
   } catch (error) {
     if (error instanceof Error) return jsonError(c, 400, 'validation_error', error.message)
     throw error
+  }
+  if (usesCommonForeignMoney(transaction, accounts)) {
+    return jsonError(c, 400, 'validation_error', commonForeignMessage)
   }
 
   const createdBy = c.get('member').email

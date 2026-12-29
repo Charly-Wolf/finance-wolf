@@ -5,6 +5,7 @@ import {
   reverseTransaction,
   reversalRequestSchema,
   transactionListQuerySchema,
+  usesCommonForeignMoney,
   validateTransaction,
   type Allocation,
   type Currency,
@@ -164,6 +165,8 @@ export async function hashPayload(value: unknown): Promise<string> {
   return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
+export const commonForeignMessage = 'Money outside pesos must belong to one person'
+
 export async function loadLedgerAccounts(
   db: D1Database,
   includeArchived = false,
@@ -202,7 +205,7 @@ function presetKind(preset: PresetTransactionRequest['preset']): TransactionRow[
       return 'transfer'
     case 'settlement':
       return 'settlement'
-    case 'usd-shared':
+    case 'usd-half':
     case 'usd-carlos':
     case 'usd-daniela':
       return 'fx'
@@ -246,13 +249,14 @@ function toPresetInput(request: PresetTransactionRequest): TransactionPresetInpu
         fromAccountId: request.fromAccountId,
         toAccountId: request.toAccountId,
       }
-    case 'usd-shared':
+    case 'usd-half':
       return {
         preset: request.preset,
         arsMinor: request.arsMinor,
         usdMinor: request.usdMinor,
         poolArsAccountId: request.poolArsAccountId,
-        poolUsdAccountId: request.poolUsdAccountId,
+        carlosUsdAccountId: request.carlosUsdAccountId,
+        danielaUsdAccountId: request.danielaUsdAccountId,
         fxArsAccountId: request.fxArsAccountId,
         fxUsdAccountId: request.fxUsdAccountId,
       }
@@ -581,6 +585,10 @@ routes.post('/api/transactions', async (c) => {
     throw error
   }
 
+  if (usesCommonForeignMoney(transaction, accounts)) {
+    return validationError(c, commonForeignMessage)
+  }
+
   const createdBy = c.get('member').email
   const createdAt = new Date().toISOString()
   try {
@@ -734,9 +742,13 @@ routes.post('/api/transactions/:id/replace', async (c) => {
     auditData: { replacedById: request.id },
   })
   const { kind, transaction, fxRate, fxSource } = transactionValues(request)
+  const accounts = await loadLedgerAccounts(c.env.DB)
+  if (usesCommonForeignMoney(transaction, accounts)) {
+    return validationError(c, commonForeignMessage)
+  }
   try {
     validateTransaction(reversal.transaction, await loadLedgerAccounts(c.env.DB, true))
-    validateTransaction(transaction, await loadLedgerAccounts(c.env.DB))
+    validateTransaction(transaction, accounts)
   } catch (error) {
     if (error instanceof Error) return validationError(c, error.message)
     throw error

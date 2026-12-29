@@ -321,7 +321,7 @@ describe('QuickAddScreen buying dollars', () => {
       .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
 
   it.each([
-    ['shared', 'usd-shared', 'poolUsdAccountId', 1],
+    ['half', 'usd-half', 'danielaUsdAccountId', 3],
     ['carlos', 'usd-carlos', 'carlosUsdAccountId', 2],
     ['daniela', 'usd-daniela', 'danielaUsdAccountId', 3],
   ])('records a %s purchase', async (owner, preset, field, index) => {

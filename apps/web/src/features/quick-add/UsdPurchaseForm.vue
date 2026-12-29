@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { deriveFxRate } from '@finance-wolf/shared'
+import { deriveFxRate, splitPoolAmount } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IouEffect from '../../components/IouEffect.vue'
@@ -14,7 +14,7 @@ const props = defineProps<{ accounts: Account[] }>()
 const { t } = useI18n()
 const { me } = useViewer()
 const owners = computed<UsdOwner[]>(() => [
-  'shared',
+  'half',
   ...(me.value === 'C' ? (['carlos', 'daniela'] as const) : (['daniela', 'carlos'] as const)),
 ])
 
@@ -24,8 +24,7 @@ function ownerLabel(option: UsdOwner): string {
   if (me.value === 'D' && option === 'carlos') return t('quickAdd.usd.owners.otherCarlos')
   return t(`quickAdd.usd.owners.${option}`)
 }
-const usdCodes: Record<UsdOwner, string> = {
-  shared: 'P:BancoNacion:USD:Shared',
+const usdCodes = {
   carlos: 'C:BancoNacion:USD:Carlos',
   daniela: 'D:BancoNacion:USD:Daniela',
 }
@@ -34,20 +33,30 @@ const ars = ref('')
 const usd = ref('')
 const description = ref('')
 const date = ref(todayInBuenosAires())
-const owner = ref<UsdOwner>('shared')
+const owner = ref<UsdOwner>('half')
 
 function accountId(code: string) {
   return props.accounts.find((account) => account.code === code && !account.archived)?.id
 }
 
-/** The four accounts of the purchase, or undefined while one of them is not there. */
+/** The accounts of the purchase, or undefined while one of them is not there. */
 const chosen = computed(() => {
   const poolArsAccountId = accountId('P:BancoNacion:ARS')
-  const usdAccountId = accountId(usdCodes[owner.value])
+  const carlosUsdAccountId = accountId(usdCodes.carlos)
+  const danielaUsdAccountId = accountId(usdCodes.daniela)
   const fxArsAccountId = accountId('FX:ARS')
   const fxUsdAccountId = accountId('FX:USD')
-  if (!poolArsAccountId || !usdAccountId || !fxArsAccountId || !fxUsdAccountId) return undefined
-  return { poolArsAccountId, usdAccountId, fxArsAccountId, fxUsdAccountId }
+  // Only whoever gets dollars needs an account.
+  if (owner.value !== 'daniela' && !carlosUsdAccountId) return undefined
+  if (owner.value !== 'carlos' && !danielaUsdAccountId) return undefined
+  if (!poolArsAccountId || !fxArsAccountId || !fxUsdAccountId) return undefined
+  return {
+    poolArsAccountId,
+    carlosUsdAccountId: carlosUsdAccountId ?? '',
+    danielaUsdAccountId: danielaUsdAccountId ?? '',
+    fxArsAccountId,
+    fxUsdAccountId,
+  }
 })
 const blocked = computed(() => !chosen.value)
 
@@ -64,12 +73,21 @@ const purchase = computed(() => {
   return { owner: owner.value, ...amounts.value, ...chosen.value }
 })
 
+/** Who gets how many dollars: the odd centavo is Carlos's. */
+function halfLabel(usdMinor: number): string {
+  const { carlosMinor, sisterMinor } = splitPoolAmount(usdMinor)
+  const amount = formatMoney(carlosMinor, 'USD')
+  if (carlosMinor === sisterMinor) return t('quickAdd.usd.halfEach', { amount })
+  return t('quickAdd.usd.halfUneven', { amount, other: formatMoney(sisterMinor, 'USD') })
+}
+
 const effectLabel = computed(() => {
   if (!purchase.value) return undefined
   // The ID and the description do not change the debt.
   const request = buildUsdPurchase({ ...purchase.value, id: '', date: date.value, description: '' })
   const delta = presetIouDelta(request, props.accounts)
   if (delta === undefined) return undefined
+  if (purchase.value.owner === 'half') return halfLabel(purchase.value.usdMinor)
   if (delta === 0) return t('quickAdd.effect.none')
   return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
     amount: formatMoney(Math.abs(delta), 'ARS'),

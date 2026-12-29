@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  isCommonForeignAccount,
   suggestRotationSplit,
   type ObligationListItem,
   type PayObligationRequest,
@@ -40,7 +41,10 @@ const { me } = useViewer()
 const fundingAccounts = computed(() =>
   props.accounts.filter(
     (account) =>
-      !account.archived && account.kind === 'asset' && account.currency === props.item.currency,
+      !account.archived &&
+      account.kind === 'asset' &&
+      account.currency === props.item.currency &&
+      !isCommonForeignAccount(account),
   ),
 )
 
@@ -53,6 +57,7 @@ const extra = ref('')
 const paymentDate = ref(todayInBuenosAires())
 const fundingAccountId = ref(
   fundingAccounts.value.find((account) => account.owner === 'P')?.id ??
+    fundingAccounts.value.find((account) => account.owner === me.value)?.id ??
     fundingAccounts.value[0]?.id ??
     '',
 )

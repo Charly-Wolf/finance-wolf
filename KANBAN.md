@@ -17,8 +17,13 @@ None.
 
 ## Review
 
-- **FW-089 (S) The backup log does not publish the database**
-  - The export step of the Backup workflow shows no download link, and the backup is still stored.
+- **FW-090 (M) Dollars always belong to someone** (before FW-087)
+  - Only pesos are 50/50; "Dólares compartidos" and "Cuenta común · USD" are not offered.
+  - A dollar purchase is "Mío", for the other one or "Mitad cada uno": half goes to each one's dollars, no new debt.
+  - A dollar expense or income uses one person's dollars; when it is for both, it creates a debt in USD.
+  - The API refuses new entries on common dollars; voiding an old one still works.
+  - Saldos shows the common dollars only while they are not zero, so no money is hidden.
+  - To check: commit, deploy, then Saldos, a dollar purchase and a dollar expense on the phone.
 
 ## Phase 1: Cuentas (current), in order
 

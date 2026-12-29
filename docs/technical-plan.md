@@ -11,7 +11,9 @@ Design §6 stays the concept. Three refinements make it implementable without ro
 
 - **Asset accounts** have an owner: `C`, `D` or `P` (pool, 50/50). The owner says whose money it is,
   not whose name the bank account is in. Carlos-only USD held in the shared Banco Nación account is
-  the ledger bucket `C:BancoNacion:USD:Carlos`; shared USD is `P:BancoNacion:USD:Shared`.
+  the ledger bucket `C:BancoNacion:USD:Carlos`. The pool holds only pesos: the API refuses new postings on a
+  pool account in another currency, and a reversal of an old one is still allowed. The odd centavo of a
+  half-each purchase is Carlos's.
 - **Non-asset accounts** (income, expense, FX, equity) are only categories for reporting.
   `P:Sierra:Water` says "this is a Sierra water cost"; it does not say who bears it.
 - **Allocation** says who bears (expense) or is entitled to (income) the non-asset side:
@@ -50,7 +52,7 @@ Extra cases the tests must cover:
 | Carlos's own income 100 into his account     | +100 | −100    | 0    |
 | Transfer between Carlos's own accounts       | 0    | 0       | 0    |
 | Settlement: Daniela sends Carlos N           | +N   | 0       | −N   |
-| Shared USD purchase, both legs               | —    | 50/50   | 0    |
+| USD half each with pool ARS, both legs       | —    | 50/50   | 0    |
 | Any transaction followed by its reversal     | —    | —       | 0    |
 
 Both tables become the test table of the ledger core (FW-019).

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { categoryGroups, rotationBearer, type Currency } from '@finance-wolf/shared'
+import {
+  categoryGroups,
+  isCommonForeignAccount,
+  isOwnCommonAccount,
+  rotationBearer,
+  type Currency,
+} from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useViewer } from '../composables/useViewer'
@@ -23,14 +29,14 @@ const props = defineProps<{
   showEur?: boolean
 }>()
 const { t } = useI18n()
-const { me } = useViewer()
+const { me, otherName } = useViewer()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 // `mine` is stored as Carlos's and `hers` as Daniela's: the viewer's own goes first.
 const presets = computed<QuickAddPreset[]>(() => [
   ...(me.value === 'C' ? (['mine', 'hers'] as const) : (['hers', 'mine'] as const)),
   'shared',
-  'pool-to-me',
-  'pool-to-her',
+  // There is a fund to take from only where the pool holds money.
+  ...(poolAccounts.value.length ? (['pool-to-me', 'pool-to-her'] as const) : []),
 ])
 
 function presetLabel(option: QuickAddPreset): string {
@@ -79,7 +85,10 @@ const isPoolTransfer = computed(
 )
 const eligibleAccounts = computed(() =>
   props.accounts.filter(
-    (account) => !account.archived && account.currency === activeCurrency.value,
+    (account) =>
+      !account.archived &&
+      account.currency === activeCurrency.value &&
+      !isCommonForeignAccount(account),
   ),
 )
 const categoryAccounts = computed(() =>
@@ -112,9 +121,15 @@ const incomeAccounts = computed(() =>
     (account) => account.kind === 'income' && account.code.startsWith('P:'),
   ),
 )
-const fundingAccounts = computed(() =>
-  eligibleAccounts.value.filter((account) => account.kind === 'asset'),
-)
+// Each one's dollars come first, the viewer's before the other's.
+const fundingAccounts = computed(() => {
+  const rank = (account: Account) =>
+    !isOwnCommonAccount(account) ? 2 : account.owner === me.value ? 0 : 1
+  return eligibleAccounts.value
+    .filter((account) => account.kind === 'asset')
+    .sort((a, b) => rank(a) - rank(b))
+})
+const isForeign = computed(() => activeCurrency.value !== 'ARS')
 const poolAccounts = computed(() =>
   fundingAccounts.value.filter((account) => account.owner === 'P'),
 )
@@ -147,6 +162,7 @@ function selectDefaults() {
 }
 
 function defaultReceivingId() {
+  // Without a pool account, the first one is the viewer's dollars.
   const pool = fundingAccounts.value.find((account) => account.owner === 'P')
   return (pool ?? fundingAccounts.value[0])?.id ?? ''
 }
@@ -218,6 +234,9 @@ let chosenCategory: Account['category']
 
 watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previous]) => {
   if (initial) return keepValid()
+  if (nextCurrency !== previousCurrency && isPoolTransfer.value && !poolAccounts.value.length) {
+    preset.value = 'shared'
+  }
   const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
   if (kindChanged) return fillMissing()
   if (nextCurrency !== previousCurrency) {
@@ -333,7 +352,8 @@ function choosePreset(next: QuickAddPreset) {
   const preferred = fundingAccounts.value.find(
     (account) => account.owner === preferredFundingOwner(),
   )
-  if (!fundingChosen && preferred) fundingAccountId.value = preferred.id
+  // With no account to prefer, an untouched choice goes back to the default.
+  if (!fundingChosen) fundingAccountId.value = preferred?.id ?? defaultReceivingId()
   fillMissing()
 }
 
@@ -344,6 +364,11 @@ function chooseFunding(next: string) {
 
 function accountLabel(account: Account): string {
   const key = accountKey(account.code)
+  if (isForeign.value && isOwnCommonAccount(account)) {
+    return account.owner === me.value
+      ? t('quickAdd.myDollars')
+      : t('quickAdd.theirDollars', { name: otherName.value })
+  }
   if (account.code.startsWith('D:') && key !== 'danielaBancoNacion') {
     return t('quickAdd.accounts.daniela')
   }
@@ -543,7 +568,7 @@ defineExpose({ read, clear })
       v-if="!isPoolTransfer && !isIncome"
       :model-value="fundingAccountId"
       name="quick-add-funding"
-      :legend="t('quickAdd.funding')"
+      :legend="t(activeCurrency === 'USD' ? 'quickAdd.fundingDollars' : 'quickAdd.funding')"
       :options="tiles(fundingAccounts)"
       @update:model-value="chooseFunding"
     />

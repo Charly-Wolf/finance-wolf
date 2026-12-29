@@ -6,7 +6,7 @@
   <title>Carga rápida — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* The other states are shown with quick-add.html#income and quick-add.html#usd. */
+    /* The other states are shown with quick-add.html#income, #usd and #fx (an expense in dollars). */
     .income, .usd { display: none !important; }
     #usd:target ~ .phone .usd { display: revert !important; }
     #usd:target ~ .phone .field.usd { display: flex !important; }
@@ -21,11 +21,18 @@
     #income:target ~ .phone .input.income { display: flex !important; }
     #income:target ~ .phone .expense { display: none !important; }
     .segmented a { display: block; color: inherit; text-decoration: none; }
+    .fx { display: none !important; }
+    #fx:target ~ .phone .fx { display: revert !important; }
+    #fx:target ~ .phone .field.fx { display: flex !important; }
+    #fx:target ~ .phone .segmented.fx { display: flex !important; }
+    #fx:target ~ .phone .effect.fx { display: flex !important; }
+    #fx:target ~ .phone .ars { display: none !important; }
   </style>
 </head>
 <body>
 <span id="income"></span>
 <span id="usd"></span>
+<span id="fx"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
@@ -46,10 +53,14 @@
       <div class="segmented usd" style="width: 280px; margin: 0 auto 10px">
         <span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span class="on">Dólares</span>
       </div>
-      <div class="segmented expense" style="width: 140px; margin: 0 auto 12px">
-        <span class="on">ARS</span><span>USD</span>
+      <div class="segmented expense ars" style="width: 140px; margin: 0 auto 12px">
+        <span class="on">ARS</span><span><a href="#fx">USD</a></span>
       </div>
-      <div class="num expense" style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">$ 85.000<span class="faint">,00</span></div>
+      <div class="segmented fx" style="width: 140px; margin: 0 auto 12px">
+        <span><a href="#">ARS</a></span><span class="on">USD</span>
+      </div>
+      <div class="num expense ars" style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">$ 85.000<span class="faint">,00</span></div>
+      <div class="num fx" style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">US$ 100<span class="faint">,00</span></div>
       <div class="num income" style="font-size: 44px; font-weight: 700; letter-spacing: -0.03em">$ 450.000<span class="faint">,00</span></div>
       <div class="small muted single" style="margin-top: 2px">Importe</div>
     </div>
@@ -66,7 +77,8 @@
 
     <div class="field">
       <label>Descripción</label>
-      <div class="input focus expense"><span>Luz Sierra</span><svg class="i sm faint"><use href="#zap"/></svg></div>
+      <div class="input focus expense ars"><span>Luz Sierra</span><svg class="i sm faint"><use href="#zap"/></svg></div>
+      <div class="input focus fx"><span>Arreglo techo</span></div>
       <div class="input focus income"><span>Alquiler diciembre</span></div>
       <div class="input usd"><span>Dólares diciembre</span></div>
     </div>
@@ -76,7 +88,11 @@
         <label>Fecha</label>
         <div class="input"><span>27/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div>
       </div>
-      <div class="field grow expense">
+      <div class="field grow fx">
+        <label>Categoría</label>
+        <div class="input"><span>Arreglos</span><svg class="i sm faint"><use href="#down"/></svg></div>
+      </div>
+      <div class="field grow expense ars">
         <label>Categoría</label>
         <div class="input"><span>Sierra · Luz</span><svg class="i sm faint"><use href="#down"/></svg></div>
       </div>
@@ -90,17 +106,17 @@
     <div class="field usd">
       <label>¿Para quién son?</label>
       <div class="options three">
-        <div class="option">Compartidos<span class="xs">50 / 50</span></div>
-        <div class="option on">Míos<span class="xs">Carlos 100%</span></div>
+        <div class="option on">Mitad cada uno<span class="xs">50 / 50</span></div>
+        <div class="option">Míos<span class="xs">Carlos 100%</span></div>
         <div class="option">De Daniela<span class="xs">Daniela 100%</span></div>
       </div>
     </div>
 
-    <div class="small muted usd">Se pagan con los pesos de la cuenta común y quedan en Banco Nación.</div>
+    <div class="small muted usd">Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares en Banco Nación.</div>
 
     <div class="effect usd">
-      <svg class="i warn"><use href="#swap"/></svg>
-      <div>Con este movimiento, Carlos le debe <b>$ 26.680,00</b> más a Daniela.</div>
+      <svg class="i ok"><use href="#check"/></svg>
+      <div><b>US$ 50,00 para cada uno.</b> El saldo entre ustedes no cambia.</div>
     </div>
 
     <div class="field expense">
@@ -114,13 +130,23 @@
       </div>
     </div>
 
-    <div class="field expense">
+    <div class="field expense ars">
       <label>Turno <span class="xs">· solo categorías de Sierra</span></label>
       <div class="input"><span class="carlos bold">Carlos</span><svg class="i sm faint"><use href="#down"/></svg></div>
       <div class="xs muted">Se puede cambiar o elegir «Sin turno».</div>
     </div>
 
-    <div class="field expense">
+    <div class="field fx">
+      <label>¿Con los dólares de quién?</label>
+      <div class="chips" style="flex-wrap: wrap">
+        <span class="chip on">Mis dólares</span>
+        <span class="chip">Dólares de Daniela</span>
+        <span class="chip">Mi Galicia</span>
+        <span class="chip">Mi Mercado Pago</span>
+      </div>
+    </div>
+
+    <div class="field expense ars">
       <label>¿Quién pagó / desde dónde?</label>
       <div class="chips" style="flex-wrap: wrap">
         <span class="chip">Mi Galicia</span>
@@ -148,7 +174,12 @@
       <div>No cambia la deuda entre ustedes.</div>
     </div>
 
-    <div class="effect expense">
+    <div class="effect fx">
+      <svg class="i warn"><use href="#swap"/></svg>
+      <div>Con este movimiento, Daniela te debe <b>US$ 50,00</b> más.</div>
+    </div>
+
+    <div class="effect expense ars">
       <svg class="i ok"><use href="#check"/></svg>
       <div>Compartido y pagado con la cuenta común: <b>el saldo entre ustedes no cambia.</b></div>
     </div>

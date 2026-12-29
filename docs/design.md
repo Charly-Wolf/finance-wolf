@@ -21,7 +21,7 @@ in ARS and in USD, whichever bank holds it.
 | D4  | IOU kept per currency (ARS, USD separately); settle often                                                                             |
 | D5  | Sister is a full user (records payments, uploads receipts)                                                                            |
 | D6  | Sister's Monotributo is out of scope for now                                                                                          |
-| D7  | Bought USD stay in the shared account (legally hers); a purchase may be shared or one-person-only                                     |
+| D7  | Only pesos are 50/50. Every dollar is Carlos's or Daniela's; a purchase with common pesos is for one of them or half each (replaces shared dollars) |
 | D8  | Invoicing: only Carlos's apartment, manual via ARCA in MVP                                                                            |
 | D9  | Import the full Excel history (multiple years)                                                                                        |
 | D10 | Git: personal identity (Charly-Wolf) via repo-local config and the github-charly SSH alias |
@@ -32,7 +32,7 @@ in ARS and in USD, whichever bank holds it.
 | D15 | Monorepo tool: npm workspaces |
 | D16 | Balance per person first: own part of the common money + half the shared + the IOU (§6). Carlos's Galicia and Mercado Pago are outside it |
 | D17 | The split is suggested from the paying account (§6): Sierra from the common account is 50/50; from an own account, whoever has the turn bears the total |
-| D18 | The app behaves as if there were one common USD account at Banco Nación, although Daniela buys dollars at another bank |
+| D18 | The app behaves as if each one had dollars at Banco Nación, although Daniela buys dollars at another bank |
 | D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts stay rent and pension |
 | D20 | EUR is hidden in the UI; the database and API keep it |
 | D21 | Delivery in four usable phases (`docs/ROADMAP.md`): Cuentas, Sierra bills, receipts, Carlos's apartment |
@@ -103,7 +103,7 @@ map to real places so they reconcile with statements. Owner prefixes: C (Carlos)
 P (pool). Physical accounts may hold several owners' money via owner sub-accounts:
 
 - Assets: `C:Galicia:ARS`, `C:Galicia:USD`, `C:MercadoPago:ARS`, `C:MercadoPago:USD`,
-  `P:BancoNacion:ARS`, `P:BancoNacion:USD:Shared`, `C:BancoNacion:USD:Carlos`,
+  `P:BancoNacion:ARS`, `C:BancoNacion:USD:Carlos`,
   `D:BancoNacion:USD:Daniela`
 - Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient D, economic split 50/50)
 - Expenses: `C:Tax:Monotributo`, `C:Ezeiza:Municipal`, `C:ARBA`, `P:Sierra:ARBA`, `P:Sierra:Muni`,
@@ -124,7 +124,7 @@ shared ½/½).
 | Carlos pays shared bill               | `P:Sierra:Muni +100 / C:Galicia:ARS −100`                              | +50                    |
 | Carlos pays her personal bill         | `D:Personal +100 / C:Galicia:ARS −100`                                 | +100                   |
 | Rent / pension into pool              | `P:BancoNacion:ARS +X / P:Income −X`                                   | 0                      |
-| Shared USD purchase                   | `P:BancoNacion:USD:Shared +Y USD / P:BancoNacion:ARS −X ARS` (rate stored) | 0                   |
+| USD purchase, half each with pool ARS | `C:…:USD:Carlos +Y/2`, `D:…:USD:Daniela +Y/2 USD / P:BancoNacion:ARS −X ARS` | 0 |
 | Carlos-only USD purchase with pool ARS | `C:BancoNacion:USD:Carlos +Y USD / P:BancoNacion:ARS −X ARS`           | −X/2 ARS (Carlos owes) |
 | Daniela-only USD purchase with pool ARS| `D:BancoNacion:USD:Daniela +Y USD / P:BancoNacion:ARS −X ARS`          | +X/2 ARS (Daniela owes)|
 | Settlement                            | `C:… +N / D:… −N` (type = settlement)                                 | resets                 |

@@ -1,4 +1,5 @@
 import {
+  isCommonForeignAccount,
   presetFromTransaction,
   splitPoolAmount,
   type Currency,
@@ -50,6 +51,11 @@ function editableValues(
 ): MovementValues | undefined {
   // Voided entries are history, and obligation payments are undone, not edited.
   if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
+  // The form no longer offers common dollars, so it could not show where this one came from.
+  const usedCommon = transaction.postings.some((posting) =>
+    accounts.some((account) => account.id === posting.accountId && isCommonForeignAccount(account)),
+  )
+  if (usedCommon) return undefined
   const preset = presetFromTransaction(transaction, toLedgerAccounts(accounts))
   if (!preset) return undefined
   // The form only offers the shared concepts, so it could not show any other.

@@ -69,11 +69,12 @@ export type TransactionPresetInput =
       readonly toAccountId: string
     }
   | {
-      readonly preset: 'usd-shared'
+      readonly preset: 'usd-half'
       readonly arsMinor: number
       readonly usdMinor: number
       readonly poolArsAccountId: string
-      readonly poolUsdAccountId: string
+      readonly carlosUsdAccountId: string
+      readonly danielaUsdAccountId: string
       readonly fxArsAccountId: string
       readonly fxUsdAccountId: string
     }
@@ -138,6 +139,26 @@ export function deriveFxRate(arsMinor: number, usdMinor: number): string | undef
     .padStart(4, '0')
     .replace(/0+$/, '')
   return `${scaled / fxRateScale}${fraction ? `.${fraction}` : ''}`
+}
+
+/** Only pesos are 50/50: the pool holds no other currency. */
+export function isCommonForeignAccount(account: {
+  readonly kind: string
+  readonly owner?: AccountOwner | null
+  readonly currency: Currency
+}): boolean {
+  return account.kind === 'asset' && account.owner === 'P' && account.currency !== 'ARS'
+}
+
+/** Refused for new entries; a reversal of an old one is still allowed. */
+export function usesCommonForeignMoney(
+  transaction: LedgerTransaction,
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): boolean {
+  return transaction.postings.some(({ accountId }) => {
+    const account = accounts.get(accountId)
+    return account !== undefined && isCommonForeignAccount(account)
+  })
 }
 
 export function validateTransaction(
@@ -439,19 +460,25 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
         ],
         allocations: [],
       }
-    case 'usd-shared': {
-      const arsSplit = splitPoolAmount(input.arsMinor)
-      const usdSplit = splitPoolAmount(-input.usdMinor)
+    case 'usd-half': {
+      const ars = splitPoolAmount(input.arsMinor)
+      const usd = splitPoolAmount(input.usdMinor)
       return {
         postings: [
           { accountId: input.poolArsAccountId, amountMinor: -input.arsMinor, currency: 'ARS' },
           { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
-          { accountId: input.poolUsdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
+          ...[
+            { accountId: input.carlosUsdAccountId, amountMinor: usd.carlosMinor },
+            { accountId: input.danielaUsdAccountId, amountMinor: usd.sisterMinor },
+          ]
+            // One centavo cannot be halved.
+            .filter(({ amountMinor }) => amountMinor !== 0)
+            .map((posting) => ({ ...posting, currency: 'USD' as const })),
           { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
         ],
         allocations: [
-          ...splitAllocations('ARS', arsSplit.carlosMinor, arsSplit.sisterMinor),
-          ...splitAllocations('USD', usdSplit.carlosMinor, usdSplit.sisterMinor),
+          ...splitAllocations('ARS', ars.carlosMinor, ars.sisterMinor),
+          ...splitAllocations('USD', -usd.carlosMinor, -usd.sisterMinor),
         ],
       }
     }

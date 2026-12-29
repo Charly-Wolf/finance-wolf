@@ -17,7 +17,10 @@ export interface PersonBalance {
 const currencies: Currency[] = ['ARS', 'EUR', 'USD']
 
 /** One person's own dollars kept at Banco Nación are part of the common money. */
-export function isOwnCommonAccount(account: Pick<PersonBalanceAccount, 'code' | 'owner'>): boolean {
+export function isOwnCommonAccount(account: {
+  readonly code: string
+  readonly owner: AccountOwner | null
+}): boolean {
   return account.owner !== 'P' && account.code.startsWith(`${account.owner}:BancoNacion:USD:`)
 }
 

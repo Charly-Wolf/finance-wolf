@@ -142,6 +142,37 @@ describe('shared income', () => {
 
     expect(historyRows([transaction], [...accounts, other])[0]?.editable).toBeUndefined()
   })
+
+  it('can only be voided when it used common dollars', () => {
+    const common: Account = {
+      id: '00000000-0000-4000-8000-000000000009',
+      code: 'P:BancoNacion:USD:Shared',
+      kind: 'asset',
+      owner: 'P',
+      currency: 'USD',
+      archived: false,
+    }
+    const water: Account = {
+      id: '00000000-0000-4000-8000-000000000010',
+      code: 'P:Sierra:Water:USD',
+      kind: 'expense',
+      owner: null,
+      currency: 'USD',
+      archived: false,
+    }
+    const transaction = entry(1, {
+      postings: [
+        { accountId: water.id, amountMinor: 100, currency: 'USD' },
+        { accountId: common.id, amountMinor: -100, currency: 'USD' },
+      ],
+      allocations: [
+        { currency: 'USD', person: 'C', shareMinor: 50 },
+        { currency: 'USD', person: 'D', shareMinor: 50 },
+      ],
+    })
+
+    expect(historyRows([transaction], [common, water])[0]?.editable).toBeUndefined()
+  })
 })
 
 describe('historyRows with a USD purchase', () => {

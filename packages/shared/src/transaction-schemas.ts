@@ -105,11 +105,12 @@ const presetTransactionSchema = z.discriminatedUnion('preset', [
     .strict(),
   presetBase
     .extend({
-      preset: z.literal('usd-shared'),
+      preset: z.literal('usd-half'),
       arsMinor: safeIntegerSchema,
       usdMinor: safeIntegerSchema,
       poolArsAccountId: accountIdSchema,
-      poolUsdAccountId: accountIdSchema,
+      carlosUsdAccountId: accountIdSchema,
+      danielaUsdAccountId: accountIdSchema,
       fxArsAccountId: accountIdSchema,
       fxUsdAccountId: accountIdSchema,
     })

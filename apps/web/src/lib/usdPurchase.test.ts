@@ -5,9 +5,9 @@ import { presetIouDelta } from './iouEffect'
 import { formatRate } from './money'
 import { usdAccounts } from './usdFixtures'
 
-const [poolArs, poolUsd, carlosUsd, danielaUsd, fxArs, fxUsd] = usdAccounts.map(({ id }) => id)
+const [poolArs, , carlosUsd, danielaUsd, fxArs, fxUsd] = usdAccounts.map(({ id }) => id)
 
-const input = (owner: 'shared' | 'carlos' | 'daniela', usdAccountId: string) => ({
+const input = (owner: 'half' | 'carlos' | 'daniela') => ({
   id: '00000000-0000-4000-8000-000000000100',
   date: '2026-12-28',
   description: 'Dólares',
@@ -15,7 +15,8 @@ const input = (owner: 'shared' | 'carlos' | 'daniela', usdAccountId: string) => 
   arsMinor: 5_336_001,
   usdMinor: 10_000,
   poolArsAccountId: poolArs!,
-  usdAccountId,
+  carlosUsdAccountId: carlosUsd!,
+  danielaUsdAccountId: danielaUsd!,
   fxArsAccountId: fxArs!,
   fxUsdAccountId: fxUsd!,
   fxRate: '533.6001',
@@ -23,11 +24,11 @@ const input = (owner: 'shared' | 'carlos' | 'daniela', usdAccountId: string) => 
 
 describe('USD purchase', () => {
   it.each([
-    ['shared', poolUsd!, 'usd-shared', 'poolUsdAccountId', 0],
+    ['half', carlosUsd!, 'usd-half', 'carlosUsdAccountId', 0],
     ['carlos', carlosUsd!, 'usd-carlos', 'carlosUsdAccountId', -2_668_000],
     ['daniela', danielaUsd!, 'usd-daniela', 'danielaUsdAccountId', 2_668_001],
   ] as const)('builds the %s request and its peso effect', (owner, usd, preset, field, delta) => {
-    const request = buildUsdPurchase(input(owner, usd))
+    const request = buildUsdPurchase(input(owner))
 
     expect(createTransactionRequestSchema.parse(request)).toEqual(request)
     expect(request).toMatchObject({ preset, [field]: usd, fxSource: 'Banco Nación' })

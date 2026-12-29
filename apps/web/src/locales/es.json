@@ -69,18 +69,20 @@
       "usd": "Dólares recibidos",
       "rate": "Cotización: {rate} por dólar",
       "forWhom": "¿Para quién son?",
+      "halfEach": "{amount} para cada uno. El saldo entre ustedes no cambia.",
+      "halfUneven": "{amount} para Carlos y {other} para Daniela. El saldo entre ustedes no cambia.",
       "owners": {
-        "shared": "Compartidos",
+        "half": "Mitad cada uno",
         "carlos": "Míos",
         "daniela": "De Daniela",
         "otherCarlos": "De Carlos"
       },
       "ownerDetails": {
-        "shared": "50 / 50",
+        "half": "50 / 50",
         "carlos": "Carlos 100%",
         "daniela": "Daniela 100%"
       },
-      "hint": "Se pagan con los pesos de la cuenta común y quedan en Banco Nación.",
+      "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares en Banco Nación.",
       "missingAccount": "Falta una cuenta para registrar esta compra."
     },
     "concept": "Concepto",
@@ -96,6 +98,9 @@
     "category": "Categoría",
     "forWhom": "¿Para quién es?",
     "funding": "¿Quién pagó / desde dónde?",
+    "fundingDollars": "¿Con los dólares de quién?",
+    "myDollars": "Mis dólares",
+    "theirDollars": "Dólares de {name}",
     "poolAccount": "Desde el fondo común",
     "recipientAccount": "Cuenta destino",
     "save": "Guardar movimiento",

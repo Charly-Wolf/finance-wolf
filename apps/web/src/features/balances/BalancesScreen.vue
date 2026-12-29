@@ -41,7 +41,7 @@ const otherBalances = computed(
 const mine = computed(() => personAmounts(summary.value?.people ?? [], me.value))
 const hers = computed(() => personAmounts(summary.value?.people ?? [], other.value))
 const pool = computed(
-  () => summary.value?.pool.filter((b) => b.currency !== 'EUR' || b.minor !== 0) ?? [],
+  () => summary.value?.pool.filter((b) => b.currency === 'ARS' || b.minor !== 0) ?? [],
 )
 const ownInCommon = computed(
   () =>

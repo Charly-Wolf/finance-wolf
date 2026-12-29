@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildOpening,
   buildPreset,
+  isCommonForeignAccount,
+  usesCommonForeignMoney,
   calculateIouDeltas,
   deriveFxRate,
   presetFromTransaction,
@@ -377,13 +379,14 @@ describe('buildPreset', () => {
       expected: transaction([posting('c-ars', -100), posting('d-ars', 100)]),
     },
     {
-      name: 'usd-shared',
+      name: 'usd-half',
       input: {
-        preset: 'usd-shared',
+        preset: 'usd-half',
         arsMinor: 100,
         usdMinor: 10,
         poolArsAccountId: 'pool-ars',
-        poolUsdAccountId: 'pool-usd',
+        carlosUsdAccountId: 'c-usd',
+        danielaUsdAccountId: 'd-usd',
         fxArsAccountId: 'fx-ars',
         fxUsdAccountId: 'fx-usd',
       },
@@ -391,7 +394,8 @@ describe('buildPreset', () => {
         [
           posting('pool-ars', -100),
           posting('fx-ars', 100),
-          posting('pool-usd', 10, 'USD'),
+          posting('c-usd', 5, 'USD'),
+          posting('d-usd', 5, 'USD'),
           posting('fx-usd', -10, 'USD'),
         ],
         [...split('ARS', 50, 50), ...split('USD', -5, -5)],
@@ -454,7 +458,12 @@ describe('buildPreset', () => {
     fxUsdAccountId: 'fx-usd',
   }
   const purchases = [
-    { ...purchase, preset: 'usd-shared', poolUsdAccountId: 'pool-usd' },
+    {
+      ...purchase,
+      preset: 'usd-half',
+      carlosUsdAccountId: 'c-usd',
+      danielaUsdAccountId: 'd-usd',
+    },
     { ...purchase, preset: 'usd-carlos', carlosUsdAccountId: 'c-usd' },
     { ...purchase, preset: 'usd-daniela', danielaUsdAccountId: 'd-usd' },
   ] as const
@@ -789,5 +798,49 @@ describe('buildOpening', () => {
     ['a currency without an equity account', [], { EUR: 5 }, /equity account for EUR/],
   ])('rejects %s', (_name, balances, iou, message) => {
     expect(() => build(balances, iou)).toThrow(message)
+  })
+})
+
+describe('dollars always belong to someone', () => {
+  const chart = new Map<string, LedgerAccount>([
+    ['pool-ars', { id: 'pool-ars', kind: 'asset', owner: 'P', currency: 'ARS' }],
+    ['pool-usd', { id: 'pool-usd', kind: 'asset', owner: 'P', currency: 'USD' }],
+    ['c-usd', { id: 'c-usd', kind: 'asset', owner: 'C', currency: 'USD' }],
+  ])
+
+  it('calls common only what the pool holds outside pesos', () => {
+    expect([...chart.values()].filter(isCommonForeignAccount).map(({ id }) => id)).toEqual([
+      'pool-usd',
+    ])
+  })
+
+  it('tells whether an entry touches common dollars', () => {
+    const moves = (accountId: string) => ({
+      postings: [{ accountId, amountMinor: 1, currency: 'USD' as const }],
+      allocations: [],
+    })
+
+    expect(usesCommonForeignMoney(moves('pool-usd'), chart)).toBe(true)
+    expect(usesCommonForeignMoney(moves('c-usd'), chart)).toBe(false)
+  })
+
+  it('leaves no empty posting when one centavo cannot be halved', () => {
+    const entry = buildPreset({
+      preset: 'usd-half',
+      arsMinor: 100,
+      usdMinor: 1,
+      poolArsAccountId: 'pool-ars',
+      carlosUsdAccountId: 'c-usd',
+      danielaUsdAccountId: 'd-usd',
+      fxArsAccountId: 'fx-ars',
+      fxUsdAccountId: 'fx-usd',
+    })
+
+    expect(entry.postings.map((posting) => posting.accountId)).toEqual([
+      'pool-ars',
+      'fx-ars',
+      'c-usd',
+      'fx-usd',
+    ])
   })
 })

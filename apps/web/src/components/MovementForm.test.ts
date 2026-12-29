@@ -241,14 +241,40 @@ describe("MovementForm with Daniela's dollars", () => {
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
 
     const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
-    expect(tiles.map((tile) => tile.text())).toEqual([
-      'Cuenta común',
-      'Banco Nación de Daniela',
-      'Daniela',
-    ])
+    // The pool holds no dollars, so there is no "Cuenta común" and no fund to take from.
+    expect(tiles.map((tile) => tile.text())).toEqual(['Dólares de Daniela', 'Daniela'])
     expect(tiles.find((tile) => tile.find('input:checked').exists())?.text()).toBe(
-      'Banco Nación de Daniela',
+      'Dólares de Daniela',
     )
+    expect(wrapper.find('[data-testid="preset-pool-to-me"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('¿Con los dólares de quién?')
+  })
+
+  it('pays a shared dollar expense from the dollars of whoever is looking', async () => {
+    const wrapper = mount(MovementForm, {
+      props: {
+        accounts: [
+          ...accounts,
+          account(8, 'D:BancoNacion:USD:Daniela', { owner: 'D', currency: 'USD' }),
+          account(9, 'C:BancoNacion:USD:Carlos', { owner: 'C', currency: 'USD' }),
+        ],
+      },
+      global: { plugins: [createI18nInstance()] },
+    })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'USD')!
+      .trigger('click')
+
+    const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
+    expect(tiles.map((tile) => tile.text())).toEqual(['Mis dólares', 'Dólares de Daniela'])
+    expect(tiles[0]!.find('input:checked').exists()).toBe(true)
+
+    // Trying "De Daniela" must not leave her dollars paying a shared expense.
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    expect((tiles[1]!.find('input').element as HTMLInputElement).checked).toBe(true)
+    await wrapper.get('[data-testid="preset-shared"]').trigger('click')
+    expect((tiles[0]!.find('input').element as HTMLInputElement).checked).toBe(true)
   })
 })
 

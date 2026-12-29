@@ -41,11 +41,12 @@ describe('UsdPurchaseForm', () => {
     expect(wrapper.vm.read()).toEqual({
       date: '2026-12-28',
       description: 'Dólares diciembre',
-      owner: 'shared',
+      owner: 'half',
       arsMinor: 5_336_000,
       usdMinor: 10_000,
       poolArsAccountId: account('P:BancoNacion:ARS'),
-      usdAccountId: account('P:BancoNacion:USD:Shared'),
+      carlosUsdAccountId: account('C:BancoNacion:USD:Carlos'),
+      danielaUsdAccountId: account('D:BancoNacion:USD:Daniela'),
       fxArsAccountId: account('FX:ARS'),
       fxUsdAccountId: account('FX:USD'),
       fxRate: '533.6',
@@ -60,7 +61,7 @@ describe('UsdPurchaseForm', () => {
     await fill()
     await choose(owner)
 
-    expect(wrapper.vm.read()).toMatchObject({ owner, usdAccountId: account(code) })
+    expect(wrapper.vm.read()).toMatchObject({ owner, [`${owner}UsdAccountId`]: account(code) })
   })
 
   it('shows the rate and how each choice changes the debt', async () => {
@@ -70,7 +71,9 @@ describe('UsdPurchaseForm', () => {
 
     await fill()
     expect(text('usd-rate')).toBe('Cotización: $ 533,60 por dólar')
-    expect(text('usd-effect')).toBe('No cambia la deuda entre ustedes.')
+    expect(text('usd-effect')?.replace(/\s/g, ' ')).toBe(
+      'US$ 50,00 para cada uno. El saldo entre ustedes no cambia.',
+    )
 
     await choose('carlos')
     expect(text('usd-effect')).toContain('Carlos le debe $ 26.680,00 más a Daniela')
@@ -130,6 +133,8 @@ describe('UsdPurchaseForm', () => {
     )
     const { wrapper, choose } = mountForm(archived)
 
+    expect(wrapper.vm.blocked).toBe(true)
+    await choose('carlos')
     expect(wrapper.vm.blocked).toBe(false)
     await choose('daniela')
     expect(wrapper.vm.blocked).toBe(true)
@@ -155,7 +160,7 @@ describe('signed in as Daniela', () => {
     const owners = wrapper.findAll('[data-testid^="usd-owner-"]')
 
     expect(owners.map((owner) => owner.attributes('data-testid'))).toEqual([
-      'usd-owner-shared',
+      'usd-owner-half',
       'usd-owner-daniela',
       'usd-owner-carlos',
     ])
