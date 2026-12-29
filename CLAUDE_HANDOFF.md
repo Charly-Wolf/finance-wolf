@@ -1,10 +1,10 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `b0a5f0a`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `103bb76`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- Latest fix: quick add cannot save while the accounts load (the CI e2e failure). Check that CI is green.
+- CI is green on `103bb76` and everything is deployed (the owner, 2026-12-29).
 - The owner approved all cards in Review; none is waiting.
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
@@ -14,7 +14,7 @@ Snapshot: 2026-12-29, on top of commit `b0a5f0a`. Trust Git over this file. Keep
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
-  Entries dated on or before it are refused in the deployed app until FW-070B and C are deployed.
+  Entries dated on or before it ask whether they were already included (settlements not yet: FW-070D).
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
 - No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
 - The calendar feed serves a fake event for "tomorrow", so it seems to repeat every day (FW-074).
