@@ -189,7 +189,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
 })
 
 // All devices share one database, which allows a single live opening.
-test('loads the opening balances once', async ({ page }, testInfo) => {
+test('loads the opening balances and corrects them', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one writer for the shared database')
   // Older than every other entry, so it neither is refused nor blocks the other tests.
   const cutoff = '2020-01-31'
@@ -221,8 +221,6 @@ test('loads the opening balances once', async ({ page }, testInfo) => {
   await page.getByTestId('opening-confirm').click()
 
   await expect(page.getByRole('status')).toHaveText('Saldos iniciales cargados al 31 ene 2020')
-  await page.getByTestId('opening-history').click()
-  await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
 
   // Only this test uses Mercado Pago, so its balance moves with these two entries alone.
   const mercadoPago = async () => {
@@ -248,6 +246,18 @@ test('loads the opening balances once', async ({ page }, testInfo) => {
   await record('forgotten')
   expect(await mercadoPago()).toBe(before - 10_000)
 
+  // Correcting: the forgotten entry is in the figures, and left this account below zero.
+  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-opening').click()
+  const field = page.getByRole('textbox', { name: 'Mi Mercado Pago · ARS' })
+  await expect(field).toHaveValue('−100,00')
+  await field.fill('50')
+  await page.getByTestId('opening-review').click()
+  await page.getByTestId('opening-confirm').click()
+  await expect(page.getByRole('status')).toHaveText('Saldos iniciales corregidos')
+  await expect(field).toHaveValue('50,00')
+  expect(await mercadoPago()).toBe(5_000)
+
   // Voided, so a retry can load the opening again.
   const listed = await page.request.get(`/api/transactions?from=${earlier}&to=${earlier}`)
   for (const { id, kind, reversedById } of (await listed.json()) as {
@@ -261,7 +271,8 @@ test('loads the opening balances once', async ({ page }, testInfo) => {
     })
     expect(reversed.ok()).toBe(true)
   }
-  expect(await mercadoPago()).toBe(before)
+  // Both are included by now, so voiding them moves nothing.
+  expect(await mercadoPago()).toBe(5_000)
 
   await voidLiveOpening()
 })

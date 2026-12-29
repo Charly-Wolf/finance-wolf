@@ -6,13 +6,24 @@
   <title>Saldos iniciales — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* The review sheet is shown with opening.html#review. */
-    #review { display: none; }
-    #review:target { display: block; }
-    /* The refusal for entries marked as earlier is shown with opening.html#marked. */
-    .refusal { display: none; }
-    #marked:target ~ .phone #review { display: block; }
-    #marked:target ~ .phone .refusal { display: flex; }
+    /* Default: correcting the live opening, as Carlos sees it. Other states:
+       #review, #saved, #negative, #stale, #marked (date refusal), #first (none loaded yet),
+       #daniela (her correction) and #daniela-refused. */
+    #review-sheet, .refusal, .first-only, .daniela, .negative, #saved-notice { display: none; }
+    #review:target ~ .phone #review-sheet, #marked:target ~ .phone #review-sheet,
+    #stale:target ~ .phone #review-sheet, #daniela-refused:target ~ .phone #review-sheet { display: block; }
+    #marked:target ~ .phone .refusal.marked, #stale:target ~ .phone .refusal.stale,
+    #daniela-refused:target ~ .phone .refusal.carlos { display: flex; }
+    #first:target ~ .phone .first-only { display: block; }
+    #first:target ~ .phone .fix-only { display: none; }
+    #saved:target ~ .phone #saved-notice { display: flex; }
+    #negative:target ~ .phone .negative { display: flex; }
+    #negative:target ~ .phone .input.below { border-color: #a31d26; }
+    #negative:target ~ .phone .ok-value { display: none; }
+    #negative:target ~ .phone span.below-value { display: inline; }
+    .below-value { display: none; }
+    #daniela:target ~ .phone .daniela, #daniela-refused:target ~ .phone .daniela { display: flex; }
+    #daniela:target ~ .phone .carlos-view, #daniela-refused:target ~ .phone .carlos-view { display: none; }
     .amountrow { display: flex; align-items: center; gap: 10px; }
     .amountrow + .amountrow { margin-top: 8px; }
     .amountrow .grow { font-size: 14px; font-weight: 600; }
@@ -21,14 +32,23 @@
   </style>
 </head>
 <body>
+<span id="saved"></span>
+<span id="negative"></span>
+<span id="stale"></span>
 <span id="marked"></span>
+<span id="first"></span>
+<span id="daniela"></span>
+<span id="daniela-refused"></span>
+<span id="review"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
   <div class="appbar">
-    <div><h1>Saldos iniciales</h1><div class="sub">Se cargan una sola vez</div></div>
+    <div><h1>Saldos iniciales</h1><div class="sub">Lo que había al empezar</div></div>
   </div>
 
-  <div class="content">
+  <div class="content carlos-view">
+    <div class="effect" id="saved-notice" role="status"><svg class="i ok"><use href="#check"/></svg><div>Saldos iniciales corregidos</div></div>
+    <div class="banner brand fix-only">Cargados al 27/12/2026. Los importes ya incluyen los movimientos olvidados. Al guardar se reemplazan; los movimientos posteriores se mantienen.</div>
     <div class="small muted">Lo que había al final del día de corte. Los movimientos posteriores se cargan aparte. Vacío cuenta como 0.</div>
 
     <div class="field">
@@ -40,7 +60,8 @@
       <h2>Mis cuentas</h2>
       <div class="amountrow"><span class="grow">Mi Galicia · ARS</span><span class="input num">150.000,00</span></div>
       <div class="amountrow"><span class="grow">Mi Galicia · USD</span><span class="input num faint">0,00</span></div>
-      <div class="amountrow"><span class="grow">Mi Mercado Pago · ARS</span><span class="input num">12.500,50</span></div>
+      <div class="amountrow"><span class="grow">Mi Mercado Pago · ARS</span><span class="input num below"><span class="ok-value">12.500,50</span><span class="below-value">−5.499,50</span></span></div>
+      <div class="banner warn negative">Con los movimientos olvidados quedó por debajo de cero. Escribe el saldo real.</div>
       <div class="amountrow"><span class="grow">Mi Mercado Pago · USD</span><span class="input num faint">0,00</span></div>
       <div class="amountrow"><span class="grow">Mi Banco Nación · USD</span><span class="input num">200,00</span></div>
     </div>
@@ -51,12 +72,45 @@
     </div>
 
     <div class="card">
+      <h2>Dólares de Daniela</h2>
+      <div class="amountrow"><span class="grow">Banco Nación de Daniela · USD</span><span class="input num faint">Sin cargar</span></div>
+      <div class="small muted">Si no sabes la cifra, déjalo vacío.</div>
+    </div>
+
+    <div class="card">
       <h2>Deuda entre ustedes</h2>
       <div class="amountrow"><span class="input wide">Daniela me debe<svg class="i sm faint"><use href="#down"/></svg></span><span class="small muted">ARS</span><span class="input num">48.320,00</span></div>
       <div class="amountrow"><span class="input wide">Le debo a Daniela<svg class="i sm faint"><use href="#down"/></svg></span><span class="small muted">USD</span><span class="input num">25,00</span></div>
     </div>
 
-    <a class="btn primary block" href="#review">Revisar</a>
+    <a class="btn primary block fix-only" href="#review">Revisar cambios</a>
+    <a class="btn primary block first-only" href="#review">Revisar</a>
+  </div>
+
+  <div class="content daniela" style="flex-direction: column">
+    <div class="banner brand">Cargados al 27/12/2026. Los importes ya incluyen los movimientos olvidados. Al guardar se reemplazan; los movimientos posteriores se mantienen.</div>
+    <div class="small muted">Lo que había al final del día de corte. Los movimientos posteriores se cargan aparte. Vacío cuenta como 0.</div>
+    <div class="field"><label>Fecha de corte</label><div class="input"><span>27/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div></div>
+    <div class="card">
+      <h2>Mis cuentas</h2>
+      <div class="amountrow"><span class="grow">Mi Banco Nación · USD</span><span class="input num faint">Sin cargar</span></div>
+      <div class="small muted">Si no sabes la cifra, déjalo vacío.</div>
+    </div>
+    <div class="card">
+      <h2>Cuentas de Carlos</h2>
+      <div class="amountrow"><span class="grow">Banco Nación de Carlos · USD</span><span class="input num">200,00</span></div>
+      <div class="small muted">Sus otras cuentas se mantienen como están.</div>
+    </div>
+    <div class="card">
+      <h2>Cuenta común</h2>
+      <div class="amountrow"><span class="grow">Cuenta común · ARS</span><span class="input num">900.000,00</span></div>
+    </div>
+    <div class="card">
+      <h2>Deuda entre ustedes</h2>
+      <div class="amountrow"><span class="input wide">Le debo a Carlos<svg class="i sm faint"><use href="#down"/></svg></span><span class="small muted">ARS</span><span class="input num">48.320,00</span></div>
+      <div class="amountrow"><span class="input wide">Carlos me debe<svg class="i sm faint"><use href="#down"/></svg></span><span class="small muted">USD</span><span class="input num">25,00</span></div>
+    </div>
+    <a class="btn primary block" href="#daniela-refused">Revisar cambios</a>
   </div>
 
   <nav class="bottomnav">
@@ -67,12 +121,12 @@
     <span class="tab on" aria-current="page"><svg class="i"><use href="#more"/></svg>Más</span>
   </nav>
 
-  <div id="review">
+  <div id="review-sheet">
     <div class="scrim"></div>
     <div class="sheet">
       <div class="grabber"></div>
       <div class="row between"><b class="mid">Revisar saldos iniciales</b><a class="btn" href="#">Cerrar</a></div>
-      <div class="small muted">Al final del 27/12/2026</div>
+      <div class="small muted">Al final del 27/12/2026<span class="fix-only">. Reemplaza los saldos anteriores.</span></div>
       <div class="list">
         <div class="item"><span class="grow">Mi Galicia · ARS</span><span class="num bold">$ 150.000,00</span></div>
         <div class="item"><span class="grow">Mi Mercado Pago · ARS</span><span class="num bold">$ 12.500,50</span></div>
@@ -80,8 +134,11 @@
         <div class="item"><span class="grow">Cuenta común · ARS</span><span class="num bold">$ 900.000,00</span></div>
       </div>
       <div class="effect"><div>Daniela te debe <b>$ 48.320,00</b>.<br />Le debes <b>US$ 25,00</b> a Daniela.</div></div>
-      <div class="banner warn refusal">Hay movimientos cargados como anteriores con una fecha posterior a esta. Anúlalos en Movimientos o elige una fecha más tarde.</div>
-      <div class="btn primary block">Confirmar saldos iniciales</div>
+      <div class="banner warn refusal stale">Hubo movimientos nuevos mientras los revisabas. Mira los importes y revisa otra vez.</div>
+      <div class="banner warn refusal carlos">No se pudo guardar. Esta corrección la tiene que hacer Carlos.</div>
+      <div class="banner warn refusal marked">Hay movimientos cargados como anteriores con una fecha posterior a esta. Anúlalos en Movimientos o elige una fecha más tarde.</div>
+      <a class="btn primary block fix-only" href="#saved">Guardar corrección</a>
+      <div class="btn primary block first-only">Confirmar saldos iniciales</div>
     </div>
   </div>
 </div>

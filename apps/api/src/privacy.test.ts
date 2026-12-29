@@ -117,10 +117,9 @@ describe('what Daniela gets of the accounts of Carlos', () => {
     const reversed = await post(
       `/api/transactions/${opening.id}/reverse`,
       { id: reversalId, date: opening.date },
-      asDaniela,
+      asCarlos,
     )
     expect(reversed.status).toBe(201)
-    await expectNothingSecret(reversed)
     await expectNothingSecret(await app.request('/api/transactions', {}, asDaniela))
     // The ledger is reversed in full: only what she is shown is cut.
     expect(await storedAmounts(reversalId)).toContain(-galicia)
@@ -141,15 +140,87 @@ describe('what Daniela gets of the accounts of Carlos', () => {
     await expectNothingSecret(reversedAgain)
   })
 
-  it('has no trace of them when she replaces the opening', async () => {
+  it('keeps them when she corrects the opening, and shows none', async () => {
+    const opening = await createOpening()
+    const forgotten = {
+      ...(await expense('galicia')),
+      date: '2026-06-15',
+      beforeOpening: 'forgotten',
+      openingId: opening.id,
+    }
+    expect((await post('/api/transactions', forgotten, asCarlos)).status).toBe(201)
+    const request = {
+      reversalId: crypto.randomUUID(),
+      transaction: await correctionBody('P:BancoNacion:ARS', 700),
+    }
+    const path = `/api/transactions/${opening.id}/replace`
+
+    const replaced = await post(path, request, asDaniela)
+    expect(replaced.status).toBe(201)
+    await expectNothingSecret(replaced)
+    const again = await post(path, request, asDaniela)
+    expect(again.status).toBe(200)
+    await expectNothingSecret(again)
+    await expectNothingSecret(await app.request('/api/transactions', {}, asDaniela))
+
+    const result = await get<BalancesResponse>('/api/balances', asCarlos)
+    const minorOf = (code: string) =>
+      result.accounts.find((account) => account.code === code)?.minor
+    expect(minorOf('C:Galicia:ARS')).toBe(galicia - 90)
+    expect(minorOf('C:MercadoPago:ARS')).toBe(mercadoPago)
+    expect(minorOf('P:BancoNacion:ARS')).toBe(700)
+    expect(result.iou.find(({ currency }) => currency === 'ARS')?.minor).toBe(400)
+  })
+
+  it('refuses a correction of hers that states a balance of his', async () => {
     const opening = await createOpening()
     const replaced = await post(
       `/api/transactions/${opening.id}/replace`,
-      { reversalId: crypto.randomUUID(), transaction: await expense('pool') },
+      { reversalId: crypto.randomUUID(), transaction: await correctionBody('C:Galicia:ARS', 5) },
       asDaniela,
     )
-    expect(replaced.status).toBe(201)
+
+    expect(replaced.status).toBe(400)
     await expectNothingSecret(replaced)
+  })
+
+  it('leaves the correction to him when one of his balances fell below zero', async () => {
+    const opening = await createOpening()
+    const spent = {
+      ...(await expense('galicia')),
+      preset: 'mine',
+      amountMinor: galicia + 1,
+      date: '2026-06-15',
+      beforeOpening: 'forgotten',
+      openingId: opening.id,
+    }
+    expect((await post('/api/transactions', spent, asCarlos)).status).toBe(201)
+    const reversalId = crypto.randomUUID()
+
+    const replaced = await post(
+      `/api/transactions/${opening.id}/replace`,
+      { reversalId, transaction: await correctionBody('P:BancoNacion:ARS', 700) },
+      asDaniela,
+    )
+
+    expect(replaced.status).toBe(409)
+    expect(await replaced.json()).toMatchObject({ error: { code: 'opening_needs_carlos' } })
+    expect(await storedAmounts(reversalId)).toEqual([])
+  })
+
+  it('does not let her void the opening', async () => {
+    const opening = await createOpening()
+    const reversalId = crypto.randomUUID()
+
+    const reversed = await post(
+      `/api/transactions/${opening.id}/reverse`,
+      { id: reversalId, date: opening.date },
+      asDaniela,
+    )
+
+    expect(reversed.status).toBe(403)
+    expect(await reversed.json()).toMatchObject({ error: { code: 'opening_void_carlos_only' } })
+    expect(await storedAmounts(reversalId)).toEqual([])
   })
 
   it('still shows a payment from one of them, with its amount and effect', async () => {
@@ -162,6 +233,24 @@ describe('what Daniela gets of the accounts of Carlos', () => {
     expect(payment?.allocations.map((allocation) => allocation.shareMinor).sort()).toEqual([45, 45])
   })
 })
+
+async function correctionBody(code: string, amountMinor: number) {
+  const correction = buildOpening(
+    {
+      balances: [{ accountId: await accountId(code), amountMinor }],
+      iou: { ARS: 400 },
+      equityAccountIds: { ARS: await accountId('Equity:Opening:ARS') },
+    },
+    await loadLedgerAccounts(env.DB),
+  )
+  return {
+    id: crypto.randomUUID(),
+    date: '2026-06-30',
+    kind: 'opening',
+    description: 'Opening balances',
+    ...correction,
+  }
+}
 
 async function expense(from: 'galicia' | 'pool') {
   return {

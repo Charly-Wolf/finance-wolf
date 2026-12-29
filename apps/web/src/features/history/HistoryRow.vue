@@ -50,6 +50,8 @@ const details = computed(() =>
     .filter(Boolean)
     .join(' · '),
 )
+// Entering it again would lose the balances of Carlos that she cannot see.
+const canVoid = computed(() => !(props.row.isOpening && me.value === 'D'))
 const included = computed(() => props.row.beforeOpening === 'included')
 const effects = computed(() => {
   // The opening's figures already have it, so it moves nothing.
@@ -106,7 +108,8 @@ const effects = computed(() => {
         <p v-for="effect in effects" :key="effect.text">{{ effect.text }}</p>
       </template>
       <p v-if="row.needsOpening" class="needs-opening">{{ t('history.needsOpening') }}</p>
-      <div class="actions">
+      <p v-if="!canVoid" class="needs-opening">{{ t('history.correctOpening') }}</p>
+      <div v-if="row.editable || canVoid" class="actions">
         <button
           v-if="row.editable"
           type="button"
@@ -118,6 +121,7 @@ const effects = computed(() => {
           {{ t('history.edit') }}
         </button>
         <button
+          v-if="canVoid"
           type="button"
           :data-testid="`void-${row.id}`"
           :aria-label="t('history.voidEntry', { description: row.description })"

@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import type { Currency, ListedTransaction, Person } from '@finance-wolf/shared'
+import {
+  currentOpeningFigures,
+  type Currency,
+  type OpeningFigures,
+  type Person,
+} from '@finance-wolf/shared'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
-import type { Screen } from '../../components/screen'
 import AmountInput from '../../components/AmountInput.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import { useViewer } from '../../composables/useViewer'
@@ -15,18 +19,22 @@ import {
   fetchAccounts,
   fetchTransactions,
   postTransaction,
+  replaceTransaction,
   RequestError,
   type Account,
 } from '../../lib/api'
-import { fullDate, monthLabel, previousDay, todayInBuenosAires } from '../../lib/dates'
+import { fullDate, previousDay, todayInBuenosAires } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import { toLedgerAccounts } from '../../lib/iouEffect'
 import { createRetryId } from '../../lib/retryId'
 import {
   buildOpeningRequest,
   currencies,
-  findLiveOpening,
+  fillForm,
+  isBelowZero,
   openingAccounts,
   readOpening,
+  sameFigures,
   type OpeningForm,
   type OpeningFormError,
   type OpeningValues,
@@ -36,18 +44,21 @@ const refusals: Record<string, string> = {
   opening_exists: 'opening.exists',
   entries_before_cutoff: 'opening.entriesBefore',
   marked_after_cutoff: 'opening.markedAfter',
+  opening_needs_carlos: 'opening.needsCarlos',
+  conflict: 'opening.stale',
 }
 
-const emit = defineEmits<{ open: [screen: Screen] }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
 const today = todayInBuenosAires()
 const eurInUse = useEurInUse()
-const debtCurrencies = computed(() =>
-  currencies.filter((currency) => currency !== 'EUR' || eurInUse.value),
-)
 const accounts = ref<Account[]>([])
-const live = ref<ListedTransaction>()
+/** What the live opening states today; undefined while none is loaded. */
+const live = ref<OpeningFigures>()
+const debtCurrencies = computed(() =>
+  currencies.filter((currency) => currency !== 'EUR' || eurInUse.value || live.value?.iou.EUR),
+)
+const notice = ref<'loaded' | 'corrected' | null>(null)
 const loaded = ref(false)
 const form = reactive<OpeningForm>({
   date: previousDay(today),
@@ -61,29 +72,46 @@ const form = reactive<OpeningForm>({
 const formError = ref<OpeningFormError | null>(null)
 const review = ref<OpeningValues | null>(null)
 const submitting = ref(false)
+/** The review closed by itself because the opening changed: the form has to say why. */
+const changedElsewhere = ref(false)
 const saveError = ref<string | null>(null)
 const reviewButton = ref<HTMLButtonElement | null>(null)
 const retry = createRetryId()
+const reversalRetry = createRetryId()
+
+const fieldsFor = (figures: OpeningFigures | undefined, listed: readonly Account[]) =>
+  openingAccounts(listed, {
+    stated: new Set(figures?.balances.map(({ accountId }) => accountId)),
+    // Only a correction hides them: the server keeps their figures.
+    hidePrivate: figures !== undefined && me.value === 'D',
+  })
+const fields = computed(() => fieldsFor(live.value, accounts.value))
+
+/** Takes over a new reading of the live opening. */
+function adopt(figures: OpeningFigures | undefined) {
+  if (figures) {
+    const ids = fieldsFor(figures, accounts.value).map(({ id }) => id)
+    fillForm(form, figures, ids, live.value)
+  }
+  live.value = figures
+}
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
   const [listed, transactions] = await Promise.all([fetchAccounts(), fetchTransactions()])
   if (!isCurrent()) return
   accounts.value = listed
-  live.value = findLiveOpening(transactions)
+  adopt(currentOpeningFigures(transactions, toLedgerAccounts(listed)))
   loaded.value = true
 })
 
 const groups = computed(() => {
-  const fields = openingAccounts(accounts.value)
-  return (
-    [
-      ['carlosHeading', 'C'],
-      ['poolHeading', 'P'],
-    ] as const
-  ).map(([heading, owner]) => ({
-    heading,
-    accounts: fields.filter((account) => account.owner === owner),
-  }))
+  const owners = me.value === 'C' ? (['C', 'P', 'D'] as const) : (['D', 'C', 'P'] as const)
+  return owners
+    .map((owner) => ({
+      owner,
+      accounts: fields.value.filter((account) => account.owner === owner),
+    }))
+    .filter((group) => group.accounts.length)
 })
 
 function label(account: Account): string {
@@ -91,10 +119,18 @@ function label(account: Account): string {
   return message ? `${t(message)} · ${account.currency}` : account.code
 }
 
-const headingLabel = (heading: 'carlosHeading' | 'poolHeading') =>
-  heading === 'carlosHeading' && me.value === 'D'
-    ? t('opening.otherHeading', { name: otherName.value })
-    : t(`opening.${heading}`)
+function headingLabel(owner: Person | 'P'): string {
+  if (owner === 'P') return t('opening.poolHeading')
+  if (owner === me.value) return t('opening.carlosHeading')
+  const key = owner === 'D' ? 'opening.dollarsHeading' : 'opening.otherHeading'
+  return t(key, { name: otherName.value })
+}
+
+function hint(owner: Person | 'P'): string | undefined {
+  if (owner === 'D') return t('opening.leaveEmpty')
+  if (owner === 'C' && me.value === 'D' && live.value) return t('opening.othersKept')
+  return undefined
+}
 
 const reviewRows = computed(() =>
   groups.value
@@ -124,8 +160,15 @@ const reviewDebts = computed(() => {
 const debtorLabel = (debtor: Person) =>
   t(`opening.owes.${debtor === me.value ? 'iOwe' : 'theyOwe'}`, { name: otherName.value })
 
+/** Only what has a field: an account that stopped being offered is not sent. */
+function readForm() {
+  const balances = Object.fromEntries(fields.value.map(({ id }) => [id, form.balances[id] ?? '']))
+  return readOpening({ ...form, balances }, today)
+}
+
 function openReview() {
-  const read = readOpening(form, today)
+  changedElsewhere.value = false
+  const read = readForm()
   formError.value = 'error' in read ? read.error : null
   if ('error' in read) return
   saveError.value = null
@@ -141,22 +184,60 @@ function closeReview() {
   if (saveError.value) void load()
 }
 
+async function saved(kind: 'loaded' | 'corrected') {
+  retry.reset()
+  reversalRetry.reset()
+  review.value = null
+  await load()
+  notice.value = kind
+}
+
+/** Replaces the live opening, unless what it states changed since the form was filled. */
+async function correct(values: OpeningValues, shown: OpeningFigures) {
+  const key = JSON.stringify([shown.id, values])
+  const id = retry.idFor(key)
+  const latest = currentOpeningFigures(await fetchTransactions(), toLedgerAccounts(accounts.value))
+  // The answer to an earlier try was lost, but it was written.
+  if (latest?.id === id) return saved('corrected')
+  const ids = fields.value.map((account) => account.id)
+  if (!latest || !sameFigures(shown, latest, ids)) {
+    adopt(latest)
+    const read = readForm()
+    review.value = 'error' in read || !latest ? null : read.values
+    changedElsewhere.value = review.value === null
+    formError.value = 'error' in read ? read.error : null
+    saveError.value = 'opening.stale'
+    return
+  }
+  await replaceTransaction(shown.id, {
+    reversalId: reversalRetry.idFor(key),
+    transaction: buildOpeningRequest(values, {
+      id,
+      description: t('opening.description'),
+      accounts: accounts.value,
+    }),
+  })
+  await saved('corrected')
+}
+
 async function confirm() {
   const values = review.value
   if (!values || submitting.value) return
   submitting.value = true
   saveError.value = null
+  notice.value = null
   try {
-    await postTransaction(
-      buildOpeningRequest(values, {
-        id: retry.idFor(JSON.stringify(values)),
-        description: t('opening.description'),
-        accounts: accounts.value,
-      }),
-    )
-    retry.reset()
-    review.value = null
-    await load()
+    if (live.value) await correct(values, live.value)
+    else {
+      await postTransaction(
+        buildOpeningRequest(values, {
+          id: retry.idFor(JSON.stringify(values)),
+          description: t('opening.description'),
+          accounts: accounts.value,
+        }),
+      )
+      await saved('loaded')
+    }
   } catch (error) {
     const code = error instanceof RequestError ? error.code : undefined
     saveError.value = refusals[code ?? ''] ?? 'opening.saveError'
@@ -175,35 +256,41 @@ onMounted(load)
       <button type="button" @click="load">{{ t('opening.retry') }}</button>
     </div>
     <template v-else-if="loaded">
-      <article v-if="live" class="card" data-testid="opening-live">
-        <p role="status">
-          <strong>{{ t('opening.loaded', { date: fullDate(live.date) }) }}</strong>
+      <form novalidate @submit.prevent="openReview">
+        <p v-if="notice" class="message done" role="status">
+          {{
+            notice === 'corrected'
+              ? t('opening.corrected')
+              : t('opening.loaded', { date: fullDate(live?.date ?? form.date) })
+          }}
         </p>
-        <p class="hint">
-          {{ t('opening.correct', { month: monthLabel(live.date.slice(0, 7)) }) }}
+        <p v-if="live" class="message done" data-testid="opening-live">
+          {{ t('opening.replaces', { date: fullDate(live.date) }) }}
         </p>
-        <button type="button" data-testid="opening-history" @click="emit('open', 'history')">
-          {{ t('opening.goToHistory') }}
-        </button>
-      </article>
-
-      <form v-else novalidate @submit.prevent="openReview">
         <p class="hint">{{ t('opening.intro') }}</p>
         <label class="field">
           <span>{{ t('opening.date') }}</span>
           <input v-model="form.date" type="date" data-testid="opening-date" :max="today" />
         </label>
 
-        <fieldset v-for="group in groups" :key="group.heading" class="card">
-          <legend>{{ headingLabel(group.heading) }}</legend>
-          <label v-for="account in group.accounts" :key="account.id" class="row">
-            <span>{{ label(account) }}</span>
-            <AmountInput
-              v-model="form.balances[account.id]"
-              :data-testid="`opening-balance-${account.id}`"
-              placeholder="0,00"
-            />
-          </label>
+        <fieldset v-for="group in groups" :key="group.owner" class="card">
+          <legend>{{ headingLabel(group.owner) }}</legend>
+          <template v-for="account in group.accounts" :key="account.id">
+            <label class="row">
+              <span>{{ label(account) }}</span>
+              <AmountInput
+                v-model="form.balances[account.id]"
+                :data-testid="`opening-balance-${account.id}`"
+                :class="{ below: isBelowZero(form.balances[account.id]) }"
+                :aria-invalid="isBelowZero(form.balances[account.id])"
+                :placeholder="account.owner === 'D' ? t('opening.notLoaded') : '0,00'"
+              />
+            </label>
+            <p v-if="isBelowZero(form.balances[account.id])" class="message warn">
+              {{ t('opening.belowZero') }}
+            </p>
+          </template>
+          <p v-if="hint(group.owner)" class="hint">{{ hint(group.owner) }}</p>
         </fieldset>
 
         <fieldset class="card">
@@ -227,11 +314,12 @@ onMounted(load)
           </div>
         </fieldset>
 
+        <p v-if="changedElsewhere" class="message error" role="alert">{{ t('opening.stale') }}</p>
         <p v-if="formError" class="message error" role="alert">
           {{ t(`opening.error.${formError}`) }}
         </p>
         <button ref="reviewButton" class="primary" data-testid="opening-review">
-          {{ t('opening.review') }}
+          {{ t(live ? 'opening.reviewChanges' : 'opening.review') }}
         </button>
       </form>
     </template>
@@ -248,7 +336,10 @@ onMounted(load)
           <AppIcon name="close" />
         </button>
       </div>
-      <p class="hint">{{ t('opening.asOf', { date: fullDate(review.date) }) }}</p>
+      <p class="hint">
+        {{ t('opening.asOf', { date: fullDate(review.date) }) }}
+        <template v-if="live">{{ t('opening.replacesPrevious') }}</template>
+      </p>
       <ul v-if="reviewRows.length">
         <li v-for="row in reviewRows" :key="row.id">
           <span>{{ row.label }}</span>
@@ -262,7 +353,9 @@ onMounted(load)
       </IouEffect>
       <p v-if="saveError" class="message error" role="alert">{{ t(saveError) }}</p>
       <button class="primary" data-testid="opening-confirm" :disabled="submitting">
-        {{ submitting ? t('opening.saving') : t('opening.confirm') }}
+        {{
+          submitting ? t('opening.saving') : t(live ? 'opening.saveCorrection' : 'opening.confirm')
+        }}
       </button>
     </BottomSheet>
   </section>
@@ -275,8 +368,7 @@ onMounted(load)
   color: var(--text);
 }
 
-form,
-article {
+form {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -435,6 +527,20 @@ li + li {
   border-radius: 12px;
   padding: 10px 12px;
   font-size: 14px;
+}
+
+.done {
+  background: var(--brand-soft);
+  color: #0b5d50;
+}
+
+.warn {
+  background: var(--warn-soft);
+  color: #8a4207;
+}
+
+.row input.below {
+  border-color: #a31d26;
 }
 
 .error {

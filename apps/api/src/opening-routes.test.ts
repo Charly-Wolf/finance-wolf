@@ -101,6 +101,69 @@ afterEach(async () => {
 })
 
 describe('opening balances through the API', () => {
+  it('is corrected in one request, after which forgotten entries are included', async () => {
+    const opening = await created(await openingBody())
+    const forgotten = await created({
+      ...(await expenseBody('2026-06-15')),
+      beforeOpening: 'forgotten',
+      openingId: opening.id,
+    })
+    const before = await balances()
+
+    const correction = await openingBody()
+    const galicia = await accountId('C:Galicia:ARS')
+    const equity = await accountId('Equity:Opening:ARS')
+    correction.postings = correction.postings.map((posting) => {
+      if (posting.accountId === galicia) return { ...posting, amountMinor: 900 }
+      return posting.accountId === equity ? { ...posting, amountMinor: -1_401 } : posting
+    })
+    // 350 is the debt with the forgotten bill; the shares follow from it.
+    correction.allocations = correction.allocations.map((allocation) => {
+      if (allocation.currency !== 'ARS') return allocation
+      return { ...allocation, shareMinor: allocation.person === 'C' ? -1_501 : 100 }
+    })
+    const response = await post(`/api/transactions/${opening.id}/replace`, {
+      reversalId: crypto.randomUUID(),
+      transaction: correction,
+    })
+
+    expect(response.status).toBe(201)
+    const after = await balances()
+    expect(after.accounts).toEqual(before.accounts)
+    expect(after.iou).toEqual(before.iou)
+    const listed = await app.request('/api/transactions', {}, testBindings)
+    const entries = (await listed.json()) as { id: string; beforeOpening: string | null }[]
+    expect(entries.find(({ id }) => id === forgotten.id)?.beforeOpening).toBe('included')
+  })
+
+  it('is replaced only by an opening, and an opening replaces only an opening', async () => {
+    const opening = await created(await openingBody())
+    const expense = await created(await expenseBody('2026-07-01'))
+    const replace = async (id: string, transaction: unknown) =>
+      errorCode(
+        await post(`/api/transactions/${id}/replace`, {
+          reversalId: crypto.randomUUID(),
+          transaction,
+        }),
+      )
+
+    expect(await replace(opening.id, await expenseBody('2026-07-02'))).toEqual([409, 'conflict'])
+    expect(await replace(expense.id, await openingBody())).toEqual([409, 'conflict'])
+  })
+
+  it('keeps the old opening when the correction is refused', async () => {
+    const opening = await created(await openingBody())
+    await created({ ...(await expenseBody('2026-06-15')), beforeOpening: 'included' })
+
+    const response = await post(`/api/transactions/${opening.id}/replace`, {
+      reversalId: crypto.randomUUID(),
+      transaction: await openingBody('2026-06-01'),
+    })
+
+    expect(await errorCode(response)).toEqual([409, 'marked_after_cutoff'])
+    expect(await readLiveOpeningId(env.DB)).toBe(opening.id)
+  })
+
   it('drops the provisional flag while an opening is live', async () => {
     expect((await balances()).provisional).toBe(true)
 

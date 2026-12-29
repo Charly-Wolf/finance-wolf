@@ -21,7 +21,7 @@ import {
 import { Hono, type Context } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
 import { liveOpeningSql, readLiveOpeningId } from './opening'
-import { visibleTransactions } from './privacy'
+import { keepHiddenBalances, visibleTransactions } from './privacy'
 
 type RouteEnv = {
   Bindings: Env & AuthBindings
@@ -740,6 +740,11 @@ routes.post('/api/transactions/:id/reverse', async (c) => {
   }
 
   if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+  // Entering it again would lose the balances she cannot see; she corrects it instead.
+  if (original.kind === 'opening' && c.get('member').person === 'D') {
+    const message = 'only Carlos can void the opening balances; correct them instead'
+    return c.json({ error: { code: 'opening_void_carlos_only', message } }, 403)
+  }
 
   const write = reversalWrite(original, {
     id: request.id,
@@ -814,8 +819,32 @@ routes.post('/api/transactions/:id/replace', async (c) => {
     createdAt,
     auditData: { replacedById: request.id },
   })
-  const { kind, transaction, fxRate, fxSource } = transactionValues(request)
-  const accounts = await loadLedgerAccounts(c.env.DB)
+  const { kind, transaction: sent, fxRate, fxSource } = transactionValues(request)
+  const isOpening = original.kind === 'opening'
+  if (isOpening !== (kind === 'opening')) return conflictError(c)
+  // A corrected opening keeps the figures of accounts that were archived since.
+  const accounts = await loadLedgerAccounts(c.env.DB, isOpening)
+  let transaction = sent
+  if (isOpening && c.get('member').person === 'D') {
+    // Read outside the `try`: a database failure is not a bad request.
+    const entries = await readTransactions(c.env.DB, 't.finalized = 1', [])
+    let kept
+    try {
+      validateTransaction(sent, accounts)
+      kept = await keepHiddenBalances(c.env.DB, entries, sent, accounts)
+    } catch (error) {
+      if (error instanceof Error) return validationError(c, error.message)
+      throw error
+    }
+    if (kept === 'states_hidden') {
+      return validationError(c, 'The accounts of Carlos cannot be stated by someone else')
+    }
+    if (kept === 'hidden_below_zero') {
+      const message = 'only Carlos can correct the opening balances now'
+      return c.json({ error: { code: 'opening_needs_carlos', message } }, 409)
+    }
+    transaction = kept
+  }
   if (usesCommonForeignMoney(transaction, accounts)) {
     return validationError(c, commonForeignMessage)
   }

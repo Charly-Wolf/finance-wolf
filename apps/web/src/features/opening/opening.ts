@@ -1,14 +1,15 @@
 import {
   buildOpening,
   isCommonForeignAccount,
+  isPrivateAccount,
   type CreateTransactionRequest,
   type Currency,
-  type ListedTransaction,
+  type OpeningFigures,
 } from '@finance-wolf/shared'
 import { accountKey } from '../../lib/accounts'
 import type { Account } from '../../lib/api'
 import { toLedgerAccounts } from '../../lib/iouEffect'
-import { parseAmountMinor } from '../../lib/money'
+import { minorToAmountInput, parseAmountMinor } from '../../lib/money'
 
 export const currencies = ['ARS', 'USD', 'EUR'] as const
 
@@ -28,26 +29,85 @@ export type OpeningValues = {
   iou: Partial<Record<Currency, number>>
 }
 
-export type OpeningFormError = 'amount' | 'date' | 'empty'
+export type OpeningFormError = 'amount' | 'belowZero' | 'date' | 'empty'
 
-const bankOrder = ['galicia', 'mercadoPago', 'bancoNacion', 'shared']
+const bankOrder = ['galicia', 'mercadoPago', 'bancoNacion', 'shared', 'danielaBancoNacion']
 
 function bankRank(code: string): number {
   return bankOrder.indexOf(accountKey(code) ?? '')
 }
 
-/** Accounts whose real balance can be declared; unreconciled ones are placeholders. */
-export function openingAccounts(accounts: readonly Account[]): Account[] {
+/**
+ * Accounts whose real balance can be declared; unreconciled ones are placeholders. One that the
+ * live opening already has a figure for (`stated`) is always among them, so it is not dropped.
+ */
+export function openingAccounts(
+  accounts: readonly Account[],
+  {
+    stated = new Set(),
+    hidePrivate = false,
+  }: { stated?: ReadonlySet<string>; hidePrivate?: boolean } = {},
+): Account[] {
   return accounts
     .filter(
       (account) =>
         account.kind === 'asset' &&
-        (account.owner === 'C' || account.owner === 'P') &&
-        !account.archived &&
-        !isCommonForeignAccount(account) &&
-        !account.code.includes(':Unreconciled:'),
+        !(hidePrivate && isPrivateAccount(account.code)) &&
+        (stated.has(account.id) ||
+          (!account.archived &&
+            !isCommonForeignAccount(account) &&
+            !account.code.includes(':Unreconciled:'))),
     )
     .sort((a, b) => bankRank(a.code) - bankRank(b.code) || a.code.localeCompare(b.code))
+}
+
+/** A balance that the forgotten entries left below zero is shown with a minus sign. */
+export const isBelowZero = (typed: string | undefined) => /^\s*[-−]/.test(typed ?? '')
+
+const figureText = (minor: number) =>
+  minor === 0 ? '' : `${minor < 0 ? '−' : ''}${minorToAmountInput(minor)}`
+
+/**
+ * Fills the form with the live figures. After a `previous` reading of the same opening only what
+ * changed is written, so that what was typed elsewhere stays.
+ */
+export function fillForm(
+  form: OpeningForm,
+  figures: OpeningFigures,
+  accountIds: readonly string[],
+  previous?: OpeningFigures,
+): void {
+  const before = previous?.id === figures.id ? previous : undefined
+  if (!before) form.date = figures.date
+  const balanceIn = (read: OpeningFigures, id: string) =>
+    read.balances.find(({ accountId }) => accountId === id)?.amountMinor ?? 0
+  for (const id of accountIds) {
+    const minor = balanceIn(figures, id)
+    if (!before || balanceIn(before, id) !== minor) form.balances[id] = figureText(minor)
+  }
+  for (const currency of currencies) {
+    const minor = figures.iou[currency] ?? 0
+    if (before && (before.iou[currency] ?? 0) === minor) continue
+    form.iou[currency] = {
+      owes: minor < 0 ? 'carlos' : 'daniela',
+      amount: figureText(Math.abs(minor)),
+    }
+  }
+}
+
+/** Whether two readings state the same about the accounts on screen and the debt. */
+export function sameFigures(
+  a: OpeningFigures,
+  b: OpeningFigures,
+  accountIds: readonly string[],
+): boolean {
+  const summary = (read: OpeningFigures) =>
+    JSON.stringify([
+      read.id,
+      read.balances.filter(({ accountId }) => accountIds.includes(accountId)),
+      currencies.map((currency) => read.iou[currency] ?? 0),
+    ])
+  return summary(a) === summary(b)
 }
 
 function typedAmount(value: string): number | undefined {
@@ -61,6 +121,8 @@ export function readOpening(
   today: string,
 ): { values: OpeningValues } | { error: OpeningFormError } {
   if (!form.date || form.date > today) return { error: 'date' }
+
+  if (Object.values(form.balances).some(isBelowZero)) return { error: 'belowZero' }
 
   const balances: OpeningValues['balances'] = []
   for (const [accountId, typed] of Object.entries(form.balances)) {
@@ -103,12 +165,4 @@ export function buildOpeningRequest(
     postings: postings.map((posting) => ({ ...posting })),
     allocations: allocations.map((allocation) => ({ ...allocation })),
   }
-}
-
-export function findLiveOpening(
-  transactions: readonly ListedTransaction[],
-): ListedTransaction | undefined {
-  return transactions.find(
-    (transaction) => transaction.kind === 'opening' && transaction.reversedById === null,
-  )
 }

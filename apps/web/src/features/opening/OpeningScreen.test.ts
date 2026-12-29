@@ -1,8 +1,10 @@
+import { buildOpening, type ListedTransaction } from '@finance-wolf/shared'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import { entry } from '../history/fixtures'
 import { accountId, accounts } from './fixtures'
+import { toLedgerAccounts } from '../../lib/iouEffect'
 import { euroDebt } from '../../lib/eurFixtures'
 import OpeningScreen from './OpeningScreen.vue'
 
@@ -10,11 +12,19 @@ import { person } from '../../composables/useSession'
 /** Each POST takes the next answer; lists show what a successful one stored. */
 function stubApi(answers: { status: number; code?: string }[] = [], existing = [] as unknown[]) {
   let stored = existing
+  /** What the other sibling writes while this screen is open. */
+  const add = (...entries: unknown[]) => {
+    stored = [...stored, ...entries]
+  }
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
     if (init?.method !== 'POST') return Promise.resolve(Response.json(stored))
     const answer = answers.shift() ?? { status: 201 }
-    if (answer.status === 201) stored = [entry(1, { kind: 'opening' })]
+    if (answer.status === 201) {
+      const body = JSON.parse(String(init?.body)) as Record<string, unknown>
+      const written = (body.transaction ?? body) as Record<string, unknown>
+      stored = [entry(2, { ...written, reversedById: null } as Partial<ListedTransaction>)]
+    }
     return Promise.resolve(
       Response.json({ error: { code: answer.code } }, { status: answer.status }),
     )
@@ -24,7 +34,53 @@ function stubApi(answers: { status: number; code?: string }[] = [], existing = [
     fetchMock.mock.calls
       .filter(([, init]) => init?.method === 'POST')
       .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
-  return { posts }
+  const urls = () =>
+    fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST').map(([url]) => String(url))
+  const replaceAll = (...entries: unknown[]) => {
+    stored = entries
+  }
+  return { posts, urls, add, replaceAll }
+}
+
+/** A live opening: Galicia 500, common 1.000, and Daniela owes 300. */
+const loadedOpening = entry(1, {
+  kind: 'opening',
+  date: '2026-11-30',
+  ...(buildOpening(
+    {
+      balances: [
+        { accountId: accountId(1), amountMinor: 50_000 },
+        { accountId: accountId(2), amountMinor: 100_000 },
+      ],
+      iou: { ARS: 30_000 },
+      equityAccountIds: { ARS: accountId(8) },
+    },
+    toLedgerAccounts(accounts),
+  ) as Partial<ListedTransaction>),
+})
+
+/** A bill of 200 paid from Galicia, forgotten from that opening. */
+const forgotten = (number: number, amountMinor = 20_000) =>
+  entry(number, {
+    beforeOpening: 'forgotten',
+    postings: [
+      { accountId: accountId(7), amountMinor, currency: 'ARS' },
+      { accountId: accountId(1), amountMinor: -amountMinor, currency: 'ARS' },
+    ],
+    allocations: [
+      { currency: 'ARS', person: 'C', shareMinor: amountMinor / 2 },
+      { currency: 'ARS', person: 'D', shareMinor: amountMinor / 2 },
+    ],
+  })
+
+const valueOf = (wrapper: Awaited<ReturnType<typeof mountScreen>>, testId: string) =>
+  (wrapper.get(`[data-testid="${testId}"]`).element as HTMLInputElement).value
+const balanceOf = (wrapper: Awaited<ReturnType<typeof mountScreen>>, account: number) =>
+  valueOf(wrapper, `opening-balance-${accountId(account)}`)
+
+async function saveReviewed(wrapper: Awaited<ReturnType<typeof mountScreen>>) {
+  await wrapper.get('[role="dialog"]').trigger('submit')
+  await flushPromises()
 }
 
 async function mountScreen() {
@@ -115,16 +171,120 @@ describe('OpeningScreen', () => {
     expect(wrapper.get('[role="alert"]').text()).toContain('al menos un saldo o una deuda')
   })
 
-  it('shows the live opening and leads to Movimientos', async () => {
-    stubApi([], [entry(1, { kind: 'opening', date: '2026-11-30' })])
+  it('opens the live opening filled in, forgotten entries counted', async () => {
+    stubApi([], [loadedOpening, forgotten(3)])
     const wrapper = await mountScreen()
 
-    expect(wrapper.find('form').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Saldos iniciales cargados al 30 nov 2026')
-    expect(wrapper.text()).toContain('Noviembre de 2026')
+    expect(valueOf(wrapper, 'opening-date')).toBe('2026-11-30')
+    expect(balanceOf(wrapper, 1)).toBe('300,00')
+    expect(balanceOf(wrapper, 2)).toBe('1.000,00')
+    expect(balanceOf(wrapper, 11)).toBe('')
+    expect(valueOf(wrapper, 'opening-iou-ARS')).toBe('400,00')
+    expect(valueOf(wrapper, 'opening-owes-ARS')).toBe('daniela')
+    expect(wrapper.text()).toContain('Cargados al 30 nov 2026')
+    expect(wrapper.text()).toContain('Revisar cambios')
+  })
 
-    await wrapper.get('[data-testid="opening-history"]').trigger('click')
-    expect(wrapper.emitted('open')).toEqual([['history']])
+  it('replaces the opening with the reviewed figures', async () => {
+    const { posts, urls } = stubApi([], [loadedOpening])
+    const wrapper = await mountScreen()
+
+    await wrapper.get(`[data-testid="opening-balance-${accountId(11)}"]`).setValue('25')
+    await wrapper.get('form').trigger('submit')
+    await saveReviewed(wrapper)
+
+    expect(urls()).toEqual([`/api/transactions/${loadedOpening.id}/replace`])
+    expect(posts()[0]).toMatchObject({ transaction: { kind: 'opening', date: '2026-11-30' } })
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toBe('Saldos iniciales corregidos')
+    expect(balanceOf(wrapper, 11)).toBe('25,00')
+  })
+
+  it('asks to review again when a forgotten entry arrived meanwhile', async () => {
+    const { posts, add } = stubApi([], [loadedOpening])
+    const wrapper = await mountScreen()
+    await wrapper.get(`[data-testid="opening-balance-${accountId(2)}"]`).setValue('900')
+    await wrapper.get('form').trigger('submit')
+    add(forgotten(3))
+    await saveReviewed(wrapper)
+
+    expect(posts()).toEqual([])
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain(
+      'Hubo movimientos nuevos',
+    )
+    // The changed figure is taken over; what was typed elsewhere stays.
+    expect(balanceOf(wrapper, 1)).toBe('300,00')
+    expect(balanceOf(wrapper, 2)).toBe('900')
+
+    await saveReviewed(wrapper)
+    expect(posts()).toHaveLength(1)
+  })
+
+  it('says so on the form when the opening was voided meanwhile', async () => {
+    const { posts, replaceAll } = stubApi([], [loadedOpening])
+    const wrapper = await mountScreen()
+    await wrapper.get('form').trigger('submit')
+    replaceAll()
+    await saveReviewed(wrapper)
+
+    expect(posts()).toEqual([])
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[role="alert"]').text()).toContain('Hubo movimientos nuevos')
+  })
+
+  it('does not send a balance whose field is gone', async () => {
+    const unreconciled = (number: number, amountMinor: number) =>
+      entry(number, {
+        beforeOpening: 'forgotten',
+        postings: [
+          { accountId: accountId(4), amountMinor, currency: 'ARS' },
+          { accountId: accountId(2), amountMinor: -amountMinor, currency: 'ARS' },
+        ],
+        allocations: [],
+      })
+    const { posts, add } = stubApi([], [loadedOpening, unreconciled(3, 500)])
+    const wrapper = await mountScreen()
+    await wrapper.get('form').trigger('submit')
+    // Back to nothing, so the placeholder account is no longer offered.
+    add(unreconciled(4, -500))
+    await saveReviewed(wrapper)
+    expect(wrapper.find(`[data-testid="opening-balance-${accountId(4)}"]`).exists()).toBe(false)
+    await saveReviewed(wrapper)
+
+    expect(posts()).toHaveLength(1)
+    expect(JSON.stringify(posts()[0])).not.toContain(accountId(4))
+  })
+
+  it('repeats a failed correction with the same IDs', async () => {
+    const { posts } = stubApi([{ status: 500 }], [loadedOpening])
+    const wrapper = await mountScreen()
+    await wrapper.get('form').trigger('submit')
+    await saveReviewed(wrapper)
+    await saveReviewed(wrapper)
+
+    expect(posts()).toHaveLength(2)
+    expect(posts()[1]).toEqual(posts()[0])
+  })
+
+  it('asks for a real balance where the forgotten entries left less than zero', async () => {
+    stubApi([], [loadedOpening, forgotten(3, 60_000)])
+    const wrapper = await mountScreen()
+
+    expect(balanceOf(wrapper, 1)).toBe('−100,00')
+    expect(wrapper.text()).toContain('quedó por debajo de cero')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('says when only Carlos can correct it', async () => {
+    stubApi([{ status: 409, code: 'opening_needs_carlos' }], [loadedOpening])
+    const wrapper = await mountScreen()
+    await wrapper.get('form').trigger('submit')
+    await saveReviewed(wrapper)
+
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain(
+      'la tiene que hacer Carlos',
+    )
   })
 
   it.each([
@@ -172,13 +332,24 @@ describe('signed in as Daniela', () => {
   afterEach(() => {
     person.value = undefined
   })
+  it('does not ask her for the accounts of Carlos she cannot see', async () => {
+    stubApi([], [loadedOpening])
+    const wrapper = await mountScreen()
+
+    expect(wrapper.text()).not.toContain('Galicia')
+    expect(wrapper.text()).toContain('Banco Nación de Carlos')
+    expect(wrapper.text()).toContain('Sus otras cuentas se mantienen como están.')
+    expect(wrapper.find(`[data-testid="opening-balance-${accountId(1)}"]`).exists()).toBe(false)
+    expect(balanceOf(wrapper, 2)).toBe('1.000,00')
+  })
+
   it('words accounts and debt from her side without changing what is saved', async () => {
     const { posts } = stubApi()
     const wrapper = await mountScreen()
 
     expect(wrapper.text()).toContain('Cuentas de Carlos')
     expect(wrapper.text()).toContain('Galicia de Carlos')
-    expect(wrapper.text()).not.toContain('Mis cuentas')
+    expect(wrapper.text()).toContain('Mi Banco Nación · USD')
     expect(wrapper.get('[data-testid="opening-owes-ARS"]').text()).toContain('Le debo a Carlos')
 
     await review(wrapper)

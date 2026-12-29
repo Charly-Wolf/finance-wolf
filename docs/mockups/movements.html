@@ -21,6 +21,10 @@
     /* An expense carries a minus and income a green plus; red and green below say who owes. */
     .effectcol { max-width: 42%; white-space: normal; }
     .effectcol .in { color: var(--ok); }
+    /* Daniela cannot void the opening (movements.html#daniela); she corrects it. */
+    .daniela-only { display: none; }
+    #daniela:target ~ .phone .daniela-only { display: block; }
+    #daniela:target ~ .phone .carlos-only { display: none; }
     /* After saving a new movement: movements.html#saved. */
     #saved-notice { display: none; }
     #saved:target ~ .phone #saved-notice { display: flex; }
@@ -29,6 +33,7 @@
 <body class="area-money">
 <span id="no-opening"></span>
 <span id="saved"></span>
+<span id="daniela"></span>
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -48,6 +53,14 @@
     <div class="effect" id="saved-notice" role="status"><svg class="i ok"><use href="#check"/></svg><div>Movimiento guardado</div></div>
     <div class="card" style="padding: 4px 14px">
       <div class="list">
+        <div class="item" style="display: block">
+          <div class="row" style="align-items: flex-start">
+            <div class="icon-tile work"><svg class="i"><use href="#scale"/></svg></div>
+            <div class="grow"><div class="title">Saldos iniciales <span class="tag">Inicial</span></div><div class="meta">28 dic</div></div>
+          </div>
+          <div class="actions carlos-only"><span class="btn">Anular</span></div>
+          <div class="xs muted daniela-only">Para corregirlos, ve a Más → Saldos iniciales.</div>
+        </div>
         <div class="item marked" style="display: block">
           <div class="row" style="align-items: flex-start">
             <div class="icon-tile doc"><svg class="i"><use href="#cart"/></svg></div>

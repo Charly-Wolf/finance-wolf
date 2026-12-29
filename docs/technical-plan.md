@@ -83,7 +83,13 @@ Rules:
   - "Live" means finalized, not a reversal and not reversed. One opening can be live at a time.
   - An opening is refused while live entries are dated ≤ D (an opening with `import_event_id` is
     exempt). While it is live, new entries dated ≤ D are refused unless they are marked. Voids are
-    allowed; correct an opening by voiding it and entering it again.
+    allowed.
+  - Correcting (FW-069) is one `/replace`: the old opening is voided and the new one written in the
+    same batch. The form starts from `currentOpeningFigures`: the live opening plus the entries
+    forgotten from it, which therefore count once. A balance below zero has to be typed again.
+  - Only Carlos can void an opening. A correction by Daniela cannot state his Galicia or Mercado Pago
+    accounts; the server adds their current figures with `addToOpening`, keeping the debt as sent,
+    and refuses (409 `opening_needs_carlos`) if one of them is below zero.
   - A marked entry (FW-070) says what the opening knew about it: `included` (its balances already have
     it) or `forgotten` (they do not). An included entry is listed but changes no balance and no debt.
   - A forgotten entry stores the opening it was missing from and counts only while that one is live. A
@@ -290,6 +296,9 @@ replace take an optional `beforeOpening` (`included` or `forgotten`); lists retu
 answer is `not_before_cutoff`, so the client asks again. An opening is a normal `POST /api/transactions` with
 `kind: "opening"`, built with `buildOpening` from `packages/shared`.
 
+`/replace` swaps an opening only for an opening, and nothing else for one (409 `conflict`). Voiding
+an opening as Daniela returns 403 `opening_void_carlos_only`.
+
 ## 4. Excel import (archived)
 
 Archived on 2026-12-29: the live opening already covers the history, so applying the import would
@@ -366,6 +375,10 @@ FW-100 paginates the list; remove them here when done.
   negative amounts are accepted.
 - The API does not check that a shared-income category is a `P:` income.
 - The API does not tell an edit from a void; only the audit log links the two entries.
+- The server does not check that a corrected opening still counts an entry forgotten between the
+  screen's last read and the write; the screen reads again just before saving.
+- Using the API directly, Daniela can record a movement from a hidden account of Carlos and learn
+  from `opening_needs_carlos` whether it exceeds the balance.
 - `GET /api/transactions` is unpaginated and Saldos and the opening screen read all of it.
 - An archived category cannot be restored.
 - A hand-picked split survives a month change, even if the stored turn differs.

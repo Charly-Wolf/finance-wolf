@@ -15,15 +15,16 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-## Phase 1: Cuentas (current), in order
-
-### Part A: figures to trust
-
 - **FW-069 (M) Correct the opening balances** (after FW-070)
   - The figures shown to correct already have the forgotten entries: they count only for the old opening.
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
   - Entries dated after the opening are kept. If Daniela saves, Carlos's hidden balances are not lost.
+
+## Phase 1: Cuentas (current), in order
+
+### Part A: figures to trust
+
 - **FW-101 (M) The server refuses impossible entries**
   - Preset amounts are positive, the FX rate matches the two amounts and the accounts match the preset.
   - An opening is accepted only as `buildOpening` makes it, and the reversal of a voided opening is refused.

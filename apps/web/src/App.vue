@@ -100,7 +100,7 @@ onMounted(checkSession)
         <BalancesScreen v-else-if="screen === 'balances'" @open="open" />
         <HistoryScreen v-else-if="screen === 'history'" :saved-month="savedMonth" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
-        <OpeningScreen v-else-if="screen === 'opening'" @open="open" />
+        <OpeningScreen v-else-if="screen === 'opening'" />
         <CategoriesScreen v-else-if="screen === 'categories'" />
         <MoreScreen v-else :health="health" :unreachable="unreachable" @open="open" />
       </div>

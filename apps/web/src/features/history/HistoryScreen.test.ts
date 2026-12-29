@@ -538,6 +538,24 @@ describe('signed in as Daniela', () => {
   afterEach(() => {
     person.value = undefined
   })
+  it('sends her to correct the opening instead of voiding it', async () => {
+    const opening = entry(1, { kind: 'opening' })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
+      ),
+    )
+    const wrapper = await mountScreen()
+
+    expect(wrapper.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(false)
+    expect(wrapper.text()).toContain('Para corregirlos, ve a Más → Saldos iniciales.')
+
+    person.value = 'C'
+    const asCarlos = await mountScreen()
+    expect(asCarlos.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(true)
+  })
+
   it('colours a debt change from her side', async () => {
     stubApi()
     const asDaniela = (await mountScreen()).findAll('.effect').map((e) => e.classes())

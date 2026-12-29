@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { accountId, accounts } from './fixtures'
-import {
-  buildOpeningRequest,
-  findLiveOpening,
-  openingAccounts,
-  readOpening,
-  type OpeningForm,
-} from './opening'
-import { entry } from '../history/fixtures'
+import { buildOpeningRequest, openingAccounts, readOpening, type OpeningForm } from './opening'
 
 function form(overrides: Partial<OpeningForm> = {}): OpeningForm {
   return {
@@ -25,11 +18,12 @@ function form(overrides: Partial<OpeningForm> = {}): OpeningForm {
 const today = '2026-12-28'
 
 describe('openingAccounts', () => {
-  it('keeps the live accounts of Carlos and the pool that are not placeholders', () => {
+  it('keeps the live accounts of everyone that are not placeholders', () => {
     expect(openingAccounts(accounts).map((account) => account.code)).toEqual([
       'C:Galicia:ARS',
       'C:BancoNacion:USD:Carlos',
       'P:BancoNacion:ARS',
+      'D:BancoNacion:USD:Daniela',
     ])
   })
 
@@ -38,6 +32,7 @@ describe('openingAccounts', () => {
       'C:Galicia:ARS',
       'C:BancoNacion:USD:Carlos',
       'P:BancoNacion:ARS',
+      'D:BancoNacion:USD:Daniela',
     ])
   })
 })
@@ -66,7 +61,7 @@ describe('readOpening', () => {
   })
 
   it.each([
-    ['a negative balance', { balances: { [accountId(1)]: '-5' } }, 'amount'],
+    ['a negative balance', { balances: { [accountId(1)]: '-5' } }, 'belowZero'],
     [
       'an unreadable debt',
       {
@@ -111,15 +106,5 @@ describe('buildOpeningRequest', () => {
         { currency: 'ARS', person: 'D', shareMinor: -200 },
       ],
     })
-  })
-})
-
-describe('findLiveOpening', () => {
-  it('skips voided openings', () => {
-    const voided = entry(1, { kind: 'opening', reversedById: entry(2).id })
-    const live = entry(3, { kind: 'opening' })
-
-    expect(findLiveOpening([entry(4), voided])).toBeUndefined()
-    expect(findLiveOpening([entry(4), voided, live])).toBe(live)
   })
 })

@@ -23,6 +23,7 @@ export const accounts: Account[] = [
   account(8, 'Equity:Opening:ARS', 'equity', null, 'ARS'),
   account(9, 'Equity:Opening:USD', 'equity', null, 'USD'),
   account(10, 'Equity:Opening:EUR', 'equity', null, 'EUR'),
+  account(11, 'D:BancoNacion:USD:Daniela', 'asset', 'D', 'USD'),
 ]
 
 export const accountId = id
