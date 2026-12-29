@@ -74,6 +74,9 @@ nothing to commit it goes on to push. It deploys only when asked, from `main`.
 ./ship --ask         # also asks whether to push and to deploy
 ```
 
+A push that only changes the kanban, the handoff, the agent instructions or `docs/` runs no checks in
+GitHub.
+
 `--deploy` pushes a `deploy-*` tag. The deploy happens in GitHub Actions, only if the checks pass, so follow
 it in the Actions tab: the terminal does not wait.
 

@@ -69,7 +69,7 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 
 CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, web build and e2e on every push to `main` and on pull requests. Keep it green; Node version comes from `.nvmrc`.
 
-Deploys run in the same workflow, only when the owner asks: `./ship --deploy` (pushes a `deploy-*` tag) or Run workflow with "deploy" ticked. A push alone never deploys. Agents never run `./ship`, push tags or trigger the workflow.
+Deploys run in the same workflow, only when the owner asks: `./ship --deploy` (pushes a `deploy-*` tag) or Run workflow with "deploy" ticked. A push alone never deploys. A push to `main` that changes only `KANBAN.md`, `CLAUDE_HANDOFF.md`, `CLAUDE.md`, `AGENTS.md`, `docs/` or `.claude/` runs no CI. Commits are made by the owner with `./ship` (`./ship -h`). Agents never run `./ship`, push tags or trigger the workflow.
 
 ```bash
 npm install

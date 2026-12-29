@@ -19,6 +19,11 @@ Either of:
   what is already on `main`.
 - GitHub → Actions → CI → Run workflow → branch `main`, tick **deploy** (off by default).
 
+A push to `main` that changes only `KANBAN.md`, `CLAUDE_HANDOFF.md`, `CLAUDE.md`, `AGENTS.md`, `docs/` or
+`.claude/` starts no run at all. A push that also touches anything else runs everything. Deploy tags are not
+filtered, so `./ship --deploy` works after such a push. If a new file is ever read by a check, take it off
+`paths-ignore` in `ci.yml` (`scripts/ci-workflow.test.ts` pins the list).
+
 The workflow (`.github/workflows/ci.yml`) runs the checks first (lint, typecheck, tests, web build and e2e).
 Only if they pass does the `deploy` job build the web app, apply pending migrations to the cloud D1 and run
 `wrangler deploy`.

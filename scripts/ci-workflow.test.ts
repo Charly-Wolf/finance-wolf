@@ -9,6 +9,20 @@ describe('CI workflow', () => {
     expect(workflow).not.toContain('cancel-in-progress: true')
   })
 
+  it('skips a push that only changes files no check reads', () => {
+    const list = beforeDeploy.match(/paths-ignore:\s*\[([^\]]*)\]/)?.[1] ?? ''
+    const ignored = [...list.matchAll(/'([^']+)'/g)].map((match) => match[1])
+
+    expect(ignored).toEqual([
+      'KANBAN.md',
+      'CLAUDE_HANDOFF.md',
+      'CLAUDE.md',
+      'AGENTS.md',
+      'docs/**',
+      '.claude/**',
+    ])
+  })
+
   it('deploys only after the checks pass', () => {
     expect(deploy).toContain('needs: verify')
   })

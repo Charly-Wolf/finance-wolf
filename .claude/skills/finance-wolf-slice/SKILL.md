@@ -18,6 +18,7 @@ description: Plan and deliver one Finance Wolf KANBAN card with TDD, validation 
    the screen and its mockup.
 8. Propose one conventional commit with the card ID, as in "Proposing a commit" in `CLAUDE.md`, plus deploy,
    migration, seed and manual steps.
+   CI and deploy: see "Commits, CI and deploy" in `CLAUDE.md`.
 9. If the user reports a deploy and asks for a check, follow the production check in `CLAUDE.md`
    at phone and desktop widths, and report differences from local.
 

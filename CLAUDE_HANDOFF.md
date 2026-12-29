@@ -11,8 +11,9 @@ Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
 - No browser test signs in as Daniela; her rules are covered by API and component tests.
-- In Review: **FW-106** (deploy from GitHub Actions). The owner adds the `CLOUDFLARE_DEPLOY_TOKEN` secret; the
-  first `./ship --deploy` proves it.
+- FW-106 is done: `./ship --deploy` deployed from GitHub Actions (2026-12-29).
+- In Review: **FW-107**, no CI for docs-only pushes. Proven by the first such push showing no run, and a
+  `./ship --deploy` after it still running.
 - Next: **FW-105** (mockup first), then FW-074.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 

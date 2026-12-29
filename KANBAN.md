@@ -15,10 +15,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-106 (S) Deploy from GitHub Actions, only when chosen** (owner request)
-  - A deploy runs only after the checks pass on `main`: from a `deploy-*` tag, or by hand with "deploy" ticked.
-  - `./ship` commits and pushes; `./ship --deploy` also pushes the tag.
-  - A new push no longer cancels a running workflow.
+- **FW-107 (S) No CI run for docs-only pushes** (owner request)
+  - A push to `main` that only changes the kanban, handoff, agent instructions or `docs/` starts no run.
+  - Any other change runs everything; `./ship --deploy` still deploys.
 
 ## Phase 1: Cuentas (current), in order
 

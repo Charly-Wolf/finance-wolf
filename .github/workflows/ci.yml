@@ -5,6 +5,9 @@ on:
     branches: [main]
     # `./ship --deploy` pushes one of these.
     tags: ['deploy-*']
+    # No check reads these (Prettier ignores them too). GitHub does not apply the filter to tags.
+    paths-ignore:
+      ['KANBAN.md', 'CLAUDE_HANDOFF.md', 'CLAUDE.md', 'AGENTS.md', 'docs/**', '.claude/**']
   pull_request:
   workflow_dispatch:
     inputs:

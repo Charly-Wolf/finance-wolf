@@ -42,6 +42,17 @@
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
 - List deploy, migration, seed and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
 
+## Commits, CI and deploy
+- The user commits, pushes and deploys, with `./ship` (see "Proposing a commit").
+- CI (`.github/workflows/ci.yml`) checks pushes to `main` and pull requests: lint, typecheck, tests, web build,
+  e2e. A newer push does not cancel the running one.
+- A push to `main` that changes only `KANBAN.md`, `CLAUDE_HANDOFF.md`, `CLAUDE.md`, `AGENTS.md`, `docs/` or
+  `.claude/` starts no run: do not wait for one. `README.md` is not in that list, because tests read it.
+- A push never deploys. A deploy is `./ship --deploy` (a `deploy-*` tag) or Actions → CI → Run workflow with
+  "deploy" ticked. It runs the checks again and then migrates the cloud D1 and publishes the Worker, only for
+  the newest commit of `main`.
+- To see a run, use the anonymous GitHub API. Setup, secrets and failures: `docs/deploy.md`.
+
 ## Proposing a commit
 The user commits, pushes and deploys with `./ship`, the script at the repo root. Never run it, and never
 commit or push. Do not hand over `git add` or `git commit` commands: say in the chat which `./ship` variant
