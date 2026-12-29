@@ -20,6 +20,7 @@ import { formatMoney, minorToAmountInput } from '../../lib/money'
 import { obligationIcon } from '../../lib/obligationIcon'
 import type { TurnChoice } from '../../lib/turn'
 import { accountLabel, dueLabel } from './labels'
+import AmountInput from '../../components/AmountInput.vue'
 import {
   allocationToRequest,
   parseShareMinor,
@@ -203,22 +204,16 @@ function submit() {
 
     <label class="field">
       <span>{{ t('obligations.principal') }}</span>
-      <input
-        v-model="principal"
-        class="amount"
-        data-testid="pay-principal"
-        inputmode="decimal"
-        required
-      />
+      <AmountInput v-model="principal" class="amount" data-testid="pay-principal" required />
     </label>
     <div class="field-row">
       <label class="field">
         <span>{{ t('obligations.interest') }}</span>
-        <input v-model="interest" data-testid="pay-interest" inputmode="decimal" />
+        <AmountInput v-model="interest" data-testid="pay-interest" />
       </label>
       <label class="field">
         <span>{{ t('obligations.extra') }}</span>
-        <input v-model="extra" inputmode="decimal" />
+        <AmountInput v-model="extra" />
       </label>
     </div>
     <label class="field">
@@ -236,19 +231,13 @@ function submit() {
     <div class="field-row">
       <label class="field">
         <span>{{ t('obligations.carlosShare') }}</span>
-        <input
-          v-model="carlosShare"
-          data-testid="pay-share-c"
-          inputmode="decimal"
-          @input="sharesEdited = true"
-        />
+        <AmountInput v-model="carlosShare" data-testid="pay-share-c" @input="sharesEdited = true" />
       </label>
       <label class="field">
         <span>{{ t('obligations.danielaShare') }}</span>
-        <input
+        <AmountInput
           v-model="danielaShare"
           data-testid="pay-share-d"
-          inputmode="decimal"
           @input="sharesEdited = true"
         />
       </label>

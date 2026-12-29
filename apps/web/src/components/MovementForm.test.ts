@@ -70,7 +70,7 @@ describe('MovementForm when editing', () => {
 
     const value = (testId: string) =>
       (wrapper.get(`[data-testid="${testId}"]`).element as HTMLInputElement).value
-    expect(value('quick-add-amount')).toBe('1234.50')
+    expect(value('quick-add-amount')).toBe('1.234,50')
     expect(value('quick-add-date')).toBe('2026-11-03')
     expect(read()).toEqual(initial)
   })

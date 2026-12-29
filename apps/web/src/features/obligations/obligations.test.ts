@@ -47,7 +47,8 @@ describe('obligation display helpers', () => {
     ['50.01', 5_001],
     ['50,5', 5_050],
     ['-1', undefined],
-    ['1.234', undefined],
+    ['1.234', 123_400],
+    ['1,234', undefined],
     ['abc', undefined],
   ])('reads the share %j as %s minor units', (value, expected) => {
     expect(parseShareMinor(value)).toBe(expected)

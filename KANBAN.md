@@ -30,11 +30,19 @@ None.
   - On Resumen and Saldos the debt sentence and its amount are green for who is owed and red for who owes.
   - With no debt the text stays grey.
 
+- **FW-073A (S) Thousands dots while typing an amount**
+  - Every amount field shows `1.234.567,89` while typing and when editing; a typed dot becomes the comma.
+  - Pasted `1.234,56` and `1234.56` are understood; `1,234.56` is refused. The caret does not jump.
+  - To check: commit, deploy, then type and edit an amount on both phones.
+
 ## Phase 1: Cuentas (current), in order
 
 - **FW-087 (S) Command sheet** (after FW-086)
   - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
   - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
+- **FW-092 (M) Pick the icon of a category** (after FW-073A, mockup first)
+  - Creating or editing a category offers about 40 icons grouped by theme, with a lawn mower among them.
+  - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
 - **FW-069 (M) Correct the opening balances**
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
@@ -65,7 +73,6 @@ None.
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
 - **FW-073 (S) Polish the forms**
-  - Amounts accept thousands separators (`1.234.567,89`) in every form; ambiguous input is refused.
   - No internal account code is shown (`C:Unreconciled:ARS`); the currency group has a Spanish label.
 - **FW-074 (S) Hide what is not ready**
   - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.
@@ -129,6 +136,7 @@ None.
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+- CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - Archive the `Unreconciled` accounts: they only served the archived Excel import.
 
 ## To verify

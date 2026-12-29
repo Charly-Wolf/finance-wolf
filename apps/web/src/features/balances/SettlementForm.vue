@@ -12,6 +12,7 @@ import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../../lib/money'
 import { buildSettlementRequest, settlementDirection, type SettlementInput } from './balances'
 import { accountLabel } from './labels'
+import AmountInput from '../../components/AmountInput.vue'
 
 // Mounted once per opening, so every field starts fresh from the balance.
 const props = defineProps<{
@@ -112,7 +113,7 @@ function submit() {
     </p>
     <label class="field">
       <span>{{ t('balances.amount') }}</span>
-      <input v-model="settlementAmount" class="amount" inputmode="decimal" required />
+      <AmountInput v-model="settlementAmount" class="amount" required />
     </label>
     <label class="field">
       <span>{{ t('balances.date') }}</span>

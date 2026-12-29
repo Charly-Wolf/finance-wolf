@@ -357,7 +357,7 @@ describe('History editing', () => {
     const { wrapper, set, save } = await openSheet()
 
     const amount = wrapper.get('[data-testid="quick-add-amount"]').element as HTMLInputElement
-    expect(amount.value).toBe('100.00')
+    expect(amount.value).toBe('100,00')
     await set('quick-add-amount', '120')
     await save()
 

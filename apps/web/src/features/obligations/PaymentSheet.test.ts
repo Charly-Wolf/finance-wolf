@@ -111,16 +111,16 @@ describe('PaymentSheet for a rotation bill', () => {
 
   it('splits by the paying account', async () => {
     const { wrapper, shares, payFrom } = mountRotation()
-    expect(shares()).toEqual(['50.01', '50.00'])
+    expect(shares()).toEqual(['50,01', '50,00'])
 
     await payFrom(daniela)
-    expect(shares()).toEqual(['100.01', '0.00'])
+    expect(shares()).toEqual(['100,01', '0,00'])
     expect(wrapper.get('[data-testid="pay-effect"]').text()).toContain(
       'Es el turno de Carlos y pagó Daniela.',
     )
 
     await payFrom(account)
-    expect(shares()).toEqual(['50.01', '50.00'])
+    expect(shares()).toEqual(['50,01', '50,00'])
     wrapper.unmount()
   })
 
@@ -129,9 +129,9 @@ describe('PaymentSheet for a rotation bill', () => {
     await payFrom(galicia)
 
     await turn('D')
-    expect(shares()).toEqual(['0.00', '100.01'])
+    expect(shares()).toEqual(['0,00', '100,01'])
     await turn('none')
-    expect(shares()).toEqual(['50.01', '50.00'])
+    expect(shares()).toEqual(['50,01', '50,00'])
     wrapper.unmount()
   })
 
@@ -140,7 +140,7 @@ describe('PaymentSheet for a rotation bill', () => {
 
     await wrapper.get('[data-testid="pay-principal"]').setValue('100')
     await wrapper.get('[data-testid="pay-interest"]').setValue('1')
-    expect(shares()).toEqual(['50.50', '50.50'])
+    expect(shares()).toEqual(['50,50', '50,50'])
     wrapper.unmount()
   })
 
@@ -149,10 +149,10 @@ describe('PaymentSheet for a rotation bill', () => {
 
     await wrapper.get('[data-testid="pay-share-c"]').setValue('30')
     await payFrom(galicia)
-    expect(shares()).toEqual(['30', '50.00'])
+    expect(shares()).toEqual(['30', '50,00'])
 
     await turn('D')
-    expect(shares()).toEqual(['0.00', '100.01'])
+    expect(shares()).toEqual(['0,00', '100,01'])
     wrapper.unmount()
   })
 
@@ -163,7 +163,7 @@ describe('PaymentSheet for a rotation bill', () => {
     })
 
     await payFrom(galicia)
-    expect(shares()).toEqual(['50.01', '50.00'])
+    expect(shares()).toEqual(['50,01', '50,00'])
     expect(wrapper.find('[data-testid="pay-turn"]').exists()).toBe(false)
     wrapper.unmount()
   })

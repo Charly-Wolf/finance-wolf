@@ -10,9 +10,11 @@ Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep
   US$ 0,00 shared dollars.
 - FW-091 ("Resumen", coloured debt sentences) is in Review: waits for commit and deploy.
 - E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
-- FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
-- FW-068 is committed and waits for deploy.
-- After FW-090: **FW-087**, Sonnet, new session. Then FW-069 (Opus).
+  The settlement sheet test's debt colour check fails in some parallel runs (shared D1).
+- FW-068 is committed and waits for deploy. FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
+- FW-073A (thousands dots in amounts) is in Review: waits for commit and deploy. A dot is now the thousands
+  separator: `1.234` is 1234. Review is full: ask the owner first.
+- Next: **FW-087**, then **FW-092** (category icons, mockup first), Sonnet; then FW-069 (Opus). One session each.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

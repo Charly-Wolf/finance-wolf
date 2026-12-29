@@ -250,8 +250,8 @@ describe('ObligationsScreen', () => {
       wrapper.get<HTMLInputElement>(`[data-testid="${id}"]`).element.value
 
     expect(value('pay-date')).toBe('2026-12-19')
-    expect(value('pay-share-c')).toBe('50.01')
-    expect(value('pay-share-d')).toBe('50.00')
+    expect(value('pay-share-c')).toBe('50,01')
+    expect(value('pay-share-d')).toBe('50,00')
     expect(wrapper.get('[role="dialog"]').element.contains(document.activeElement)).toBe(true)
   })
 

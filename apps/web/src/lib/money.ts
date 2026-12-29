@@ -41,13 +41,29 @@ export function formatRate(rate: string): string {
   return `$\u00a0${grouped},${fraction.padEnd(2, '0')}`
 }
 
-export function minorToAmountInput(minor: number): string {
-  const absolute = BigInt(Math.abs(minor))
-  return `${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}`
+/**
+ * Typed digits with thousands dots, keeping the comma and cents as they are;
+ * undefined when the text is not an amount being typed.
+ */
+export function groupAmount(text: string): string | undefined {
+  const match = /^(|0|[1-9]\d*)(,\d{0,2})?$/.exec(text)
+  if (!match) return undefined
+  const [, whole = '', cents = ''] = match
+  return whole.replace(/\B(?=(\d{3})+$)/g, '.') + cents
 }
 
+export function minorToAmountInput(minor: number): string {
+  const absolute = BigInt(Math.abs(minor))
+  const whole = String(absolute / 100n).replace(/\B(?=(\d{3})+$)/g, '.')
+  return `${whole},${String(absolute % 100n).padStart(2, '0')}`
+}
+
+/** Reads `1.234.567,89`, or plain digits with a comma or a dot for the cents. */
 export function parseAmountMinor(value: string): number | undefined {
-  const match = /^(0|[1-9]\d*)(?:[.,](\d{1,2}))?$/.exec(value.trim())
+  const text = value.trim()
+  // Grouping dots take three digits and cents at most two, so the two cannot be confused.
+  const grouped = /^[1-9]\d{0,2}(\.\d{3})+(,\d{1,2})?$/.test(text)
+  const match = /^(0|[1-9]\d*)(?:[.,](\d{1,2}))?$/.exec(grouped ? text.replaceAll('.', '') : text)
   if (!match) return undefined
 
   const wholeText = match[1]

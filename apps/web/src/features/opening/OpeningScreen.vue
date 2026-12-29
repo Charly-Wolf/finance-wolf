@@ -6,6 +6,7 @@ import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import type { Screen } from '../../components/screen'
+import AmountInput from '../../components/AmountInput.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
@@ -198,12 +199,10 @@ onMounted(load)
           <legend>{{ headingLabel(group.heading) }}</legend>
           <label v-for="account in group.accounts" :key="account.id" class="row">
             <span>{{ label(account) }}</span>
-            <input
+            <AmountInput
               v-model="form.balances[account.id]"
               :data-testid="`opening-balance-${account.id}`"
-              inputmode="decimal"
               placeholder="0,00"
-              autocomplete="off"
             />
           </label>
         </fieldset>
@@ -220,13 +219,11 @@ onMounted(load)
               <option value="carlos">{{ debtorLabel('C') }}</option>
             </select>
             <span class="currency" aria-hidden="true">{{ currency }}</span>
-            <input
+            <AmountInput
               v-model="form.iou[currency].amount"
               :data-testid="`opening-iou-${currency}`"
               :aria-label="t('opening.debtLabel', { currency })"
-              inputmode="decimal"
               placeholder="0,00"
-              autocomplete="off"
             />
           </div>
         </fieldset>

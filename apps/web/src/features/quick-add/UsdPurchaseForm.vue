@@ -3,6 +3,7 @@ import { deriveFxRate, splitPoolAmount } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import IouEffect from '../../components/IouEffect.vue'
+import AmountInput from '../../components/AmountInput.vue'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
 import { todayInBuenosAires } from '../../lib/dates'
@@ -125,25 +126,11 @@ defineExpose({ read, clear, blocked })
   <div class="purchase">
     <label class="field">
       <span>{{ t('quickAdd.usd.ars') }}</span>
-      <input
-        v-model="ars"
-        data-testid="usd-ars"
-        inputmode="decimal"
-        placeholder="0,00"
-        autocomplete="off"
-        required
-      />
+      <AmountInput v-model="ars" data-testid="usd-ars" placeholder="0,00" required />
     </label>
     <label class="field">
       <span>{{ t('quickAdd.usd.usd') }}</span>
-      <input
-        v-model="usd"
-        data-testid="usd-usd"
-        inputmode="decimal"
-        placeholder="0,00"
-        autocomplete="off"
-        required
-      />
+      <AmountInput v-model="usd" data-testid="usd-usd" placeholder="0,00" required />
     </label>
     <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
       {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}

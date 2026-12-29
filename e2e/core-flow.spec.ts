@@ -50,12 +50,12 @@ test('suggests the split of a Sierra bill from the paying account', async ({ pag
   await openObligations(page)
   await page.getByTestId('open-obligation-00000000-0000-4000-8000-e2e400000006').click()
   const carlos = page.getByTestId('pay-share-c')
-  await expect(carlos).toHaveValue('50.01')
+  await expect(carlos).toHaveValue('50,01')
 
   await page.getByRole('radio', { name: /Mi Galicia/ }).check()
-  await expect(carlos).toHaveValue('100.01')
+  await expect(carlos).toHaveValue('100,01')
   await page.getByTestId('pay-turn').selectOption('D')
-  await expect(carlos).toHaveValue('0.00')
+  await expect(carlos).toHaveValue('0,00')
   await expect(page.getByTestId('pay-effect')).toContainText(
     'Es el turno de Daniela y pagó Carlos.',
   )

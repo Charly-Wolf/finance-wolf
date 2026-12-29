@@ -19,6 +19,7 @@ import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
+import AmountInput from './AmountInput.vue'
 
 // `initial` is read once: mount the form again to edit another movement. A new movement is an
 // expense or an income as `income` says; an edited one keeps its kind.
@@ -475,13 +476,11 @@ defineExpose({ read, clear })
       <span>{{ t('quickAdd.amount') }}</span>
       <span class="amount-field__value">
         <span>{{ activeCurrency === 'USD' ? 'US$' : activeCurrency === 'EUR' ? '€' : '$' }}</span>
-        <input
+        <AmountInput
           v-model="amount"
           :style="{ width: `${Math.max(amount.length, 4) + 0.5}ch` }"
           placeholder="0,00"
           data-testid="quick-add-amount"
-          inputmode="decimal"
-          autocomplete="off"
           required
         />
       </span>

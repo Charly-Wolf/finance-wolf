@@ -352,7 +352,9 @@ describe('QuickAddScreen buying dollars', () => {
     expect(wrapper.find('[data-testid="usd-ars"]').exists()).toBe(false)
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('12')
     await wrapper.get('[data-testid="kind-usd"]').trigger('click')
-    expect((wrapper.get('[data-testid="usd-ars"]').element as HTMLInputElement).value).toBe('53360')
+    expect((wrapper.get('[data-testid="usd-ars"]').element as HTMLInputElement).value).toBe(
+      '53.360',
+    )
     await wrapper.get('[data-testid="kind-income"]').trigger('click')
     await wrapper.get('[data-testid="kind-expense"]').trigger('click')
     expect(

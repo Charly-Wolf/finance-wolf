@@ -94,3 +94,24 @@ test.describe('as Daniela', () => {
     await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Carlos')
   })
 })
+
+test('writes the thousands dots while an amount is typed', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  const amount = page.getByTestId('quick-add-amount')
+
+  await amount.pressSequentially('1234567.5')
+  await expect(amount).toHaveValue('1.234.567,5')
+
+  // A digit typed after the first one stays where it was typed.
+  // `Home` does not move the caret on macOS.
+  await amount.evaluate((input: HTMLInputElement) => input.setSelectionRange(1, 1))
+  await amount.pressSequentially('89')
+  await expect(amount).toHaveValue('189.234.567,5')
+
+  // Text inserted over a part of the number keeps the meaning of the dots around it.
+  await amount.fill('53360')
+  await amount.evaluate((input: HTMLInputElement) => input.setSelectionRange(3, 6))
+  await page.keyboard.insertText('50')
+  await expect(amount).toHaveValue('5.350')
+})

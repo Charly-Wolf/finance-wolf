@@ -22,8 +22,9 @@ describe('formatMoney', () => {
 
 describe('minorToAmountInput', () => {
   it.each([
-    [5, '0.05'],
-    [-10_001, '100.01'],
+    [5, '0,05'],
+    [-10_001, '100,01'],
+    [123_456_789, '1.234.567,89'],
   ])('writes %s minor units as an unsigned input value', (minor, expected) => {
     expect(minorToAmountInput(minor)).toBe(expected)
   })
@@ -36,11 +37,13 @@ describe('parseAmountMinor', () => {
     ['85000.05', 8_500_005],
     ['85000,05', 8_500_005],
     ['0.01', 1],
+    ['1.234', 123_400],
+    ['1.234.567,89', 123_456_789],
   ])('converts %s without floating-point arithmetic', (input, expected) => {
     expect(parseAmountMinor(input)).toBe(expected)
   })
 
-  it.each(['', '0', '-1', '1.001', 'abc', '90071992547409.92'])(
+  it.each(['', '0', '-1', '1,001', 'abc', '1,234.56', '1.23.456', '0.123', '90071992547409.92'])(
     'rejects invalid amount %s',
     (input) => {
       expect(parseAmountMinor(input)).toBeUndefined()

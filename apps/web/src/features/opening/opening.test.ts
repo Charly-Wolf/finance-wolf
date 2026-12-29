@@ -71,7 +71,7 @@ describe('readOpening', () => {
       'an unreadable debt',
       {
         iou: {
-          ARS: { owes: 'daniela' as const, amount: '1.000,00' },
+          ARS: { owes: 'daniela' as const, amount: '1,000.00' },
           USD: { owes: 'daniela' as const, amount: '' },
           EUR: { owes: 'daniela' as const, amount: '' },
         },

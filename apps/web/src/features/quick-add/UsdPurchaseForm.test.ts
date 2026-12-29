@@ -101,7 +101,7 @@ describe('UsdPurchaseForm', () => {
     ['100', ''],
     ['0', '100'],
     ['100', '0'],
-    ['1.000,50', '1'],
+    ['1,000.50', '1'],
     ['100', 'abc'],
   ])('reads nothing for %s pesos and %s dollars', async (ars, usd) => {
     const { wrapper, text, fill } = mountForm()
