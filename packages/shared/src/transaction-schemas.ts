@@ -9,6 +9,8 @@ const fxRateSchema = z
   .string()
   .regex(/^(?:0|[1-9]\d*)(?:\.\d+)?$/)
   .refine((value) => /[1-9]/.test(value), 'FX rate must be greater than zero')
+/** Answered only for an entry dated on or before the opening (design D24). */
+const beforeOpeningSchema = z.enum(['included', 'forgotten'])
 const fxSourceSchema = z.string().trim().min(1).max(200)
 
 function isDateOnly(value: string): boolean {
@@ -36,6 +38,9 @@ const requestMetadata = {
   description: descriptionSchema,
   fxRate: fxRateSchema.optional(),
   fxSource: fxSourceSchema.optional(),
+  beforeOpening: beforeOpeningSchema.optional(),
+  /** The opening the user was asked about: it may be corrected before the entry arrives. */
+  openingId: z.string().uuid().optional(),
 }
 
 const postingSchema = z
@@ -144,6 +149,26 @@ export type PresetTransactionRequest = z.infer<typeof presetTransactionSchema>
 export const createTransactionRequestSchema = z
   .union([manualTransactionSchema, presetTransactionSchema])
   .superRefine((request, context) => {
+    if (
+      request.beforeOpening &&
+      'kind' in request &&
+      (request.kind === 'opening' || request.instanceId !== undefined)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['beforeOpening'],
+        message: 'Openings and bill payments cannot be earlier than the opening',
+      })
+    }
+
+    if ((request.beforeOpening === 'forgotten') !== (request.openingId !== undefined)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['openingId'],
+        message: 'Exactly a forgotten entry names the opening it was missing from',
+      })
+    }
+
     const isFx =
       ('preset' in request && request.preset.startsWith('usd-')) ||
       ('kind' in request && request.kind === 'fx')
@@ -230,6 +255,8 @@ export const transactionListSchema = z.array(
     instanceId: z.string().nullable(),
     reversesId: z.string().nullable(),
     reversedById: z.string().nullable(),
+    /** As it is today: a forgotten entry becomes `included` once the opening is corrected. */
+    beforeOpening: beforeOpeningSchema.nullable(),
     finalized: z.boolean(),
     createdBy: z.string(),
     createdAt: z.string(),

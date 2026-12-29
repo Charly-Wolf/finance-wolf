@@ -63,6 +63,6 @@ describe('category migration', () => {
       "SELECT name FROM sqlite_master WHERE type = 'trigger'",
     ).all()
 
-    expect(results).toHaveLength(14)
+    expect(results).toHaveLength(15)
   })
 })

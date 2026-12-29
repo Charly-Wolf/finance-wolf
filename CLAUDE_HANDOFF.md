@@ -1,30 +1,31 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `c021fe6`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `e511f40`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is committed (`ea866f9`); the owner ran it
-  and reports the local app works.
-- FW-089 is done (`6a3b4b9`): the owner checked that the Backup log shows no link.
-- FW-090 (no shared dollars), FW-091 ("Resumen", coloured debt sentences) and FW-073A (thousands dots; `1.234`
-  is 1234) are committed and in Review: the owner has not reported their deploy or check. No migration.
-- FW-092 (category icons) is built and validated, not committed. It stays In Progress because Review is full:
-  ask the owner about the three cards first. No migration.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
+- FW-070A (rules and API for entries before the opening) is built, not committed. **Migration 0008.**
+  Nothing changes on screen until FW-070B.
+- FW-090, FW-091, FW-073A and FW-092 are deployed and in Review: four, because the owner said to go on
+  before checking them. Ask for the checks.
+- CI has problems, reported by the owner on 2026-12-29 and left for later. Look at it before deploying 0008.
+- Decided: transfers and settlements also ask; dollar purchases and settlements are voided and entered
+  again, not edited (assumed: confirm with the owner); bill payments before the opening stay refused.
 - E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
   The settlement sheet test's debt colour check fails in some parallel runs (shared D1).
-- FW-068 is committed and waits for deploy. FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
-- Next: **FW-087** (Sonnet), then FW-069 (Opus). One session each.
+- Next: **FW-070B** (Opus for the plan and mockup), then C, D. FW-069 after them.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
-  Entries dated on or before it are refused (FW-070).
+  Entries dated on or before it are refused in the app until FW-070B.
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
 - No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
 - The calendar feed serves a fake event for "tomorrow", so it seems to repeat every day (FW-074).
 
 ## Where things are
 - Ledger: `packages/shared/src/ledger.ts`, `person-balances.ts`; writes: `apps/api/src/transactions.ts`
+- Entries before the opening: `packages/shared/src/before-opening.ts`, `apps/api/src/opening.ts`
 - Bills: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`
 - Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`

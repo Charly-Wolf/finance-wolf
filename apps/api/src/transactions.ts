@@ -1,4 +1,5 @@
 import {
+  beforeOpeningNow,
   buildPreset,
   createTransactionRequestSchema,
   replaceTransactionRequestSchema,
@@ -8,6 +9,7 @@ import {
   usesCommonForeignMoney,
   validateTransaction,
   type Allocation,
+  type BeforeOpening,
   type Currency,
   type CreateTransactionRequest,
   type LedgerAccount,
@@ -18,6 +20,7 @@ import {
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
+import { liveOpeningSql, readLiveOpeningId } from './opening'
 import { visibleTransactions } from './privacy'
 
 type RouteEnv = {
@@ -51,6 +54,9 @@ type TransactionRow = {
   instance_id: string | null
   reverses_id: string | null
   reversed_by_id: string | null
+  before_opening: BeforeOpening | null
+  opening_id: string | null
+  live_opening_id: string | null
   finalized: number
   created_by: string
   created_at: string
@@ -85,6 +91,10 @@ type TransactionResult = {
   instanceId: string | null
   reversesId: string | null
   reversedById: string | null
+  /** As it is today (`beforeOpeningNow`). */
+  beforeOpening: BeforeOpening | null
+  /** Set when the entry was written as forgotten, whatever it is today. */
+  openingId: string | null
   finalized: boolean
   createdBy: string
   createdAt: string
@@ -92,7 +102,10 @@ type TransactionResult = {
   allocations: Allocation[]
 }
 
-export type WriteTransaction = {
+/** The answer stored with an entry dated on or before the opening. */
+type OpeningMark = { beforeOpening?: BeforeOpening; openingId?: string }
+
+export type WriteTransaction = OpeningMark & {
   id: string
   date: string
   kind: TransactionRow['kind']
@@ -122,17 +135,43 @@ function conflictError(c: Context<RouteEnv>) {
   )
 }
 
-/** Messages raised by the opening triggers (migration 0005), by API error code. */
+/** Messages raised by the opening triggers (migration 0008), by API error code. */
 const openingRules = [
   { code: 'opening_exists', raised: 'an opening is already live' },
   { code: 'entries_before_cutoff', raised: 'entries exist on or before the opening date' },
+  { code: 'marked_after_cutoff', raised: 'marked entries are later than the opening date' },
   { code: 'before_cutoff', raised: 'date is on or before the opening cutoff' },
+  { code: 'not_before_cutoff', raised: 'entry is not earlier than a live opening' },
 ] as const
 
 export function openingRuleResponse(c: Context<RouteEnv>, error: unknown): Response | null {
   if (!(error instanceof Error)) return null
   const rule = openingRules.find(({ raised }) => error.message.includes(raised))
   return rule ? c.json({ error: { code: rule.code, message: rule.raised } }, 409) : null
+}
+
+/** The mark to store for the request, or undefined when it was answered about another opening. */
+async function openingMark(
+  db: D1Database,
+  { beforeOpening, openingId }: CreateTransactionRequest,
+): Promise<OpeningMark | undefined> {
+  if (beforeOpening === undefined) return {}
+  if (openingId === undefined) return { beforeOpening }
+  // The trigger refuses it too; an unknown ID would fail before, on its foreign key.
+  return openingId === (await readLiveOpeningId(db)) ? { beforeOpening, openingId } : undefined
+}
+
+/** The mark an entry was written with, for its reversal. */
+function storedMark({ beforeOpening, openingId }: TransactionResult): OpeningMark {
+  if (openingId !== null) return { beforeOpening: 'forgotten', openingId }
+  return beforeOpening === null ? {} : { beforeOpening }
+}
+
+function notBeforeCutoff(c: Context<RouteEnv>) {
+  return c.json(
+    { error: { code: 'not_before_cutoff', message: 'entry is not earlier than a live opening' } },
+    409,
+  )
 }
 
 function issueMessage(
@@ -324,7 +363,8 @@ async function readTransactions(
     db
       .prepare(
         `SELECT t.id, t.date, t.kind, t.description, t.fx_rate, t.fx_source, t.instance_id,
-                t.reverses_id, r.id AS reversed_by_id, t.finalized, t.created_by, t.created_at
+                t.reverses_id, r.id AS reversed_by_id, t.before_opening, t.opening_id,
+                (${liveOpeningSql}) AS live_opening_id, t.finalized, t.created_by, t.created_at
          FROM txn t LEFT JOIN txn r ON r.reverses_id = t.id AND r.finalized = 1
          WHERE ${where}
          ORDER BY t.date DESC, t.created_at DESC, t.id DESC`,
@@ -379,6 +419,11 @@ async function readTransactions(
     instanceId: row.instance_id,
     reversesId: row.reverses_id,
     reversedById: row.reversed_by_id,
+    beforeOpening: beforeOpeningNow(
+      { beforeOpening: row.before_opening, openingId: row.opening_id },
+      row.live_opening_id,
+    ),
+    openingId: row.opening_id,
     finalized: row.finalized === 1,
     createdBy: row.created_by,
     createdAt: row.created_at,
@@ -423,8 +468,9 @@ export function transactionWriteStatements(
     db
       .prepare(
         `INSERT INTO txn (id, date, kind, description, fx_rate, fx_source, instance_id,
-                          reverses_id, request_hash, finalized, created_by, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
+                          reverses_id, request_hash, before_opening, opening_id, finalized,
+                          created_by, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
       )
       .bind(
         input.id,
@@ -436,6 +482,8 @@ export function transactionWriteStatements(
         input.instanceId ?? null,
         input.reversesId ?? null,
         input.requestHash,
+        input.beforeOpening ?? null,
+        input.openingId ?? null,
         input.createdBy,
         input.createdAt,
       ),
@@ -519,6 +567,7 @@ function reversalWrite(
     ...(original.fxSource === null ? {} : { fxSource: original.fxSource }),
     ...(original.instanceId === null ? {} : { instanceId: original.instanceId }),
     reversesId: original.id,
+    ...storedMark(original),
     requestHash: reversal.requestHash,
     createdBy: reversal.createdBy,
     createdAt: reversal.createdAt,
@@ -589,6 +638,9 @@ routes.post('/api/transactions', async (c) => {
     return validationError(c, commonForeignMessage)
   }
 
+  const mark = await openingMark(c.env.DB, request)
+  if (!mark) return notBeforeCutoff(c)
+
   const createdBy = c.get('member').email
   const createdAt = new Date().toISOString()
   try {
@@ -600,12 +652,13 @@ routes.post('/api/transactions', async (c) => {
       ...(fxRate === undefined ? {} : { fxRate }),
       ...(fxSource === undefined ? {} : { fxSource }),
       ...(instanceId === undefined ? {} : { instanceId }),
+      ...mark,
       requestHash,
       createdBy,
       createdAt,
       transaction,
       auditAction: 'transaction.created',
-      auditData: { date: request.date, kind },
+      auditData: { date: request.date, kind, ...mark },
     })
   } catch (error) {
     const racedReplay = await existingResponse(c, request.id, requestHash)
@@ -754,6 +807,9 @@ routes.post('/api/transactions/:id/replace', async (c) => {
     throw error
   }
 
+  const mark = await openingMark(c.env.DB, request)
+  if (!mark) return notBeforeCutoff(c)
+
   try {
     await c.env.DB.batch([
       ...transactionWriteStatements(c.env.DB, reversal),
@@ -764,12 +820,13 @@ routes.post('/api/transactions/:id/replace', async (c) => {
         description: request.description,
         ...(fxRate === undefined ? {} : { fxRate }),
         ...(fxSource === undefined ? {} : { fxSource }),
+        ...mark,
         requestHash,
         createdBy,
         createdAt,
         transaction,
         auditAction: 'transaction.created',
-        auditData: { date: request.date, kind, replacesId: originalId },
+        auditData: { date: request.date, kind, replacesId: originalId, ...mark },
       }),
     ])
   } catch (error) {

@@ -1,9 +1,11 @@
 import {
   balancesResponseSchema,
+  beforeOpeningNow,
   calculateIouDeltas,
   calculatePersonBalances,
   isPrivateAccount,
   type BalancesResponse,
+  type BeforeOpening,
   type Currency,
   type LedgerAccount,
   type LedgerPosting,
@@ -11,6 +13,7 @@ import {
 } from '@finance-wolf/shared'
 import { Hono } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
+import { liveOpeningSql } from './opening'
 
 type RouteEnv = {
   Bindings: Env & AuthBindings
@@ -22,11 +25,12 @@ type AccountBalanceRow = {
   code: string
   owner: 'C' | 'D' | 'P'
   currency: Currency
-  minor: number
 }
 
 type AssetPostingRow = {
   txnId: string
+  beforeOpening: BeforeOpening | null
+  openingId: string | null
   accountId: string
   currency: Currency
   accountCurrency: Currency
@@ -58,58 +62,49 @@ function addSafe(current: number, amount: number): number {
 export const balanceRoutes = new Hono<RouteEnv>()
 
 export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
-  const [accountsResult, postingsResult, allocationsResult, reconciliation, liveOpening] =
-    await Promise.all([
-      db
-        .prepare(
-          `SELECT a.id, a.code, a.owner, a.currency, COALESCE(balances.minor, 0) AS minor
-         FROM account a
-         LEFT JOIN (
-           SELECT p.account_id, SUM(p.amount_minor) AS minor
-           FROM posting p
-           JOIN txn t ON t.id = p.txn_id
-           WHERE t.finalized = 1
-           GROUP BY p.account_id
-         ) balances ON balances.account_id = a.id
-         WHERE a.kind = 'asset'
-         ORDER BY a.code`,
-        )
-        .all<AccountBalanceRow>(),
-      db
-        .prepare(
-          `SELECT p.txn_id AS txnId, p.account_id AS accountId, p.currency,
-                a.currency AS accountCurrency,
-                p.amount_minor AS amountMinor, a.kind, a.owner
-         FROM posting p
-         JOIN txn t ON t.id = p.txn_id
-         JOIN account a ON a.id = p.account_id
-         WHERE t.finalized = 1`,
-        )
-        .all<AssetPostingRow>(),
-      db
-        .prepare(
-          `SELECT al.txn_id AS txnId, al.currency, al.person, al.share_minor AS shareMinor
-         FROM allocation al
-         JOIN txn t ON t.id = al.txn_id
-         WHERE t.finalized = 1`,
-        )
-        .all<AllocationRow>(),
-      db.prepare("SELECT value FROM app_meta WHERE key = 'balances_reconciled'").first<{
-        value: string
-      }>(),
-      db
-        .prepare(
-          `SELECT t.id FROM txn t
-         WHERE t.kind = 'opening' AND t.finalized = 1
-           AND NOT EXISTS (SELECT 1 FROM txn r WHERE r.reverses_id = t.id)
-         LIMIT 1`,
-        )
-        .first<{ id: string }>(),
-    ])
+  // One batch is one snapshot: which entries count depends on the opening that is live with them.
+  const [accountRows, postingRows, allocationRows, metaRows, openingRows] = await db.batch([
+    db.prepare(
+      `SELECT a.id, a.code, a.owner, a.currency FROM account a
+       WHERE a.kind = 'asset'
+       ORDER BY a.code`,
+    ),
+    db.prepare(
+      `SELECT p.txn_id AS txnId, t.before_opening AS beforeOpening,
+              t.opening_id AS openingId, p.account_id AS accountId, p.currency,
+              a.currency AS accountCurrency,
+              p.amount_minor AS amountMinor, a.kind, a.owner
+       FROM posting p
+       JOIN txn t ON t.id = p.txn_id
+       JOIN account a ON a.id = p.account_id
+       WHERE t.finalized = 1`,
+    ),
+    db.prepare(
+      `SELECT al.txn_id AS txnId, al.currency, al.person, al.share_minor AS shareMinor
+       FROM allocation al
+       JOIN txn t ON t.id = al.txn_id
+       WHERE t.finalized = 1`,
+    ),
+    db.prepare("SELECT value FROM app_meta WHERE key = 'balances_reconciled'"),
+    db.prepare(liveOpeningSql),
+  ])
+  const accounts = (accountRows?.results ?? []) as AccountBalanceRow[]
+  const postings = (postingRows?.results ?? []) as AssetPostingRow[]
+  const allocations = (allocationRows?.results ?? []) as AllocationRow[]
+  const [reconciliation] = (metaRows?.results ?? []) as { value: string }[]
+  const [liveOpening] = (openingRows?.results ?? []) as { id: string }[]
+  const liveOpeningId = liveOpening?.id ?? null
 
   const ledgerAccounts = new Map<string, LedgerAccount>()
   const transactions = new Map<string, TransactionState>()
-  for (const posting of postingsResult.results) {
+  const minorByAccount = new Map<string, number>()
+  for (const posting of postings) {
+    // The opening's figures already have it.
+    if (beforeOpeningNow(posting, liveOpeningId) === 'included') continue
+    minorByAccount.set(
+      posting.accountId,
+      addSafe(minorByAccount.get(posting.accountId) ?? 0, posting.amountMinor),
+    )
     if (posting.kind === 'asset') {
       if (posting.owner === null) throw new Error(`Asset account ${posting.accountId} has no owner`)
       ledgerAccounts.set(posting.accountId, {
@@ -135,14 +130,15 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
     transactions.set(posting.txnId, transaction)
   }
 
-  for (const allocation of allocationsResult.results) {
-    const transaction = transactions.get(allocation.txnId) ?? { postings: [], allocations: [] }
+  for (const allocation of allocations) {
+    // Every entry has postings, so one that is missing here was left out above.
+    const transaction = transactions.get(allocation.txnId)
+    if (!transaction) continue
     transaction.allocations.push({
       currency: allocation.currency,
       person: allocation.person,
       shareMinor: allocation.shareMinor,
     })
-    transactions.set(allocation.txnId, transaction)
   }
 
   const iouByCurrency = new Map<Currency, number>(currencies.map((currency) => [currency, 0]))
@@ -153,12 +149,10 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
     }
   }
 
-  const accountBalances = accountsResult.results.map((account) => {
-    if (!Number.isSafeInteger(account.minor)) {
-      throw new Error('Balance exceeds safe integer range')
-    }
-    return account
-  })
+  const accountBalances = accounts.map((account) => ({
+    ...account,
+    minor: minorByAccount.get(account.id) ?? 0,
+  }))
   const poolByCurrency = new Map<Currency, number>(currencies.map((currency) => [currency, 0]))
   for (const account of accountBalances) {
     if (account.owner === 'P') {
@@ -175,7 +169,7 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
   }))
 
   return balancesResponseSchema.parse({
-    provisional: reconciliation?.value !== 'true' && liveOpening === null,
+    provisional: reconciliation?.value !== 'true' && liveOpeningId === null,
     iou,
     pool: currencies.map((currency) => ({
       currency,

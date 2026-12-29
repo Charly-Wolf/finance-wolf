@@ -51,6 +51,7 @@ function entry(
     instanceId: null,
     reversesId: null,
     reversedById: null,
+    beforeOpening: null,
     finalized: true,
     createdBy: 'carlos@example.test',
     createdAt: '2026-12-20T12:00:00.000Z',
@@ -112,6 +113,17 @@ describe('balanceReasons', () => {
         ],
       },
     ])
+  })
+
+  it('leaves out what the opening already had, and keeps what it was missing', () => {
+    const [block] = balanceReasons(
+      owes(300),
+      [hers(1, 500, { beforeOpening: 'included' }), hers(2, 300, { beforeOpening: 'forgotten' })],
+      accounts,
+    )
+
+    expect(block?.rows.map((row) => row.id)).toEqual([id(102)])
+    expect(block?.earlierMinor).toBe(0)
   })
 
   it('leaves out entries that do not change the debt', () => {

@@ -189,6 +189,7 @@ describe('transaction list response', () => {
     instanceId: null,
     reversesId: '00000000-0000-4000-8000-000000000900',
     reversedById: null,
+    beforeOpening: null,
     finalized: true,
     createdBy: 'carlos@example.test',
     createdAt: '2026-12-28T12:00:00.000Z',
@@ -206,5 +207,45 @@ describe('transaction list response', () => {
     const { reversedById, ...incomplete } = entry
     void reversedById
     expect(transactionListSchema.safeParse([incomplete]).success).toBe(false)
+  })
+})
+
+describe('entries dated on or before the opening', () => {
+  const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
+  const base = { id: id(1), date: '2026-12-01', description: 'Old entry' }
+  const preset = {
+    ...base,
+    preset: 'shared',
+    amountMinor: 101,
+    currency: 'ARS',
+    fundingAccountId: id(2),
+    categoryAccountId: id(3),
+  }
+  const manual = (extra: object) => ({
+    ...base,
+    kind: 'expense',
+    postings: [{ accountId: id(2), amountMinor: 0, currency: 'ARS' }],
+    allocations: [],
+    ...extra,
+  })
+  const accepts = (value: unknown) => createTransactionRequestSchema.safeParse(value).success
+
+  it('takes one of the two answers, or none', () => {
+    expect(accepts(preset)).toBe(true)
+    expect(accepts({ ...preset, beforeOpening: 'included' })).toBe(true)
+    expect(accepts({ ...preset, beforeOpening: 'maybe' })).toBe(false)
+  })
+
+  it('needs the opening a forgotten entry was missing from, and only then', () => {
+    expect(accepts({ ...preset, beforeOpening: 'forgotten', openingId: id(8) })).toBe(true)
+    expect(accepts({ ...preset, beforeOpening: 'forgotten' })).toBe(false)
+    expect(accepts({ ...preset, beforeOpening: 'included', openingId: id(8) })).toBe(false)
+    expect(accepts({ ...preset, openingId: id(8) })).toBe(false)
+  })
+
+  it('refuses an answer on an opening or a bill payment', () => {
+    expect(accepts(manual({ beforeOpening: 'included' }))).toBe(true)
+    expect(accepts(manual({ kind: 'opening', beforeOpening: 'included' }))).toBe(false)
+    expect(accepts(manual({ instanceId: id(9), beforeOpening: 'included' }))).toBe(false)
   })
 })

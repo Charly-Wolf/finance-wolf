@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { buildOpening, type BalancesResponse, type Currency } from '@finance-wolf/shared'
 import { afterEach, describe, expect, it } from 'vitest'
 import { app } from './app'
+import { readLiveOpeningId } from './opening'
 import { loadLedgerAccounts } from './transactions'
 
 const actorEmail = 'carlos@example.test'
@@ -226,5 +227,181 @@ describe('opening balances through the API', () => {
     })
 
     expect(await errorCode(response)).toEqual([409, 'before_cutoff'])
+  })
+})
+
+describe('entries dated on or before the opening', () => {
+  type Answer = 'included' | 'forgotten'
+  const liveOpeningId = async () => (await readLiveOpeningId(env.DB)) ?? crypto.randomUUID()
+  const answer = async (beforeOpening: Answer) =>
+    beforeOpening === 'forgotten'
+      ? { beforeOpening, openingId: await liveOpeningId() }
+      : { beforeOpening }
+  const old = async (beforeOpening: Answer) => ({
+    ...(await expenseBody('2026-06-10')),
+    amountMinor: 101,
+    ...(await answer(beforeOpening)),
+  })
+  const figures = async () => {
+    const { accounts, iou, pool, people } = await balances()
+    return { accounts, iou, pool, people }
+  }
+  const galicia = async () =>
+    (await balances()).accounts.find(({ code }) => code === 'C:Galicia:ARS')?.minor
+  const listed = async (id: string) => {
+    const response = await app.request('/api/transactions', {}, testBindings)
+    const items = (await response.json()) as { id: string; beforeOpening: Answer | null }[]
+    return items.find((item) => item.id === id)
+  }
+
+  it('lists an included entry without changing any figure, nor when voided', async () => {
+    await created(await openingBody())
+    const before = await figures()
+
+    const body = await created(await old('included'))
+    expect(await figures()).toEqual(before)
+    expect(await listed(body.id)).toMatchObject({ date: '2026-06-10', beforeOpening: 'included' })
+
+    expect((await voidEntry(body.id, body.date)).status).toBe(201)
+    expect(await figures()).toEqual(before)
+  })
+
+  it('applies a forgotten entry, odd centavo included, and restores all when voided', async () => {
+    await created(await openingBody())
+    const before = await figures()
+
+    const body = await created(await old('forgotten'))
+    expect(await galicia()).toBe(1_000 - 101)
+    // Carlos paid 101 and bears 51.
+    expect(minorOf((await balances()).iou, 'ARS')).toBe(300 + 50)
+    expect(await listed(body.id)).toMatchObject({ beforeOpening: 'forgotten' })
+
+    expect((await voidEntry(body.id, body.date)).status).toBe(201)
+    expect(await figures()).toEqual(before)
+  })
+
+  it.each([
+    ['included', 0],
+    ['forgotten', 7],
+  ] as const)('handles a dollar purchase answered as %s', async (beforeOpening, usdMinor) => {
+    await created(await openingBody())
+    const before = await balances()
+
+    const body = await created({
+      id: crypto.randomUUID(),
+      date: cutoff,
+      description: 'Dollars',
+      preset: 'usd-half',
+      arsMinor: 101,
+      usdMinor: 7,
+      poolArsAccountId: await accountId('P:BancoNacion:ARS'),
+      carlosUsdAccountId: await accountId('C:BancoNacion:USD:Carlos'),
+      danielaUsdAccountId: await accountId('D:BancoNacion:USD:Daniela'),
+      fxArsAccountId: await accountId('FX:ARS'),
+      fxUsdAccountId: await accountId('FX:USD'),
+      fxRate: '14.4286',
+      fxSource: 'bank',
+      ...(await answer(beforeOpening)),
+    })
+
+    const after = await balances()
+    const dollars = after.accounts
+      .filter(({ code }) => code.includes('BancoNacion:USD:'))
+      .reduce((sum, { minor }) => sum + (minor ?? 0), 0)
+    expect(dollars).toBe(usdMinor)
+    expect(minorOf(after.pool, 'ARS')).toBe(usdMinor ? 400 : 501)
+    expect(after.iou).toEqual(before.iou)
+    expect((await voidEntry(body.id, body.date)).status).toBe(201)
+    expect((await balances()).accounts).toEqual(before.accounts)
+  })
+
+  it('replays the same answer and conflicts on the other one', async () => {
+    await created(await openingBody())
+    const body = await created(await old('forgotten'))
+
+    expect((await post('/api/transactions', body)).status).toBe(200)
+    expect(
+      await errorCode(await post('/api/transactions', { ...(await old('included')), id: body.id })),
+    ).toEqual([409, 'conflict'])
+  })
+
+  it('refuses an answer for a later date or without an opening', async () => {
+    expect(await errorCode(await post('/api/transactions', await old('forgotten')))).toEqual([
+      409,
+      'not_before_cutoff',
+    ])
+    await created(await openingBody())
+    const late = { ...(await old('included')), date: '2026-07-01' }
+    expect(await errorCode(await post('/api/transactions', late))).toEqual([
+      409,
+      'not_before_cutoff',
+    ])
+  })
+
+  it('counts a forgotten entry as included once the opening is corrected', async () => {
+    const opening = await created(await openingBody())
+    const body = await created(await old('forgotten'))
+    expect(await galicia()).toBe(899)
+
+    expect((await voidEntry(opening.id)).status).toBe(201)
+    await created(await openingBody())
+
+    expect(await galicia()).toBe(1_000)
+    expect(minorOf((await balances()).iou, 'ARS')).toBe(300)
+    expect(await listed(body.id)).toMatchObject({ beforeOpening: 'included' })
+    // Voiding it afterwards leaves the corrected opening alone.
+    expect((await voidEntry(body.id, body.date)).status).toBe(201)
+    expect(await galicia()).toBe(1_000)
+  })
+
+  it('refuses a forgotten entry answered about an opening that was corrected since', async () => {
+    const opening = await created(await openingBody())
+    const stale = await old('forgotten')
+    const later = await created(await expenseBody('2026-07-01'))
+    await voidEntry(opening.id)
+    await created(await openingBody())
+    const before = await figures()
+
+    expect(await errorCode(await post('/api/transactions', stale))).toEqual([
+      409,
+      'not_before_cutoff',
+    ])
+    const edited = await post(`/api/transactions/${later.id}/replace`, {
+      reversalId: crypto.randomUUID(),
+      transaction: stale,
+    })
+    expect(await errorCode(edited)).toEqual([409, 'not_before_cutoff'])
+    expect(await figures()).toEqual(before)
+  })
+
+  it('refuses to correct the opening to a date that leaves a marked entry out', async () => {
+    const opening = await created(await openingBody())
+    await created(await old('included'))
+    await voidEntry(opening.id)
+
+    expect(
+      await errorCode(await post('/api/transactions', await openingBody('2026-06-09'))),
+    ).toEqual([409, 'marked_after_cutoff'])
+  })
+
+  it('moves an entry across the opening date, and back', async () => {
+    await created(await openingBody())
+    const edit = (id: string, transaction: object) =>
+      post(`/api/transactions/${id}/replace`, { reversalId: crypto.randomUUID(), transaction })
+    const later = await created({ ...(await expenseBody('2026-07-01')), amountMinor: 101 })
+    expect(await galicia()).toBe(899)
+
+    const included = await old('included')
+    expect((await edit(later.id, included)).status).toBe(201)
+    expect(await galicia()).toBe(1_000)
+
+    const forgotten = await old('forgotten')
+    expect((await edit(included.id, forgotten)).status).toBe(201)
+    expect(await galicia()).toBe(899)
+
+    const back = { ...(await expenseBody('2026-07-01')), amountMinor: 101 }
+    expect((await edit(forgotten.id, back)).status).toBe(201)
+    expect(await galicia()).toBe(899)
+    expect(await listed(back.id)).toMatchObject({ beforeOpening: null })
   })
 })

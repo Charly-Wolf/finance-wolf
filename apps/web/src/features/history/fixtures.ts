@@ -37,6 +37,7 @@ export function entry(
     instanceId: null,
     reversesId: null,
     reversedById: null,
+    beforeOpening: null,
     finalized: true,
     createdBy: 'carlos@example.test',
     createdAt: '2026-12-27T12:00:00.000Z',

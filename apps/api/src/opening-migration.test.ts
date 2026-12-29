@@ -9,6 +9,8 @@ type Draft = {
   kind?: 'expense' | 'opening' | 'reversal'
   reversesId?: string
   importEventId?: string
+  beforeOpening?: 'included' | 'forgotten'
+  openingId?: string
 }
 
 /** A balanced transaction between a pool account and opening equity, finalized in one batch. */
@@ -18,6 +20,8 @@ function writeStatements({
   kind = 'expense',
   reversesId,
   importEventId,
+  beforeOpening,
+  openingId,
 }: Draft): D1PreparedStatement[] {
   const posting = (code: string, amountMinor: number) =>
     env.DB.prepare(
@@ -31,11 +35,19 @@ function writeStatements({
 
   return [
     env.DB.prepare(
-      `INSERT INTO txn (id, date, kind, description, reverses_id, import_event_id, finalized,
-                        created_by, created_at)
-       VALUES (?, ?, ?, 'Opening rule test', ?, ?, 0, 'carlos@example.test',
+      `INSERT INTO txn (id, date, kind, description, reverses_id, import_event_id,
+                        before_opening, opening_id, finalized, created_by, created_at)
+       VALUES (?, ?, ?, 'Opening rule test', ?, ?, ?, ?, 0, 'carlos@example.test',
                '2026-12-28T12:00:00.000Z')`,
-    ).bind(id, date, kind, reversesId ?? null, importEventId ?? null),
+    ).bind(
+      id,
+      date,
+      kind,
+      reversesId ?? null,
+      importEventId ?? null,
+      beforeOpening ?? null,
+      openingId ?? null,
+    ),
     posting('P:BancoNacion:ARS', 100),
     posting('Equity:Opening:ARS', -100),
     share('C'),
@@ -50,8 +62,18 @@ async function write(draft: Draft = {}): Promise<string> {
   return id
 }
 
-const reverse = (originalId: string, date = cutoff) =>
-  write({ kind: 'reversal', reversesId: originalId, date })
+async function reverse(originalId: string, date = cutoff) {
+  const original = await env.DB.prepare('SELECT before_opening, opening_id FROM txn WHERE id = ?')
+    .bind(originalId)
+    .first<{ before_opening: Draft['beforeOpening'] | null; opening_id: string | null }>()
+  return write({
+    kind: 'reversal',
+    reversesId: originalId,
+    date,
+    ...(original?.before_opening ? { beforeOpening: original.before_opening } : {}),
+    ...(original?.opening_id ? { openingId: original.opening_id } : {}),
+  })
+}
 
 async function exists(id: string): Promise<boolean> {
   return (await env.DB.prepare('SELECT id FROM txn WHERE id = ?').bind(id).first()) !== null
@@ -146,5 +168,87 @@ describe('opening triggers', () => {
 
     await expect(write({ id })).rejects.toThrow()
     expect(await exists(id)).toBe(false)
+  })
+})
+
+describe('entries marked as earlier than the opening', () => {
+  it('accepts both answers on or before the cutoff', async () => {
+    const openingId = await write({ kind: 'opening' })
+
+    await write({ date: '2026-06-01', beforeOpening: 'included' })
+    await write({ beforeOpening: 'forgotten', openingId })
+  })
+
+  it.each([
+    ['dated after the cutoff', { date: '2026-07-01', beforeOpening: 'included' as const }],
+    ['that is an opening', { kind: 'opening' as const, beforeOpening: 'included' as const }],
+  ])('refuses a mark on an entry %s', async (_, draft) => {
+    const openingId = await write({ kind: 'opening' })
+    if ('kind' in draft) await reverse(openingId)
+
+    await expect(write(draft)).rejects.toThrow('entry is not earlier than a live opening')
+  })
+
+  it('refuses a mark while no opening is live', async () => {
+    await expect(write({ beforeOpening: 'included' })).rejects.toThrow(
+      'entry is not earlier than a live opening',
+    )
+  })
+
+  it('refuses a forgotten entry of an opening that is not the live one', async () => {
+    const old = await write({ kind: 'opening' })
+    await reverse(old)
+    await write({ kind: 'opening' })
+
+    await expect(write({ beforeOpening: 'forgotten', openingId: old })).rejects.toThrow(
+      'entry is not earlier than a live opening',
+    )
+  })
+
+  it('ties exactly the forgotten entries to an opening', async () => {
+    const openingId = await write({ kind: 'opening' })
+
+    await expect(write({ beforeOpening: 'forgotten' })).rejects.toThrow()
+    await expect(write({ beforeOpening: 'included', openingId })).rejects.toThrow()
+    await expect(write({ date: '2026-07-01', openingId })).rejects.toThrow()
+  })
+
+  it('refuses a void that does not carry the mark of its entry', async () => {
+    await write({ kind: 'opening' })
+    const entry = await write({ beforeOpening: 'included' })
+
+    await expect(write({ kind: 'reversal', reversesId: entry })).rejects.toThrow(
+      'a reversal must keep the opening mark of its entry',
+    )
+  })
+
+  it('keeps the marks when the opening is corrected, unless its date leaves them out', async () => {
+    const openingId = await write({ kind: 'opening' })
+    await write({ date: '2026-06-20', beforeOpening: 'forgotten', openingId })
+    await reverse(openingId)
+
+    await expect(write({ kind: 'opening', date: '2026-06-19' })).rejects.toThrow(
+      'marked entries are later than the opening date',
+    )
+    await write({ kind: 'opening', date: '2026-06-20' })
+  })
+
+  it('does not let a finalization change the mark', async () => {
+    // A mark this entry could have, so only the append-only rule refuses it.
+    await write({ kind: 'opening' })
+    const id = crypto.randomUUID()
+    await env.DB.prepare(
+      `INSERT INTO txn (id, date, kind, description, finalized, created_by, created_at)
+       VALUES (?, '2026-06-01', 'expense', 'Draft', 0, 'carlos@example.test',
+               '2026-12-28T12:00:00.000Z')`,
+    )
+      .bind(id)
+      .run()
+
+    await expect(
+      env.DB.prepare("UPDATE txn SET finalized = 1, before_opening = 'included' WHERE id = ?")
+        .bind(id)
+        .run(),
+    ).rejects.toThrow('transactions are append-only')
   })
 })

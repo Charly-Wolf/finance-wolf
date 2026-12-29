@@ -60,9 +60,15 @@ export function balanceReasons(
   transactions: ListedTransaction[],
   accounts: Account[],
 ): WhyBlock[] {
-  // A voided entry and its reversal cancel out, so neither explains anything.
+  // A voided entry and its reversal cancel out, and the opening already has an included one, so
+  // none of them explains anything.
   const live = transactions
-    .filter((transaction) => transaction.kind !== 'reversal' && transaction.reversedById === null)
+    .filter(
+      (transaction) =>
+        transaction.kind !== 'reversal' &&
+        transaction.reversedById === null &&
+        transaction.beforeOpening !== 'included',
+    )
     .map((transaction) => ({ transaction, deltas: transactionIouDeltas(transaction, accounts) }))
 
   return (['ARS', 'USD', 'EUR'] as const).flatMap((currency) => {

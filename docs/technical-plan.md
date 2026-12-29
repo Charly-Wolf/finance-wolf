@@ -82,9 +82,16 @@ Rules:
   balances, posted even when 0), and shares `C = −Δa_C − I`, `D = −A − C`, so `ΔIOU = I`.
   - "Live" means finalized, not a reversal and not reversed. One opening can be live at a time.
   - An opening is refused while live entries are dated ≤ D (an opening with `import_event_id` is
-    exempt). While it is live, new entries dated ≤ D are refused. Voids are allowed; correct an
-    opening by voiding it and entering it again.
-  - A finalize trigger (migration 0005) enforces these three rules.
+    exempt). While it is live, new entries dated ≤ D are refused unless they are marked. Voids are
+    allowed; correct an opening by voiding it and entering it again.
+  - A marked entry (FW-070) says what the opening knew about it: `included` (its balances already have
+    it) or `forgotten` (they do not). An included entry is listed but changes no balance and no debt.
+  - A forgotten entry stores the opening it was missing from and counts only while that one is live. A
+    corrected opening states the real balances, so the entry is included from then on
+    (`beforeOpeningNow`). With no live opening, no marked entry counts.
+  - An opening cannot be dated before a live marked entry. A reversal carries the mark of its entry.
+    Openings and bill payments cannot be marked.
+  - Finalize triggers (migrations 0005 and 0008) enforce these rules.
 - **Unknown funding** (Excel rows without a payment method): posts against `C:Unreconciled` or
   `D:Unreconciled` asset accounts, so the IOU is right even when the bank account is unknown.
 - Balances are labelled **provisional** until the history import is reconciled (flag in `app_meta`,
@@ -144,7 +151,7 @@ erDiagram
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived, category_id (FW-064, expense only) |
 | `category`            | FW-064: id, name, group (sierra/ezeiza/other), archived; has one expense account per currency (ARS, USD) |
-| `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, finalized, created_by, created_at |
+| `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, before_opening (included/forgotten, null for an ordinary entry), opening_id (forgotten only), finalized, created_by, created_at |
 | `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
 | `allocation`          | txn_id, currency, person (C/D), share_minor                                                                        |
 | `property`            | id, code, name, owner (C/P), partida, nomenclatura, supply/account numbers (JSON), notes                           |
@@ -271,7 +278,10 @@ The link between the original and the corrected entry is kept only in the audit 
 (`replacesId`, `replacedById`).
 
 Opening rules (§1.2) return 409 from create, replace and pay, with code `opening_exists`,
-`entries_before_cutoff` or `before_cutoff`. An opening is a normal `POST /api/transactions` with
+`entries_before_cutoff`, `marked_after_cutoff`, `before_cutoff` or `not_before_cutoff`. Create and
+replace take an optional `beforeOpening` (`included` or `forgotten`); lists return it as it is today.
+`forgotten` needs `openingId`, the opening the user was asked about; if it is no longer the live one the
+answer is `not_before_cutoff`, so the client asks again. An opening is a normal `POST /api/transactions` with
 `kind: "opening"`, built with `buildOpening` from `packages/shared`.
 
 ## 4. Excel import (archived)

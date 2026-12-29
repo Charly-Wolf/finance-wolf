@@ -97,6 +97,9 @@ export const txn = sqliteTable(
     reversesId: text('reverses_id').unique(),
     importEventId: text('import_event_id').unique(),
     requestHash: text('request_hash'),
+    beforeOpening: text('before_opening', { enum: ['included', 'forgotten'] }),
+    /** The opening a forgotten entry was missing from. */
+    openingId: text('opening_id'),
     finalized: integer('finalized', { mode: 'boolean' }).notNull().default(false),
     createdBy: text('created_by').notNull(),
     createdAt: text('created_at').notNull(),
@@ -110,6 +113,19 @@ export const txn = sqliteTable(
     check(
       'txn_kind_check',
       sql`${table.kind} IN ('expense', 'income', 'transfer', 'fx', 'settlement', 'reversal', 'opening')`,
+    ),
+    foreignKey({
+      name: 'txn_opening_id_fk',
+      columns: [table.openingId],
+      foreignColumns: [table.id],
+    }).onDelete('restrict'),
+    check(
+      'txn_before_opening_check',
+      sql`${table.beforeOpening} IS NULL OR ${table.beforeOpening} IN ('included', 'forgotten')`,
+    ),
+    check(
+      'txn_forgotten_opening_check',
+      sql`(${table.beforeOpening} IS 'forgotten') = (${table.openingId} IS NOT NULL)`,
     ),
     check('txn_finalized_check', sql`${table.finalized} IN (0, 1)`),
   ],

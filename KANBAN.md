@@ -13,9 +13,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-- **FW-092 (M) Pick the icon of a category** (before FW-087, mockup first)
-  - Creating or editing a category offers about 40 icons grouped by theme, with a lawn mower among them.
-  - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
+- **FW-070A (M) Earlier entries: rules and API**
+  - An entry dated on or before the opening can be stored as "included" (changes no figure) or "forgotten" (it does).
+  - A forgotten one counts only while the opening it was missing from is live; a corrected opening has it.
+  - Voiding restores the previous figures. Without an answer the date is still refused. No screen changes.
 
 ## Review
 
@@ -37,12 +38,27 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Pasted `1.234,56` and `1234.56` are understood; `1,234.56` is refused. The caret does not jump.
   - To check: commit, deploy, then type and edit an amount on both phones.
 
+- **FW-092 (M) Pick the icon of a category**
+  - Creating or editing a category offers about 40 icons grouped by theme, with a lawn mower among them.
+  - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
+  - To check: Más → Categorías, create or edit one and pick its icon.
+
 ## Phase 1: Cuentas (current), in order
 
-- **FW-087 (S) Command sheet** (after FW-092)
+- **FW-070B (M) Earlier entries: enter them** (mockup first)
+  - Entering an expense, income, dollar purchase or transfer from the common money with a date on or before the
+    opening asks "ya estaba incluido" or "me lo había olvidado", and shows the effect on the debt.
+  - The form needs the live opening's ID and date from the API; on `not_before_cutoff` it asks again.
+  - Movimientos labels both under their month. The opening screen explains `marked_after_cutoff`.
+- **FW-070C (S) Earlier entries: edit the date** (deploy with FW-070B)
+  - The edit sheet asks the same when the new date needs it, and keeps the answer an entry already had.
+- **FW-070D (S) Earlier entries: settle a debt** (mockup first)
+  - The settlement sheet asks the same. The amount stays limited to today's debt.
+- **FW-087 (S) Command sheet**
   - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
   - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
-- **FW-069 (M) Correct the opening balances**
+- **FW-069 (M) Correct the opening balances** (after FW-070)
+  - The figures shown to correct already have the forgotten entries: they count only for the old opening.
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
   - Entries dated after the opening are kept. If Daniela saves, Carlos's hidden balances are not lost.
@@ -50,12 +66,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Either sibling enters what the bank shows; if it matches, Saldos says "Coincide con el banco al" and the date.
   - If it does not, the difference is shown and nothing is changed by itself.
   - The date stays visible on Saldos, also when the last check is old or there is none.
-- **FW-070 (L) Entries from earlier months** (after FW-069)
-  - An entry dated on or before the opening asks: "ya estaba incluido" or "me lo había olvidado".
-  - Included: it shows in Movimientos under its month, and today's balances and debt do not change.
-  - Forgotten: balances and debt change by its effect.
-  - Works for expenses, incomes and dollar purchases; voiding it restores the previous state.
-  - Plan first with Opus: today a trigger refuses these dates and an opening cannot be negative.
 - **FW-071A (M) Show how each balance is made** (mockup first)
   - Saldos starts with the total common money in ARS and USD, then each one's part; the parts add up to it.
   - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
