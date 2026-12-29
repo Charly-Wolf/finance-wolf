@@ -64,6 +64,48 @@ describe('UsdPurchaseForm', () => {
     expect(wrapper.vm.read()).toMatchObject({ owner, [`${owner}UsdAccountId`]: account(code) })
   })
 
+  it('asks for the dollars first, then for the pesos paid', () => {
+    const { wrapper } = mountForm()
+    const fields = wrapper.findAll('label.field').slice(0, 2)
+
+    expect(fields.map((field) => field.get('span').text())).toEqual([
+      'USD comprados',
+      'ARS pagados (con impuestos y comisiones)',
+    ])
+    expect(fields.map((field) => field.get('input').attributes('data-testid'))).toEqual([
+      'usd-usd',
+      'usd-ars',
+    ])
+  })
+
+  it('suggests a description with the date', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T15:00:00Z'))
+    const { wrapper, set } = mountForm()
+    const shown = () =>
+      wrapper.get<HTMLInputElement>('[data-testid="usd-description"]').element.value
+    expect(shown()).toBe('Compra USD 29-12-2026')
+
+    await set('usd-date', '2026-11-30')
+    expect(shown()).toBe('Compra USD 30-11-2026')
+    // A suggestion is nothing to lose by leaving.
+    expect(wrapper.emitted('dirty')).toBeUndefined()
+
+    await set('usd-ars', '53360')
+    await set('usd-usd', '100')
+    expect(wrapper.vm.read()).toMatchObject({ description: 'Compra USD 30-11-2026' })
+  })
+
+  it.each(['Para el viaje', ''])('keeps "%s" when the date changes', async (typed) => {
+    const { wrapper, set } = mountForm()
+    await set('usd-description', typed)
+    await set('usd-date', '2026-11-30')
+
+    expect(wrapper.get<HTMLInputElement>('[data-testid="usd-description"]').element.value).toBe(
+      typed,
+    )
+  })
+
   it('shows the rate and how each choice changes the debt', async () => {
     const { text, fill, choose } = mountForm()
     expect(text('usd-rate')).toBeUndefined()

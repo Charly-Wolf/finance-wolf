@@ -62,11 +62,12 @@
       "label": "Tipo de movimiento",
       "expense": "Gasto",
       "income": "Ingreso",
-      "usd": "Dólares"
+      "usd": "Compra de USD"
     },
     "usd": {
-      "ars": "Total debitado, con impuestos y comisiones",
-      "usd": "Dólares recibidos",
+      "ars": "ARS pagados (con impuestos y comisiones)",
+      "usd": "USD comprados",
+      "suggestedDescription": "Compra USD {date}",
       "rate": "Cotización: {rate} por dólar",
       "forWhom": "¿Para quién son?",
       "eachGets": "{amount} cada uno",

@@ -19,9 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ### Part A: figures to trust
 
-- **FW-105 (S) Dollar purchase form wording** (mockup first; owner request, after FW-101)
-  - The tab reads "Compra de USD". "USD comprados" comes first, then "ARS pagados (con impuestos y comisiones)".
-  - What is saved and how the rate is worked out do not change.
 - **FW-074 (S) Hide what is not ready**
   - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.
   - The calendar feed is valid and has no events.
@@ -131,6 +128,7 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
   - Bills, the Ezeiza rent and the pension suggest name and month of the entry's date ("Agua enero 2027").
   - "Juani - Corte de pasto" suggests only its name; travel, gifts, repairs, paperwork, personal and other, nothing.
   - What the user typed is never replaced.
+  - Dollar purchases already suggest "Compra USD DD-MM-YYYY" (FW-105).
 - **FW-098 (S) See and copy the bank details** (mockup first) → after FW-104.
   - Saldos → Cuenta común → "Datos para transferir": holder, CBU and alias, for pesos and for dollars, each with Copiar.
   - Entered from the app by either sibling; the values never go to the repo or the audit log.

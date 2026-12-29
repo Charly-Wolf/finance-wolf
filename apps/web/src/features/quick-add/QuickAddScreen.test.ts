@@ -378,6 +378,13 @@ describe('QuickAddScreen buying dollars', () => {
       .filter(([url]) => String(url) === '/api/transactions')
       .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
 
+  it('names the tab after the purchase', async () => {
+    stubUsdApi()
+    const { wrapper } = await openDollars()
+
+    expect(wrapper.get('[data-testid="kind-usd"]').text()).toBe('Compra de USD')
+  })
+
   it.each([
     ['half', 'usd-half', 'danielaUsdAccountId', 3],
     ['carlos', 'usd-carlos', 'carlosUsdAccountId', 2],

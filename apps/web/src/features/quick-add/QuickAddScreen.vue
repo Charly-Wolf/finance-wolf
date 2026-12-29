@@ -196,7 +196,7 @@ defineExpose({
 
 .kind {
   display: flex;
-  width: 280px;
+  width: 320px;
   max-width: 100%;
   align-self: center;
   padding: 3px;

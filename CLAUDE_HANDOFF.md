@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `eb3fa97`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -13,7 +13,8 @@ Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep
 - No browser test signs in as Daniela; her rules are covered by API and component tests.
 - FW-106 is done: `./ship --deploy` deployed from GitHub Actions (2026-12-29).
 - FW-107 is done: docs-only pushes run no CI.
-- Next: **FW-105** (mockup first), then FW-074.
+- FW-105 is done (dollar purchase wording and suggested description), not deployed yet.
+- Next: **FW-074**.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

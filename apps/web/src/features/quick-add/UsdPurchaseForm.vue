@@ -45,9 +45,20 @@ const usdCodes = {
 
 const ars = ref('')
 const usd = ref('')
-const description = ref('')
 const { today, refreshToday } = useToday()
 const date = ref(today.value)
+/** Undefined until the description is touched: from then on it is never replaced. */
+const typed = ref<string>()
+const description = computed({
+  get: () => typed.value ?? suggestedDescription(date.value),
+  set: (value) => (typed.value = value),
+})
+
+function suggestedDescription(day: string): string {
+  if (!day) return ''
+  const date = day.split('-').reverse().join('-')
+  return t('quickAdd.usd.suggestedDescription', { date })
+}
 const owner = ref<UsdOwner>('half')
 const before = useBeforeOpening(
   () => date.value,
@@ -124,7 +135,7 @@ function read(): UsdPurchaseValues | undefined {
 }
 
 watch(
-  () => !!(ars.value || usd.value || description.value.trim()),
+  () => !!(ars.value || usd.value || typed.value?.trim()),
   (dirty) => emit('dirty', dirty),
 )
 
@@ -134,12 +145,12 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset })
 <template>
   <div class="purchase">
     <label class="field">
-      <span>{{ t('quickAdd.usd.ars') }}</span>
-      <AmountInput v-model="ars" data-testid="usd-ars" placeholder="0,00" required />
-    </label>
-    <label class="field">
       <span>{{ t('quickAdd.usd.usd') }}</span>
       <AmountInput v-model="usd" data-testid="usd-usd" placeholder="0,00" required />
+    </label>
+    <label class="field">
+      <span>{{ t('quickAdd.usd.ars') }}</span>
+      <AmountInput v-model="ars" data-testid="usd-ars" placeholder="0,00" required />
     </label>
     <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
       {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}
