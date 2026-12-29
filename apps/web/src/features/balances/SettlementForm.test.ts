@@ -1,6 +1,6 @@
 import type { BalancesResponse } from '@finance-wolf/shared'
 import { mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import SettlementForm from './SettlementForm.vue'
 
@@ -181,5 +181,24 @@ describe('signed in as Daniela', () => {
     const effect = wrapper.get('[data-testid="settlement-effect"]').text().replace(/\s+/g, ' ')
     expect(effect).toMatch(/Carlos te debe \$ 30,00/)
     expect(wrapper.text()).toContain('Galicia de Carlos')
+  })
+})
+
+describe('date', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('offers no day after today, also once the day has changed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T15:00:00Z'))
+    const wrapper = mountForm()
+    const date = wrapper.get('[data-testid="settlement-date"]')
+    const max = () => (date.element as HTMLInputElement).max
+    expect(max()).toBe('2026-12-29')
+
+    vi.setSystemTime(new Date('2026-12-30T15:00:00Z'))
+    await date.trigger('focus')
+
+    expect(max()).toBe('2026-12-30')
+    wrapper.unmount()
   })
 })

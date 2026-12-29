@@ -14,6 +14,7 @@ import {
   type ObligationListItem,
   type ObligationResponsible,
   usesCommonForeignMoney,
+  todayInBuenosAires,
   validateTransaction,
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
@@ -25,6 +26,7 @@ import {
   readTransaction,
   transactionWriteStatements,
   commonForeignMessage,
+  futureDateMessage,
 } from './transactions'
 
 type RouteEnv = {
@@ -78,20 +80,6 @@ function jsonError(
   return c.json({ error: { code, message } }, status)
 }
 
-export function buenosAiresDate(instant = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(instant)
-  const year = parts.find((part) => part.type === 'year')?.value
-  const month = parts.find((part) => part.type === 'month')?.value
-  const day = parts.find((part) => part.type === 'day')?.value
-  if (!year || !month || !day) throw new Error('Could not determine the Buenos Aires date')
-  return `${year}-${month}-${day}`
-}
-
 function dateOrdinal(date: string): number {
   const year = Number(date.slice(0, 4))
   const month = Number(date.slice(5, 7))
@@ -109,7 +97,7 @@ function dateOrdinal(date: string): number {
 
 function statusFor(dueDate: string, resolution: 'paid' | 'skipped' | null): string {
   if (resolution) return resolution
-  const today = buenosAiresDate()
+  const today = todayInBuenosAires()
   if (dueDate < today) return 'overdue'
   return dateOrdinal(dueDate) - dateOrdinal(today) <= 7 ? 'due-soon' : 'open'
 }
@@ -405,6 +393,10 @@ obligationRoutes.post('/api/obligations/:id/pay', async (c) => {
       return jsonError(c, 409, 'conflict', 'Payment ID is already used')
     }
     return c.json(existing, 200)
+  }
+
+  if (request.date > todayInBuenosAires()) {
+    return jsonError(c, 400, 'validation_error', futureDateMessage)
   }
 
   const totalMinor = request.amounts.reduce((total, amount) => total + amount.amountMinor, 0)

@@ -170,3 +170,22 @@ describe('signed in as Daniela', () => {
     expect(owners[2]?.text()).toContain('De Carlos')
   })
 })
+
+describe('date', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('offers no day after today, also once the day has changed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T15:00:00Z'))
+    const wrapper = mountForm().wrapper
+    const date = wrapper.get('[data-testid="usd-date"]')
+    const max = () => (date.element as HTMLInputElement).max
+    expect(max()).toBe('2026-12-29')
+
+    vi.setSystemTime(new Date('2026-12-30T15:00:00Z'))
+    await date.trigger('focus')
+
+    expect(max()).toBe('2026-12-30')
+    wrapper.unmount()
+  })
+})

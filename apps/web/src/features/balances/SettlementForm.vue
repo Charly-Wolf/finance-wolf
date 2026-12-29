@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToday } from '../../composables/useToday'
 import type { BalancesResponse, Currency, LiveOpening } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,7 +10,6 @@ import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
-import { todayInBuenosAires } from '../../lib/dates'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../../lib/money'
 import { buildSettlementRequest, settlementDirection, type SettlementInput } from './balances'
@@ -43,7 +43,8 @@ const { me, otherName, fromMe } = useViewer()
 const carlosAccounts = computed(() => props.accounts.filter((account) => account.owner === 'C'))
 const danielaAccounts = computed(() => props.accounts.filter((account) => account.owner === 'D'))
 
-const settlementDate = ref(todayInBuenosAires())
+const { today, refreshToday } = useToday()
+const settlementDate = ref(today.value)
 const settlementAmount = ref(minorToAmountInput(Math.abs(props.iouMinor)))
 const carlosAccountId = ref(carlosAccounts.value[0]?.id ?? '')
 const danielaAccountId = ref(danielaAccounts.value[0]?.id ?? '')
@@ -145,7 +146,14 @@ function submit() {
     </label>
     <label class="field">
       <span>{{ t('balances.date') }}</span>
-      <input v-model="settlementDate" data-testid="settlement-date" type="date" required />
+      <input
+        v-model="settlementDate"
+        data-testid="settlement-date"
+        type="date"
+        :max="today"
+        required
+        @focus="refreshToday"
+      />
     </label>
     <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
     <AccountTiles

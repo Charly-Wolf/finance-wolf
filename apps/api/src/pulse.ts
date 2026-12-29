@@ -1,8 +1,8 @@
-import { pulseResponseSchema, type PulseResponse } from '@finance-wolf/shared'
+import { todayInBuenosAires, pulseResponseSchema, type PulseResponse } from '@finance-wolf/shared'
 import { Hono } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
 import { loadBalances } from './balances'
-import { buenosAiresDate, loadNextOpenObligations, loadObligations } from './obligations'
+import { loadNextOpenObligations, loadObligations } from './obligations'
 
 type RouteEnv = {
   Bindings: Env & AuthBindings
@@ -12,7 +12,7 @@ type RouteEnv = {
 export const pulseRoutes = new Hono<RouteEnv>()
 
 pulseRoutes.get('/api/pulse', async (c) => {
-  const period = buenosAiresDate().slice(0, 7)
+  const period = todayInBuenosAires().slice(0, 7)
   const [balances, obligations, nextDue] = await Promise.all([
     loadBalances(c.env.DB),
     loadObligations(c.env.DB, period),

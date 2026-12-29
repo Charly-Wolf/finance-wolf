@@ -15,15 +15,19 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-## Phase 1: Cuentas (current), in order
-
-### Part A: figures to trust
-
 - **FW-101 (M) The server refuses impossible entries**
   - Preset amounts are positive, the FX rate matches the two amounts and the accounts match the preset.
   - An opening is accepted only as `buildOpening` makes it, and the reversal of a voided opening is refused.
   - No new entry has a date after today in Buenos Aires; the forms do not offer one either.
   - Existing entries and voids keep working; what production already holds is checked by the owner first.
+
+## Phase 1: Cuentas (current), in order
+
+### Part A: figures to trust
+
+- **FW-105 (S) Dollar purchase form wording** (mockup first; owner request, after FW-101)
+  - The tab reads "Compra de USD". "USD comprados" comes first, then "ARS pagados (con impuestos y comisiones)".
+  - What is saved and how the rate is worked out do not change.
 - **FW-074 (S) Hide what is not ready**
   - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.
   - The calendar feed is valid and has no events.

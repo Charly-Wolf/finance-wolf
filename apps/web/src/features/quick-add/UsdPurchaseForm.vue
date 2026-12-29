@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToday } from '../../composables/useToday'
 import { deriveFxRate, splitPoolAmount, type LiveOpening } from '@finance-wolf/shared'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -8,7 +9,6 @@ import AmountInput from '../../components/AmountInput.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
-import { todayInBuenosAires } from '../../lib/dates'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, formatRate, parseAmountMinor } from '../../lib/money'
 import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
@@ -46,7 +46,8 @@ const usdCodes = {
 const ars = ref('')
 const usd = ref('')
 const description = ref('')
-const date = ref(todayInBuenosAires())
+const { today, refreshToday } = useToday()
+const date = ref(today.value)
 const owner = ref<UsdOwner>('half')
 const before = useBeforeOpening(
   () => date.value,
@@ -150,7 +151,14 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset })
     </label>
     <label class="field">
       <span>{{ t('quickAdd.date') }}</span>
-      <input v-model="date" data-testid="usd-date" type="date" required />
+      <input
+        v-model="date"
+        data-testid="usd-date"
+        type="date"
+        :max="today"
+        required
+        @focus="refreshToday"
+      />
     </label>
 
     <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />

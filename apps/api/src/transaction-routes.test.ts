@@ -28,24 +28,12 @@ async function rawTransaction(
   return {
     id: options.id ?? crypto.randomUUID(),
     date: options.date ?? '2026-12-27',
-    kind: 'expense',
     description: 'Shared property expense',
-    postings: [
-      {
-        accountId: await accountId('P:Sierra:ARBA'),
-        amountMinor: 100,
-        currency: 'ARS',
-      },
-      {
-        accountId: await accountId(options.assetCode ?? 'C:Galicia:ARS'),
-        amountMinor: -100,
-        currency: 'ARS',
-      },
-    ],
-    allocations: [
-      { currency: 'ARS', person: 'C', shareMinor: 50 },
-      { currency: 'ARS', person: 'D', shareMinor: 50 },
-    ],
+    preset: 'shared',
+    amountMinor: 100,
+    currency: 'ARS',
+    fundingAccountId: await accountId(options.assetCode ?? 'C:Galicia:ARS'),
+    categoryAccountId: await accountId('P:Sierra:ARBA'),
   }
 }
 
@@ -397,7 +385,7 @@ describe('POST /api/transactions/:id/replace', () => {
 
   it('dates the reversal as the original and audits both entries', async () => {
     const original = await createdOriginal()
-    const body = await replacement('2027-01-05')
+    const body = await replacement('2026-12-20')
     const response = await replace(original.id, body)
 
     expect(response.status).toBe(201)
@@ -410,7 +398,7 @@ describe('POST /api/transactions/:id/replace', () => {
     })
     expect(result.transaction).toMatchObject({
       id: body.transaction.id,
-      date: '2027-01-05',
+      date: '2026-12-20',
       reversesId: null,
     })
 
@@ -424,7 +412,7 @@ describe('POST /api/transactions/:id/replace', () => {
         {
           action: 'transaction.created',
           entity_id: body.transaction.id,
-          data: { date: '2027-01-05', kind: 'expense', replacesId: original.id },
+          data: { date: '2026-12-20', kind: 'expense', replacesId: original.id },
         },
         {
           action: 'transaction.reversed',

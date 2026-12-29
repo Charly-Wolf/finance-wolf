@@ -27,40 +27,25 @@ async function getBalances() {
 }
 
 async function createTransaction(options: {
+  preset: 'mine' | 'hers'
   amountMinor: number
   assetCode: string
   categoryCode: string
-  allocations: { person: 'C' | 'D'; shareMinor: number }[]
 }) {
-  const id = crypto.randomUUID()
   return app.request(
     '/api/transactions',
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        id,
+        id: crypto.randomUUID(),
         date: '2026-12-28',
-        kind: 'expense',
         description: 'Balance route test',
-        postings: [
-          {
-            accountId: await accountId(options.categoryCode),
-            amountMinor: options.amountMinor,
-            currency: 'ARS',
-          },
-          {
-            accountId: await accountId(options.assetCode),
-            amountMinor: -options.amountMinor,
-            currency: 'ARS',
-          },
-        ],
-        allocations: (['C', 'D'] as const).map((person) => ({
-          currency: 'ARS',
-          person,
-          shareMinor:
-            options.allocations.find((allocation) => allocation.person === person)?.shareMinor ?? 0,
-        })),
+        preset: options.preset,
+        amountMinor: options.amountMinor,
+        currency: 'ARS',
+        fundingAccountId: await accountId(options.assetCode),
+        categoryAccountId: await accountId(options.categoryCode),
       }),
     },
     testBindings,
@@ -94,18 +79,18 @@ describe('GET /api/balances', () => {
     expect(accountMinor(before.balances, 'C:Unreconciled:EUR')).toBe(0)
 
     const poolExpense = await createTransaction({
+      preset: 'hers',
       amountMinor: 5,
       assetCode: 'P:BancoNacion:ARS',
       categoryCode: 'C:Personal:Other',
-      allocations: [{ person: 'D', shareMinor: 5 }],
     })
     expect(poolExpense.status).toBe(201)
 
     const personalExpense = await createTransaction({
+      preset: 'mine',
       amountMinor: 7,
       assetCode: 'C:Galicia:ARS',
       categoryCode: 'C:ARBA',
-      allocations: [{ person: 'C', shareMinor: 7 }],
     })
     expect(personalExpense.status).toBe(201)
 
@@ -205,10 +190,10 @@ describe('GET /api/balances', () => {
   it('returns a balance per person that moves with the pool and the debt', async () => {
     const before = await getBalances()
     const response = await createTransaction({
+      preset: 'hers',
       amountMinor: 5,
       assetCode: 'P:BancoNacion:ARS',
       categoryCode: 'C:Personal:Other',
-      allocations: [{ person: 'D', shareMinor: 5 }],
     })
     expect(response.status).toBe(201)
     const after = await getBalances()

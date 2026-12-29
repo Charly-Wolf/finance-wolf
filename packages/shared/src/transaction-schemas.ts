@@ -69,10 +69,10 @@ const allocationSchema = z
 const manualTransactionSchema = z
   .object({
     ...requestMetadata,
-    kind: z.enum(['expense', 'income', 'transfer', 'fx', 'settlement', 'opening']),
+    // By hand only an opening: everything else is a preset, which the API can check.
+    kind: z.literal('opening'),
     postings: z.array(postingSchema).min(1),
     allocations: z.array(allocationSchema),
-    instanceId: z.string().uuid().optional(),
   })
   .strict()
 
@@ -156,15 +156,11 @@ export type PresetTransactionRequest = z.infer<typeof presetTransactionSchema>
 export const createTransactionRequestSchema = z
   .union([manualTransactionSchema, presetTransactionSchema])
   .superRefine((request, context) => {
-    if (
-      request.beforeOpening &&
-      'kind' in request &&
-      (request.kind === 'opening' || request.instanceId !== undefined)
-    ) {
+    if (request.beforeOpening && 'kind' in request) {
       context.addIssue({
         code: 'custom',
         path: ['beforeOpening'],
-        message: 'Openings and bill payments cannot be earlier than the opening',
+        message: 'An opening cannot be earlier than the opening',
       })
     }
 
@@ -176,9 +172,7 @@ export const createTransactionRequestSchema = z
       })
     }
 
-    const isFx =
-      ('preset' in request && request.preset.startsWith('usd-')) ||
-      ('kind' in request && request.kind === 'fx')
+    const isFx = 'preset' in request && request.preset.startsWith('usd-')
     if (isFx) {
       if (!request.fxRate) {
         context.addIssue({ code: 'custom', path: ['fxRate'], message: 'FX rate is required' })

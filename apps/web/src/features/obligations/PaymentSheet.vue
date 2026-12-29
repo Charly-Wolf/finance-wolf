@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToday } from '../../composables/useToday'
 import {
   isCommonForeignAccount,
   suggestRotationSplit,
@@ -14,7 +15,7 @@ import IouEffect from '../../components/IouEffect.vue'
 import TurnSelect from '../../components/TurnSelect.vue'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
-import { monthLabel, todayInBuenosAires } from '../../lib/dates'
+import { monthLabel } from '../../lib/dates'
 import { paymentIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput } from '../../lib/money'
 import { obligationIcon } from '../../lib/obligationIcon'
@@ -55,7 +56,8 @@ const principal = ref(
 )
 const interest = ref('')
 const extra = ref('')
-const paymentDate = ref(todayInBuenosAires())
+const { today, refreshToday } = useToday()
+const paymentDate = ref(today.value)
 const fundingAccountId = ref(
   fundingAccounts.value.find((account) => account.owner === 'P')?.id ??
     fundingAccounts.value.find((account) => account.owner === me.value)?.id ??
@@ -218,7 +220,14 @@ function submit() {
     </div>
     <label class="field">
       <span>{{ t('obligations.paymentDate') }}</span>
-      <input v-model="paymentDate" data-testid="pay-date" type="date" required />
+      <input
+        v-model="paymentDate"
+        data-testid="pay-date"
+        type="date"
+        :max="today"
+        required
+        @focus="refreshToday"
+      />
     </label>
     <TurnSelect v-if="isRotation" v-model="turn" testid="pay-turn" />
     <AccountTiles

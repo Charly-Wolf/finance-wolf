@@ -40,7 +40,7 @@ they do, and the debt is easy to understand and to bring to zero.
 **Done:** FW-068, FW-085, FW-086, FW-090, FW-091, FW-073A, FW-092, FW-070A to FW-070D, FW-093, FW-094,
 FW-096, FW-087.
 
-**Part A, figures to trust, in order:** FW-069, FW-101, FW-074, FW-039, FW-097, FW-083, FW-102.
+**Part A, figures to trust, in order:** FW-069, FW-101, FW-105, FW-074, FW-039, FW-097, FW-083, FW-102.
 The two weeks without Excel start when part A is deployed.
 
 **Part B, easy to understand, in order:** FW-084, FW-071A, FW-071B, FW-082, FW-100.

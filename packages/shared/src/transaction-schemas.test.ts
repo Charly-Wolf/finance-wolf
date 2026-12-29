@@ -14,8 +14,8 @@ function manualTransaction() {
   return {
     id: uuid(),
     date: '2024-02-29',
-    kind: 'expense',
-    description: 'Shared property expense',
+    kind: 'opening',
+    description: 'Opening balances',
     postings: [{ accountId: uuid(), amountMinor: 100, currency: 'ARS' }],
     allocations: [
       { currency: 'ARS', person: 'C', shareMinor: 50 },
@@ -25,8 +25,12 @@ function manualTransaction() {
 }
 
 describe('createTransactionRequestSchema', () => {
-  it('accepts a manual transaction with Daniela allocation', () => {
+  it('accepts postings sent by hand only for an opening', () => {
     expect(createTransactionRequestSchema.safeParse(manualTransaction()).success).toBe(true)
+    for (const kind of ['expense', 'income', 'transfer', 'fx', 'settlement']) {
+      const request = { ...manualTransaction(), kind }
+      expect(createTransactionRequestSchema.safeParse(request).success).toBe(false)
+    }
   })
 
   it('rejects invalid calendar dates and non-integer minor units', () => {
@@ -159,7 +163,7 @@ describe('replaceTransactionRequestSchema', () => {
   })
   const accepts = (value: unknown) => replaceTransactionRequestSchema.safeParse(value).success
 
-  it('accepts a preset or manual corrected entry', () => {
+  it('accepts a preset or a corrected opening', () => {
     expect(accepts({ reversalId: uuid(), transaction: preset() })).toBe(true)
     expect(accepts({ reversalId: uuid(), transaction: manualTransaction() })).toBe(true)
   })
@@ -223,7 +227,7 @@ describe('entries dated on or before the opening', () => {
   }
   const manual = (extra: object) => ({
     ...base,
-    kind: 'expense',
+    kind: 'opening',
     postings: [{ accountId: id(2), amountMinor: 0, currency: 'ARS' }],
     allocations: [],
     ...extra,
@@ -243,9 +247,9 @@ describe('entries dated on or before the opening', () => {
     expect(accepts({ ...preset, openingId: id(8) })).toBe(false)
   })
 
-  it('refuses an answer on an opening or a bill payment', () => {
-    expect(accepts(manual({ beforeOpening: 'included' }))).toBe(true)
-    expect(accepts(manual({ kind: 'opening', beforeOpening: 'included' }))).toBe(false)
-    expect(accepts(manual({ instanceId: id(9), beforeOpening: 'included' }))).toBe(false)
+  it('refuses an answer on an opening, and a bill link sent by hand', () => {
+    expect(accepts(manual({}))).toBe(true)
+    expect(accepts(manual({ beforeOpening: 'included' }))).toBe(false)
+    expect(accepts(manual({ instanceId: id(9) }))).toBe(false)
   })
 })

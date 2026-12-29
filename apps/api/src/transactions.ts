@@ -2,17 +2,20 @@ import {
   beforeOpeningNow,
   buildPreset,
   createTransactionRequestSchema,
+  openingProblem,
+  presetProblem,
   replaceTransactionRequestSchema,
   reverseTransaction,
   reversalRequestSchema,
+  todayInBuenosAires,
   transactionListQuerySchema,
   usesCommonForeignMoney,
   validateTransaction,
   type Allocation,
   type BeforeOpening,
+  type CodedAccount,
   type Currency,
   type CreateTransactionRequest,
-  type LedgerAccount,
   type LedgerPosting,
   type LedgerTransaction,
   type PresetTransactionRequest,
@@ -39,6 +42,7 @@ type AccountRow = {
 
 type LedgerAccountRow = {
   id: string
+  code: string
   kind: AccountRow['kind']
   owner: AccountRow['owner']
   currency: Currency
@@ -209,22 +213,24 @@ export const commonForeignMessage = 'Money outside pesos must belong to one pers
 export async function loadLedgerAccounts(
   db: D1Database,
   includeArchived = false,
-): Promise<Map<string, LedgerAccount>> {
-  const query = `SELECT id, kind, owner, currency FROM account${includeArchived ? '' : ' WHERE archived = 0'}`
+): Promise<Map<string, CodedAccount>> {
+  const query = `SELECT id, code, kind, owner, currency FROM account${includeArchived ? '' : ' WHERE archived = 0'}`
   const result = await db.prepare(query).all<LedgerAccountRow>()
-  const accounts = new Map<string, LedgerAccount>()
+  const accounts = new Map<string, CodedAccount>()
 
   for (const row of result.results) {
     if (row.kind === 'asset') {
       if (!row.owner) throw new Error(`Asset account ${row.id} has no owner`)
       accounts.set(row.id, {
         id: row.id,
+        code: row.code,
         kind: 'asset',
         owner: row.owner,
         currency: row.currency,
       })
     } else {
-      accounts.set(row.id, { id: row.id, kind: row.kind, currency: row.currency })
+      const { id, code, kind, currency } = row
+      accounts.set(id, { id, code, kind, currency })
     }
   }
 
@@ -327,7 +333,6 @@ function transactionValues(request: CreateTransactionRequest): {
   transaction: LedgerTransaction
   fxRate?: string
   fxSource?: string
-  instanceId?: string
 } {
   if ('preset' in request) {
     return {
@@ -343,8 +348,21 @@ function transactionValues(request: CreateTransactionRequest): {
     transaction: { postings: request.postings, allocations: request.allocations },
     ...(request.fxRate === undefined ? {} : { fxRate: request.fxRate }),
     ...(request.fxSource === undefined ? {} : { fxSource: request.fxSource }),
-    ...(request.instanceId === undefined ? {} : { instanceId: request.instanceId }),
   }
+}
+
+export const futureDateMessage = 'The date cannot be after today'
+
+/** For new entries only; `validateTransaction` must have passed. */
+function entryProblem(
+  request: CreateTransactionRequest,
+  transaction: LedgerTransaction,
+  accounts: ReadonlyMap<string, CodedAccount>,
+): string | undefined {
+  if (request.date > todayInBuenosAires()) return futureDateMessage
+  return 'preset' in request
+    ? presetProblem(toPresetInput(request), request.fxRate, accounts)
+    : openingProblem(transaction, accounts)
 }
 
 async function readTransactionState(db: D1Database, id: string): Promise<TransactionState | null> {
@@ -595,6 +613,11 @@ function reversalWrite(
   }
 }
 
+async function isOpening(db: D1Database, id: string): Promise<boolean> {
+  const row = await db.prepare("SELECT 1 FROM txn WHERE id = ? AND kind = 'opening'").bind(id)
+  return (await row.first()) !== null
+}
+
 async function findReversal(db: D1Database, originalId: string) {
   return db.prepare('SELECT id FROM txn WHERE reverses_id = ?').bind(originalId).first()
 }
@@ -640,7 +663,7 @@ routes.post('/api/transactions', async (c) => {
   const replay = await existingResponse(c, request.id, requestHash)
   if (replay) return replay
 
-  const { kind, transaction, fxRate, fxSource, instanceId } = transactionValues(request)
+  const { kind, transaction, fxRate, fxSource } = transactionValues(request)
   const accounts = await loadLedgerAccounts(c.env.DB)
   try {
     validateTransaction(transaction, accounts)
@@ -652,6 +675,8 @@ routes.post('/api/transactions', async (c) => {
   if (usesCommonForeignMoney(transaction, accounts)) {
     return validationError(c, commonForeignMessage)
   }
+  const problem = entryProblem(request, transaction, accounts)
+  if (problem) return validationError(c, problem)
 
   const mark = await openingMark(c.env.DB, request)
   if (!mark) return notBeforeCutoff(c)
@@ -666,7 +691,6 @@ routes.post('/api/transactions', async (c) => {
       description: request.description,
       ...(fxRate === undefined ? {} : { fxRate }),
       ...(fxSource === undefined ? {} : { fxSource }),
-      ...(instanceId === undefined ? {} : { instanceId }),
       ...mark,
       requestHash,
       createdBy,
@@ -740,6 +764,14 @@ routes.post('/api/transactions/:id/reverse', async (c) => {
   }
 
   if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+  // A void keeps the date of its entry, even one written before later dates were refused.
+  if (request.date > todayInBuenosAires() && request.date !== original.date) {
+    return validationError(c, futureDateMessage)
+  }
+  // It would count again without being a live opening.
+  if (original.reversesId !== null && (await isOpening(c.env.DB, original.reversesId))) {
+    return conflictError(c)
+  }
   // Entering it again would lose the balances she cannot see; she corrects it instead.
   if (original.kind === 'opening' && c.get('member').person === 'D') {
     const message = 'only Carlos can void the opening balances; correct them instead'
@@ -820,12 +852,12 @@ routes.post('/api/transactions/:id/replace', async (c) => {
     auditData: { replacedById: request.id },
   })
   const { kind, transaction: sent, fxRate, fxSource } = transactionValues(request)
-  const isOpening = original.kind === 'opening'
-  if (isOpening !== (kind === 'opening')) return conflictError(c)
+  const replacesOpening = original.kind === 'opening'
+  if (replacesOpening !== (kind === 'opening')) return conflictError(c)
   // A corrected opening keeps the figures of accounts that were archived since.
-  const accounts = await loadLedgerAccounts(c.env.DB, isOpening)
+  const accounts = await loadLedgerAccounts(c.env.DB, replacesOpening)
   let transaction = sent
-  if (isOpening && c.get('member').person === 'D') {
+  if (replacesOpening && c.get('member').person === 'D') {
     // Read outside the `try`: a database failure is not a bad request.
     const entries = await readTransactions(c.env.DB, 't.finalized = 1', [])
     let kept
@@ -851,10 +883,14 @@ routes.post('/api/transactions/:id/replace', async (c) => {
   try {
     validateTransaction(reversal.transaction, await loadLedgerAccounts(c.env.DB, true))
     validateTransaction(transaction, accounts)
+    validateTransaction(sent, accounts)
   } catch (error) {
     if (error instanceof Error) return validationError(c, error.message)
     throw error
   }
+  // What was sent: for an opening by Daniela the server adds balances to it afterwards.
+  const problem = entryProblem(request, sent, accounts)
+  if (problem) return validationError(c, problem)
 
   const mark = await openingMark(c.env.DB, request)
   if (!mark) return notBeforeCutoff(c)

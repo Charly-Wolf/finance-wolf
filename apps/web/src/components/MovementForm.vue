@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useToday } from '../composables/useToday'
 import {
   categoryGroups,
   isCommonForeignAccount,
@@ -13,7 +14,6 @@ import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
 import { accountKey, accountMessage } from '../lib/accounts'
 import { fetchRotationTurn, type Account } from '../lib/api'
-import { todayInBuenosAires } from '../lib/dates'
 import { presetIouDelta } from '../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../lib/money'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
@@ -64,7 +64,8 @@ const offeredCurrencies = computed(() =>
 const preset = ref<QuickAddPreset>(initial?.preset ?? (props.income ? 'shared-income' : 'shared'))
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
 const description = ref(initial?.description ?? '')
-const date = ref(initial?.date ?? todayInBuenosAires())
+const { today, refreshToday } = useToday()
+const date = ref(initial?.date ?? today.value)
 const fundingAccountId = ref(expense?.fundingAccountId ?? '')
 const categoryAccountId = ref(expense?.categoryAccountId ?? '')
 const poolAccountId = ref(transfer?.poolAccountId ?? '')
@@ -511,7 +512,14 @@ defineExpose({ read, unanswered, askAgain: before.reset })
     <div class="field-row">
       <label class="field">
         <span>{{ t('quickAdd.date') }}</span>
-        <input v-model="date" data-testid="quick-add-date" type="date" required />
+        <input
+          v-model="date"
+          data-testid="quick-add-date"
+          type="date"
+          :max="today"
+          required
+          @focus="refreshToday"
+        />
       </label>
       <label v-if="!isPoolTransfer && !isIncome" class="field">
         <span>{{ t('quickAdd.category') }}</span>

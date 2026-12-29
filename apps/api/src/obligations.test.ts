@@ -265,6 +265,20 @@ describe('obligation resolution routes', () => {
         },
         testBindings,
       )
+    const later = await app.request(
+      `/api/obligations/${instanceId}/pay`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...body, date: '2099-01-01' }),
+      },
+      testBindings,
+    )
+    expect(later.status).toBe(400)
+    expect(await later.json()).toMatchObject({
+      error: { message: 'The date cannot be after today' },
+    })
+
     expect((await request()).status).toBe(201)
     expect((await request()).status).toBe(200)
     expect(

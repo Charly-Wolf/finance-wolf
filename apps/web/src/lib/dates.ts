@@ -1,3 +1,4 @@
+export { todayInBuenosAires } from '@finance-wolf/shared'
 export function currentPeriod(now = new Date()): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Argentina/Buenos_Aires',
@@ -38,16 +39,6 @@ export function shortMonthLabel(period: string): string {
 
 export function shortDate(date: string): string {
   return `${Number(date.slice(8))} ${shortMonthLabel(date.slice(0, 7)).toLocaleLowerCase('es-AR')}`
-}
-
-export function todayInBuenosAires(now = new Date()): string {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Argentina/Buenos_Aires',
-    day: '2-digit',
-  }).formatToParts(now)
-  const day = parts.find((part) => part.type === 'day')?.value
-  if (!day) throw new Error('Could not determine the Buenos Aires date')
-  return `${currentPeriod(now)}-${day}`
 }
 
 function dayNumber(date: string): number {

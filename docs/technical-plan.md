@@ -271,9 +271,9 @@ contains at most the next three unresolved instances ordered by due date across 
 overdue items.
 
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
-`pool-to-her`, `shared-income`, `settlement`, `usd-shared`, `usd-carlos`, `usd-daniela`. Presets are pure functions in
+`pool-to-her`, `shared-income`, `settlement`, `usd-half`, `usd-carlos`, `usd-daniela`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way
-as a hand-built transaction. The same client ID and payload replays the existing result; reusing an
+as any transaction. The same client ID and payload replays the existing result; reusing an
 ID with a different payload returns 409. A reversal negates the original postings and allocations;
 its date and UUID are supplied by the client. Each create and reversal writes an immutable audit row.
 
@@ -288,6 +288,18 @@ An entry marked as earlier than an opening cannot be replaced while no opening i
 `opening_missing`): an unmarked copy would start to count. It can still be voided. The replacement
 otherwise takes its own `beforeOpening` and `openingId`; the client starts from the entry's answer.
 This check is in the route only, not in a trigger.
+
+A new entry also has to pass `entry-rules.ts` in `packages/shared` (400 `validation_error`):
+
+- Postings sent by hand are accepted only as `kind: 'opening'`, and only as `buildOpening` makes them.
+  Everything else is a preset.
+- Preset amounts are positive, `fxRate` equals `deriveFxRate` of the two amounts, and the accounts fit
+  the preset (a settlement is between an account of each sibling; shared income comes from a `P:` concept).
+- No entry, correction or bill payment is dated after today in Buenos Aires. A reversal may keep the
+  date of its original.
+- The reversal of a voided opening cannot be reversed (409 `conflict`).
+
+Entries written before these rules are not checked again and can be voided.
 
 Opening rules (§1.2) return 409 from create, replace and pay, with code `opening_exists`,
 `entries_before_cutoff`, `marked_after_cutoff`, `before_cutoff` or `not_before_cutoff`. Create and
@@ -365,15 +377,9 @@ The original M1-M5 slices and finished cards are in `docs/archive/kanban-2026.md
 
 ## 8. Known gaps
 
-Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`. FW-101 closes the first three and
-FW-100 paginates the list; remove them here when done.
+Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`. FW-100 paginates the list;
+remove that gap here when done.
 
-- Reversing the reversal of a voided opening (API only) brings its amounts back without counting as a
-  live opening, so a second one could be entered.
-- The API accepts any balanced `kind: 'opening'`; only `buildOpening` enforces the encoding.
-- The API does not check that a USD preset's accounts match the preset, nor `fxRate` the amounts;
-  negative amounts are accepted.
-- The API does not check that a shared-income category is a `P:` income.
 - The API does not tell an edit from a void; only the audit log links the two entries.
 - The server does not check that a corrected opening still counts an entry forgotten between the
   screen's last read and the write; the screen reads again just before saving.

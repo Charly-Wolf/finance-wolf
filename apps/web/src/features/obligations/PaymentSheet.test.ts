@@ -1,6 +1,6 @@
 import type { ObligationListItem } from '@finance-wolf/shared'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import type { Account } from '../../lib/api'
 import PaymentSheet from './PaymentSheet.vue'
@@ -165,6 +165,25 @@ describe('PaymentSheet for a rotation bill', () => {
     await payFrom(galicia)
     expect(shares()).toEqual(['50,01', '50,00'])
     expect(wrapper.find('[data-testid="pay-turn"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})
+
+describe('date', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('offers no day after today, also once the day has changed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-29T15:00:00Z'))
+    const wrapper = mountSheet()
+    const date = wrapper.get('[data-testid="pay-date"]')
+    const max = () => (date.element as HTMLInputElement).max
+    expect(max()).toBe('2026-12-29')
+
+    vi.setSystemTime(new Date('2026-12-30T15:00:00Z'))
+    await date.trigger('focus')
+
+    expect(max()).toBe('2026-12-30')
     wrapper.unmount()
   })
 })
