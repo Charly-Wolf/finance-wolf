@@ -1,12 +1,11 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `77330df`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `99aa3d9`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
 - Everything up to FW-096, FW-069 and FW-101 is deployed and checked by the owner (2026-12-29).
 - Phase 1 has part A (figures to trust) and part B (easy to understand); order in `KANBAN.md`.
-- The API still does not check where a write comes from (FW-102).
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
@@ -15,6 +14,7 @@ Snapshot: 2026-12-29, on top of commit `77330df`. Trust Git over this file. Keep
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
   Not yet run on real data.
+- FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it.
 - Next: **FW-097** (mockup first).
 
 ## Production
@@ -46,4 +46,4 @@ Snapshot: 2026-12-29, on top of commit `77330df`. Trust Git over this file. Keep
 - Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
 
 ## Manual operations
-Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.
+Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.

@@ -29,6 +29,7 @@ Only if they pass does the `deploy` job build the web app, apply pending migrati
 `wrangler deploy`.
 
 - The migrations are applied **without asking**. Run any check on production data before asking for the deploy.
+  With a migration, run `./backup` first and wait for it to be green (`docs/backup.md`).
 - Only the newest commit of `main` is deployed. If `main` moved on while the checks ran, the deploy fails: ask for
   it again. Pull requests never deploy.
 - A running workflow is not canceled by a newer push. Of the pushes to `main` only the newest waits in line; a

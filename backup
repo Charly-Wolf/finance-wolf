@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Ask GitHub Actions for a production backup now. Run from the repo root: ./backup
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage='Usage: ./backup
+  Pushes a backup-* tag on the newest main of GitHub: the Backup workflow exports production, stores the
+  encrypted copy and checks it. It commits nothing and does not deploy.'
+actions='https://github.com/Charly-Wolf/finance-wolf/actions/workflows/backup.yml'
+
+if [[ $# -gt 0 ]]; then
+  case "$1" in
+    -h | --help) echo "$usage"; exit 0 ;;
+    *) printf 'Unknown option: %s\n%s\n' "$1" "$usage" >&2; exit 2 ;;
+  esac
+fi
+
+git fetch origin main
+
+# GitHub runs nothing for a commit carrying one of these, not even for its tag.
+case "$(git log -1 --format=%B origin/main)" in
+  *'[skip ci]'* | *'[ci skip]'* | *'[no ci]'* | *'[skip actions]'* | *'[actions skip]'* | *'skip-checks:'*)
+    echo 'The newest commit asks GitHub to skip CI, so nothing would run. Use Actions → Backup → Run workflow.' >&2
+    exit 1
+    ;;
+esac
+
+tag="backup-$(date -u +%Y%m%d-%H%M%S)"
+git tag "$tag" origin/main
+git push origin "$tag"
+echo "Backup requested, not finished yet. Follow it at $actions"

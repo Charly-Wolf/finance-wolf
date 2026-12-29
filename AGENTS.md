@@ -71,6 +71,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, web build and e2e on
 
 Deploys run in the same workflow, only when the owner asks: `./ship --deploy` (pushes a `deploy-*` tag) or Run workflow with "deploy" ticked. A push alone never deploys. A push to `main` that changes only `KANBAN.md`, `CLAUDE_HANDOFF.md`, `CLAUDE.md`, `AGENTS.md`, `docs/` or `.claude/` runs no CI. Commits are made by the owner with `./ship` (`./ship -h`). Agents never run `./ship`, push tags or trigger the workflow.
 
+The owner can back up production at any time with `./backup` (it pushes a `backup-*` tag; the nightly run stays). Agents never run it; they say when to: before a deploy with a migration or a manual change to production data, and after a change to the backup itself. Details: `docs/backup.md`.
+
 ```bash
 npm install
 npm test            # vitest: shared (Node) + api (Workers runtime)

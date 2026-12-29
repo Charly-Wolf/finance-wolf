@@ -40,7 +40,7 @@
 - Move a finished card to `docs/archive/kanban-2026.md` as one line.
 - Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
-- List deploy, migration, seed and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
+- List deploy, migration, seed, backup ("Backup on demand") and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
 
 ## Commits, CI and deploy
 - The user commits, pushes and deploys, with `./ship` (see "Proposing a commit").
@@ -73,6 +73,14 @@ Each proposal has, in this order:
    `Co-Authored-By`.
 3. The manual steps in order, saying which go before the deploy (queries, migration, seed, secrets).
 4. A warning if the tree holds changes that do not belong in this commit, because `./ship` takes all of them.
+
+## Backup on demand
+- `./backup` (repo root) asks GitHub Actions to back up production now: it pushes a `backup-*` tag, commits
+  nothing and does not deploy. The nightly run stays. Details: `docs/backup.md`.
+- The user runs it; never run it yourself. Check `./backup -h` first: the script is the source of truth.
+- Tell the user to run it, as a manual step with its place in the order: before a deploy with a migration
+  (wait for green, then `./ship --deploy`), before changing production data by hand, after entering figures
+  that are hard to type again, and after a change to `backup.yml` or `restore-drill.ts` (once pushed).
 
 ## Session and model
 - Tell the user, without being asked, whenever a new session would save tokens:

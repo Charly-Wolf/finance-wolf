@@ -22,9 +22,29 @@ the currency and how many transactions.
 `backup:export` prints a link that downloads the whole database for one hour. Do not paste its output
 anywhere; the workflow discards it, because the logs of this repo are public.
 
+## Back up now: `./backup`
+
+```bash
+./backup   # from the repo root; `./backup -h` says what it does
+```
+
+It pushes a `backup-<date>-<time>` tag on the newest commit of `main` on GitHub, which runs the workflow
+below. It commits nothing, does not deploy and uses your normal git access. It does not wait: follow the link
+it prints, and count the backup as done only when the run is green.
+
+Worth running:
+
+- before a deploy that has a migration: wait for green, then `./ship --deploy`;
+- after entering or correcting figures that would be hard to type again (opening balances, many entries);
+- before changing production data by hand;
+- after a change to `backup.yml` or `restore-drill.ts`, to see it work.
+
+Not needed for docs, tests or a deploy without a migration: the nightly run covers those. Agents never run
+it; they tell the owner when.
+
 ## Nightly encrypted backup (FW-016)
 
-`.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: Actions → Backup → Run workflow). It exports D1, encrypts with `age`, commits `finance-wolf-YYYY-MM-DD-HHMM.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups` and then runs the restore drill. A failure emails you. If only the drill failed, that night's copy is stored anyway: do not trust it, and keep the earlier ones.
+`.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: `./backup`, or Actions → Backup → Run workflow). It exports D1, encrypts with `age`, commits `finance-wolf-YYYY-MM-DD-HHMM.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups` and then runs the restore drill. A failure emails you. If only the drill failed, that night's copy is stored anyway: do not trust it, and keep the earlier ones.
 
 ### One-time setup
 

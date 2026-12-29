@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+  # `./backup` pushes one of these.
+  push:
+    tags: ['backup-*']
 
 permissions:
   contents: read

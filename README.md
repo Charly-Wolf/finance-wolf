@@ -28,7 +28,9 @@ rm -rf apps/api/.wrangler/prod-copy   # when done: it is real data in plaintext
 
 ## Backup
 
-Needs `npx wrangler login`. Details: [docs/backup.md](docs/backup.md).
+To back up production now, `./backup` asks GitHub Actions to do what it does every night (no login to
+Cloudflare needed). The commands below work from your machine and need `npx wrangler login`. Details:
+[docs/backup.md](docs/backup.md).
 
 ```bash
 npm run backup:export   # 🟡 dumps the cloud D1 to backups/finance-wolf.sql
