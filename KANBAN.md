@@ -13,7 +13,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-None.
+- **FW-092 (M) Pick the icon of a category** (before FW-087, mockup first)
+  - Creating or editing a category offers about 40 icons grouped by theme, with a lawn mower among them.
+  - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
 
 ## Review
 
@@ -37,12 +39,9 @@ None.
 
 ## Phase 1: Cuentas (current), in order
 
-- **FW-087 (S) Command sheet** (after FW-086)
+- **FW-087 (S) Command sheet** (after FW-092)
   - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
   - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
-- **FW-092 (M) Pick the icon of a category** (after FW-073A, mockup first)
-  - Creating or editing a category offers about 40 icons grouped by theme, with a lawn mower among them.
-  - The colour comes with the icon; the API accepts only listed icons; existing categories do not change.
 - **FW-069 (M) Correct the opening balances**
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.

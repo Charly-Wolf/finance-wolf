@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { categoryGlyphs } from './categoryGlyphs'
+
 defineProps<{
   name:
     | 'home'
@@ -24,6 +26,7 @@ defineProps<{
     | 'wrench'
     | 'plane'
     | 'sparkle'
+    | keyof typeof categoryGlyphs
 }>()
 </script>
 
@@ -115,10 +118,7 @@ defineProps<{
     <template v-else-if="name === 'close'">
       <path d="M18 6 6 18M6 6l12 12" />
     </template>
-    <template v-else>
-      <rect width="20" height="14" x="2" y="7" rx="2" />
-      <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    </template>
+    <path v-else :d="categoryGlyphs[name as keyof typeof categoryGlyphs]" />
   </svg>
 </template>
 

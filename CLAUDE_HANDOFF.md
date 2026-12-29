@@ -1,20 +1,19 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `c021fe6`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is committed (`ea866f9`); the owner ran it
   and reports the local app works.
 - FW-089 is done (`6a3b4b9`): the owner checked that the Backup log shows no link.
-- FW-090 (no shared dollars) is in Review: waits for commit and deploy; no migration. Production shows
-  US$ 0,00 shared dollars.
-- FW-091 ("Resumen", coloured debt sentences) is in Review: waits for commit and deploy.
+- FW-090 (no shared dollars), FW-091 ("Resumen", coloured debt sentences) and FW-073A (thousands dots; `1.234`
+  is 1234) are committed and in Review: the owner has not reported their deploy or check. No migration.
+- FW-092 (category icons) is built and validated, not committed. It stays In Progress because Review is full:
+  ask the owner about the three cards first. No migration.
 - E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
   The settlement sheet test's debt colour check fails in some parallel runs (shared D1).
 - FW-068 is committed and waits for deploy. FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
-- FW-073A (thousands dots in amounts) is in Review: waits for commit and deploy. A dot is now the thousands
-  separator: `1.234` is 1234. Review is full: ask the owner first.
-- Next: **FW-087**, then **FW-092** (category icons, mockup first), Sonnet; then FW-069 (Opus). One session each.
+- Next: **FW-087** (Sonnet), then FW-069 (Opus). One session each.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

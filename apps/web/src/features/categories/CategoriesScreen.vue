@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { categoryGroups, type Category, type CategoryGroup } from '@finance-wolf/shared'
+import {
+  categoryGroups,
+  type Category,
+  type CategoryGroup,
+  type CategoryIcon,
+} from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
@@ -71,7 +76,7 @@ async function write(request: () => Promise<void>) {
   }
 }
 
-function save(values: { name: string; group: CategoryGroup }) {
+function save(values: { name: string; group: CategoryGroup; icon?: CategoryIcon }) {
   const target = edited.value
   if (target) return write(() => updateCategory(target.id, values))
   const id = retry.idFor(JSON.stringify(values))
@@ -136,6 +141,7 @@ function remove() {
   </section>
 </template>
 
+<style scoped src="./tones.css"></style>
 <style scoped>
 .categories {
   display: grid;
@@ -184,36 +190,6 @@ li + li {
   flex: none;
   place-items: center;
   border-radius: 12px;
-}
-
-.elec {
-  background: #fef6dc;
-  color: #b7791f;
-}
-
-.water {
-  background: #e3f1fd;
-  color: #1d6fd1;
-}
-
-.city {
-  background: #ecebfd;
-  color: #5b50d6;
-}
-
-.tax {
-  background: #fde9e2;
-  color: #c2410c;
-}
-
-.doc {
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-
-.work {
-  background: #eef0f3;
-  color: #475467;
 }
 
 .name {

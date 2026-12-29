@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { categoryGroups, type Category, type CategoryGroup } from '@finance-wolf/shared'
+import {
+  categoryGroups,
+  type Category,
+  type CategoryGroup,
+  type CategoryIcon,
+} from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
+import IconPicker from './IconPicker.vue'
 
 // `category` is read once; without it the sheet creates one.
 const props = defineProps<{
@@ -13,13 +19,14 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   close: []
-  save: [values: { name: string; group: CategoryGroup }]
+  save: [values: { name: string; group: CategoryGroup; icon?: CategoryIcon }]
   archive: []
   remove: []
 }>()
 const { t } = useI18n()
 const name = ref(props.category?.name ?? '')
 const group = ref<CategoryGroup>(props.category?.group ?? 'other')
+const icon = ref(props.category?.icon ?? 'more')
 
 /** What the second button does; a category a bill uses has none. */
 const retire = computed(() => {
@@ -29,7 +36,14 @@ const retire = computed(() => {
 
 function save() {
   const trimmed = name.value.trim()
-  if (trimmed && !props.submitting) emit('save', { name: trimmed, group: group.value })
+  if (!trimmed || props.submitting) return
+  // An untouched icon is not sent, so editing a name never changes it.
+  const changed = icon.value !== props.category?.icon
+  emit('save', {
+    name: trimmed,
+    group: group.value,
+    ...(changed ? { icon: icon.value as CategoryIcon } : {}),
+  })
 }
 </script>
 
@@ -66,6 +80,7 @@ function save() {
         </option>
       </select>
     </label>
+    <IconPicker v-model="icon" />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <button class="confirm" data-testid="category-save" :disabled="submitting">
       {{ submitting ? t('categories.saving') : t('categories.save') }}

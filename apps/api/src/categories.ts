@@ -56,9 +56,9 @@ function auditStatement(
 
 function findCategory(db: D1Database, id: string) {
   return db
-    .prepare('SELECT name, category_group, archived FROM category WHERE id = ?')
+    .prepare('SELECT name, category_group, icon, archived FROM category WHERE id = ?')
     .bind(id)
-    .first<Pick<CategoryRow, 'name' | 'category_group' | 'archived'>>()
+    .first<Pick<CategoryRow, 'name' | 'category_group' | 'icon' | 'archived'>>()
 }
 
 function isDuplicateName(error: unknown): boolean {
@@ -98,7 +98,7 @@ categoryRoutes.get('/api/categories', async (c) => {
 categoryRoutes.post('/api/categories', async (c) => {
   const parsed = createCategorySchema.safeParse(await c.req.json().catch(() => undefined))
   if (!parsed.success) return fail(c, 400, 'validation_error', 'Invalid category')
-  const { id, name, group } = parsed.data
+  const { id, name, group, icon = 'more' } = parsed.data
 
   const account = (currency: 'ARS' | 'USD', suffix: string) =>
     c.env.DB.prepare(
@@ -108,20 +108,19 @@ categoryRoutes.post('/api/categories', async (c) => {
 
   try {
     await c.env.DB.batch([
-      c.env.DB.prepare('INSERT INTO category (id, name, category_group) VALUES (?, ?, ?)').bind(
-        id,
-        name,
-        group,
-      ),
+      c.env.DB.prepare(
+        'INSERT INTO category (id, name, category_group, icon) VALUES (?, ?, ?, ?)',
+      ).bind(id, name, group, icon),
       account('ARS', ''),
       account('USD', ':USD'),
-      auditStatement(c, 'category.create', id, { name, group }, '1'),
+      auditStatement(c, 'category.create', id, { name, group, icon }, '1'),
     ])
   } catch (error) {
     // A retry of the same request is a success; the same ID for something else is not.
     const existing = await findCategory(c.env.DB, id)
     if (existing) {
-      const same = existing.name === name && existing.category_group === group
+      const same =
+        existing.name === name && existing.category_group === group && existing.icon === icon
       return same ? c.body(null, 200) : fail(c, 409, 'conflict', 'The ID is already in use')
     }
     if (isDuplicateName(error)) return duplicateName(c)
@@ -135,16 +134,16 @@ categoryRoutes.patch('/api/categories/:id', async (c) => {
   if (!parsed.success) return fail(c, 400, 'validation_error', 'Invalid category')
   const id = c.req.param('id')
   if (!(await findCategory(c.env.DB, id))) return notFound(c)
-  const { name, group, archived } = parsed.data
+  const { name, group, icon, archived } = parsed.data
 
   try {
     const [updated] = await c.env.DB.batch([
       c.env.DB.prepare(
         `UPDATE category
          SET name = COALESCE(?, name), category_group = COALESCE(?, category_group),
-             archived = MAX(archived, ?)
+             icon = COALESCE(?, icon), archived = MAX(archived, ?)
          WHERE id = ? AND (? = 0 OR NOT EXISTS (${BILLED}))`,
-      ).bind(name ?? null, group ?? null, archived ? 1 : 0, id, archived ? 1 : 0, id),
+      ).bind(name ?? null, group ?? null, icon ?? null, archived ? 1 : 0, id, archived ? 1 : 0, id),
       // Right after the update: changes() tells whether it happened.
       auditStatement(c, 'category.update', id, parsed.data, 'changes() = 1'),
       c.env.DB.prepare(
@@ -174,7 +173,7 @@ categoryRoutes.delete('/api/categories/:id', async (c) => {
         c,
         'category.delete',
         id,
-        { name: existing.name, group: existing.category_group },
+        { name: existing.name, group: existing.category_group, icon: existing.icon },
         'EXISTS (SELECT 1 FROM category WHERE id = ?)',
         id,
       ),

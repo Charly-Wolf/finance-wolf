@@ -4,16 +4,70 @@ export const categoryGroups = ['sierra', 'ezeiza', 'other'] as const
 export const categoryGroupSchema = z.enum(categoryGroups)
 export type CategoryGroup = z.infer<typeof categoryGroupSchema>
 
+/** The icons a category can have; the web decides how each one looks. */
+export const categoryIcons = [
+  'house',
+  'mower',
+  'leaf',
+  'wrench',
+  'hammer',
+  'paint',
+  'sofa',
+  'key',
+  'drop',
+  'zap',
+  'flame',
+  'wifi',
+  'phone',
+  'tv',
+  'trash',
+  'building',
+  'landmark',
+  'file',
+  'briefcase',
+  'receipt',
+  'shield',
+  'plane',
+  'car',
+  'bus',
+  'fuel',
+  'bike',
+  'heart',
+  'pill',
+  'cross',
+  'cart',
+  'utensils',
+  'coffee',
+  'shirt',
+  'bag',
+  'sparkle',
+  'gift',
+  'music',
+  'paw',
+  'book',
+  'dumbbell',
+  'wallet',
+  'more',
+] as const
+export const categoryIconSchema = z.enum(categoryIcons)
+export type CategoryIcon = z.infer<typeof categoryIconSchema>
+
 const nameSchema = z.string().trim().min(1).max(60)
 
 export const createCategorySchema = z
-  .object({ id: z.string().uuid(), name: nameSchema, group: categoryGroupSchema })
+  .object({
+    id: z.string().uuid(),
+    name: nameSchema,
+    group: categoryGroupSchema,
+    icon: categoryIconSchema.optional(),
+  })
   .strict()
 
 export const updateCategorySchema = z
   .object({
     name: nameSchema.optional(),
     group: categoryGroupSchema.optional(),
+    icon: categoryIconSchema.optional(),
     archived: z.literal(true).optional(),
   })
   .strict()

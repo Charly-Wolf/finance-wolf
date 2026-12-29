@@ -221,6 +221,7 @@ test('creates a category, offers it in dollars and deletes it', async ({ page },
   await openCategories()
   await page.getByTestId('category-new').click()
   await page.getByTestId('category-name').fill(name)
+  await page.getByRole('radio', { name: 'Cortadora de césped' }).check()
   await page.getByTestId('category-save').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 

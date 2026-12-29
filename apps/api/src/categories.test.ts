@@ -197,4 +197,42 @@ describe('categories API', () => {
     expect((await request(`/api/categories/${id}`, 'PATCH', { name: 'X' })).status).toBe(404)
     expect((await request(`/api/categories/${id}`, 'DELETE')).status).toBe(404)
   })
+
+  it('stores a listed icon on create and edit, and audits it', async () => {
+    const id = crypto.randomUUID()
+    const body = { id, name: 'Cortar el pasto', group: 'other', icon: 'mower' }
+
+    expect((await request('/api/categories', 'POST', body)).status).toBe(201)
+    expect((await find(id))?.icon).toBe('mower')
+    // The retry of the same request succeeds; another icon under the same ID does not.
+    expect((await request('/api/categories', 'POST', body)).status).toBe(200)
+    expect((await request('/api/categories', 'POST', { ...body, icon: 'leaf' })).status).toBe(409)
+
+    expect((await request(`/api/categories/${id}`, 'PATCH', { icon: 'leaf' })).status).toBe(204)
+    expect((await find(id))?.icon).toBe('leaf')
+    await request(`/api/categories/${id}`, 'PATCH', { name: 'Jardinero' })
+    expect((await find(id))?.icon).toBe('leaf')
+
+    const audit = await env.DB.prepare(
+      "SELECT data FROM audit_log WHERE entity_id = ? AND action = 'category.create'",
+    )
+      .bind(id)
+      .first<{ data: string }>()
+    expect(JSON.parse(audit?.data ?? '{}')).toMatchObject({ icon: 'mower' })
+  })
+
+  it('refuses an icon that is not listed', async () => {
+    const id = await create('Sin ícono')
+    expect((await find(id))?.icon).toBe('more')
+
+    const created = await request('/api/categories', 'POST', {
+      id: crypto.randomUUID(),
+      name: 'Inventado',
+      group: 'other',
+      icon: 'rocket',
+    })
+    expect(created.status).toBe(400)
+    expect((await request(`/api/categories/${id}`, 'PATCH', { icon: 'rocket' })).status).toBe(400)
+    expect((await find(id))?.icon).toBe('more')
+  })
 })

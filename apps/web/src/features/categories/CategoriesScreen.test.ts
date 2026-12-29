@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Category } from '@finance-wolf/shared'
+import { categoryIcons, type Category } from '@finance-wolf/shared'
 import { createI18nInstance } from '../../i18n'
 import CategoriesScreen from './CategoriesScreen.vue'
 
@@ -146,5 +146,32 @@ describe('CategoriesScreen', () => {
     await save(wrapper)
 
     expect(wrapper.get('[role="alert"]').text()).toContain('Ya hay una categoría')
+  })
+
+  it('offers the icons by theme and creates with the chosen one', async () => {
+    const api = stubApi([], [{ status: 204 }])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, 'category-new')
+    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(categoryIcons.length)
+    expect(wrapper.findAll('legend').map((legend) => legend.text())).toContain('Casa y jardín')
+    expect(wrapper.get<HTMLInputElement>('input[value="more"]').element.checked).toBe(true)
+    await wrapper.get('[data-testid="category-name"]').setValue('Pasto')
+    await wrapper.get('input[aria-label="Cortadora de césped"]').setValue(true)
+    await save(wrapper)
+
+    expect(api.writes()).toMatchObject([{ method: 'POST', body: { icon: 'mower' } }])
+  })
+
+  it('changes the icon of one', async () => {
+    const api = stubApi([category(2, 'Viajes', { icon: 'plane' })])
+    const wrapper = await mountScreen()
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    expect(wrapper.get<HTMLInputElement>('input[value="plane"]').element.checked).toBe(true)
+    await wrapper.get('input[value="car"]').setValue(true)
+    await save(wrapper)
+
+    expect(api.writes()).toMatchObject([{ method: 'PATCH', body: { icon: 'car' } }])
   })
 })

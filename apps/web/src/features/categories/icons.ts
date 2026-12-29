@@ -1,18 +1,73 @@
-const looks = {
-  drop: { name: 'drop', tone: 'water' },
-  zap: { name: 'zap', tone: 'elec' },
-  building: { name: 'building', tone: 'city' },
-  landmark: { name: 'landmark', tone: 'tax' },
-  wrench: { name: 'wrench', tone: 'work' },
-  briefcase: { name: 'briefcase', tone: 'work' },
-  plane: { name: 'plane', tone: 'work' },
-  sparkle: { name: 'sparkle', tone: 'doc' },
-  file: { name: 'file', tone: 'doc' },
-  wallet: { name: 'wallet', tone: 'work' },
-  more: { name: 'more', tone: 'work' },
-} as const
+import type { CategoryIcon } from '@finance-wolf/shared'
 
-/** Icon and tile colour of a stored icon name, as in docs/mockups/categories.html. */
+type Tone = 'elec' | 'water' | 'city' | 'tax' | 'doc' | 'work'
+
+/** The picker's themes, and each icon's tile colour, as in docs/mockups/categories.html. */
+export const iconThemes: Record<string, Partial<Record<CategoryIcon, Tone>>> = {
+  home: {
+    house: 'work',
+    mower: 'doc',
+    leaf: 'doc',
+    wrench: 'work',
+    hammer: 'work',
+    paint: 'city',
+    sofa: 'city',
+    key: 'work',
+  },
+  utilities: {
+    drop: 'water',
+    zap: 'elec',
+    flame: 'tax',
+    wifi: 'water',
+    phone: 'city',
+    tv: 'city',
+    trash: 'work',
+  },
+  paperwork: {
+    building: 'city',
+    landmark: 'tax',
+    file: 'doc',
+    briefcase: 'work',
+    receipt: 'tax',
+    shield: 'water',
+  },
+  transport: {
+    plane: 'work',
+    car: 'water',
+    bus: 'elec',
+    fuel: 'tax',
+    bike: 'doc',
+  },
+  health: {
+    heart: 'tax',
+    pill: 'water',
+    cross: 'tax',
+  },
+  shopping: {
+    cart: 'doc',
+    utensils: 'elec',
+    coffee: 'elec',
+    shirt: 'city',
+    bag: 'city',
+  },
+  leisure: {
+    sparkle: 'doc',
+    gift: 'tax',
+    music: 'city',
+    paw: 'elec',
+    book: 'water',
+    dumbbell: 'work',
+    wallet: 'work',
+    more: 'work',
+  },
+}
+
+const tones: Partial<Record<string, Tone>> = Object.assign({}, ...Object.values(iconThemes))
+
+/** Icon and tile colour of a stored icon name. */
 export function categoryLook(icon: string) {
-  return looks[icon as keyof typeof looks] ?? looks.more
+  const tone = tones[icon]
+  return tone
+    ? { name: icon as CategoryIcon, tone }
+    : { name: 'more' as const, tone: 'work' as const }
 }

@@ -10,6 +10,11 @@
     #edit { display: none; }
     #edit:target { display: block; }
     .item .btn { min-height: 44px; }
+    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .picker > * { flex-shrink: 0; }
+    .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .icon-grid .icon-tile { width: 100%; height: 44px; }
+    .icon-grid .on { box-shadow: 0 0 0 2px var(--brand); }
   </style>
 </head>
 <body>
@@ -124,6 +129,74 @@
       <div class="row between"><b class="mid">Editar categoría</b><a class="btn" href="#">Cerrar</a></div>
       <div class="field"><label>Nombre</label><div class="input focus"><span>Viajes</span></div></div>
       <div class="field"><label>Grupo</label><div class="input"><span>Otros</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="field">
+        <label>Ícono</label>
+        <div class="picker">
+          <div class="xs muted bold">Casa y jardín</div>
+          <div class="icon-grid">
+            <span class="icon-tile work" title="Casa"><svg class="i"><use href="#house"/></svg></span>
+            <span class="icon-tile doc" title="Cortadora"><svg class="i"><use href="#mower"/></svg></span>
+            <span class="icon-tile doc" title="Jardín"><svg class="i"><use href="#leaf"/></svg></span>
+            <span class="icon-tile work" title="Arreglos"><svg class="i"><use href="#wrench"/></svg></span>
+            <span class="icon-tile work" title="Obra"><svg class="i"><use href="#hammer"/></svg></span>
+            <span class="icon-tile city" title="Pintura"><svg class="i"><use href="#paint"/></svg></span>
+            <span class="icon-tile city" title="Muebles"><svg class="i"><use href="#sofa"/></svg></span>
+            <span class="icon-tile work" title="Llaves"><svg class="i"><use href="#key"/></svg></span>
+          </div>
+          <div class="xs muted bold">Servicios</div>
+          <div class="icon-grid">
+            <span class="icon-tile water" title="Agua"><svg class="i"><use href="#drop"/></svg></span>
+            <span class="icon-tile elec" title="Luz"><svg class="i"><use href="#zap"/></svg></span>
+            <span class="icon-tile tax" title="Gas"><svg class="i"><use href="#flame"/></svg></span>
+            <span class="icon-tile water" title="Internet"><svg class="i"><use href="#wifi"/></svg></span>
+            <span class="icon-tile city" title="Teléfono"><svg class="i"><use href="#phone"/></svg></span>
+            <span class="icon-tile city" title="Televisión"><svg class="i"><use href="#tv"/></svg></span>
+            <span class="icon-tile work" title="Residuos"><svg class="i"><use href="#trash"/></svg></span>
+          </div>
+          <div class="xs muted bold">Impuestos y trámites</div>
+          <div class="icon-grid">
+            <span class="icon-tile city" title="Municipio"><svg class="i"><use href="#building"/></svg></span>
+            <span class="icon-tile tax" title="Impuesto"><svg class="i"><use href="#landmark"/></svg></span>
+            <span class="icon-tile doc" title="Documento"><svg class="i"><use href="#file"/></svg></span>
+            <span class="icon-tile work" title="Maletín"><svg class="i"><use href="#briefcase"/></svg></span>
+            <span class="icon-tile tax" title="Boleta"><svg class="i"><use href="#receipt"/></svg></span>
+            <span class="icon-tile water" title="Seguro"><svg class="i"><use href="#shield"/></svg></span>
+          </div>
+          <div class="xs muted bold">Transporte y viajes</div>
+          <div class="icon-grid">
+            <span class="icon-tile work on" title="Avión"><svg class="i"><use href="#plane"/></svg></span>
+            <span class="icon-tile water" title="Auto"><svg class="i"><use href="#car"/></svg></span>
+            <span class="icon-tile elec" title="Colectivo"><svg class="i"><use href="#bus"/></svg></span>
+            <span class="icon-tile tax" title="Combustible"><svg class="i"><use href="#fuel"/></svg></span>
+            <span class="icon-tile doc" title="Bicicleta"><svg class="i"><use href="#bike"/></svg></span>
+          </div>
+          <div class="xs muted bold">Salud</div>
+          <div class="icon-grid">
+            <span class="icon-tile tax" title="Salud"><svg class="i"><use href="#heart"/></svg></span>
+            <span class="icon-tile water" title="Remedios"><svg class="i"><use href="#pill"/></svg></span>
+            <span class="icon-tile tax" title="Médico"><svg class="i"><use href="#cross"/></svg></span>
+          </div>
+          <div class="xs muted bold">Comida y compras</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Supermercado"><svg class="i"><use href="#cart"/></svg></span>
+            <span class="icon-tile elec" title="Restaurante"><svg class="i"><use href="#utensils"/></svg></span>
+            <span class="icon-tile elec" title="Café"><svg class="i"><use href="#coffee"/></svg></span>
+            <span class="icon-tile city" title="Ropa"><svg class="i"><use href="#shirt"/></svg></span>
+            <span class="icon-tile city" title="Compras"><svg class="i"><use href="#bag"/></svg></span>
+          </div>
+          <div class="xs muted bold">Ocio y otros</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Destacado"><svg class="i"><use href="#sparkle"/></svg></span>
+            <span class="icon-tile tax" title="Regalo"><svg class="i"><use href="#gift"/></svg></span>
+            <span class="icon-tile city" title="Música"><svg class="i"><use href="#music"/></svg></span>
+            <span class="icon-tile elec" title="Mascotas"><svg class="i"><use href="#paw"/></svg></span>
+            <span class="icon-tile water" title="Libros"><svg class="i"><use href="#book"/></svg></span>
+            <span class="icon-tile work" title="Deporte"><svg class="i"><use href="#dumbbell"/></svg></span>
+            <span class="icon-tile work" title="Billetera"><svg class="i"><use href="#wallet"/></svg></span>
+            <span class="icon-tile work" title="Otros"><svg class="i"><use href="#more"/></svg></span>
+          </div>
+        </div>
+      </div>
       <div class="btn primary block">Guardar</div>
       <div class="btn block bad" style="border-top: 1px solid var(--line); color: var(--bad)">Archivar</div>
       <div class="xs muted">Tiene movimientos, así que se archiva: deja de ofrecerse y el historial no cambia. Si nunca se usó, el botón dice «Eliminar». Si la usa una factura, no hay botón: «No se puede archivar ni eliminar: la usa una factura.»</div>
