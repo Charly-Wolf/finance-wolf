@@ -61,7 +61,6 @@ None.
   - Everything that can be recorded, edited or voided today still can.
 - **FW-073 (S) Polish the forms**
   - Amounts accept thousands separators (`1.234.567,89`) in every form; ambiguous input is refused.
-  - The category and concept selects show "Seleccionar" (`quickAdd.select` is missing in `es.json`).
   - No internal account code is shown (`C:Unreconciled:ARS`); the currency group has a Spanish label.
 - **FW-074 (S) Hide what is not ready**
   - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.

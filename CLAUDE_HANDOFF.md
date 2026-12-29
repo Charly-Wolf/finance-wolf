@@ -8,12 +8,12 @@ Snapshot: 2026-12-29, on top of commit `ea866f9`. Trust Git over this file. Keep
 - FW-089 is done (`6a3b4b9`): the owner checked that the Backup log shows no link.
 - FW-090 (no shared dollars) is in Review: waits for commit and deploy; no migration. Production shows
   US$ 0,00 shared dollars.
-- One e2e save (`History and the void sheet`, android) timed out once in parallel and passed on rerun.
+- After `69a715f`, not committed yet: "Seleccionar" in the category list, and the auth test no longer
+  reads local variables (it stopped `npm run deploy`).
+- E2E is flaky locally: now and then a save is not confirmed in 5 s (different tests); cause unknown.
 - FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
 - FW-068 is committed and waits for deploy.
 - After FW-090: **FW-087**, Sonnet, new session. Then FW-069 (Opus).
-- With FW-086: lint and typecheck pass; one test fails locally (`obligations.test.ts`, "requires
-  authentication", 503 instead of 401). Probably local variables reaching the test; not verified.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

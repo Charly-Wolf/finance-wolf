@@ -145,7 +145,8 @@ describe('POST /api/obligations/generate', () => {
     const response = await app.request(
       '/api/obligations/generate?until=2026-01',
       { method: 'POST' },
-      env,
+      // Local `.dev.vars` must not sign the request in.
+      { ...env, ENVIRONMENT: 'production' },
     )
     expect(response.status).toBe(401)
   })

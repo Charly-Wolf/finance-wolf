@@ -101,6 +101,7 @@
     "forWhom": "¿Para quién es?",
     "funding": "¿Quién pagó / desde dónde?",
     "fundingDollars": "¿Con los dólares de quién?",
+    "select": "Seleccionar",
     "myDollars": "Mis dólares",
     "theirDollars": "Dólares de {name}",
     "poolAccount": "Desde el fondo común",
