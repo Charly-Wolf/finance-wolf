@@ -384,6 +384,24 @@ describe('entries dated on or before the opening', () => {
     ).toEqual([409, 'marked_after_cutoff'])
   })
 
+  it.each(['included', 'forgotten'] as const)(
+    'refuses to edit an %s entry while no opening is live, and still voids it',
+    async (answered) => {
+      const opening = await created(await openingBody())
+      const marked = await created(await old(answered))
+      await voidEntry(opening.id)
+
+      for (const date of ['2026-06-10', '2026-07-01']) {
+        const edited = await post(`/api/transactions/${marked.id}/replace`, {
+          reversalId: crypto.randomUUID(),
+          transaction: await expenseBody(date),
+        })
+        expect(await errorCode(edited)).toEqual([409, 'opening_missing'])
+      }
+      expect((await voidEntry(marked.id, '2026-06-10')).status).toBe(201)
+    },
+  )
+
   it('moves an entry across the opening date, and back', async () => {
     await created(await openingBody())
     const edit = (id: string, transaction: object) =>

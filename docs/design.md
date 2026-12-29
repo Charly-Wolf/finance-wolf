@@ -38,7 +38,7 @@ in ARS and in USD, whichever bank holds it.
 | D21 | Delivery in four usable phases (`docs/ROADMAP.md`): Cuentas, Sierra bills, receipts, Carlos's apartment |
 | D22 | The Excel import is archived (replaces D9): the live opening of 2026-12-28 covers the history |
 | D23 | Daniela does not see the balances of Carlos's Galicia and Mercado Pago (phase 1), nor the entries and bills of Carlos's apartment (phase 4). What is paid with common money stays visible to both, at least its amount |
-| D24 | For an entry dated before the opening, the app asks whether it was already included (today's balance stays) or forgotten (the balance changes). A forgotten one becomes included when the opening is corrected |
+| D24 | For an entry dated before the opening, the app asks whether it was already included (today's balance stays) or forgotten (the balance changes). A forgotten one becomes included when the opening is corrected. Editing keeps the answer; with no opening, such an entry can only be voided |
 | D25 | Dropbox stays the place for receipts until phase 3 is done |
 
 ## 3. Existing tools verdict

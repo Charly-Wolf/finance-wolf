@@ -783,6 +783,11 @@ routes.post('/api/transactions/:id/replace', async (c) => {
   // Reversals and obligation payments are undone, not edited.
   if (original.kind === 'reversal' || original.instanceId !== null) return conflictError(c)
   if (await findReversal(c.env.DB, originalId)) return conflictError(c)
+  // Without the mark it would start to count; with it there is no opening to mark it against.
+  if (original.beforeOpening !== null && (await readLiveOpeningId(c.env.DB)) === null) {
+    const message = 'load the opening balances before editing an earlier entry'
+    return c.json({ error: { code: 'opening_missing', message } }, 409)
+  }
 
   const createdBy = c.get('member').email
   const createdAt = new Date().toISOString()

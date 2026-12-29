@@ -277,6 +277,11 @@ obligation payments return 409 (undo and pay again). The corrected entry cannot 
 The link between the original and the corrected entry is kept only in the audit log
 (`replacesId`, `replacedById`).
 
+An entry marked as earlier than an opening cannot be replaced while no opening is live (409
+`opening_missing`): an unmarked copy would start to count. It can still be voided. The replacement
+otherwise takes its own `beforeOpening` and `openingId`; the client starts from the entry's answer.
+This check is in the route only, not in a trigger.
+
 Opening rules (§1.2) return 409 from create, replace and pay, with code `opening_exists`,
 `entries_before_cutoff`, `marked_after_cutoff`, `before_cutoff` or `not_before_cutoff`. Create and
 replace take an optional `beforeOpening` (`included` or `forgotten`); lists return it as it is today.

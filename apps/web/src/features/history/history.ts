@@ -4,10 +4,15 @@ import {
   splitPoolAmount,
   type Currency,
   type ListedTransaction,
+  type LiveOpening,
 } from '@finance-wolf/shared'
 import type { Account } from '../../lib/api'
 import { toLedgerAccounts, transactionIouDeltas } from '../../lib/iouEffect'
-import type { MovementValues } from '../../lib/quickAdd'
+import type { MovementValues, OpeningAnswer } from '../../lib/quickAdd'
+
+/** Why the opening refused a corrected entry. */
+export type OpeningRefusal =
+  'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed' | 'beforeOpening.removed'
 
 export type Money = { currency: Currency; minor: number }
 
@@ -34,6 +39,8 @@ export type HistoryRowModel = {
   effects: Money[] | undefined
   /** Values to prefill the form; undefined when the entry can only be voided. */
   editable: MovementValues | undefined
+  /** It could be edited, but it is marked as earlier than an opening and none is live. */
+  needsOpening: boolean
 }
 
 function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel['split'] {
@@ -50,6 +57,7 @@ function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel
 function editableValues(
   transaction: ListedTransaction,
   accounts: Account[],
+  opening: LiveOpening | null | undefined,
 ): MovementValues | undefined {
   // Voided entries are history, and obligation payments are undone, not edited.
   if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
@@ -65,10 +73,31 @@ function editableValues(
     const concept = accounts.find((account) => account.id === preset.incomeAccountId)
     if (!concept?.code.startsWith('P:')) return undefined
   }
-  return { ...preset, date: transaction.date, description: transaction.description }
+  return {
+    ...preset,
+    date: transaction.date,
+    description: transaction.description,
+    ...openingAnswer(transaction, opening),
+  }
 }
 
-function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowModel {
+/** The answer the entry counts with today, so an edit starts from it and keeps it. */
+function openingAnswer(
+  { beforeOpening }: ListedTransaction,
+  opening: LiveOpening | null | undefined,
+): OpeningAnswer {
+  if (beforeOpening === null) return {}
+  // Listed as forgotten only while the opening it was missing from is the live one.
+  return beforeOpening === 'forgotten' && opening
+    ? { beforeOpening, openingId: opening.id }
+    : { beforeOpening }
+}
+
+function toRow(
+  transaction: ListedTransaction,
+  accounts: Account[],
+  opening: LiveOpening | null | undefined,
+): HistoryRowModel {
   const amounts = new Map<Currency, number>()
   const from = new Set<string>()
   const to = new Set<string>()
@@ -95,6 +124,9 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
   // What was bought comes first.
   if (isPurchase) listed.sort((a, b) => Number(b.currency === 'USD') - Number(a.currency === 'USD'))
 
+  const editable = editableValues(transaction, accounts, opening)
+  const needsOpening = !!editable && transaction.beforeOpening !== null && opening === null
+
   return {
     id: transaction.id,
     date: transaction.date,
@@ -117,7 +149,8 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
       (['ARS', 'USD', 'EUR'] as const)
         .filter((currency) => deltas[currency] !== 0)
         .map((currency) => ({ currency, minor: deltas[currency] })),
-    editable: editableValues(transaction, accounts),
+    editable: needsOpening ? undefined : editable,
+    needsOpening,
   }
 }
 
@@ -125,8 +158,10 @@ function toRow(transaction: ListedTransaction, accounts: Account[]): HistoryRowM
 export function historyRows(
   transactions: ListedTransaction[],
   accounts: Account[],
+  /** Null when none is live; left out when it could not be read. */
+  opening?: LiveOpening | null,
 ): HistoryRowModel[] {
   return transactions
     .filter((transaction) => transaction.kind !== 'reversal')
-    .map((transaction) => toRow(transaction, accounts))
+    .map((transaction) => toRow(transaction, accounts, opening))
 }

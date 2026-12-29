@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import type { LiveOpening } from '@finance-wolf/shared'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLoad } from '../../composables/useLoad'
 import {
   fetchAccounts,
   fetchTransactions,
-  isBeforeCutoff,
+  fetchOpening,
+  isOpeningRefusal,
   replaceTransaction,
   RequestError,
   reverseTransaction,
@@ -15,11 +17,12 @@ import { currentPeriod, monthBounds, monthLabel, shiftPeriod } from '../../lib/d
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import EditSheet from './EditSheet.vue'
+import type { OpeningRefusal } from './history'
 import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
 import VoidSheet from './VoidSheet.vue'
 
-type Outcome = 'voided' | 'edited' | 'moved' | 'conflict'
+type Outcome = 'voided' | 'edited' | 'moved' | 'conflict' | 'noOpening'
 
 const { t } = useI18n()
 let opener: HTMLElement | null = null
@@ -30,7 +33,10 @@ const selected = ref<HistoryRowModel | null>(null)
 const editing = ref<HistoryRowModel | null>(null)
 const submitting = ref(false)
 const failed = ref(false)
-const beforeCutoff = ref(false)
+const refusal = ref<OpeningRefusal | null>(null)
+/** Null when none is live, undefined when it could not be read. */
+const opening = ref<LiveOpening | null>()
+const editSheet = ref<InstanceType<typeof EditSheet> | null>(null)
 const notice = ref<{ kind: Outcome; month?: string } | null>(null)
 const retry = createRetryId()
 // Kept while the screen lives, so reopening a failed edit replays it instead of writing twice.
@@ -41,11 +47,25 @@ const status = ref<HTMLElement | null>(null)
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
   const requested = period.value
   const { from, to } = monthBounds(requested)
-  const [transactions, accounts] = await Promise.all([fetchTransactions(from, to), fetchAccounts()])
+  const [transactions, accounts, live] = await Promise.all([
+    fetchTransactions(from, to),
+    fetchAccounts(),
+    readOpening(),
+  ])
   // A slow answer must not replace a newer one.
   if (!isCurrent()) return
-  loaded.value = { period: requested, rows: historyRows(transactions, accounts), accounts }
+  opening.value = live
+  loaded.value = { period: requested, rows: historyRows(transactions, accounts, live), accounts }
 })
+
+/** The list is still worth showing without it: the API refuses what needs an answer. */
+async function readOpening(): Promise<LiveOpening | null | undefined> {
+  try {
+    return await fetchOpening()
+  } catch {
+    return undefined
+  }
+}
 
 const monthRows = computed(() =>
   loaded.value?.period === period.value ? loaded.value.rows : undefined,
@@ -65,7 +85,7 @@ function open(target: 'void' | 'edit', row: HistoryRowModel, event: Event) {
   if (target === 'void') selected.value = row
   else editing.value = row
   failed.value = false
-  beforeCutoff.value = false
+  refusal.value = null
   notice.value = null
 }
 
@@ -75,8 +95,9 @@ function closeSheet() {
   selected.value = null
   editing.value = null
   opener?.focus()
-  // A failed answer does not mean a failed write: show what the server has.
-  if (failed.value) void load()
+  // A failed answer does not mean a failed write, and after a refusal the rows may hold answers
+  // about an opening that is gone: show what the server has.
+  if (failed.value || refusal.value) void load()
 }
 
 /** Closes the sheet and reloads; the row that had focus may be gone, so focus the notice. */
@@ -89,22 +110,40 @@ async function finish(kind: Outcome, month?: string) {
   status.value?.focus()
 }
 
-async function send(write: () => Promise<void>, done: () => Promise<void>) {
+async function send(
+  write: () => Promise<void>,
+  done: () => Promise<void>,
+  refused?: () => Promise<void>,
+) {
   submitting.value = true
   failed.value = false
-  beforeCutoff.value = false
+  refusal.value = null
   try {
     await write()
     await done()
   } catch (error) {
-    // Also a 409, but the entry is untouched: the sheet stays open to fix the date.
-    beforeCutoff.value = isBeforeCutoff(error)
-    const conflict = error instanceof RequestError && error.status === 409
-    if (conflict && !beforeCutoff.value) await finish('conflict')
-    else failed.value = true
+    // Also a 409, but the entry is untouched: the sheet stays open to fix the date or answer.
+    if (refused && isOpeningRefusal(error)) await refused()
+    else if (error instanceof RequestError && error.status === 409) {
+      await finish(error.code === 'opening_missing' ? 'noOpening' : 'conflict')
+    } else failed.value = true
   } finally {
     submitting.value = false
   }
+}
+
+/** Reads the opening again, so the sheet asks about the one that is live now. */
+async function askAboutOpening(hadAnswer: boolean) {
+  const live = await readOpening()
+  if (live !== undefined) opening.value = live
+  await nextTick()
+  const sheet = editSheet.value
+  if (!sheet) return
+  if (opening.value === null) refusal.value = 'beforeOpening.removed'
+  else if (hadAnswer && opening.value) {
+    sheet.askAgain()
+    refusal.value = 'beforeOpening.changed'
+  } else refusal.value = sheet.unanswered() ? 'beforeOpening.answer' : 'errors.beforeCutoff'
 }
 
 async function submitVoid() {
@@ -150,6 +189,7 @@ async function submitEdit(values: MovementValues) {
       // Spanish month names are lower case inside a sentence.
       else await finish('moved', monthLabel(month).toLocaleLowerCase('es-AR'))
     },
+    () => askAboutOpening('beforeOpening' in values),
   )
 }
 </script>
@@ -213,11 +253,13 @@ async function submitEdit(values: MovementValues) {
     />
     <EditSheet
       v-if="editing?.editable && loaded"
+      ref="editSheet"
       :initial="editing.editable"
       :accounts="loaded.accounts"
       :submitting="submitting"
       :failed="failed"
-      :before-cutoff="beforeCutoff"
+      :opening="opening"
+      :refusal="refusal"
       @close="closeSheet"
       @submit="submitEdit"
     />

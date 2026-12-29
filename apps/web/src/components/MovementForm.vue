@@ -72,6 +72,7 @@ const receivingAccountId = ref(received?.receivingAccountId ?? '')
 const before = useBeforeOpening(
   () => date.value,
   () => props.opening,
+  initial?.beforeOpening,
 )
 const { answer, openingDate } = before
 const incomeAccountId = ref(received?.incomeAccountId ?? '')

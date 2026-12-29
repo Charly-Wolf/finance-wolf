@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { LiveOpening } from '@finance-wolf/shared'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
@@ -7,6 +8,7 @@ import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import type { Account } from '../../lib/api'
 import type { MovementValues } from '../../lib/quickAdd'
+import type { OpeningRefusal } from './history'
 
 // Mounted once per opening, so the form starts from the entry each time.
 defineProps<{
@@ -14,19 +16,30 @@ defineProps<{
   accounts: Account[]
   submitting: boolean
   failed: boolean
-  beforeCutoff?: boolean
+  opening?: LiveOpening | null | undefined
+  /** Why the opening refused the last save. */
+  refusal?: OpeningRefusal | null
 }>()
 const emit = defineEmits<{ close: []; submit: [values: MovementValues] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
-const invalid = ref(false)
+const invalid = ref<'history.editIncomplete' | 'beforeOpening.answer' | null>(null)
 
 function submit() {
   const values = form.value?.read()
-  invalid.value = !values
+  invalid.value = values
+    ? null
+    : form.value?.unanswered
+      ? 'beforeOpening.answer'
+      : 'history.editIncomplete'
   if (values) emit('submit', values)
 }
+
+defineExpose({
+  askAgain: () => form.value?.askAgain(),
+  unanswered: () => !!form.value?.unanswered,
+})
 </script>
 
 <template>
@@ -38,11 +51,16 @@ function submit() {
       </button>
     </div>
     <p class="hint">{{ t('history.editHint') }}</p>
-    <MovementForm ref="form" :accounts="accounts" :initial="initial" :show-eur="eurInUse" />
-    <p v-if="invalid" class="error" role="alert">{{ t('history.editIncomplete') }}</p>
-    <p v-else-if="failed" class="error" role="alert">
-      {{ t(beforeCutoff ? 'errors.beforeCutoff' : 'history.editError') }}
-    </p>
+    <MovementForm
+      ref="form"
+      :accounts="accounts"
+      :initial="initial"
+      :show-eur="eurInUse"
+      :opening="opening"
+    />
+    <p v-if="invalid" class="error" role="alert">{{ t(invalid) }}</p>
+    <p v-else-if="refusal" class="error" role="alert">{{ t(refusal) }}</p>
+    <p v-else-if="failed" class="error" role="alert">{{ t('history.editError') }}</p>
     <button class="confirm" data-testid="edit-submit" :disabled="submitting">
       {{ submitting ? t('history.saving') : t('history.save') }}
     </button>

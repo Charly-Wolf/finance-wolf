@@ -100,6 +100,7 @@ const effects = computed(() => {
       <template v-if="row.isSettlement">
         <p v-for="effect in effects" :key="effect.text">{{ effect.text }}</p>
       </template>
+      <p v-if="row.needsOpening" class="needs-opening">{{ t('history.needsOpening') }}</p>
       <div class="actions">
         <button
           v-if="row.editable"
@@ -128,6 +129,11 @@ const effects = computed(() => {
 li {
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
+}
+
+.needs-opening {
+  color: var(--muted);
+  font-size: 12.5px;
 }
 
 li:last-child {

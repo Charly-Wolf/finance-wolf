@@ -6,8 +6,10 @@ import type { OpeningAnswer } from '../lib/quickAdd'
 export function useBeforeOpening(
   date: () => string,
   opening: () => LiveOpening | null | undefined,
+  /** The answer an edited entry already has. */
+  given?: BeforeOpening,
 ) {
-  const answer = ref<BeforeOpening | undefined>()
+  const answer = ref<BeforeOpening | undefined>(given)
   /** The opening's date while the question applies. */
   const openingDate = computed(() => {
     const live = opening()
@@ -18,8 +20,10 @@ export function useBeforeOpening(
     answer.value = undefined
   }
 
-  // An answer is about one date and one opening.
-  watch([date, () => opening()?.id], reset)
+  // An answer is about one date and one opening. An entry that came with one keeps the current
+  // answer while its date is corrected.
+  if (!given) watch(date, reset)
+  watch(() => opening()?.id, reset)
 
   /** What to send with the entry, or undefined while the question is unanswered. */
   const mark = computed<OpeningAnswer | undefined>(() => {

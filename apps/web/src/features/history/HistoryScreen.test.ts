@@ -468,6 +468,7 @@ describe('History editing', () => {
       vi.fn((url: string, init?: RequestInit) => {
         if (url === '/api/accounts') return Promise.resolve(Response.json(open))
         if (init?.method === 'POST') return Promise.resolve(Response.json({}, { status: 201 }))
+        if (url === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
         lists += 1
         // The reload after the save never answers.
         if (lists > 1) return new Promise<Response>(() => {})
@@ -553,5 +554,196 @@ describe('entries dated before the opening', () => {
 
     expect(forgotten.get('.tag').text()).toBe('Olvidado')
     expect(forgotten.get('.effect').text()).not.toBe('No cambia los saldos')
+  })
+})
+
+describe('editing an entry dated before the opening', () => {
+  const live = { id: '00000000-0000-4000-8000-000000000999', date: '2026-12-28' }
+  const open = accounts.map((account) => ({ ...account, archived: false }))
+
+  function stubOpening(
+    options: {
+      openings?: (typeof live | null)[]
+      listed?: unknown[]
+      statuses?: number[]
+      code?: string
+    } = {},
+  ) {
+    const { openings = [live], listed = [entry(1)], statuses = [201] } = options
+    const { code = 'not_before_cutoff' } = options
+    let reads = 0
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      const path = String(url)
+      if (path === '/api/accounts') return Promise.resolve(Response.json(open))
+      if (path === '/api/opening') {
+        const opening = openings[Math.min(reads++, openings.length - 1)]
+        return Promise.resolve(Response.json({ opening }))
+      }
+      if (init?.method === 'POST') {
+        const status = statuses.shift() ?? 201
+        return Promise.resolve(Response.json({ error: { code } }, { status }))
+      }
+      return Promise.resolve(Response.json(listed))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const posted = () =>
+      fetchMock.mock.calls
+        .filter(([, init]) => init?.method === 'POST')
+        .map(
+          ([, init]) =>
+            (JSON.parse(String(init?.body)) as { transaction: Record<string, unknown> })
+              .transaction,
+        )
+    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('?from='))
+    return { posted, lists }
+  }
+
+  async function edit() {
+    const wrapper = await mountScreen()
+    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    const set = (testId: string, value: string) =>
+      wrapper.get(`[data-testid="${testId}"]`).setValue(value)
+    const save = async () => {
+      await wrapper.get('[role="dialog"]').trigger('submit')
+      await flushPromises()
+    }
+    const pressed = (option: 'included' | 'forgotten') =>
+      wrapper.get(`[data-testid="before-opening-${option}"]`).attributes('aria-pressed')
+    return { wrapper, set, save, pressed }
+  }
+
+  it('shows the answer the entry had, and keeps it for another date', async () => {
+    const { posted } = stubOpening({ listed: [entry(1, { beforeOpening: 'forgotten' })] })
+    const { set, save, pressed } = await edit()
+
+    expect(pressed('forgotten')).toBe('true')
+    await set('quick-add-date', '2026-12-20')
+    expect(pressed('forgotten')).toBe('true')
+    await save()
+
+    expect(posted()[0]).toMatchObject({
+      date: '2026-12-20',
+      beforeOpening: 'forgotten',
+      openingId: live.id,
+    })
+  })
+
+  it('writes nothing when a marked entry is saved unchanged', async () => {
+    const { posted } = stubOpening({ listed: [entry(1, { beforeOpening: 'included' })] })
+    const { wrapper, save } = await edit()
+    await save()
+
+    expect(posted()).toHaveLength(0)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('saves a changed answer alone', async () => {
+    const { posted } = stubOpening({ listed: [entry(1, { beforeOpening: 'included' })] })
+    const { wrapper, save } = await edit()
+    await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+    await save()
+
+    expect(posted()[0]).toMatchObject({ beforeOpening: 'forgotten', openingId: live.id })
+  })
+
+  it('asks when an ordinary entry is moved before the opening', async () => {
+    const { posted } = stubOpening({
+      openings: [{ ...live, date: '2026-12-20' }],
+    })
+    const { wrapper, set, save } = await edit()
+    expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(false)
+
+    await set('quick-add-date', '2026-12-19')
+    await save()
+    expect(posted()).toHaveLength(0)
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toBe(
+      'Responde si ya estaba incluido en los saldos iniciales.',
+    )
+
+    await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
+    await save()
+    expect(posted()[0]).toMatchObject({ date: '2026-12-19', beforeOpening: 'included' })
+  })
+
+  it('drops the mark when the new date is after the opening', async () => {
+    const { posted } = stubOpening({
+      openings: [{ ...live, date: '2026-12-27' }],
+      listed: [entry(1, { beforeOpening: 'included' })],
+    })
+    const { set, save } = await edit()
+    await set('quick-add-date', '2026-12-28')
+    await save()
+
+    expect(posted()[0]).not.toHaveProperty('beforeOpening')
+  })
+
+  it('stays open and asks again when the opening changed meanwhile', async () => {
+    const next = { id: '00000000-0000-4000-8000-000000000998', date: '2026-12-28' }
+    stubOpening({
+      openings: [live, next],
+      listed: [entry(1, { beforeOpening: 'forgotten' })],
+      statuses: [409],
+    })
+    const { wrapper, set, save, pressed } = await edit()
+    await set('quick-add-amount', '120')
+    await save()
+
+    expect(pressed('forgotten')).toBe('false')
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain('cambiaron')
+  })
+
+  it('explains why a marked entry cannot be edited without an opening', async () => {
+    stubOpening({ openings: [null], listed: [entry(1, { beforeOpening: 'included' })] })
+    const row = (await mountScreen()).get('li')
+
+    expect(row.find('[data-testid^="edit-"]').exists()).toBe(false)
+    expect(row.find('[data-testid^="void-"]').exists()).toBe(true)
+    expect(row.text()).toContain('Para editarlo, carga primero los saldos iniciales.')
+  })
+
+  it('reloads the rows when a refused sheet is closed, as their answers may be old', async () => {
+    const { lists } = stubOpening({
+      listed: [entry(1, { beforeOpening: 'forgotten' })],
+      statuses: [409],
+    })
+    const { wrapper, set, save } = await edit()
+    await set('quick-add-amount', '120')
+    await save()
+    expect(lists()).toHaveLength(1)
+
+    await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    await flushPromises()
+
+    expect(lists()).toHaveLength(2)
+  })
+
+  it('closes and explains when the opening is gone for a marked entry', async () => {
+    const { lists } = stubOpening({
+      openings: [live, null],
+      listed: [entry(1, { beforeOpening: 'included' })],
+      statuses: [409],
+      code: 'opening_missing',
+    })
+    const { wrapper, set, save } = await edit()
+    await set('quick-add-amount', '120')
+    await save()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toBe(
+      'No se guardó: para editarlo, carga primero los saldos iniciales.',
+    )
+    expect(lists()).toHaveLength(2)
+  })
+
+  it('says to save again when the opening was removed meanwhile', async () => {
+    stubOpening({ openings: [live, null], statuses: [409] })
+    const { wrapper, set, save } = await edit()
+    await set('quick-add-date', '2026-12-20')
+    await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
+    await save()
+
+    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toBe(
+      'Los saldos iniciales cambiaron. Guarda otra vez.',
+    )
   })
 })

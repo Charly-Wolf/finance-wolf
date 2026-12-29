@@ -51,10 +51,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Movimientos labels both under their month. The opening screen explains `marked_after_cutoff`.
   - To check: commit, deploy with FW-070C, then an included and a forgotten movement on the phone.
 
-## Phase 1: Cuentas (current), in order
-
 - **FW-070C (S) Earlier entries: edit the date** (deploy with FW-070B)
   - The edit sheet asks the same when the new date needs it, and keeps the answer an entry already had.
+  - With no live opening, a marked entry can be voided but not edited, in the app and the API.
+  - To check: commit, deploy, then edit an included and a forgotten movement on the phone.
+
+## Phase 1: Cuentas (current), in order
+
 - **FW-070D (S) Earlier entries: settle a debt** (mockup first)
   - The settlement sheet asks the same. The amount stays limited to today's debt.
 - **FW-087 (S) Command sheet**

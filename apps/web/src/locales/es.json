@@ -305,6 +305,7 @@
       "voided": "Movimiento anulado",
       "edited": "Movimiento corregido",
       "moved": "Movimiento corregido. Ahora está en {month}.",
+      "noOpening": "No se guardó: para editarlo, carga primero los saldos iniciales.",
       "conflict": "Ese movimiento ya estaba anulado o corregido. Se actualizó la lista."
     },
     "split": {
@@ -350,6 +351,7 @@
       "forgotten": "Olvidado"
     },
     "includedEffect": "No cambia los saldos",
+    "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
     "rate": "{rate} por dólar",
     "opening": {
       "none": "Sin deuda",
@@ -378,7 +380,8 @@
     },
     "noEffect": "Queda anotado. No cambia los saldos ni la deuda.",
     "answer": "Responde si ya estaba incluido en los saldos iniciales.",
-    "changed": "Los saldos iniciales cambiaron. Revisa la respuesta y guarda otra vez."
+    "changed": "Los saldos iniciales cambiaron. Revisa la respuesta y guarda otra vez.",
+    "removed": "Los saldos iniciales cambiaron. Guarda otra vez."
   },
   "errors": {
     "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior."

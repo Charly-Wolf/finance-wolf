@@ -18,6 +18,7 @@ describe('history rows', () => {
         isSettlement: false,
         isOpening: false,
         beforeOpening: null,
+        needsOpening: false,
         isIncome: false,
         amounts: [{ currency: 'ARS', minor: 10_000 }],
         from: ['C:Galicia:ARS'],
@@ -230,5 +231,43 @@ describe('historyRows with a USD purchase', () => {
       effects,
       editable: undefined,
     })
+  })
+})
+
+describe('editing an entry dated before the opening', () => {
+  const opening = { id: '00000000-0000-4000-8000-000000000999', date: '2026-12-28' }
+
+  it('keeps the answer an included entry had', () => {
+    const [row] = historyRows([entry(1, { beforeOpening: 'included' })], accounts, opening)
+
+    expect(row?.editable).toMatchObject({ beforeOpening: 'included' })
+    expect(row?.editable).not.toHaveProperty('openingId')
+    expect(row?.needsOpening).toBe(false)
+  })
+
+  it('names the live opening for a forgotten one', () => {
+    const [row] = historyRows([entry(1, { beforeOpening: 'forgotten' })], accounts, opening)
+
+    expect(row?.editable).toMatchObject({ beforeOpening: 'forgotten', openingId: opening.id })
+  })
+
+  it('cannot edit a marked entry while no opening is live', () => {
+    const [marked, ordinary] = historyRows(
+      [entry(1, { beforeOpening: 'included' }), entry(2)],
+      accounts,
+      null,
+    )
+
+    expect(marked?.editable).toBeUndefined()
+    expect(marked?.needsOpening).toBe(true)
+    expect(ordinary?.editable).toBeDefined()
+    expect(ordinary?.needsOpening).toBe(false)
+  })
+
+  it('leaves it editable when the opening could not be read: the API still decides', () => {
+    const [row] = historyRows([entry(1, { beforeOpening: 'included' })], accounts)
+
+    expect(row?.editable).toMatchObject({ beforeOpening: 'included' })
+    expect(row?.needsOpening).toBe(false)
   })
 })
