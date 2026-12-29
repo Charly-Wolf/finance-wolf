@@ -14,7 +14,7 @@ Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over thi
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
 - FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it. A `./backup` run was green on real data (2026-12-29), drill included.
-- FW-097 is done (editable income concepts), not deployed. Migration `0010`: `./backup` first.
+- FW-097 is done (editable income concepts), not deployed. Migration `0010`: `./backup` before deploy, `db:migrate:local` to see it locally.
 - Next: **FW-083** (mockup first). Bank interest accounts: `P:BankInterest(:USD)`.
 
 ## Production

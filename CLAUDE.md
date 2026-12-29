@@ -41,6 +41,9 @@
 - Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
 - List deploy, migration, seed, backup ("Backup on demand") and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
+- When a change adds a migration (`apps/api/drizzle`), remind the user in that reply, without being asked,
+  to apply it locally before looking at the app, with the commands to copy and paste (`README.md`, "Run it
+  locally"). The user runs them.
 
 ## Commits, CI and deploy
 - The user commits, pushes and deploys, with `./ship` (see "Proposing a commit").
