@@ -14,7 +14,8 @@ const accountBalanceSchema = z.object({
   code: z.string().min(1),
   owner: ownerSchema,
   currency: currencySchema,
-  minor: safeIntegerSchema,
+  /** Null when the viewer may not see it. */
+  minor: safeIntegerSchema.nullable(),
 })
 
 const personBalanceSchema = currencyBalanceSchema.extend({

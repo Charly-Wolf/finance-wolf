@@ -43,16 +43,27 @@ const hers = computed(() => personAmounts(summary.value?.people ?? [], other.val
 const pool = computed(
   () => summary.value?.pool.filter((b) => b.currency !== 'EUR' || b.minor !== 0) ?? [],
 )
-const ownInCommon = computed(() => summary.value?.accounts.filter(isOwnCommonAccount) ?? [])
-// Carlos's everyday accounts always show; any other one only while it holds money.
+const ownInCommon = computed(
+  () =>
+    summary.value?.accounts.flatMap((account) =>
+      account.minor !== null && isOwnCommonAccount(account)
+        ? [{ ...account, minor: account.minor }]
+        : [],
+    ) ?? [],
+)
+// Carlos's everyday accounts always show to him; any other one only while it holds money.
+// A withheld balance is never listed.
 const outsideAll = computed(
   () =>
-    summary.value?.accounts.filter(
-      (account) =>
+    summary.value?.accounts.flatMap((account) => {
+      const { minor } = account
+      const listed =
+        minor !== null &&
         account.owner !== 'P' &&
         !isOwnCommonAccount(account) &&
-        (account.minor !== 0 || /^C:(Galicia|MercadoPago):ARS$/.test(account.code)),
-    ) ?? [],
+        (minor !== 0 || /^C:(Galicia|MercadoPago):ARS$/.test(account.code))
+      return listed ? [{ ...account, minor }] : []
+    }) ?? [],
 )
 const outside = computed(() => outsideAll.value.filter((account) => account.owner === me.value))
 const outsideHers = computed(() =>

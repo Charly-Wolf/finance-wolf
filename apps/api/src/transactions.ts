@@ -17,6 +17,7 @@ import {
 } from '@finance-wolf/shared'
 import { Hono, type Context } from 'hono'
 import type { AuthBindings, AuthVariables } from './auth'
+import { visibleTransactions } from './privacy'
 
 type RouteEnv = {
   Bindings: Env & AuthBindings
@@ -390,6 +391,12 @@ export async function readTransaction(
   return transactions[0] ?? null
 }
 
+/** One stored entry as the signed-in member may receive it. */
+async function visible(c: Context<RouteEnv>, transaction: TransactionResult) {
+  const [result] = await visibleTransactions(c.env.DB, c.get('member').person, [transaction])
+  return result
+}
+
 async function existingResponse(
   c: Context<RouteEnv>,
   id: string,
@@ -401,7 +408,7 @@ async function existingResponse(
 
   const transaction = await readTransaction(c.env.DB, id)
   if (!transaction) throw new Error(`Finalized transaction ${id} could not be read`)
-  return c.json(transaction, 200)
+  return c.json(await visible(c, transaction), 200)
 }
 
 export function transactionWriteStatements(
@@ -543,7 +550,10 @@ async function replacementResponse(
     [reversalId, transactionId].map((id) => readTransaction(c.env.DB, id)),
   )
   if (!reversal || !transaction) throw new Error(`Replacement ${transactionId} could not be read`)
-  return c.json({ reversal, transaction }, status)
+  return c.json(
+    { reversal: await visible(c, reversal), transaction: await visible(c, transaction) },
+    status,
+  )
 }
 
 routes.post('/api/transactions', async (c) => {
@@ -599,7 +609,7 @@ routes.post('/api/transactions', async (c) => {
 
   const result = await readTransaction(c.env.DB, request.id)
   if (!result) throw new Error(`Created transaction ${request.id} could not be read`)
-  return c.json(result, 201)
+  return c.json(await visible(c, result), 201)
 })
 
 routes.get('/api/transactions', async (c) => {
@@ -627,7 +637,8 @@ routes.get('/api/transactions', async (c) => {
     bindings.push(parsed.data.account)
   }
 
-  return c.json(await readTransactions(c.env.DB, where.join(' AND '), bindings))
+  const transactions = await readTransactions(c.env.DB, where.join(' AND '), bindings)
+  return c.json(await visibleTransactions(c.env.DB, c.get('member').person, transactions))
 })
 
 routes.post('/api/transactions/:id/reverse', async (c) => {
@@ -684,7 +695,7 @@ routes.post('/api/transactions/:id/reverse', async (c) => {
 
   const result = await readTransaction(c.env.DB, request.id)
   if (!result) throw new Error(`Reversal ${request.id} could not be read`)
-  return c.json(result, 201)
+  return c.json(await visible(c, result), 201)
 })
 
 routes.post('/api/transactions/:id/replace', async (c) => {

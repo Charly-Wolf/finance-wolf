@@ -74,10 +74,10 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
-function stubApi(postStatus = 201, postBody: object = {}) {
+function stubApi(postStatus = 201, postBody: object = {}, summary: object = balances) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
-    if (String(url) === '/api/balances') return Promise.resolve(Response.json(balances))
+    if (String(url) === '/api/balances') return Promise.resolve(Response.json(summary))
     // The explanation of the balance lists the accounts and every entry.
     if (!init?.method) return Promise.resolve(Response.json([]))
     return Promise.resolve(Response.json(postBody, { status: postStatus }))
@@ -275,5 +275,18 @@ describe('signed in as Daniela', () => {
     expect(text('balance-outside')).not.toContain('Galicia')
     expect(text('balance-outside-hers')).toContain('Cuentas de Carlos')
     expect(text('balance-outside-hers')).toContain('Galicia de Carlos')
+  })
+
+  it('leaves out the accounts whose balance is withheld', async () => {
+    const accounts = balances.accounts.map((account) =>
+      /^C:(Galicia|MercadoPago):/.test(account.code) ? { ...account, minor: null } : account,
+    )
+    stubApi(201, {}, { ...balances, accounts })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="balance-outside-hers"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Galicia')
+    expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
   })
 })

@@ -15,6 +15,14 @@ describe('hasEur', () => {
     expect(hasEur(none)).toBe(false)
   })
 
+  it('ignores an account in euros whose balance is withheld', () => {
+    const accounts: BalancesResponse['accounts'] = [
+      { id: '1', code: 'C:Galicia:EUR', owner: 'C', currency: 'EUR', minor: null },
+    ]
+
+    expect(hasEur({ ...none, accounts })).toBe(false)
+  })
+
   it.each<[string, Partial<BalancesResponse>]>([
     ['debt', { iou: [{ currency: 'EUR', minor: -1 }] }],
     ['common money', { pool: [{ currency: 'EUR', minor: 1 }] }],

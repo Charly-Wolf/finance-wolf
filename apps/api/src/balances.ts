@@ -2,6 +2,7 @@ import {
   balancesResponseSchema,
   calculateIouDeltas,
   calculatePersonBalances,
+  isPrivateAccount,
   type BalancesResponse,
   type Currency,
   type LedgerAccount,
@@ -186,5 +187,13 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
 }
 
 balanceRoutes.get('/api/balances', async (c) => {
-  return c.json(await loadBalances(c.env.DB))
+  const balances = await loadBalances(c.env.DB)
+  if (c.get('member').person !== 'D') return c.json(balances)
+  // Totals and debt are already computed; only the per-account figures are withheld.
+  return c.json({
+    ...balances,
+    accounts: balances.accounts.map((account) =>
+      isPrivateAccount(account.code) ? { ...account, minor: null } : account,
+    ),
+  })
 })

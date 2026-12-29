@@ -1,11 +1,13 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `d823d75`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `ab13168`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). Next card: **FW-068**, Opus, plan mode, new session.
-- Everything up to `d823d75` is deployed (owner). CI status not confirmed; see "To verify" in `KANBAN.md`.
-- At `d823d75`: lint, typecheck and 864 tests passed on 2026-12-29; build and 78 e2e passed at FW-065.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-068 is done and waits for the owner's commit and deploy.
+- Next card: **FW-069**, Opus, plan mode, new session.
+- With FW-068: lint, typecheck, 882 tests, build and e2e passed (78, 2 skipped) on 2026-12-29.
+- CI is green on `ab13168`. The last Backup run failed at "Restore drill" (`d823d75`), cause unknown.
+- Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
@@ -29,6 +31,8 @@ Snapshot: 2026-12-29, on top of commit `d823d75`. Trust Git over this file. Keep
 - Parent scoped styles reach a child component's root element.
 - Generating bills fails without at least one `rotation` row.
 - The import scripts are archived; do not run them on the real workbook.
+- Until FW-069, if Daniela voids the opening and enters it again, Carlos's hidden balances are lost.
+- Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
 - Accepted gaps: `docs/technical-plan.md` §8.
 
 ## Manual operations

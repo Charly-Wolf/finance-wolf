@@ -75,10 +75,10 @@ function minorFor(
 }
 
 function accountMinor(
-  balances: { accounts: { code: string; minor: number }[] },
+  balances: { accounts: { code: string; minor: number | null }[] },
   code: string,
 ): number | undefined {
-  return balances.accounts.find((account) => account.code === code)?.minor
+  return balances.accounts.find((account) => account.code === code)?.minor ?? undefined
 }
 
 describe('GET /api/balances', () => {

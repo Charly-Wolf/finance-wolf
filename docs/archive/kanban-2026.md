@@ -8,6 +8,7 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 One line per card, newest first.
 
+- **FW-068** Daniela gets no balance of Carlos's Galicia and Mercado Pago from the API
 ---
 
 # Board as of 2026-12-29

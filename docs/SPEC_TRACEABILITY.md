@@ -10,7 +10,7 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | --- | --- | --- | --- | --- | --- |
 | R1 | $0/month runtime | idea, Context | Done | `apps/api/wrangler.jsonc`, `docs/design.md` §8 | Free tiers only; the bill itself was not checked |
 | R2 | Installable PWA for Android, iPhone and desktop | design0 D1 | Done | `e2e/pwa.spec.ts` | Owner uses Android, Daniela iPhone |
-| R3 | Access for two users | design0 §5 | Done | `apps/api/src/auth.ts`, `auth.test.ts` | Both see everything; privacy is FW-068 and FW-078 |
+| R3 | Access for two users | design0 §5 | Done | `apps/api/src/auth.ts`, `auth.test.ts` | Her session gets no Galicia or Mercado Pago balance (FW-068); private bills are FW-078 |
 | R4 | Audit log | design0 §5 | Done | migration `0002`, `transactions.ts` | Append-only by trigger; no screen |
 | R5 | Double-entry ledger, IOU and pool | design0 §6 | Done | `packages/shared/src/ledger.ts`, `ledger.test.ts`, migration `0001` | |
 | R6 | Entries with funding source and split | design0 §5 | Done | `components/MovementForm.vue`, `e2e/smoke.spec.ts` | Not before the opening date: FW-070 |

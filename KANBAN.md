@@ -21,12 +21,6 @@ None.
 
 ## Phase 1: Cuentas (current), in order
 
-- **FW-068 (S) Hide Carlos's bank balances from Daniela**
-  - Signed in as D, no API response shows balances of `C:Galicia` or `C:MercadoPago`, including the
-    amounts inside the opening entry; tested in the API, not only hidden in the screen.
-  - Saldos and Movimientos work for her without them; Carlos sees no change.
-  - Both balances per person and the debt stay the same for both.
-  - A payment from one of those accounts still shows its amount and effect on the debt.
 - **FW-069 (M) Correct the opening balances**
   - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
   - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
@@ -65,6 +59,11 @@ None.
   - The calendar feed is valid and has no events.
 - **FW-039 (S) Restore drill checks the ledger**
   - The drill fails unless postings add up to 0 per currency; the nightly backup runs it.
+
+- **FW-084 (S) UI/UX audit** (last card of the phase)
+  - The third-party `/impeccable` skill is reviewed by the owner before installing it.
+  - It evaluates the Cuentas screens and changes nothing; findings are listed with a priority.
+  - The owner picks which ones become cards; a design change updates its mockup first.
 
 ## Phase 2: Sierra bills
 
@@ -117,7 +116,7 @@ None.
 
 Not approved. The owner decides if and when an idea becomes a card.
 
-None yet.
+- Archive the `Unreconciled` accounts: they only served the archived Excel import.
 
 ## To verify
 
@@ -130,4 +129,6 @@ Built, committed and deployed before 2026-12-29. No development pending; archive
   - Record a shared income and a dollar purchase (FW-058B, FW-060B).
   - Create a category and use it (FW-064).
   - Saldos and Pulso: each one's balance, "Por qué este saldo", no euros (FW-057, FW-062, FW-065).
+- **After the FW-068 deploy, on Daniela's phone:** Saldos and Movimientos show no Galicia or Mercado Pago
+  balance.
 - FW-059B is checked with FW-069; FW-063 with FW-076.
