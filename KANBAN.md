@@ -15,12 +15,14 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-096 (M) Save and go back from a new movement**
+  - Saving opens Cuentas → Movimientos on the month of the entry's date and says it was saved.
+  - A ✕ and the Android back gesture return to the screen you came from.
+  - With an amount or a description typed, leaving asks first.
+  - To check after deploy: the back gesture on Carlos's Android.
+
 ## Phase 1: Cuentas (current), in order
 
-- **FW-096 (M) Save and go back from a new movement** (mockup first)
-  - Saving a new movement opens Cuentas → Movimientos and says it was saved.
-  - A ✕ on Nuevo movimiento and the Android back gesture return to the screen you came from.
-  - To agree in the mockup: whether leaving with something typed asks first.
 - **FW-087 (S) Command sheet**
   - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
   - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.
@@ -56,6 +58,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Bills, the Ezeiza rent and the pension suggest name and month of the entry's date ("Agua enero 2027").
   - "Juani - Corte de pasto" suggests only its name; travel, gifts, repairs, paperwork, personal and other, nothing.
   - What the user typed is never replaced.
+- **FW-100 (M) All movements with filters** (after FW-095, mockup first)
+  - Movimientos lists every entry, newest first, grouped by month, 30 at a time with "Ver más".
+  - "Filtrar" picks period (all, year, month), type (all, expense, income, other) and category or concept.
+  - Search by description; "Mostrar anulados" moves into the filters; active filters are removed with one tap.
+  - No totals per filter. After a save (FW-096) the full list is what opens.
 - **FW-073 (S) Polish the forms**
   - No internal account code is shown (`C:Unreconciled:ARS`); the currency group has a Spanish label.
 - **FW-074 (S) Hide what is not ready**

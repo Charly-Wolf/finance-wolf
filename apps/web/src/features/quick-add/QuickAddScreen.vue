@@ -15,6 +15,7 @@ import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
 
+const emit = defineEmits<{ saved: [date: string] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
 const accounts = ref<Account[]>([])
@@ -29,7 +30,9 @@ const loadFailed = ref(false)
 type FormError =
   'quickAdd.saveError' | 'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed'
 const formError = ref<FormError | null>(null)
-const saved = ref(false)
+// Kept here: the form that is off screen cannot be asked.
+const movementDirty = ref(false)
+const usdDirty = ref(false)
 /** The form on screen asks about the opening and has no answer yet. */
 const unanswered = computed(() => !!(kind.value === 'usd' ? usdForm.value : form.value)?.unanswered)
 // One per form: saving on one side must not forget the ID of a failed write on the other.
@@ -59,7 +62,6 @@ onMounted(async () => {
 
 function show(next: (typeof kinds)[number]) {
   kind.value = next
-  saved.value = false
   formError.value = null
 }
 
@@ -88,7 +90,6 @@ function reading() {
 }
 
 async function submit() {
-  saved.value = false
   formError.value = null
 
   const current = reading()
@@ -102,9 +103,7 @@ async function submit() {
   try {
     const id = current.retry.idFor(JSON.stringify(current.values))
     await postTransaction(current.build(id))
-    saved.value = true
-    current.form.clear()
-    current.retry.reset()
+    emit('saved', current.values.date)
   } catch (error) {
     if (!isOpeningRefusal(error)) formError.value = 'quickAdd.saveError'
     else if (!(await loadOpening())) formError.value = 'errors.beforeCutoff'
@@ -120,6 +119,12 @@ async function submit() {
     submitting.value = false
   }
 }
+
+defineExpose({
+  /** Something would be lost by leaving. */
+  dirty: computed(() => movementDirty.value || usdDirty.value),
+  busy: submitting,
+})
 </script>
 
 <template>
@@ -146,6 +151,7 @@ async function submit() {
           ref="usdForm"
           :accounts="accounts"
           :opening="opening"
+          @dirty="usdDirty = $event"
         />
         <MovementForm
           v-else
@@ -154,11 +160,11 @@ async function submit() {
           :income="kind === 'income'"
           :show-eur="eurInUse"
           :opening="opening"
+          @dirty="movementDirty = $event"
         />
       </KeepAlive>
       <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
       <p v-if="formError" class="message error">{{ t(formError) }}</p>
-      <p v-if="saved" class="message success">{{ t('quickAdd.saved') }}</p>
 
       <!-- Without accounts the browser's required check would swallow the click silently. -->
       <button
@@ -243,11 +249,6 @@ button:disabled {
 .error {
   background: var(--bad-soft);
   color: #a31d26;
-}
-
-.success {
-  background: var(--ok-soft);
-  color: var(--ok);
 }
 
 .submit {

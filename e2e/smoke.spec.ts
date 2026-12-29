@@ -115,3 +115,23 @@ test('writes the thousands dots while an amount is typed', async ({ page }) => {
   await page.keyboard.insertText('50')
   await expect(amount).toHaveValue('5.350')
 })
+
+test('leaves a new movement with the close button or back, asking if something was typed', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByTestId('screen-more').click()
+
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('entry-close').click()
+  await expect(page.getByRole('heading', { name: 'Más', level: 1 })).toBeVisible()
+
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('10')
+  await page.goBack()
+  await page.getByTestId('discard-keep').click()
+  await expect(page.getByTestId('quick-add-amount')).toHaveValue('10')
+  await page.goBack()
+  await page.getByTestId('discard-confirm').click()
+  await expect(page.getByRole('heading', { name: 'Más', level: 1 })).toBeVisible()
+})

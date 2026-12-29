@@ -34,6 +34,7 @@ const props = defineProps<{
   /** Given, an earlier date asks whether the opening had the movement. */
   opening?: LiveOpening | null | undefined
 }>()
+const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
@@ -457,20 +458,15 @@ function read(): MovementValues | undefined {
   return { ...common, ...mark, amountMinor, ...chosen }
 }
 
-/** Ready for the next movement; date, preset and accounts stay. */
-function clear() {
-  amount.value = ''
-  description.value = ''
-  // The turn and the split picked by hand were for the saved movement only.
-  pickedTurn.value = ''
-  splitChosen = false
-  applySuggestion()
-  before.reset()
-}
+// Only what was typed: a date or an account picked alone is quick to pick again.
+watch(
+  () => !!(amount.value || description.value.trim()),
+  (dirty) => emit('dirty', dirty),
+)
 
 const unanswered = computed(() => !before.mark.value)
 
-defineExpose({ read, clear, unanswered, askAgain: before.reset })
+defineExpose({ read, unanswered, askAgain: before.reset })
 </script>
 
 <template>

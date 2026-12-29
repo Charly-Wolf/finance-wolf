@@ -35,7 +35,8 @@ they do, and the debt is easy to understand and to bring to zero.
 
 **Cards, in order:** FW-068, FW-085, FW-086, FW-090, FW-091, FW-073A, FW-092, FW-070A, FW-070B, FW-070C,
 FW-093, FW-094, FW-070D, FW-096, FW-087, FW-069, FW-097, FW-083, FW-071A, FW-071B, FW-072, FW-082,
-FW-095, FW-073, FW-074, FW-039, FW-084.
+FW-095, FW-100,
+FW-073, FW-074, FW-039, FW-084.
 
 **Out:** due dates, receipts, Carlos's apartment, the old Excel history.
 

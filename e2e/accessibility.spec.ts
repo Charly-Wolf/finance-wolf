@@ -43,6 +43,14 @@ test('Quick add has no accessibility violations', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('The discard sheet has no accessibility violations', async ({ page }) => {
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('10')
+  await page.getByTestId('entry-close').click()
+  await expect(page.getByTestId('discard-confirm')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('Quick add recording an income has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-income').click()

@@ -5,7 +5,7 @@ import { PERSON_NAMES } from '@finance-wolf/shared'
 import AppBar from './components/AppBar.vue'
 import AreaSwitch from './components/AreaSwitch.vue'
 import BottomNav from './components/BottomNav.vue'
-import type { Screen } from './components/screen'
+import DiscardSheet from './components/DiscardSheet.vue'
 import SessionGate from './components/SessionGate.vue'
 import BalancesScreen from './features/balances/BalancesScreen.vue'
 import CategoriesScreen from './features/categories/CategoriesScreen.vue'
@@ -17,12 +17,16 @@ import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
 import PulseScreen from './features/pulse/PulseScreen.vue'
 import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
 import { currentPeriod, monthLabel } from './lib/dates'
+import { useNavigation } from './composables/useNavigation'
 import { checkSession, person, session } from './composables/useSession'
 
 const { t } = useI18n()
 const health = ref<Health | null>(null)
 const unreachable = ref(false)
-const screen = ref<Screen>('pulse')
+const quickAdd = ref<InstanceType<typeof QuickAddScreen> | null>(null)
+const { screen, leavingTo, savedMonth, open, close, keep, discard, saved } = useNavigation(
+  () => quickAdd.value,
+)
 
 const area = computed(() => {
   if (session.value !== 'signed-in') return undefined
@@ -77,6 +81,10 @@ onMounted(checkSession)
         :subtitle="subtitle"
         :area="area"
         :person="session === 'signed-in' ? person : undefined"
+        :close-label="
+          session === 'signed-in' && screen === 'quick-add' ? t('entry.close') : undefined
+        "
+        @close="close"
       />
 
       <SessionGate v-if="session !== 'signed-in'" class="screen-content" />
@@ -85,16 +93,16 @@ onMounted(checkSession)
         <AreaSwitch
           v-if="screen === 'balances' || screen === 'history'"
           :model-value="screen"
-          @update:model-value="screen = $event"
+          @update:model-value="open"
         />
-        <PulseScreen v-if="screen === 'pulse'" @open="screen = $event" />
-        <QuickAddScreen v-else-if="screen === 'quick-add'" />
-        <BalancesScreen v-else-if="screen === 'balances'" @open="screen = $event" />
-        <HistoryScreen v-else-if="screen === 'history'" />
+        <PulseScreen v-if="screen === 'pulse'" @open="open" />
+        <QuickAddScreen v-else-if="screen === 'quick-add'" ref="quickAdd" @saved="saved" />
+        <BalancesScreen v-else-if="screen === 'balances'" @open="open" />
+        <HistoryScreen v-else-if="screen === 'history'" :saved-month="savedMonth" />
         <ObligationsScreen v-else-if="screen === 'obligations'" />
-        <OpeningScreen v-else-if="screen === 'opening'" @open="screen = $event" />
+        <OpeningScreen v-else-if="screen === 'opening'" @open="open" />
         <CategoriesScreen v-else-if="screen === 'categories'" />
-        <MoreScreen v-else :health="health" :unreachable="unreachable" @open="screen = $event" />
+        <MoreScreen v-else :health="health" :unreachable="unreachable" @open="open" />
       </div>
 
       <!-- Movimientos is part of Cuentas; the opening and categories of Más. -->
@@ -107,8 +115,9 @@ onMounted(checkSession)
               ? 'more'
               : screen
         "
-        @update:model-value="screen = $event"
+        @update:model-value="open"
       />
+      <DiscardSheet v-if="leavingTo" @keep="keep" @discard="discard" />
     </main>
   </div>
 </template>

@@ -145,7 +145,7 @@ describe('QuickAddScreen', () => {
       fundingAccountId: accounts[1].id,
       categoryAccountId: accounts[0].id,
     })
-    expect(wrapper.text()).toContain('Movimiento guardado')
+    expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
   it('switches to pool-to-Daniela and uses pool and Daniela accounts', async () => {
@@ -195,7 +195,41 @@ describe('QuickAddScreen', () => {
       receivingAccountId: accounts[1].id,
       incomeAccountId: rent.id,
     })
-    expect(wrapper.text()).toContain('Movimiento guardado')
+    expect(wrapper.emitted('saved')).toHaveLength(1)
+  })
+
+  it('reports the date of what it saved', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-11-30')
+    await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.emitted('saved')).toEqual([['2026-11-30']])
+  })
+
+  it('has something typed once there is an amount or a description, on any tab', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    const set = (testid: string, value: string) =>
+      wrapper.get(`[data-testid="${testid}"]`).setValue(value)
+
+    await set('quick-add-date', '2026-11-30')
+    expect(wrapper.vm.dirty).toBe(false)
+    await set('quick-add-amount', '10')
+    expect(wrapper.vm.dirty).toBe(true)
+    await set('quick-add-amount', '')
+    expect(wrapper.vm.dirty).toBe(false)
+
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    await set('usd-description', 'Dólares')
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    expect(wrapper.vm.dirty).toBe(true)
   })
 
   it('shows an explicit API error without clearing the form', async () => {
@@ -255,7 +289,7 @@ describe('QuickAddScreen', () => {
     const first = JSON.parse(String(posts[0]?.[1]?.body)) as { id: string }
     const second = JSON.parse(String(posts[1]?.[1]?.body)) as { id: string }
     expect(first.id).toBe(second.id)
-    expect(wrapper.text()).toContain('Movimiento guardado')
+    expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
   it('shows how the movement changes the debt once the amount is valid', async () => {
@@ -364,8 +398,7 @@ describe('QuickAddScreen buying dollars', () => {
       fxRate: '533.6',
       fxSource: 'Banco Nación',
     })
-    expect(wrapper.text()).toContain('Movimiento guardado')
-    expect((wrapper.get('[data-testid="usd-ars"]').element as HTMLInputElement).value).toBe('')
+    expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
   it('keeps what was typed on each side of the switch', async () => {
@@ -499,7 +532,7 @@ describe('a movement dated on or before the opening', () => {
     expect(wrapper.text()).toContain('Responde si ya estaba incluido')
   })
 
-  it('sends an included one without the opening, and asks again for the next', async () => {
+  it('sends an included one without the opening', async () => {
     const posts = stub()
     const { wrapper, submit, answer } = await fill('2026-12-27')
     await answer('included')
@@ -508,8 +541,6 @@ describe('a movement dated on or before the opening', () => {
 
     expect(posts()[0]).toMatchObject({ beforeOpening: 'included' })
     expect(posts()[0]).not.toHaveProperty('openingId')
-    const chosen = wrapper.get('[data-testid="before-opening-included"]')
-    expect(chosen.attributes('aria-pressed')).toBe('false')
   })
 
   it('names the opening a forgotten one was missing from', async () => {

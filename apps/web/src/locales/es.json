@@ -108,7 +108,6 @@
     "recipientAccount": "Cuenta destino",
     "save": "Guardar movimiento",
     "saving": "Guardando…",
-    "saved": "Movimiento guardado",
     "saveError": "No se pudo guardar el movimiento",
     "loadError": "No se pudieron cargar las cuentas",
     "presets": {
@@ -283,6 +282,13 @@
       "carlosOwes": "Con este pago, Carlos le debe {amount} más a Daniela."
     }
   },
+  "entry": {
+    "close": "Cerrar",
+    "discardTitle": "¿Descartar el movimiento?",
+    "discardHint": "Lo que escribiste no se guarda.",
+    "keep": "Seguir cargando",
+    "discard": "Descartar"
+  },
   "history": {
     "heading": "Movimientos",
     "previousMonth": "Mes anterior",
@@ -302,6 +308,7 @@
     "cancel": "Cancelar",
     "voidError": "No se pudo anular el movimiento",
     "notice": {
+      "saved": "Movimiento guardado",
       "voided": "Movimiento anulado",
       "edited": "Movimiento corregido",
       "moved": "Movimiento corregido. Ahora está en {month}.",

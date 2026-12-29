@@ -1,16 +1,18 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `5ae0cca`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `1b8f6d1`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- Everything up to FW-070D is deployed and checked by the owner (2026-12-29). Nothing in Review.
+- Everything up to FW-070D is deployed and checked by the owner (2026-12-29).
+- FW-096 in Review: built, not deployed; the back gesture needs a check on a real Android.
 - New cards: FW-097 (income concepts, phase 1, before FW-083); FW-098 and FW-099 (bank and card details), later.
-- The owner's new cards: FW-095 (suggested description, after FW-082) and FW-096 (save and go back).
+- The owner's new cards: FW-095 (suggested description, after FW-082) and FW-100 (all movements with
+  filters, after FW-095; changes where FW-096 lands).
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- Next: **FW-096** (mockup first), then FW-087.
+- Next: **FW-087**.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
@@ -26,6 +28,7 @@ Snapshot: 2026-12-29, on top of commit `5ae0cca`. Trust Git over this file. Keep
 - Bills: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`
 - Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`
+- Web screens and the back gesture: `composables/useNavigation.ts` (no router)
 - Web: `apps/web/src/features/`; `composables/useViewer.ts` words everything from the viewer's side
 - The entry form is `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`
 

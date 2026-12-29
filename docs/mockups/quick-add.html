@@ -36,6 +36,11 @@
     #before:target ~ .phone .btn.primary { opacity: 0.5; cursor: not-allowed; }
     #included:target ~ .phone .effect.included { display: flex !important; }
     #included:target ~ .phone .option.yes, #forgotten:target ~ .phone .option.no { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+    /* Leaving with something typed asks first: quick-add.html#discard. */
+    #discard-sheet { display: none; }
+    #discard:target ~ .phone #discard-sheet { display: block; }
+    .appbar.entry { justify-content: flex-start; gap: 6px; }
+    .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
   </style>
 </head>
 <body>
@@ -45,13 +50,13 @@
 <span id="before"></span>
 <span id="included"></span>
 <span id="forgotten"></span>
+<span id="discard"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
-  <div class="appbar">
-    <svg class="i"><use href="#x"/></svg>
+  <div class="appbar entry">
+    <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
     <h1 style="font-size: 18px">Nuevo movimiento</h1>
-    <span class="btn ghost">Guardar</span>
   </div>
 
   <div class="content" style="padding-bottom: 20px">
@@ -213,7 +218,26 @@
       <span class="row small" style="gap: 8px"><svg class="i sm"><use href="#clip"/></svg>Adjuntar comprobante</span>
     </div>
 
-    <div class="btn primary block">Guardar movimiento</div>
+    <a class="btn primary block" href="movements.html#saved">Guardar movimiento</a>
+  </div>
+
+  <nav class="bottomnav">
+    <a class="tab" href="#discard"><svg class="i"><use href="#home"/></svg>Resumen</a>
+    <a class="tab" href="#discard"><svg class="i"><use href="#wallet"/></svg>Cuentas</a>
+    <span class="fab"><svg class="i"><use href="#plus"/></svg></span>
+    <a class="tab bills" href="#discard"><svg class="i"><use href="#file"/></svg>Facturas</a>
+    <a class="tab" href="#discard"><svg class="i"><use href="#more"/></svg>Más</a>
+  </nav>
+
+  <div id="discard-sheet">
+    <div class="scrim"></div>
+    <div class="sheet" style="z-index: 10">
+      <div class="grabber"></div>
+      <b class="mid">¿Descartar el movimiento?</b>
+      <div class="small muted">Lo que escribiste no se guarda.</div>
+      <a class="btn primary block" href="#">Seguir cargando</a>
+      <a class="btn block" style="border-top: 1px solid var(--line)" href="pulse.html">Descartar</a>
+    </div>
   </div>
 </div>
 <script src="icons.js"></script>

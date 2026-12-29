@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { deriveFxRate, splitPoolAmount, type LiveOpening } from '@finance-wolf/shared'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
 import IouEffect from '../../components/IouEffect.vue'
@@ -14,6 +14,7 @@ import { formatMoney, formatRate, parseAmountMinor } from '../../lib/money'
 import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
 
 const props = defineProps<{ accounts: Account[]; opening?: LiveOpening | null }>()
+const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
 const { me } = useViewer()
 const owners = computed<UsdOwner[]>(() => [
@@ -121,15 +122,12 @@ function read(): UsdPurchaseValues | undefined {
   return { date: date.value, description: text, ...mark, ...purchase.value }
 }
 
-/** Ready for the next purchase; date and owner stay. */
-function clear() {
-  ars.value = ''
-  usd.value = ''
-  description.value = ''
-  before.reset()
-}
+watch(
+  () => !!(ars.value || usd.value || description.value.trim()),
+  (dirty) => emit('dirty', dirty),
+)
 
-defineExpose({ read, clear, blocked, unanswered, askAgain: before.reset })
+defineExpose({ read, blocked, unanswered, askAgain: before.reset })
 </script>
 
 <template>

@@ -65,6 +65,21 @@ describe('History', () => {
     expect(wrapper.text()).toContain('Entry 1')
   })
 
+  it('opens on the month of a movement just saved, and says so', async () => {
+    const { lists } = stubApi()
+    const wrapper = mount(HistoryScreen, {
+      props: { savedMonth: '2026-11' },
+      global: { plugins: [createI18nInstance()] },
+    })
+    await flushPromises()
+
+    expect(lists()).toEqual(['/api/transactions?from=2026-11-01&to=2026-11-30'])
+    expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado')
+
+    await wrapper.get('[data-testid="history-next"]').trigger('click')
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+  })
+
   it('puts the amount and the change in debt beside each entry', async () => {
     stubApi()
     const wrapper = await mountScreen()

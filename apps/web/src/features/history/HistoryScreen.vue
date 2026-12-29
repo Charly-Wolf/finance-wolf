@@ -2,6 +2,7 @@
 import type { LiveOpening } from '@finance-wolf/shared'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '../../components/AppIcon.vue'
 import { useLoad } from '../../composables/useLoad'
 import {
   fetchAccounts,
@@ -22,11 +23,13 @@ import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
 import VoidSheet from './VoidSheet.vue'
 
-type Outcome = 'voided' | 'edited' | 'moved' | 'conflict' | 'noOpening'
+type Outcome = 'saved' | 'voided' | 'edited' | 'moved' | 'conflict' | 'noOpening'
 
+/** The month of a movement just saved, which the screen opens on and confirms. */
+const props = defineProps<{ savedMonth?: string | undefined }>()
 const { t } = useI18n()
 let opener: HTMLElement | null = null
-const period = ref(currentPeriod())
+const period = ref(props.savedMonth ?? currentPeriod())
 const loaded = ref<{ period: string; rows: HistoryRowModel[]; accounts: Account[] } | null>(null)
 const showVoided = ref(false)
 const selected = ref<HistoryRowModel | null>(null)
@@ -37,7 +40,9 @@ const refusal = ref<OpeningRefusal | null>(null)
 /** Null when none is live, undefined when it could not be read. */
 const opening = ref<LiveOpening | null>()
 const editSheet = ref<InstanceType<typeof EditSheet> | null>(null)
-const notice = ref<{ kind: Outcome; month?: string } | null>(null)
+const notice = ref<{ kind: Outcome; month?: string } | null>(
+  props.savedMonth ? { kind: 'saved' } : null,
+)
 const retry = createRetryId()
 // Kept while the screen lives, so reopening a failed edit replays it instead of writing twice.
 const reversalRetry = createRetryId()
@@ -76,7 +81,11 @@ watch(period, () => {
   notice.value = null
   return load()
 })
-onMounted(load)
+onMounted(async () => {
+  await load()
+  await nextTick()
+  if (notice.value?.kind === 'saved') status.value?.focus()
+})
 
 function open(target: 'void' | 'edit', row: HistoryRowModel, event: Event) {
   // Until the reload after a write ends, the rows still show what was there before it.
@@ -222,6 +231,7 @@ async function submitEdit(values: MovementValues) {
     </label>
 
     <p v-if="notice" ref="status" :class="['message', notice.kind]" role="status" tabindex="-1">
+      <AppIcon v-if="notice.kind === 'saved'" name="check" />
       {{ t(`history.notice.${notice.kind}`, { month: notice.month }) }}
     </p>
     <div v-if="loadFailed" class="message error">
@@ -327,6 +337,19 @@ h2 {
 .edited,
 .moved {
   background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed #d5d9e0;
+  background: #f7f8fa;
+  font-weight: 600;
+}
+
+.saved :deep(.icon) {
   color: var(--ok);
 }
 

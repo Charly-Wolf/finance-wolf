@@ -7,13 +7,26 @@ defineProps<{
   subtitle: string
   person?: Person | undefined
   area?: 'money' | 'bills' | undefined
+  /** Given, a close button with this name takes the place of the brand and the avatar. */
+  closeLabel?: string | undefined
 }>()
+const emit = defineEmits<{ close: [] }>()
 </script>
 
 <template>
-  <header :class="['app-bar', area && ['tinted', `area-${area}`]]">
+  <header :class="['app-bar', { closable: closeLabel }, area && ['tinted', `area-${area}`]]">
     <div class="brand">
-      <span v-if="area" class="area-icon">
+      <button
+        v-if="closeLabel"
+        type="button"
+        class="close"
+        data-testid="entry-close"
+        :aria-label="closeLabel"
+        @click="emit('close')"
+      >
+        <AppIcon name="close" />
+      </button>
+      <span v-else-if="area" class="area-icon">
         <AppIcon :name="area === 'money' ? 'wallet' : 'file'" />
       </span>
       <span v-else class="brand-mark">FW</span>
@@ -22,9 +35,13 @@ defineProps<{
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
     </div>
-    <span v-if="person" class="avatar" role="img" :aria-label="PERSON_NAMES[person]">{{
-      person
-    }}</span>
+    <span
+      v-if="person && !closeLabel"
+      class="avatar"
+      role="img"
+      :aria-label="PERSON_NAMES[person]"
+      >{{ person }}</span
+    >
   </header>
 </template>
 
@@ -95,6 +112,27 @@ h1 {
   letter-spacing: -0.025em;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  margin-left: -12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+}
+
+.closable .brand {
+  gap: 6px;
+}
+
+.closable h1 {
+  font-size: 18px;
 }
 
 .app-bar p {

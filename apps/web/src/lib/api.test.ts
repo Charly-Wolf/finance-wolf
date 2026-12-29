@@ -79,6 +79,15 @@ describe('fetchTransactions', () => {
 })
 
 describe('postTransaction', () => {
+  it('gives up on a request that gets no answer', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({}, { status: 201 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await postTransaction({} as Parameters<typeof postTransaction>[0])
+
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal)
+  })
+
   it('posts a typed preset request', async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ finalized: true }, { status: 201 }))
     vi.stubGlobal('fetch', fetchMock)
@@ -99,6 +108,7 @@ describe('postTransaction', () => {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(request),
+      signal: expect.any(AbortSignal),
       redirect: 'manual',
     })
   })

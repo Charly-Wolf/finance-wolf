@@ -119,18 +119,6 @@ describe('UsdPurchaseForm', () => {
     expect(wrapper.vm.read()).toBeUndefined()
   })
 
-  it('clears the amounts and the description only', async () => {
-    const { wrapper, fill, choose, set } = mountForm()
-    await fill()
-    await choose('daniela')
-    await set('usd-date', '2026-12-01')
-    wrapper.vm.clear()
-    await wrapper.vm.$nextTick()
-    await fill()
-
-    expect(wrapper.vm.read()).toMatchObject({ owner: 'daniela', date: '2026-12-01' })
-  })
-
   it('is blocked, with a message, while an account is missing', async () => {
     const without = usdAccounts.filter((candidate) => candidate.code !== 'FX:USD')
     const { wrapper, fill } = mountForm(without)

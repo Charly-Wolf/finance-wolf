@@ -21,10 +21,14 @@
     /* An expense carries a minus and income a green plus; red and green below say who owes. */
     .effectcol { max-width: 42%; white-space: normal; }
     .effectcol .in { color: var(--ok); }
+    /* After saving a new movement: movements.html#saved. */
+    #saved-notice { display: none; }
+    #saved:target ~ .phone #saved-notice { display: flex; }
   </style>
 </head>
 <body class="area-money">
 <span id="no-opening"></span>
+<span id="saved"></span>
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -41,6 +45,7 @@
     </div>
     <div class="monthbar"><span class="btn" aria-label="Mes anterior">‹</span><b>Diciembre 2026</b><span class="btn" aria-label="Mes siguiente">›</span></div>
     <div class="check"><i></i>Mostrar anulados</div>
+    <div class="effect" id="saved-notice" role="status"><svg class="i ok"><use href="#check"/></svg><div>Movimiento guardado</div></div>
     <div class="card" style="padding: 4px 14px">
       <div class="list">
         <div class="item marked" style="display: block">

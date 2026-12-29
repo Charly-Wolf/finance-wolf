@@ -59,7 +59,8 @@ No reverse engineering: Galicia → CSV export; Mercado Pago → official API.
 The app has two areas, each with its own colour and heading:
 
 - **Cuentas** (money between Carlos and Daniela): Saldos and Movimientos (entries by month with their
-  effect on the balance, edit and void).
+  effect on the balance, edit and void). Saving a new movement opens Movimientos on its month; closing
+  it, or going back, asks first when an amount or a description was typed.
 - **Facturas** (bills and the rent invoice), grouped by property: Sierra (shared), Ezeiza rented
   (shared), Carlos's Ezeiza apartment.
 

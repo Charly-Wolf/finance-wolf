@@ -141,6 +141,8 @@ export async function postTransaction(request: CreateTransactionRequest): Promis
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(request),
+    // A stalled connection must end in an error: a new movement cannot be left while it saves.
+    signal: AbortSignal.timeout(20_000),
   })
 }
 
