@@ -1,6 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { categoryIcons, type Category } from '@finance-wolf/shared'
+import { categoryIcons, type Category, type IncomeConcept } from '@finance-wolf/shared'
 import { createI18nInstance } from '../../i18n'
 import CategoriesScreen from './CategoriesScreen.vue'
 
@@ -19,9 +19,16 @@ const category = (number: number, name: string, extra: Partial<Category> = {}): 
 })
 
 /** Each write takes the next status; the list is what the server would return. */
-function stubApi(categories: Category[], answers: { status: number; code?: string }[] = []) {
+function stubApi(
+  categories: Category[],
+  answers: { status: number; code?: string }[] = [],
+  concepts: IncomeConcept[] = [],
+) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
-    if (!init?.method) return Promise.resolve(Response.json(categories))
+    if (!init?.method) {
+      const list = String(url) === '/api/income-concepts' ? concepts : categories
+      return Promise.resolve(Response.json(list))
+    }
     const answer = answers.shift() ?? { status: 204 }
     return Promise.resolve(
       answer.status === 204
@@ -189,5 +196,99 @@ describe('CategoriesScreen', () => {
     await save(wrapper)
 
     expect(api.writes()).toMatchObject([{ method: 'PATCH', body: { icon: 'car' } }])
+  })
+})
+
+const concept = (
+  number: number,
+  name: string,
+  extra: Partial<IncomeConcept> = {},
+): IncomeConcept => ({
+  id: id(number),
+  name,
+  icon: 'wallet',
+  archived: false,
+  used: false,
+  accounts: { ARS: id(number + 100), USD: id(number + 200) },
+  ...extra,
+})
+
+describe('CategoriesScreen, income concepts', () => {
+  async function mountIncome(
+    concepts: IncomeConcept[],
+    answers: { status: number; code?: string }[] = [],
+  ) {
+    const api = stubApi([category(2, 'Viajes')], answers, concepts)
+    const wrapper = await mountScreen()
+    await click(wrapper, 'categories-tab-income')
+    return { api, wrapper }
+  }
+
+  it('lists the live ones by name, without the expense categories', async () => {
+    const { wrapper } = await mountIncome([
+      concept(1, 'Pensión'),
+      concept(3, 'Alquiler'),
+      concept(4, 'Viejo', { archived: true }),
+    ])
+
+    expect(wrapper.findAll('li strong').map((row) => row.text())).toEqual(['Alquiler', 'Pensión'])
+    expect(wrapper.text()).toContain('Todos se reparten 50 / 50')
+    expect(wrapper.text()).not.toContain('Viajes')
+  })
+
+  it('creates one with neither group nor turns', async () => {
+    const { api, wrapper } = await mountIncome([])
+
+    await click(wrapper, 'category-new')
+    expect(wrapper.find('[data-testid="category-group"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="category-turns"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="category-name"]').setValue('Venta')
+    await save(wrapper)
+
+    expect(api.writes()).toEqual([
+      {
+        url: '/api/income-concepts',
+        method: 'POST',
+        body: { id: expect.any(String), name: 'Venta' },
+      },
+    ])
+  })
+
+  it('archives a used one and deletes an unused one', async () => {
+    const { api, wrapper } = await mountIncome([
+      concept(1, 'Pensión', { used: true }),
+      concept(3, 'Venta'),
+    ])
+
+    await click(wrapper, `category-edit-${id(1)}`)
+    await click(wrapper, 'category-archive')
+    await click(wrapper, `category-edit-${id(3)}`)
+    await click(wrapper, 'category-delete')
+
+    expect(api.writes()).toMatchObject([
+      { url: `/api/income-concepts/${id(1)}`, method: 'PATCH', body: { archived: true } },
+      { url: `/api/income-concepts/${id(3)}`, method: 'DELETE' },
+    ])
+  })
+
+  it('speaks of the concept when a save fails', async () => {
+    const { wrapper } = await mountIncome([concept(1, 'Pensión')], [{ status: 500 }])
+
+    await click(wrapper, `category-edit-${id(1)}`)
+    await save(wrapper)
+
+    expect(wrapper.get('[role="alert"]').text()).toBe('No se pudo guardar el concepto')
+  })
+
+  it('says when the name is taken', async () => {
+    const { wrapper } = await mountIncome(
+      [concept(1, 'Pensión')],
+      [{ status: 409, code: 'duplicate_name' }],
+    )
+
+    await click(wrapper, `category-edit-${id(1)}`)
+    await save(wrapper)
+
+    expect(wrapper.get('[role="alert"]').text()).toContain('Ya hay un concepto')
   })
 })

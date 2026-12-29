@@ -33,7 +33,7 @@ in ARS and in USD, whichever bank holds it.
 | D16 | Balance per person first: own part of the common money + half the shared + the IOU (§6). Carlos's Galicia and Mercado Pago are outside it |
 | D17 | The split is suggested from the paying account (§6): a category paid by turns is 50/50 from the common account; from an own account, whoever has the turn bears the total. The others start at 50/50 |
 | D18 | The app behaves as if each one had dollars at Banco Nación, although Daniela buys dollars at another bank |
-| D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts stay rent and pension |
+| D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts are editable the same way (FW-097), always split 50/50, in ARS and USD |
 | D20 | EUR is hidden in the UI; the database and API keep it |
 | D21 | Delivery in four usable phases (`docs/ROADMAP.md`): Cuentas, Sierra bills, receipts, Carlos's apartment |
 | D22 | The Excel import is archived (replaces D9): the live opening of 2026-12-28 covers the history |
@@ -79,8 +79,8 @@ Until phase 2, Facturas and its block on Pulso only say they are not available y
    invoice status.
 2. Facturas (list per month grouped by property, Todas / Pendientes filter, assigned payer)
 3. Mark paid (amount, date, funding account, receipt) — ~3 taps
-4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her; a Gasto | Ingreso switch also records shared income (rent,
-   pension: ARS, always 50/50, into any account)
+4. Quick add transaction with split presets: Mine / Hers / 50-50 / Pool→me / Pool→her; a Gasto | Ingreso switch also records shared income (editable
+   concepts, ARS or USD, always 50/50, into any account)
 5. Balances & settle-up: "Tu saldo" first, then Daniela's, then the debt; for each currency with a debt, the last five movements that changed it
    plus one line for the earlier ones
 6. Property vault (partida, nomenclatura catastral, account numbers, portal links, contracts, tenant,
@@ -112,7 +112,7 @@ P (pool). Physical accounts may hold several owners' money via owner sub-account
 - Assets: `C:Galicia:ARS`, `C:Galicia:USD`, `C:MercadoPago:ARS`, `C:MercadoPago:USD`,
   `P:BancoNacion:ARS`, `C:BancoNacion:USD:Carlos`,
   `D:BancoNacion:USD:Daniela`
-- Income: `C:Rent-Apartment`, `P:Rent-Ezeiza2`, `P:Pension` (legal recipient D, economic split 50/50)
+- Income: `C:Rent-Apartment`; shared concepts `P:Rent-Ezeiza2`, `P:Pension`, `P:BankInterest` and any added in the app, each in ARS and USD (economic split 50/50)
 - Expenses: `C:Tax:Monotributo`, `C:Ezeiza:Municipal`, `C:ARBA`, `P:Sierra:ARBA`, `P:Sierra:Muni`,
   `P:Sierra:Coop-Electric`, `D:Personal:*`, `C:Personal:*`
 

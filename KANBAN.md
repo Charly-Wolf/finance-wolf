@@ -13,18 +13,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-
 ## Review
 
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
 
-- **FW-097 (M) Edit income concepts** (mockup first)
-  - Más → Categorías switches between Gastos and Ingresos; a concept is created, renamed, given an icon or archived.
-  - Every concept works in ARS and USD and is always split 50/50. "Intereses Banco Nación" is there from the start.
-  - Saved entries do not change. The migration should not rebuild `account`. Replaces the income part of D19.
-- **FW-083 (M) Check against the bank** (after FW-097, mockup first)
+- **FW-083 (M) Check against the bank** (mockup first)
   - Either sibling enters what the bank shows; if it matches, Saldos says "Coincide con el banco al" and the date.
   - If it does not, the difference is shown and nothing is changed by itself. "Registrar la diferencia" opens
     a bank interest or a bank expense already filled in; the user saves it.

@@ -2,6 +2,7 @@ import {
   balancesResponseSchema,
   categoryGroupSchema,
   categoryListSchema,
+  incomeConceptListSchema,
   liveOpeningResponseSchema,
   obligationListItemSchema,
   pulseResponseSchema,
@@ -23,6 +24,9 @@ import {
   type ReversalRequest,
   type SkipObligationRequest,
   type UpdateCategoryRequest,
+  type CreateIncomeConceptRequest,
+  type IncomeConcept,
+  type UpdateIncomeConceptRequest,
 } from '@finance-wolf/shared'
 import { apiFetch } from './apiFetch'
 
@@ -38,6 +42,8 @@ export type Account = {
   archived: boolean
   /** Only on expense accounts that belong to a category. */
   category?: { name: string; group: CategoryGroup; icon: string; turns: boolean } | undefined
+  /** Only on income accounts that belong to a concept. */
+  concept?: { name: string; icon: string } | undefined
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -58,7 +64,11 @@ function isAccount(value: unknown): value is Account {
         typeof value.category.name === 'string' &&
         typeof value.category.icon === 'string' &&
         typeof value.category.turns === 'boolean' &&
-        categoryGroupSchema.safeParse(value.category.group).success))
+        categoryGroupSchema.safeParse(value.category.group).success)) &&
+    (value.concept === undefined ||
+      (isRecord(value.concept) &&
+        typeof value.concept.name === 'string' &&
+        typeof value.concept.icon === 'string'))
   )
 }
 
@@ -135,6 +145,21 @@ export const updateCategory = (id: string, request: UpdateCategoryRequest) =>
   writeCategory(`/api/categories/${id}`, 'PATCH', request)
 
 export const deleteCategory = (id: string) => writeCategory(`/api/categories/${id}`, 'DELETE')
+
+export async function fetchIncomeConcepts(): Promise<IncomeConcept[]> {
+  const parsed = incomeConceptListSchema.safeParse(await requestJson('/api/income-concepts'))
+  if (!parsed.success) throw new Error('Invalid income concept response')
+  return parsed.data
+}
+
+export const createIncomeConcept = (request: CreateIncomeConceptRequest) =>
+  writeCategory('/api/income-concepts', 'POST', request)
+
+export const updateIncomeConcept = (id: string, request: UpdateIncomeConceptRequest) =>
+  writeCategory(`/api/income-concepts/${id}`, 'PATCH', request)
+
+export const deleteIncomeConcept = (id: string) =>
+  writeCategory(`/api/income-concepts/${id}`, 'DELETE')
 
 export async function postTransaction(request: CreateTransactionRequest): Promise<void> {
   await requestJson('/api/transactions', {

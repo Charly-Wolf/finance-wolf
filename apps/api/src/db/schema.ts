@@ -51,6 +51,24 @@ export const category = sqliteTable(
   ],
 )
 
+/** What an income is for. Like a category, one account per currency; always split 50/50. */
+export const incomeConcept = sqliteTable(
+  'income_concept',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    icon: text('icon').notNull().default('wallet'),
+    archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+  },
+  (table) => [
+    // Names are compared without case by the migration (COLLATE NOCASE).
+    uniqueIndex('income_concept_name_unique')
+      .on(table.name)
+      .where(sql`${table.archived} = 0`),
+    check('income_concept_archived_check', sql`${table.archived} IN (0, 1)`),
+  ],
+)
+
 export const account = sqliteTable(
   'account',
   {
@@ -62,6 +80,9 @@ export const account = sqliteTable(
     statementKey: text('statement_key'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     categoryId: text('category_id').references(() => category.id, { onDelete: 'restrict' }),
+    incomeConceptId: text('income_concept_id').references(() => incomeConcept.id, {
+      onDelete: 'restrict',
+    }),
   },
   (table) => [
     uniqueIndex('account_category_currency_unique')
@@ -70,6 +91,13 @@ export const account = sqliteTable(
     check(
       'account_category_expense_check',
       sql`${table.categoryId} IS NULL OR ${table.kind} = 'expense'`,
+    ),
+    uniqueIndex('account_concept_currency_unique')
+      .on(table.incomeConceptId, table.currency)
+      .where(sql`${table.incomeConceptId} IS NOT NULL`),
+    check(
+      'account_concept_income_check',
+      sql`${table.incomeConceptId} IS NULL OR ${table.kind} = 'income'`,
     ),
     check(
       'account_kind_owner_check',

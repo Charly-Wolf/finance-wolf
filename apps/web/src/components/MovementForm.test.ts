@@ -112,8 +112,32 @@ describe('MovementForm when editing', () => {
 describe('MovementForm recording an income', () => {
   const withIncome = [
     ...accounts,
-    account(8, 'P:Pension', { kind: 'income', owner: null }),
-    account(9, 'P:Rent-Ezeiza2', { kind: 'income', owner: null }),
+    account(8, 'P:Pension', {
+      kind: 'income',
+      owner: null,
+      concept: { name: 'Pensión', icon: 'wallet' },
+    }),
+    account(9, 'P:Rent-Ezeiza2', {
+      kind: 'income',
+      owner: null,
+      concept: { name: 'Alquiler Ezeiza', icon: 'house' },
+    }),
+  ]
+  const inDollars = [
+    ...withIncome,
+    account(10, 'C:BancoNacion:USD:Carlos', { owner: 'C', currency: 'USD' }),
+    account(11, 'P:Pension:USD', {
+      kind: 'income',
+      owner: null,
+      currency: 'USD',
+      concept: { name: 'Pensión', icon: 'wallet' },
+    }),
+    account(12, 'P:Rent-Ezeiza2:USD', {
+      kind: 'income',
+      owner: null,
+      currency: 'USD',
+      concept: { name: 'Alquiler Ezeiza', icon: 'house' },
+    }),
   ]
 
   async function mountIncome() {
@@ -140,7 +164,6 @@ describe('MovementForm recording an income', () => {
     expect(wrapper.text()).toContain('Se reparte 50 / 50')
     expect(wrapper.find('[data-testid="preset-shared"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="quick-add-category"]').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('USD')
   })
 
   it('shows the debt change for the receiving account', async () => {
@@ -152,17 +175,67 @@ describe('MovementForm recording an income', () => {
     expect(effect()).toContain('Carlos le debe $ 50,00 más')
   })
 
-  it('records an income in pesos even after picking another currency', async () => {
-    const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
-    await wrapper
+  const pickCurrency = (wrapper: ReturnType<typeof mountForm>['wrapper'], code: string) =>
+    wrapper
       .findAll('button')
-      .find((button) => button.text() === 'USD')!
+      .find((button) => button.text() === code)!
       .trigger('click')
+
+  it("records a dollar income into the viewer's dollars, keeping the concept", async () => {
+    const { wrapper, read } = mountForm({ accounts: inDollars, initial: undefined })
     await wrapper.setProps({ income: true })
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('1,01')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+    await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
+    await pickCurrency(wrapper, 'USD')
+
+    expect(read()).toMatchObject({
+      currency: 'USD',
+      amountMinor: 101,
+      receivingAccountId: id(10),
+      incomeAccountId: id(11),
+    })
+    expect(wrapper.text()).toContain('¿Quién recibió los dólares?')
+  })
+
+  it('leaves the expense choices alone while the income changes currency', async () => {
+    const usdWater = account(13, 'P:Sierra:Water:USD', {
+      kind: 'expense',
+      owner: null,
+      currency: 'USD',
+      category: { name: 'Agua', group: 'sierra', icon: 'drop', turns: true },
+    })
+    const { wrapper, read } = mountForm({
+      accounts: [...inDollars, usdWater],
+      initial: undefined,
+    })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+    await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
+    await flushPromises()
 
-    expect(read()).toMatchObject({ currency: 'ARS', receivingAccountId: id(3) })
+    await wrapper.setProps({ income: true })
+    await pickCurrency(wrapper, 'USD')
+    await pickCurrency(wrapper, 'ARS')
+    await wrapper.setProps({ income: false })
+    expect(read()).toMatchObject({ categoryAccountId: id(2), fundingAccountId: id(4) })
+
+    await wrapper.setProps({ income: true })
+    await pickCurrency(wrapper, 'USD')
+    await wrapper.setProps({ income: false })
+    await flushPromises()
+    expect(read()).toMatchObject({ currency: 'USD', categoryAccountId: id(13) })
+  })
+
+  it('offers no euros for an income', async () => {
+    const { wrapper } = mountForm({ accounts: inDollars, initial: undefined, showEur: true })
+    await pickCurrency(wrapper, 'EUR')
+    await wrapper.setProps({ income: true })
+
+    const codes = wrapper.findAll('[aria-label="currency"] button').map((button) => button.text())
+    expect(codes).toEqual(['ARS', 'USD'])
+    expect(wrapper.get('[aria-label="currency"] [aria-pressed="true"]').text()).toBe('ARS')
   })
 
   it('goes back to the expense preset that was chosen', async () => {

@@ -70,8 +70,8 @@ function lookOf({ kind, postings }: ListedTransaction, accounts: Account[]): Loo
     return categoryLook(used.find((account) => account.category)?.category?.icon ?? 'more')
   }
   if (kind === 'income') {
-    const isRent = used.some((account) => account.code.startsWith('P:Rent'))
-    return { name: isRent ? 'house' : 'wallet', tone: 'doc' }
+    const icon = used.find((account) => account.concept)?.concept?.icon ?? 'wallet'
+    return { name: categoryLook(icon).name, tone: 'doc' }
   }
   if (kind === 'fx') return { name: 'dollar', tone: 'work' }
   return { name: kind === 'opening' ? 'scale' : 'swap', tone: 'work' }

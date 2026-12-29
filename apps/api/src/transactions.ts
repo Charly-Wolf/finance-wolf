@@ -551,8 +551,10 @@ routes.get('/api/accounts', async (c) => {
   const result = await c.env.DB.prepare(
     `SELECT a.id, a.code, a.kind, a.owner, a.currency, a.archived,
             c.name AS categoryName, c.category_group AS categoryGroup, c.icon AS categoryIcon,
-            c.turns AS categoryTurns
-     FROM account a LEFT JOIN category c ON c.id = a.category_id
+            c.turns AS categoryTurns, i.name AS conceptName, i.icon AS conceptIcon
+     FROM account a
+     LEFT JOIN category c ON c.id = a.category_id
+     LEFT JOIN income_concept i ON i.id = a.income_concept_id
      ORDER BY a.code`,
   ).all<
     AccountRow & {
@@ -560,6 +562,8 @@ routes.get('/api/accounts', async (c) => {
       categoryGroup: string | null
       categoryIcon: string | null
       categoryTurns: number | null
+      conceptName: string | null
+      conceptIcon: string | null
     }
   >()
 
@@ -581,6 +585,9 @@ routes.get('/api/accounts', async (c) => {
               turns: row.categoryTurns === 1,
             },
           }),
+      ...(row.conceptName === null
+        ? {}
+        : { concept: { name: row.conceptName, icon: row.conceptIcon } }),
     })),
   )
 })

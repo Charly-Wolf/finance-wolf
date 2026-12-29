@@ -263,3 +263,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-074** Say Facturas is not available yet; no PDF share target; empty calendar feed
 - **FW-039** The restore drill checks that every transaction adds up to 0 per currency
 - **FW-108** `./backup` asks GitHub Actions for a production backup now
+- **FW-097** Editable income concepts, in ARS and USD (migration 0010)

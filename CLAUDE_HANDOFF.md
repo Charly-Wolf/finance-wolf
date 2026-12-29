@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `99aa3d9`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `75bb42b` plus FW-097. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -13,9 +13,9 @@ Snapshot: 2026-12-29, on top of commit `99aa3d9`. Trust Git over this file. Keep
 - FW-074 is done, not deployed: Facturas says it is not available (`lib/features.ts`), no PDF share target,
   empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
 - FW-039 is done: the drill checks the ledger, after the nightly copy is stored; `db:copy-prod` skips it.
-  Not yet run on real data.
-- FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it.
-- Next: **FW-097** (mockup first).
+- FW-108 is done: the owner backs up on demand with `./backup` (`docs/backup.md`); agents never run it. A `./backup` run was green on real data (2026-12-29), drill included.
+- FW-097 is done (editable income concepts), not deployed. Migration `0010`: `./backup` first.
+- Next: **FW-083** (mockup first). Bank interest accounts: `P:BankInterest(:USD)`.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
@@ -26,6 +26,7 @@ Snapshot: 2026-12-29, on top of commit `99aa3d9`. Trust Git over this file. Keep
 
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
+- Categories and income concepts: `apps/api/src/{categories,income-concepts}.ts`
 - Entries before the opening, corrections: `packages/shared/src/{before-opening,opening-figures}.ts`, `apps/api/src/opening.ts`
 - Bills: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
 - Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`
@@ -39,8 +40,7 @@ Snapshot: 2026-12-29, on top of commit `99aa3d9`. Trust Git over this file. Keep
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
 - A category used by a bill cannot be archived or deleted.
 - Local user picker: `/api/dev` (`docs/deploy.md`). Parent scoped styles reach a child's root element.
-- Generating bills fails without at least one `rotation` row.
-- Never read `apps/api/.wrangler/prod-copy`: it is real data.
+- Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
 - The import scripts are archived; do not run them on the real workbook.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
 - Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).

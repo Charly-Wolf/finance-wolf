@@ -4,6 +4,7 @@ import {
   type Category,
   type CategoryGroup,
   type CategoryIcon,
+  type IncomeConcept,
 } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,40 +12,60 @@ import AppIcon from '../../components/AppIcon.vue'
 import { useLoad } from '../../composables/useLoad'
 import {
   createCategory,
+  createIncomeConcept,
   deleteCategory,
+  deleteIncomeConcept,
   fetchCategories,
+  fetchIncomeConcepts,
   RequestError,
   updateCategory,
+  updateIncomeConcept,
 } from '../../lib/api'
 import { createRetryId } from '../../lib/retryId'
 import CategorySheet from './CategorySheet.vue'
 import { categoryLook } from '../../components/categoryLook'
 
 const { t } = useI18n()
+const tabs = ['expense', 'income'] as const
+const tab = ref<(typeof tabs)[number]>('expense')
 const categories = ref<Category[]>([])
-/** The open sheet: a category to edit, or 'new'. */
-const editing = ref<Category | 'new'>()
+const concepts = ref<IncomeConcept[]>([])
+/** The open sheet: what to edit on the current tab, or 'new'. */
+const editing = ref<Category | IncomeConcept | 'new'>()
 const submitting = ref(false)
 const error = ref('')
 const retry = createRetryId()
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
-  const next = await fetchCategories()
-  if (isCurrent()) categories.value = next
+  const [nextCategories, nextConcepts] = await Promise.all([
+    fetchCategories(),
+    fetchIncomeConcepts(),
+  ])
+  if (!isCurrent()) return
+  categories.value = nextCategories
+  concepts.value = nextConcepts
 })
 onMounted(load)
 
-const groups = computed(() =>
-  categoryGroups
+const isIncome = computed(() => tab.value === 'income')
+/** Expense categories by group; income concepts in one list, by name. */
+const groups = computed(() => {
+  if (isIncome.value) {
+    const items = concepts.value
+      .filter((item) => !item.archived)
+      .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+    return items.length > 0 ? [{ group: undefined, items }] : []
+  }
+  return categoryGroups
     .map((group) => ({
       group,
       items: categories.value.filter((item) => item.group === group && !item.archived),
     }))
-    .filter((entry) => entry.items.length > 0),
-)
+    .filter((entry) => entry.items.length > 0)
+})
 const edited = computed(() => (editing.value === 'new' ? undefined : editing.value))
 
-function open(target: Category | 'new') {
+function open(target: Category | IncomeConcept | 'new') {
   error.value = ''
   retry.reset()
   editing.value = target
@@ -56,7 +77,9 @@ function close() {
 
 function errorText(cause: unknown): string {
   const code = cause instanceof RequestError ? cause.code : undefined
-  const known = ['duplicate_name', 'category_billed', 'category_in_use']
+  if (isIncome.value && code === 'duplicate_name') return t('categories.errors.duplicate_concept')
+  if (isIncome.value && code !== 'concept_in_use') return t('categories.errors.unknown_concept')
+  const known = ['duplicate_name', 'category_billed', 'category_in_use', 'concept_in_use']
   return t(`categories.errors.${code && known.includes(code) ? code : 'unknown'}`)
 }
 
@@ -76,48 +99,75 @@ async function write(request: () => Promise<void>) {
   }
 }
 
-function details(item: Category): string {
-  const currencies = Object.keys(item.accounts)
-  return [...currencies, ...(item.turns ? [t('categories.byTurns')] : [])].join(' · ')
+function details(item: Category | IncomeConcept): string {
+  const extra =
+    'group' in item ? (item.turns ? [t('categories.byTurns')] : []) : [t('categories.evenSplit')]
+  return [...Object.keys(item.accounts), ...extra].join(' · ')
 }
 
 function save(values: {
   name: string
-  group: CategoryGroup
+  group?: CategoryGroup
   icon?: CategoryIcon
   turns?: boolean
 }) {
   const target = edited.value
-  if (target) return write(() => updateCategory(target.id, values))
-  const id = retry.idFor(JSON.stringify(values))
-  return write(() => createCategory({ id, ...values }))
+  const income = isIncome.value
+  if (target) {
+    return write(() =>
+      income ? updateIncomeConcept(target.id, values) : updateCategory(target.id, values),
+    )
+  }
+  const id = retry.idFor(JSON.stringify([tab.value, values]))
+  return write(() =>
+    income
+      ? createIncomeConcept({ id, ...values })
+      : createCategory({ id, ...values, group: values.group ?? 'other' }),
+  )
 }
 
 function archive() {
   const target = edited.value
-  if (target) return write(() => updateCategory(target.id, { archived: true }))
+  if (!target) return
+  const update = isIncome.value ? updateIncomeConcept : updateCategory
+  return write(() => update(target.id, { archived: true }))
 }
 
 function remove() {
   const target = edited.value
-  if (target) return write(() => deleteCategory(target.id))
+  if (!target) return
+  const erase = isIncome.value ? deleteIncomeConcept : deleteCategory
+  return write(() => erase(target.id))
 }
 </script>
 
 <template>
   <section class="categories" :aria-busy="loading">
+    <div class="tabs" role="group" :aria-label="t('categories.heading')">
+      <button
+        v-for="option in tabs"
+        :key="option"
+        type="button"
+        :data-testid="`categories-tab-${option}`"
+        :class="{ selected: tab === option }"
+        :aria-pressed="tab === option"
+        @click="tab = option"
+      >
+        {{ t(`categories.tabs.${option}`) }}
+      </button>
+    </div>
     <button type="button" class="new" data-testid="category-new" @click="open('new')">
       <AppIcon name="plus" />
-      {{ t('categories.new') }}
+      {{ t(isIncome ? 'categories.newConcept' : 'categories.new') }}
     </button>
     <p v-if="loadFailed" class="error" role="alert">{{ t('categories.loadError') }}</p>
-    <p v-else-if="loading && categories.length === 0">{{ t('categories.loading') }}</p>
+    <p v-else-if="loading && groups.length === 0">{{ t('categories.loading') }}</p>
 
-    <template v-for="entry in groups" :key="entry.group">
-      <h2>{{ t(`categories.groups.${entry.group}`) }}</h2>
+    <template v-for="entry in groups" :key="entry.group ?? 'income'">
+      <h2 v-if="entry.group">{{ t(`categories.groups.${entry.group}`) }}</h2>
       <ul>
         <li v-for="item in entry.items" :key="item.id">
-          <span :class="['tile', categoryLook(item.icon).tone]">
+          <span :class="['tile', isIncome ? 'doc' : categoryLook(item.icon).tone]">
             <AppIcon :name="categoryLook(item.icon).name" />
           </span>
           <span class="name">
@@ -136,11 +186,12 @@ function remove() {
         </li>
       </ul>
     </template>
-    <p class="hint">{{ t('categories.incomeHint') }}</p>
+    <p v-if="isIncome" class="hint">{{ t('categories.incomeSplit') }}</p>
 
     <CategorySheet
       v-if="editing"
       :category="edited"
+      :income="isIncome"
       :submitting="submitting"
       :error="error"
       @close="close"
@@ -156,6 +207,30 @@ function remove() {
 .categories {
   display: grid;
   gap: 10px;
+}
+
+.tabs {
+  display: flex;
+  border-radius: 12px;
+  background: #e9ebef;
+  padding: 3px;
+}
+
+.tabs button {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tabs button.selected {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 h2,

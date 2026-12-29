@@ -58,9 +58,6 @@ const expense = initial && 'fundingAccountId' in initial ? initial : undefined
 const received = initial && 'receivingAccountId' in initial ? initial : undefined
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
-const offeredCurrencies = computed(() =>
-  currencies.filter((code) => code !== 'EUR' || props.showEur || initial?.currency === 'EUR'),
-)
 const preset = ref<QuickAddPreset>(initial?.preset ?? (props.income ? 'shared-income' : 'shared'))
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
 const description = ref(initial?.description ?? '')
@@ -80,9 +77,14 @@ const { answer, openingDate } = before
 const incomeAccountId = ref(received?.incomeAccountId ?? '')
 
 const isIncome = computed(() => preset.value === 'shared-income')
-// A new income is always in pesos; the currency picked for an expense is kept for later.
+// Income is in pesos or dollars; euros picked for an expense are kept for later.
 const activeCurrency = computed<Currency>(() =>
-  isIncome.value ? (received?.currency ?? 'ARS') : currency.value,
+  isIncome.value && currency.value === 'EUR' ? 'ARS' : currency.value,
+)
+const offeredCurrencies = computed(() =>
+  currencies.filter(
+    (code) => code !== 'EUR' || (!isIncome.value && (props.showEur || initial?.currency === 'EUR')),
+  ),
 )
 let expensePreset: QuickAddPreset = 'shared'
 
@@ -131,9 +133,9 @@ const categoryGroupOptions = computed(() => {
 const uncategorised = computed(() => categoryAccounts.value.filter((account) => !account.category))
 // Only income that belongs to both: the household's own concepts.
 const incomeAccounts = computed(() =>
-  eligibleAccounts.value.filter(
-    (account) => account.kind === 'income' && account.code.startsWith('P:'),
-  ),
+  eligibleAccounts.value
+    .filter((account) => account.kind === 'income' && account.code.startsWith('P:'))
+    .sort((a, b) => incomeLabel(a).localeCompare(incomeLabel(b), 'es')),
 )
 // Each one's dollars come first, the viewer's before the other's.
 const fundingAccounts = computed(() => {
@@ -181,9 +183,27 @@ function defaultReceivingId() {
   return (pool ?? fundingAccounts.value[0])?.id ?? ''
 }
 
+/** A concept is one account per currency, so the choice carries over by name. */
+let chosenConcept: string | undefined
+
 function defaultConceptId() {
+  const chosen = incomeAccounts.value.find(
+    (account) => chosenConcept && account.concept?.name === chosenConcept,
+  )
+  if (chosen) return chosen.id
   const rent = incomeAccounts.value.find((account) => account.code.startsWith('P:Rent'))
   return (rent ?? incomeAccounts.value[0])?.id ?? ''
+}
+
+/** The same category in the active currency, or else the first one. */
+function defaultCategoryId() {
+  const current = props.accounts.find((account) => account.id === categoryAccountId.value)
+  const wanted = current?.category ?? chosenCategory
+  const twin = categoryAccounts.value.find(
+    (account) =>
+      wanted && account.category?.group === wanted.group && account.category?.name === wanted.name,
+  )
+  return (twin ?? categoryAccounts.value[0])?.id ?? ''
 }
 
 /** Switching the kind must not undo a choice: only what is blank or no longer fits gets a default. */
@@ -198,7 +218,7 @@ function fillMissing() {
     fill(poolAccountId, poolAccounts.value, () => poolAccounts.value[0]?.id ?? '')
     fill(recipientAccountId, recipientAccounts.value, () => recipientAccounts.value[0]?.id ?? '')
   } else {
-    fill(categoryAccountId, categoryAccounts.value, () => categoryAccounts.value[0]?.id ?? '')
+    fill(categoryAccountId, categoryAccounts.value, defaultCategoryId)
     fill(fundingAccountId, fundingAccounts.value, defaultReceivingId)
   }
 }
@@ -248,12 +268,18 @@ let chosenCategory: Account['category']
 
 watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previous]) => {
   if (initial) return keepValid()
+  const concept = props.accounts.find((account) => account.id === incomeAccountId.value)?.concept
+  chosenConcept = concept?.name ?? chosenConcept
   if (nextCurrency !== previousCurrency && isPoolTransfer.value && !poolAccounts.value.length) {
     preset.value = 'shared'
   }
   const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
   if (kindChanged) return fillMissing()
-  if (nextCurrency !== previousCurrency) {
+  if (nextCurrency !== previousCurrency && isIncome.value) {
+    // Only the income side: what was chosen for an expense stays.
+    receivingAccountId.value = defaultReceivingId()
+    incomeAccountId.value = defaultConceptId()
+  } else if (nextCurrency !== previousCurrency) {
     // A category is one account per currency, so the choice carries over.
     const current = props.accounts.find((account) => account.id === categoryAccountId.value)
     // Kept while passing through a currency without categories.
@@ -392,9 +418,7 @@ function accountLabel(account: Account): string {
 }
 
 function incomeLabel(account: Account): string {
-  if (account.code === 'P:Rent-Ezeiza2') return t('quickAdd.incomeConcepts.rentEzeiza2')
-  if (account.code === 'P:Pension') return t('quickAdd.incomeConcepts.pension')
-  return account.code
+  return account.concept?.name ?? account.code
 }
 
 function tiles(list: Account[]) {
@@ -472,13 +496,13 @@ defineExpose({ read, unanswered, askAgain: before.reset })
 
 <template>
   <div class="movement">
-    <div v-if="!isIncome" class="segmented" role="group" aria-label="currency">
+    <div class="segmented" role="group" aria-label="currency">
       <button
         v-for="code in offeredCurrencies"
         :key="code"
         type="button"
-        :class="{ selected: currency === code }"
-        :aria-pressed="currency === code"
+        :class="{ selected: activeCurrency === code }"
+        :aria-pressed="activeCurrency === code"
         @click="currency = code"
       >
         {{ code }}
@@ -556,7 +580,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
       <AccountTiles
         v-model="receivingAccountId"
         name="quick-add-receiving"
-        :legend="t('quickAdd.receiving')"
+        :legend="t(isForeign ? 'quickAdd.receivingDollars' : 'quickAdd.receiving')"
         :options="tiles(fundingAccounts)"
       />
       <p class="note">{{ t('quickAdd.incomeSplit') }}</p>

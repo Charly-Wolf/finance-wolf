@@ -15,7 +15,7 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | R5 | Double-entry ledger, IOU and pool | design0 §6 | Done | `packages/shared/src/ledger.ts`, `ledger.test.ts`, migration `0001` | |
 | R6 | Entries with funding source and split | design0 §5 | Done | `components/MovementForm.vue`, `e2e/smoke.spec.ts` | Not before the opening date: FW-070 |
 | R7 | Shared or one-person USD purchases | design0 D7 | Done | `UsdPurchaseForm.vue`, `e2e/core-flow.spec.ts` | Selling is FW-080 |
-| R8 | Common income: rent and pension | idea 2 | Done | preset `shared-income`, `e2e/core-flow.spec.ts` | ARS only, always 50/50 |
+| R8 | Common income: rent, pension, bank interest | idea 2 | Done | preset `shared-income`, `income-concepts.ts`, `e2e/core-flow.spec.ts` | ARS or USD, always 50/50; concepts editable (FW-097) |
 | R9 | Settle debts between siblings | design0 §4 | Done | `SettlementForm`, `e2e/smoke.spec.ts` | |
 | R10 | Pulse, the 5-second check | design0 §4 | Partial | `features/pulse/`, `apps/api/src/pulse.ts` | No inbox count, invoice status or last-reconciled date |
 | R11 | Bill templates: monthly, annual, installments | design0 §5 | Partial | `packages/shared/src/obligations.ts`, migration `0003` | No API or screen to create them: FW-075 |
@@ -32,7 +32,7 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | R22 | Monthly invoice checklist for the apartment | design0 D8 | Not started | | FW-037 |
 | R23 | Carlos's apartment: rent and taxes | idea 1 | Partial | expense categories in migration `0007` | Its rent cannot be recorded in the app: FW-079 |
 | R24 | Full Excel history | design0 D9 | Archived | `scripts/import/` | Replaced by the opening balances (D22) |
-| R25 | Nightly encrypted backup | design0 §9 | Done | `.github/workflows/backup.yml` | Last run not checked |
+| R25 | Nightly encrypted backup | design0 §9 | Done | `.github/workflows/backup.yml` | `./backup` ran green on real data (2026-12-29) |
 | R26 | Restore drill checks the ledger | design0 §9 | Done | `scripts/restore-drill.ts`, `.github/workflows/backup.yml` | Per transaction and currency (FW-039) |
 | R27 | Documents backup | design0 §9 | Not started | | FW-040 |
 | R28 | CSV and Beancount export | design0 §5 | Not started | | FW-038 |

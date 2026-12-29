@@ -5,6 +5,7 @@ import { buildIcs } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
 import { categoryRoutes } from './categories'
+import { incomeConceptRoutes } from './income-concepts'
 import { devPickerRoutes } from './dev-picker'
 import { obligationRoutes } from './obligations'
 import { openingRoutes } from './opening'
@@ -19,6 +20,7 @@ app.route('/', devPickerRoutes)
 app.use('/api/*', accessAuth)
 app.route('/', balanceRoutes)
 app.route('/', categoryRoutes)
+app.route('/', incomeConceptRoutes)
 app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', openingRoutes)

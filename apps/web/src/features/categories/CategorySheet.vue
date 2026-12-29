@@ -4,6 +4,7 @@ import {
   type Category,
   type CategoryGroup,
   type CategoryIcon,
+  type IncomeConcept,
 } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -11,27 +12,31 @@ import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IconPicker from './IconPicker.vue'
 
-// `category` is read once; without it the sheet creates one.
+// `category` is read once; without it the sheet creates one. An income concept has neither
+// group nor turns.
 const props = defineProps<{
-  category?: Category | undefined
+  category?: Category | IncomeConcept | undefined
+  income?: boolean
   submitting: boolean
   error: string
 }>()
 const emit = defineEmits<{
   close: []
-  save: [values: { name: string; group: CategoryGroup; icon?: CategoryIcon; turns?: boolean }]
+  save: [values: { name: string; group?: CategoryGroup; icon?: CategoryIcon; turns?: boolean }]
   archive: []
   remove: []
 }>()
 const { t } = useI18n()
 const name = ref(props.category?.name ?? '')
-const group = ref<CategoryGroup>(props.category?.group ?? 'other')
-const icon = ref(props.category?.icon ?? 'more')
-const turns = ref(props.category?.turns ?? false)
+const expense = props.category && 'group' in props.category ? props.category : undefined
+const group = ref<CategoryGroup>(expense?.group ?? 'other')
+const defaultIcon = props.income ? 'wallet' : 'more'
+const icon = ref(props.category?.icon ?? defaultIcon)
+const turns = ref(expense?.turns ?? false)
 
 /** What the second button does; a category a bill uses has none. */
 const retire = computed(() => {
-  if (!props.category || props.category.billed) return undefined
+  if (!props.category || expense?.billed) return undefined
   return props.category.used ? 'archive' : 'delete'
 })
 
@@ -39,12 +44,12 @@ function save() {
   const trimmed = name.value.trim()
   if (!trimmed || props.submitting) return
   // An untouched icon is not sent, so editing a name never changes it.
-  const changed = icon.value !== props.category?.icon
+  const changed = icon.value !== (props.category?.icon ?? (props.income ? defaultIcon : undefined))
   emit('save', {
     name: trimmed,
-    group: group.value,
+    ...(props.income ? {} : { group: group.value }),
     ...(changed ? { icon: icon.value as CategoryIcon } : {}),
-    ...(turns.value !== (props.category?.turns ?? false) ? { turns: turns.value } : {}),
+    ...(turns.value !== (expense?.turns ?? false) ? { turns: turns.value } : {}),
   })
 }
 </script>
@@ -53,7 +58,17 @@ function save() {
   <BottomSheet labelledby="category-title" @close="emit('close')" @submit="save">
     <div class="heading">
       <h3 id="category-title">
-        {{ t(category ? 'categories.editTitle' : 'categories.newTitle') }}
+        {{
+          t(
+            income
+              ? category
+                ? 'categories.editConcept'
+                : 'categories.newConcept'
+              : category
+                ? 'categories.editTitle'
+                : 'categories.newTitle',
+          )
+        }}
       </h3>
       <button
         type="button"
@@ -74,26 +89,28 @@ function save() {
         required
       />
     </label>
-    <label>
-      <span>{{ t('categories.group') }}</span>
-      <select v-model="group" data-testid="category-group">
-        <option v-for="option in categoryGroups" :key="option" :value="option">
-          {{ t(`categories.groups.${option}`) }}
-        </option>
-      </select>
-    </label>
-    <label class="switch-row">
-      <span>{{ t('categories.turns') }}</span>
-      <input
-        v-model="turns"
-        type="checkbox"
-        role="switch"
-        class="switch"
-        data-testid="category-turns"
-        aria-describedby="category-turns-hint"
-      />
-    </label>
-    <p id="category-turns-hint" class="hint">{{ t('categories.turnsHint') }}</p>
+    <template v-if="!income">
+      <label>
+        <span>{{ t('categories.group') }}</span>
+        <select v-model="group" data-testid="category-group">
+          <option v-for="option in categoryGroups" :key="option" :value="option">
+            {{ t(`categories.groups.${option}`) }}
+          </option>
+        </select>
+      </label>
+      <label class="switch-row">
+        <span>{{ t('categories.turns') }}</span>
+        <input
+          v-model="turns"
+          type="checkbox"
+          role="switch"
+          class="switch"
+          data-testid="category-turns"
+          aria-describedby="category-turns-hint"
+        />
+      </label>
+      <p id="category-turns-hint" class="hint">{{ t('categories.turnsHint') }}</p>
+    </template>
     <IconPicker v-model="icon" />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <button class="confirm" data-testid="category-save" :disabled="submitting">
@@ -110,7 +127,7 @@ function save() {
       {{ t(`categories.${retire}`) }}
     </button>
     <p v-if="retire" class="hint">{{ t(`categories.${retire}Hint`) }}</p>
-    <p v-else-if="category?.billed" class="hint">{{ t('categories.billedHint') }}</p>
+    <p v-else-if="expense?.billed" class="hint">{{ t('categories.billedHint') }}</p>
   </BottomSheet>
 </template>
 

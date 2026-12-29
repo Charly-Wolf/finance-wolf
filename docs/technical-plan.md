@@ -156,8 +156,9 @@ erDiagram
 
 | Table                 | Key columns                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived, category_id (FW-064, expense only) |
+| `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived, category_id (FW-064, expense only), income_concept_id (FW-097, income only) |
 | `category`            | FW-064: id, name, group (sierra/ezeiza/other), archived, turns (FW-094, paid by the month's turn, off unless set); has one expense account per currency (ARS, USD) |
+| `income_concept`      | FW-097: id, name, icon, archived; has one income account per currency (ARS, USD), coded `P:…` so it is shared |
 | `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, before_opening (included/forgotten, null for an ordinary entry), opening_id (forgotten only), finalized, created_by, created_at |
 | `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
 | `allocation`          | txn_id, currency, person (C/D), share_minor                                                                        |
@@ -231,6 +232,7 @@ Notes:
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
 | `GET /api/categories`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename, move or archive (409 if a bill uses it), delete (409 if used) | FW-064 |
+| `GET /api/income-concepts`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename or archive, delete (409 if used) | FW-097 |
 | `GET /api/transactions?from&to&account`     | inclusive date bounds, account matches any posting; newest-first, unpaginated; each entry has `reversedById` | FW-021 |
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |

@@ -107,9 +107,9 @@ describe('sign and icon', () => {
 
   it.each([
     ['P:Rent-Ezeiza2', 'house'],
-    ['P:Pension', 'wallet'],
-  ])('gives an income a plus: %s', (code, name) => {
-    const concept = income(code)
+    ['P:BankInterest', 'landmark'],
+  ])('gives an income a plus and the icon of its concept: %s', (code, name) => {
+    const concept = { ...income(code), concept: { name: 'Concepto', icon: name } }
     const postings = [
       { accountId: accounts[0]!.id, amountMinor: 100, currency: 'ARS' as const },
       { accountId: concept.id, amountMinor: -100, currency: 'ARS' as const },
