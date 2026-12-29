@@ -250,3 +250,5 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-070A** Earlier entries: rules and API
 - **FW-070B** Earlier entries: enter them
 - **FW-070C** Earlier entries: edit the date
+- **FW-093** Sign, colour and icon in Movimientos
+- **FW-094** Turns only where the category says so

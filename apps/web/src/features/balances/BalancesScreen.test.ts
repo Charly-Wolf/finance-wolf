@@ -74,10 +74,21 @@ const labelledCodes = [
   'X:Unknown:ARS',
 ]
 
-function stubApi(postStatus = 201, postBody: object = {}, summary: object = balances) {
+function stubApi(
+  postStatus = 201,
+  postBody: object = {},
+  summary: object = balances,
+  openings: ({ id: string; date: string } | null)[] = [null],
+) {
+  let read = 0
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(summary))
+    if (String(url) === '/api/opening') {
+      // Each read takes the next opening; the last one stays.
+      const opening = openings[Math.min(read++, openings.length - 1)]
+      return Promise.resolve(Response.json({ opening }))
+    }
     // The explanation of the balance lists the accounts and every entry.
     if (!init?.method) return Promise.resolve(Response.json([]))
     return Promise.resolve(Response.json(postBody, { status: postStatus }))
@@ -167,6 +178,112 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toContain('saldos iniciales')
+  })
+
+  const opening = (number: number) => ({
+    id: `00000000-0000-4000-8000-00000000090${number}`,
+    date: '2026-12-28',
+  })
+
+  async function openSheet(fetchArgs: Parameters<typeof stubApi>) {
+    const fetchMock = stubApi(...fetchArgs)
+    const wrapper = mountView()
+    await flushPromises()
+    await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-20')
+    return { wrapper, fetchMock }
+  }
+  const alert = '[role="dialog"] [role="alert"]'
+
+  it('asks about an earlier settlement and sends the answer', async () => {
+    const { wrapper, fetchMock } = await openSheet([201, {}, balances, [opening(1)]])
+    await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+
+    const post = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      preset: 'settlement',
+      beforeOpening: 'forgotten',
+      openingId: opening(1).id,
+    })
+  })
+
+  it('asks again when the opening changed meanwhile', async () => {
+    const { wrapper } = await openSheet([
+      409,
+      { error: { code: 'not_before_cutoff' } },
+      balances,
+      [opening(1), opening(2)],
+    ])
+    await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.get(alert).text()).toContain('Los saldos iniciales cambiaron')
+    expect(wrapper.get('[data-testid="settlement-submit"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('asks when the opening appears only after the refusal', async () => {
+    const { wrapper } = await openSheet([
+      409,
+      { error: { code: 'before_cutoff' } },
+      balances,
+      [null, opening(1)],
+    ])
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(true)
+    expect(wrapper.get(alert).text()).toContain('Responde si ya estaba incluido')
+  })
+
+  async function refused(code: string, openings: ({ id: string; date: string } | null)[]) {
+    const summary = { ...balances, iou: [{ currency: 'ARS', minor: 4_832_000 }] }
+    const sheet = await openSheet([409, { error: { code } }, summary, openings])
+    await sheet.wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+    return { ...sheet, summary }
+  }
+  const submitSheet = async (wrapper: ReturnType<typeof mountView>) => {
+    await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
+    await flushPromises()
+  }
+
+  it('limits the payment to the debt read again after a refusal', async () => {
+    const { wrapper, summary } = await refused('not_before_cutoff', [opening(1), opening(2)])
+    summary.iou = [{ currency: 'ARS', minor: -100 }]
+    await submitSheet(wrapper)
+
+    expect(wrapper.get('[role="dialog"]').text()).toContain('Carlos pagó a Daniela')
+  })
+
+  it('closes the sheet when nothing is owed after a refusal', async () => {
+    const { wrapper, summary } = await refused('not_before_cutoff', [opening(1), opening(2)])
+    summary.iou = [{ currency: 'ARS', minor: 0 }]
+    await submitSheet(wrapper)
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('says when the opening was removed meanwhile', async () => {
+    const { wrapper } = await refused('not_before_cutoff', [opening(1), null])
+    await submitSheet(wrapper)
+
+    expect(wrapper.get(alert).text()).toBe('Los saldos iniciales cambiaron. Guarda otra vez.')
+  })
+
+  it('drops the request to answer once answered', async () => {
+    const { wrapper } = await openSheet([
+      409,
+      { error: { code: 'before_cutoff' } },
+      balances,
+      [null, opening(1)],
+    ])
+    await submitSheet(wrapper)
+    await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+
+    expect(wrapper.find(alert).exists()).toBe(false)
   })
 
   it('defaults the settlement date to today in Buenos Aires', async () => {

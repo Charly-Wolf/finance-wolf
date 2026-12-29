@@ -1,10 +1,21 @@
 <script setup lang="ts">
-import { isOwnCommonAccount, type BalancesResponse, type Currency } from '@finance-wolf/shared'
-import { computed, onMounted, ref } from 'vue'
+import {
+  isOwnCommonAccount,
+  type BalancesResponse,
+  type Currency,
+  type LiveOpening,
+} from '@finance-wolf/shared'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
-import { fetchBalances, isBeforeCutoff, postTransaction } from '../../lib/api'
+import {
+  fetchBalances,
+  fetchOpening,
+  isBeforeCutoff,
+  isOpeningRefusal,
+  postTransaction,
+} from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
 import { personAmounts } from '../../lib/personAmounts'
 import { createRetryId } from '../../lib/retryId'
@@ -20,7 +31,9 @@ const summary = ref<BalancesResponse | null>(null)
 const selectedCurrency = ref<Currency | null>(null)
 const submitting = ref(false)
 const saveError = ref(false)
-const beforeCutoff = ref(false)
+const refusal = ref<InstanceType<typeof SettlementForm>['$props']['refusal']>()
+const opening = ref<LiveOpening | null>(null)
+const settlementForm = ref<InstanceType<typeof SettlementForm>>()
 const saved = ref(false)
 // Remounts the form on each opening, so every field starts fresh.
 const openings = ref(0)
@@ -84,6 +97,16 @@ const { loading, loadFailed, load } = useLoad(async () => {
   summary.value = await fetchBalances()
 })
 
+/** False when it cannot be read: the API still refuses an unanswered earlier date. */
+async function loadOpening(): Promise<boolean> {
+  try {
+    opening.value = await fetchOpening()
+    return true
+  } catch {
+    return false
+  }
+}
+
 function openSettlement(currency: Currency) {
   if (!summary.value) return
   const iou = summary.value.iou.find((balance) => balance.currency === currency)
@@ -92,8 +115,9 @@ function openSettlement(currency: Currency) {
   selectedCurrency.value = currency
   openings.value += 1
   saveError.value = false
-  beforeCutoff.value = false
+  refusal.value = undefined
   saved.value = false
+  void loadOpening()
 }
 
 function closeSettlement() {
@@ -101,9 +125,29 @@ function closeSettlement() {
   retry.reset()
 }
 
+/** The opening refused the payment: read what changed, the debt included, and ask again. */
+async function askAboutOpening(error: unknown, answered: boolean) {
+  await load()
+  // Nothing is left to pay.
+  if (!selectedIou.value) return closeSettlement()
+  if (!(await loadOpening())) {
+    if (isBeforeCutoff(error)) refusal.value = 'errors.beforeCutoff'
+    else saveError.value = true
+  } else if (answered) {
+    settlementForm.value?.askAgain()
+    refusal.value = opening.value ? 'beforeOpening.changed' : 'beforeOpening.removed'
+  } else {
+    // Wait for the question to appear with the opening just read.
+    await nextTick()
+    refusal.value = settlementForm.value?.unanswered
+      ? 'beforeOpening.answer'
+      : 'errors.beforeCutoff'
+  }
+}
+
 async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description'>) {
   saveError.value = false
-  beforeCutoff.value = false
+  refusal.value = undefined
   submitting.value = true
   try {
     await postTransaction(
@@ -117,8 +161,8 @@ async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description
     await load()
     closeSettlement()
   } catch (error) {
-    saveError.value = true
-    beforeCutoff.value = isBeforeCutoff(error)
+    if (isOpeningRefusal(error)) await askAboutOpening(error, 'beforeOpening' in input)
+    else saveError.value = true
   } finally {
     submitting.value = false
   }
@@ -245,13 +289,15 @@ onMounted(load)
 
     <SettlementForm
       v-if="selectedCurrency"
+      ref="settlementForm"
       :key="openings"
       :currency="selectedCurrency"
       :iou-minor="selectedIou"
       :accounts="selectedAccounts"
       :submitting="submitting"
       :failed="saveError"
-      :before-cutoff="beforeCutoff"
+      :opening="opening"
+      :refusal="refusal"
       @close="closeSettlement"
       @submit="submitSettlement"
     />

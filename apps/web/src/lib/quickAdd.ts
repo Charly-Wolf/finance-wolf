@@ -6,7 +6,7 @@ export type QuickAddPreset =
 /** The answer about a date on or before the opening; empty for any other date. */
 export type OpeningAnswer = { beforeOpening?: BeforeOpening; openingId?: string }
 
-function openingAnswer({ beforeOpening, openingId }: OpeningAnswer): OpeningAnswer {
+export function openingAnswer({ beforeOpening, openingId }: OpeningAnswer): OpeningAnswer {
   return {
     ...(beforeOpening && { beforeOpening }),
     ...(openingId && { openingId }),

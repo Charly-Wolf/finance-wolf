@@ -15,22 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-093 (M) Sign, colour and icon in Movimientos**
-  - An expense shows a minus in the text colour and an income a green plus; red and green below say who owes.
-  - Transfers, settlements, dollar purchases and the opening have no sign or colour.
-  - Each row starts with the icon of its category; the other kinds have their own. The API lists the icon.
-  - To check: commit, deploy, then Movimientos with an expense, an income and the grass category on the phone.
-
-- **FW-094 (M) Turns only where they apply** (mockup first)
-  - A category says whether it is paid by turns; it is changed in Más → Categorías (migration 0009).
-  - Water, electricity, ABL and ARBA of Sierra start with turns; every other category, old or new, without.
-  - Without turns the selector is hidden and the split starts at 50/50. Saved entries do not change.
-  - To check: commit, deploy, then on the phone Categorías (four Sierra with turns) and the grass from an own account (50/50).
+- **FW-070D (S) Earlier entries: settle a debt** (mockup first)
+  - The settlement sheet asks the same. The amount stays limited to today's debt.
+  - A refusal reads the opening and the debt again; with nothing left to pay the sheet closes.
+  - To check: commit, deploy, then "Registrar pago" with a date of 28 dic or earlier on the phone.
 
 ## Phase 1: Cuentas (current), in order
 
-- **FW-070D (S) Earlier entries: settle a debt** (mockup first)
-  - The settlement sheet asks the same. The amount stays limited to today's debt.
 - **FW-096 (M) Save and go back from a new movement** (mockup first)
   - Saving a new movement opens Cuentas → Movimientos and says it was saved.
   - A ✕ on Nuevo movimiento and the Android back gesture return to the screen you came from.

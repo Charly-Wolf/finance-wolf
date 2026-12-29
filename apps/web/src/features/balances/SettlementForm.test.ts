@@ -106,6 +106,67 @@ describe('SettlementForm', () => {
   })
 })
 
+describe('a date on or before the opening', () => {
+  const opening = { id: '00000000-0000-4000-8000-000000000900', date: '2026-12-28' }
+
+  async function mountDated(date: string) {
+    const wrapper = mountForm()
+    await wrapper.setProps({ opening })
+    await wrapper.get('[data-testid="settlement-date"]').setValue(date)
+    return wrapper
+  }
+  const question = '[data-testid="before-opening"]'
+  const effect = '[data-testid="settlement-effect"]'
+  const save = '[data-testid="settlement-submit"]'
+
+  it('asks nothing about a later date', async () => {
+    const wrapper = await mountDated('2026-12-29')
+
+    expect(wrapper.find(question).exists()).toBe(false)
+    expect(wrapper.get(save).attributes('disabled')).toBeUndefined()
+  })
+
+  it('cannot be saved while the question is unanswered', async () => {
+    const wrapper = await mountDated('2026-12-20')
+    await wrapper.get('form').trigger('submit')
+
+    expect(wrapper.find(question).exists()).toBe(true)
+    expect(wrapper.find(effect).exists()).toBe(false)
+    expect(wrapper.get(save).attributes('disabled')).toBeDefined()
+    expect(wrapper.emitted('submit')).toBeUndefined()
+  })
+
+  it('says an included payment changes nothing and sends the answer', async () => {
+    const wrapper = await mountDated('2026-12-28')
+    await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
+
+    expect(wrapper.get(effect).text()).toContain('No cambia los saldos ni la deuda')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({ beforeOpening: 'included' })
+    expect(wrapper.emitted('submit')?.[0]?.[0]).not.toHaveProperty('openingId')
+  })
+
+  it('shows what is left after a forgotten payment and names the opening', async () => {
+    const wrapper = await mountDated('2026-12-20')
+    await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
+
+    expect(wrapper.get(effect).text()).toContain('quedan al día')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      beforeOpening: 'forgotten',
+      openingId: opening.id,
+    })
+  })
+
+  it('forgets the answer when the date changes', async () => {
+    const wrapper = await mountDated('2026-12-20')
+    await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
+    await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-21')
+
+    expect(wrapper.get(save).attributes('disabled')).toBeDefined()
+  })
+})
+
 describe('signed in as Daniela', () => {
   beforeEach(() => {
     person.value = 'D'

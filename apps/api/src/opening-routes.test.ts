@@ -315,6 +315,29 @@ describe('entries dated on or before the opening', () => {
     expect((await balances()).accounts).toEqual(before.accounts)
   })
 
+  it.each([
+    ['included', 0],
+    ['forgotten', 100],
+  ] as const)('handles a settlement answered as %s', async (beforeOpening, paid) => {
+    await created(await openingBody())
+    const before = { iou: minorOf((await balances()).iou, 'ARS'), galicia: await galicia() }
+
+    await created({
+      id: crypto.randomUUID(),
+      date: cutoff,
+      description: 'Settlement',
+      preset: 'settlement',
+      amountMinor: 100,
+      currency: 'ARS',
+      fromAccountId: await accountId('D:Unreconciled:ARS'),
+      toAccountId: await accountId('C:Galicia:ARS'),
+      ...(await answer(beforeOpening)),
+    })
+
+    expect(minorOf((await balances()).iou, 'ARS')).toBe(before.iou! - paid)
+    expect(await galicia()).toBe(before.galicia! + paid)
+  })
+
   it('replays the same answer and conflicts on the other one', async () => {
     await created(await openingBody())
     const body = await created(await old('forgotten'))

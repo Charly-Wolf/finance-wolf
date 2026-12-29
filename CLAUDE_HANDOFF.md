@@ -1,22 +1,21 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `874885e` plus FW-094 uncommitted. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `45b9aa5` plus FW-070D uncommitted. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
-- CI is green on `103bb76` and everything is deployed (the owner, 2026-12-29).
-- In Review: FW-093 (sign, colour and icon in Movimientos), committed in `874885e`; deploy not confirmed.
-- In Review: FW-094 (turns only where the category says so, migration 0009), not committed or deployed.
+- CI was green on `103bb76`. FW-093 and FW-094 are checked by the owner and archived.
+- In Review: FW-070D (settlements ask about an earlier date), not committed or deployed; no migration.
 - The owner's new cards: FW-095 (suggested description, after FW-082) and FW-096 (save and go back).
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- Next: **FW-070D** (mockup first), then FW-096 and FW-087.
+- Next: **FW-096** (mockup first), then FW-087.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
-  Entries dated on or before it ask whether they were already included (settlements not yet: FW-070D).
+  Entries dated on or before it ask whether they were already included.
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
 - No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
 - The calendar feed serves a fake event for "tomorrow", so it seems to repeat every day (FW-074).

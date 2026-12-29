@@ -5,8 +5,27 @@
   <meta name="viewport" content="width=412" />
   <title>Saldos — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* The settlement sheet: #settle (date after the opening), and a date on or before it with
+       #before (unanswered), #included and #forgotten. */
+    .scrim, .sheet, .before, .effect { display: none !important; }
+    #settle:target ~ .phone :is(.scrim, .sheet, .effect.open),
+    #before:target ~ .phone :is(.scrim, .sheet, .before),
+    #included:target ~ .phone :is(.scrim, .sheet, .before, .effect.included),
+    #forgotten:target ~ .phone :is(.scrim, .sheet, .before, .effect.forgotten) { display: flex !important; }
+    #settle:target ~ .phone .date.old, #before:target ~ .phone .date.new,
+    #included:target ~ .phone .date.new, #forgotten:target ~ .phone .date.new { display: none; }
+    /* Save stays disabled while the question has no answer. */
+    #before:target ~ .phone .sheet .btn.primary { opacity: 0.5; cursor: not-allowed; }
+    #included:target ~ .phone .option.yes, #forgotten:target ~ .phone .option.no { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+    .sheet { max-height: 92%; overflow-y: auto; }
+  </style>
 </head>
 <body class="area-money">
+<span id="settle"></span>
+<span id="before"></span>
+<span id="included"></span>
+<span id="forgotten"></span>
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -39,7 +58,7 @@
       <h2>Deuda entre ustedes</h2>
       <div class="row between"><span class="small ok">Daniela te debe</span><span class="mid num ok">$ 48.320,00</span></div>
       <div class="xs muted" style="margin-top: 4px">USD 0 · al día. Ya está incluida en los saldos.</div>
-      <div class="btn primary block" style="margin-top: 12px"><svg class="i"><use href="#swap"/></svg>Registrar pago entre nosotros</div>
+      <a class="btn primary block" style="margin-top: 12px" href="#settle"><svg class="i"><use href="#swap"/></svg>Registrar pago entre nosotros</a>
     </div>
 
     <div class="card" style="padding-bottom: 12px">
@@ -87,6 +106,39 @@
     <a class="tab bills" href="obligations.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
     <span class="tab"><svg class="i"><use href="#more"/></svg>Más</span>
   </nav>
+  <div class="scrim"></div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="row between"><span class="bold" style="font-size: 17px">Registrar pago entre nosotros</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="small muted">Daniela pagó a Carlos.</div>
+    <div class="field">
+      <label>Monto</label>
+      <div class="input"><span class="num bold" style="font-size: 22px">40.000,00</span></div>
+    </div>
+    <div class="field">
+      <label>Fecha</label>
+      <a class="input" href="#before"><span class="date new">29/12/2026</span><span class="date old">20/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></a>
+    </div>
+    <div class="field before">
+      <label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label>
+      <div class="options">
+        <a class="option yes" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a>
+        <a class="option no" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a>
+      </div>
+    </div>
+    <div class="field">
+      <label>Cuenta de Carlos</label>
+      <div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div>
+    </div>
+    <div class="field">
+      <label>Cuenta de Daniela</label>
+      <div class="options"><div class="option on">Banco Nación de Daniela</div></div>
+    </div>
+    <div class="effect open"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
+    <div class="effect forgotten"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
+    <div class="effect included"><svg class="i"><use href="#scale"/></svg><span>Queda anotado. No cambia los saldos ni la deuda.</span></div>
+    <span class="btn primary block">Guardar</span>
+  </div>
 </div>
 <script src="icons.js"></script>
 </body>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import type { BalancesResponse, Currency } from '@finance-wolf/shared'
+import type { BalancesResponse, Currency, LiveOpening } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AccountTiles from '../../components/AccountTiles.vue'
 import AppIcon from '../../components/AppIcon.vue'
+import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
+import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
 import { todayInBuenosAires } from '../../lib/dates'
 import { presetIouDelta } from '../../lib/iouEffect'
@@ -21,7 +23,15 @@ const props = defineProps<{
   accounts: BalancesResponse['accounts']
   submitting: boolean
   failed: boolean
-  beforeCutoff?: boolean
+  /** An earlier date asks whether the opening had the payment. */
+  opening?: LiveOpening | null
+  /** Why the opening refused the payment. */
+  refusal?:
+    | 'errors.beforeCutoff'
+    | 'beforeOpening.answer'
+    | 'beforeOpening.changed'
+    | 'beforeOpening.removed'
+    | undefined
 }>()
 const emit = defineEmits<{
   close: []
@@ -38,6 +48,21 @@ const settlementAmount = ref(minorToAmountInput(Math.abs(props.iouMinor)))
 const carlosAccountId = ref(carlosAccounts.value[0]?.id ?? '')
 const danielaAccountId = ref(danielaAccounts.value[0]?.id ?? '')
 const invalid = ref(false)
+
+const before = useBeforeOpening(
+  () => settlementDate.value,
+  () => props.opening,
+)
+const { answer, openingDate } = before
+const unanswered = computed(() => !before.mark.value)
+
+// A request to answer is over once there is an answer.
+const shownRefusal = computed(() => {
+  const asks = props.refusal === 'beforeOpening.answer' || props.refusal === 'beforeOpening.changed'
+  return asks && openingDate.value && answer.value ? undefined : props.refusal
+})
+
+defineExpose({ unanswered, askAgain: before.reset })
 
 function tiles(accounts: BalancesResponse['accounts']) {
   return accounts.map((account) => ({
@@ -74,6 +99,8 @@ const effectLabel = computed(() => {
 })
 
 function submit() {
+  const mark = before.mark.value
+  if (!mark) return
   const amountMinor = parseAmountMinor(settlementAmount.value)
   invalid.value =
     !amountMinor ||
@@ -84,6 +111,7 @@ function submit() {
   if (invalid.value || !amountMinor) return
 
   emit('submit', {
+    ...mark,
     amountMinor,
     currency: props.currency,
     date: settlementDate.value,
@@ -119,6 +147,7 @@ function submit() {
       <span>{{ t('balances.date') }}</span>
       <input v-model="settlementDate" data-testid="settlement-date" type="date" required />
     </label>
+    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
     <AccountTiles
       v-model="carlosAccountId"
       name="settlement-carlos"
@@ -131,11 +160,20 @@ function submit() {
       :legend="t('balances.danielaAccount')"
       :options="tiles(danielaAccounts)"
     />
-    <IouEffect v-if="effectLabel" data-testid="settlement-effect">{{ effectLabel }}</IouEffect>
-    <p v-if="invalid || failed" class="banner error" role="alert">
-      {{ t(!invalid && beforeCutoff ? 'errors.beforeCutoff' : 'balances.saveError') }}
+    <IouEffect v-if="answer === 'included' && openingDate" data-testid="settlement-effect">
+      {{ t('beforeOpening.noEffect') }}
+    </IouEffect>
+    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="settlement-effect">
+      {{ effectLabel }}
+    </IouEffect>
+    <p v-if="invalid || failed || shownRefusal" class="banner error" role="alert">
+      {{ t(!invalid && shownRefusal ? shownRefusal : 'balances.saveError') }}
     </p>
-    <button class="primary submit" data-testid="settlement-submit" :disabled="submitting">
+    <button
+      class="primary submit"
+      data-testid="settlement-submit"
+      :disabled="submitting || unanswered"
+    >
       {{ submitting ? t('balances.saving') : t('balances.save') }}
     </button>
   </BottomSheet>

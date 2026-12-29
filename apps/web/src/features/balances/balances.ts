@@ -1,8 +1,9 @@
 import type { Currency, PresetTransactionRequest } from '@finance-wolf/shared'
+import { openingAnswer, type OpeningAnswer } from '../../lib/quickAdd'
 
 export type SettlementDirection = 'd-to-c' | 'c-to-d' | 'settled'
 
-export type SettlementInput = {
+export type SettlementInput = OpeningAnswer & {
   id: string
   date: string
   description: string
@@ -26,6 +27,7 @@ export function buildSettlementRequest(input: SettlementInput): PresetTransactio
   return {
     id: input.id,
     date: input.date,
+    ...openingAnswer(input),
     description: input.description,
     preset: 'settlement',
     amountMinor: input.amountMinor,

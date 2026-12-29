@@ -30,6 +30,13 @@ describe('buildSettlementRequest', () => {
     })
   })
 
+  it('carries the answer about an earlier date', () => {
+    const openingId = '00000000-0000-4000-8000-000000000900'
+    expect(
+      buildSettlementRequest({ ...base, iouMinor: 100, beforeOpening: 'forgotten', openingId }),
+    ).toMatchObject({ beforeOpening: 'forgotten', openingId })
+  })
+
   it('records Carlos paying Daniela when Carlos owes Daniela', () => {
     expect(buildSettlementRequest({ ...base, iouMinor: -100 })).toMatchObject({
       preset: 'settlement',
