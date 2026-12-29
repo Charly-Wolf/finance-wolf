@@ -15,12 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-069 (M) Correct the opening balances** (after FW-070)
-  - The figures shown to correct already have the forgotten entries: they count only for the old opening.
-  - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
-  - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
-  - Entries dated after the opening are kept. If Daniela saves, Carlos's hidden balances are not lost.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -179,4 +173,4 @@ Not approved. The owner decides if and when an idea becomes a card.
 
 Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
 
-- FW-059B is checked with FW-069; FW-063 with FW-076.
+- FW-063 is checked with FW-076.

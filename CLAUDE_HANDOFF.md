@@ -1,19 +1,19 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `4dde867`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `43c8e3c`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
-- Everything up to FW-096 is deployed and checked by the owner (2026-12-29).
+- Everything up to FW-096 and FW-069 is deployed and checked by the owner (2026-12-29).
 - Phase 1 has part A (figures to trust) and part B (easy to understand); order in `KANBAN.md`.
 - Found on a local copy: a future date already counts in today's balance, negative amounts are accepted (FW-101),
   and the API does not check where a write comes from (FW-102).
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- In Review: **FW-069**, not committed or deployed. After deploy the owner checks Saldos iniciales on real data.
-  No browser test signs in as Daniela; her rules are covered by API and component tests.
-- Next: **FW-101**.
+- No browser test signs in as Daniela; her rules are covered by API and component tests.
+- Next: **FW-101** (plan approved, not started), then FW-105: USD purchase form wording and field order
+  (owner request, card not written yet).
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
