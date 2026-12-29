@@ -242,4 +242,121 @@ describe('Cloudflare Access authentication', () => {
   it('does not configure DEV_AUTH_EMAIL in wrangler.jsonc', async () => {
     expect(wranglerConfig).not.toMatch(/\bDEV_AUTH_EMAIL\b/)
   })
+
+  describe('local user picker', () => {
+    const picker = {
+      ...bindings,
+      ENVIRONMENT: 'development',
+      DEV_USER_PICKER: 'true',
+      DEV_AUTH_EMAIL: memberEmail,
+    }
+    const carlos = { email: memberEmail, person: 'C' }
+    const daniela = { email: 'sister@example.test', person: 'D' }
+
+    it.each([
+      ['http://carlos.localhost:8787', carlos],
+      ['http://daniela.localhost:8787', daniela],
+      ['http://DANIELA.localhost:5173', daniela],
+    ])('signs %s in as that person without a cookie or JWT', async (origin, member) => {
+      const response = await app.request(`${origin}/api/me`, {}, picker)
+
+      expect(response.status).toBe(200)
+      expect(await response.json()).toEqual(member)
+      expect(response.headers.get('set-cookie')).toBeNull()
+    })
+
+    it('does not need DEV_AUTH_EMAIL for the person host names', async () => {
+      const response = await app.request(
+        'http://daniela.localhost:8787/api/me',
+        {},
+        { ...picker, DEV_AUTH_EMAIL: undefined },
+      )
+
+      expect(await response.json()).toEqual(daniela)
+    })
+
+    it('keeps DEV_AUTH_EMAIL on the other local hosts, as the e2e sign-in uses it', async () => {
+      const response = await app.request('http://localhost:8788/api/me', {}, picker)
+
+      expect(await response.json()).toEqual(carlos)
+    })
+
+    it('does not sign in a person who is missing from MEMBERS', async () => {
+      const response = await app.request(
+        'http://daniela.localhost:8787/api/me',
+        {},
+        { ...picker, MEMBERS: JSON.stringify({ [memberEmail]: 'C' }) },
+      )
+
+      expect(response.status).toBe(403)
+    })
+
+    it.each([
+      ['in production', { ENVIRONMENT: 'production' }],
+      ['without ENVIRONMENT', { ENVIRONMENT: undefined }],
+      ['without DEV_USER_PICKER', { DEV_USER_PICKER: undefined, DEV_AUTH_EMAIL: undefined }],
+    ])('gives no access by host name %s', async (_case, override) => {
+      for (const host of ['carlos.localhost', 'daniela.localhost']) {
+        const response = await app.request(`http://${host}/api/me`, {}, { ...picker, ...override })
+
+        expect(response.status).toBe(401)
+      }
+    })
+
+    it.each([
+      'daniela.example.com',
+      'daniela.localhost.example.com',
+      'xdaniela.localhost',
+      'finance-wolf.example.workers.dev',
+    ])('gives no identity by host name to %s', async (host) => {
+      const response = await app.request(
+        `http://${host}/api/me`,
+        {},
+        { ...picker, DEV_AUTH_EMAIL: undefined },
+      )
+
+      expect(response.status).toBe(401)
+    })
+
+    it.each(['http://localhost:8787', 'http://127.0.0.1:8787', 'http://carlos.localhost:8787'])(
+      'serves the picker page at %s/api/dev without signing in',
+      async (origin) => {
+        const response = await app.request(
+          `${origin}/api/dev`,
+          {},
+          { ...picker, DEV_AUTH_EMAIL: undefined },
+        )
+
+        expect(response.status).toBe(200)
+        expect(response.headers.get('content-type')).toContain('text/html')
+        const page = await response.text()
+        expect(page).toContain('href="http://carlos.localhost:8787/"')
+        expect(page).toContain('href="http://daniela.localhost:8787/"')
+        expect(page).toContain('<iframe title="Carlos" src="http://carlos.localhost:8787/"')
+        expect(page).toContain('<iframe title="Daniela" src="http://daniela.localhost:8787/"')
+      },
+    )
+
+    it.each([
+      ['in production', 'http://localhost', { ENVIRONMENT: 'production' }],
+      ['without DEV_USER_PICKER', 'http://localhost', { DEV_USER_PICKER: undefined }],
+      ['on a host that is not local', 'https://finance-wolf.example.workers.dev', {}],
+    ])('has no picker page %s', async (_case, origin, override) => {
+      const env = { ...picker, DEV_AUTH_EMAIL: undefined, ...override }
+
+      const signedOut = await app.request(`${origin}/api/dev`, {}, env)
+      const signedIn = await app.request(
+        `${origin}/api/dev`,
+        { headers: authHeader(await makeToken()) },
+        env,
+      )
+
+      expect(signedOut.status).toBe(401)
+      expect(signedIn.status).toBe(404)
+    })
+
+    it('is not configured in wrangler.jsonc', () => {
+      expect(wranglerConfig).not.toMatch(/\b(DEV_USER_PICKER|ENVIRONMENT)\b/)
+    })
+  })
 })

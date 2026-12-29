@@ -21,12 +21,6 @@ None.
 
 ## Phase 1: Cuentas (current), in order
 
-- **FW-085 (M) Try the app locally as either sibling** (Opus)
-  - `carlos.localhost:8787` and `daniela.localhost:8787` sign in as that person, without a cookie.
-  - A page served by the API offers Carlos, Daniela and both side by side at phone width.
-  - Only with `ENVIRONMENT=development`, `DEV_USER_PICKER` and a local host; tests in `auth.test.ts`
-    prove that the host name gives no access in production. The e2e sign-in keeps working.
-  - Check first that Wrangler keeps the host name (else use two ports); the Vite proxy may rewrite it.
 - **FW-086 (M) Local copy of the production data** (Opus, after FW-085)
   - `npm run db:copy-prod` exports production, read only, into a separate local D1
     (`apps/api/.wrangler/prod-copy`); `npm run dev:prod-copy` builds, migrates and serves it.

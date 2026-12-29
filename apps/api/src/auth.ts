@@ -1,6 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify } from 'jose'
 import type { Context } from 'hono'
 import { createMiddleware } from 'hono/factory'
+import { pickedPerson } from './dev-picker'
 
 export type Person = 'C' | 'D'
 
@@ -10,6 +11,7 @@ export type AuthBindings = {
   MEMBERS?: string
   ENVIRONMENT?: string
   DEV_AUTH_EMAIL?: string
+  DEV_USER_PICKER?: string
 }
 
 export type AuthVariables = {
@@ -65,8 +67,14 @@ export const accessAuth = createMiddleware<{
     return
   }
 
+  const members = parseMembers(c.env.MEMBERS)
+  const picked = pickedPerson(c.env, c.req.url)
+
   let email: string | undefined
-  if (c.env.ENVIRONMENT === 'development' && c.env.DEV_AUTH_EMAIL) {
+  if (picked) {
+    // Empty when MEMBERS has nobody for that person, which ends as not_a_member.
+    email = [...(members ?? [])].find(([, person]) => person === picked)?.[0] ?? ''
+  } else if (c.env.ENVIRONMENT === 'development' && c.env.DEV_AUTH_EMAIL) {
     email = c.env.DEV_AUTH_EMAIL
   } else {
     const token = c.req.header('Cf-Access-Jwt-Assertion')
@@ -98,7 +106,6 @@ export const accessAuth = createMiddleware<{
     }
   }
 
-  const members = parseMembers(c.env.MEMBERS)
   if (!members) {
     return jsonError(c, 503, 'auth_unavailable', 'The member mapping is not configured')
   }

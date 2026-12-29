@@ -196,6 +196,9 @@ Notes:
 - Local dev: `DEV_AUTH_EMAIL` exists only in `.dev.vars` (git-ignored, never deployed). A test asserts
   that `wrangler.jsonc` defines no such var, and the middleware ignores it unless
   `ENVIRONMENT = "development"` (also only in `.dev.vars`).
+- Local user picker: with `ENVIRONMENT = "development"` and `DEV_USER_PICKER = "true"`, the hosts
+  `carlos.localhost` and `daniela.localhost` sign in as that member, and `/api/dev` on a local host
+  shows both. Tests assert that the host name gives nothing otherwise.
 - Tests: missing, expired, wrong-issuer, wrong-audience, wrong-key token, non-member, valid member.
 - Errors: `{ error: { code, message } }`; 400 validation, 403 not a member, 404, 409 conflict.
 - Money in JSON: `{ "minor": 1234500, "currency": "ARS" }`. Dates `YYYY-MM-DD`, periods `YYYY-MM`.

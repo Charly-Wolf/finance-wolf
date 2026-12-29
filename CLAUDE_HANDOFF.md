@@ -1,11 +1,12 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `ab13168`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `0be6066`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-068 is done and waits for the owner's commit and deploy.
-- Next card: **FW-085**, Opus, new session; plan approved. Then FW-086, FW-087 and FW-069.
-- With FW-068: lint, typecheck, 882 tests, build and e2e passed (78, 2 skipped) on 2026-12-29.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-085 is done and waits for the owner's commit.
+- FW-068 is committed and waits for deploy.
+- Next card: **FW-086**, Opus, new session. Then FW-087 and FW-069.
+- With FW-085: lint, typecheck, 902 tests, build and e2e passed (78, 2 skipped) on 2026-12-29.
 - CI is green on `ab13168`. The last Backup run failed at "Restore drill" (`d823d75`), cause unknown.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
@@ -28,6 +29,7 @@ Snapshot: 2026-12-29, on top of commit `ab13168`. Trust Git over this file. Keep
 - `drizzle-kit` may rebuild `account` and drop its trigger; write such migrations by hand.
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
 - A category used by a bill cannot be archived or deleted.
+- Local user picker: `apps/api/src/dev-picker.ts`, page at `/api/dev` (`docs/deploy.md`).
 - Parent scoped styles reach a child component's root element.
 - Generating bills fails without at least one `rotation` row.
 - The import scripts are archived; do not run them on the real workbook.

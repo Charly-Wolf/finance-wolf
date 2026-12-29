@@ -50,6 +50,11 @@ For local development only, put `ENVIRONMENT=development`, `DEV_AUTH_EMAIL=<your
 and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUTH_EMAIL` is ignored
 unless `ENVIRONMENT` is exactly `development` and is never deployed.
 
+To try the app as either sibling, also set `DEV_USER_PICKER=true` there, with both `C` and `D` in
+`MEMBERS`. After building the web app and starting the API, open `http://localhost:8787/api/dev`:
+`carlos.localhost` and `daniela.localhost` sign in as that person, and other local hosts keep
+`DEV_AUTH_EMAIL`. It works through the Vite dev server too.
+
 ## Calendar feed (ICS)
 
 `GET /api/calendar/<token>.ics` is read by Google Calendar, which cannot log in, so it must bypass Access. The secret token in the URL is its only protection (wrong token → 404).

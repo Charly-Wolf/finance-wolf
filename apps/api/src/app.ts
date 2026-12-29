@@ -5,6 +5,7 @@ import { buildIcs, type CalendarEvent } from '@finance-wolf/shared'
 import { accessAuth, type AuthBindings, type AuthVariables } from './auth'
 import { balanceRoutes } from './balances'
 import { categoryRoutes } from './categories'
+import { devPickerRoutes } from './dev-picker'
 import { obligationRoutes } from './obligations'
 import { pulseRoutes } from './pulse'
 import { transactionRoutes } from './transactions'
@@ -13,6 +14,7 @@ type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
 
 export const app = new Hono<{ Bindings: AppBindings; Variables: AuthVariables }>()
 
+app.route('/', devPickerRoutes)
 app.use('/api/*', accessAuth)
 app.route('/', balanceRoutes)
 app.route('/', categoryRoutes)

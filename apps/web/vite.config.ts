@@ -37,6 +37,9 @@ export default defineConfig({
       workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/cdn-cgi\//] },
     }),
   ],
-  server: { proxy: { '/api': 'http://localhost:8787' } },
+  server: {
+    // The API reads the host name for the local user picker, so the proxy must not rewrite it.
+    proxy: { '/api': { target: 'http://localhost:8787', changeOrigin: false } },
+  },
   test: { environment: 'happy-dom' },
 })
