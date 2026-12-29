@@ -1,6 +1,6 @@
 import type { CategoryIcon } from '@finance-wolf/shared'
 
-type Tone = 'elec' | 'water' | 'city' | 'tax' | 'doc' | 'work'
+export type Tone = 'elec' | 'water' | 'city' | 'tax' | 'doc' | 'work'
 
 /** The picker's themes, and each icon's tile colour, as in docs/mockups/categories.html. */
 export const iconThemes: Record<string, Partial<Record<CategoryIcon, Tone>>> = {

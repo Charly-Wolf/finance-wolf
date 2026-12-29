@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '../../components/AppIcon.vue'
 import { useViewer } from '../../composables/useViewer'
 import { accountMessage } from '../../lib/accounts'
 import { shortDate } from '../../lib/dates'
@@ -21,8 +22,11 @@ function names(codes: string[]): string {
     .join(', ')
 }
 
+const sign = computed(() =>
+  props.row.sign ? { in: '+\u00a0', out: '−\u00a0' }[props.row.sign] : '',
+)
 const figures = computed(() =>
-  props.row.amounts.map(({ minor, currency }) => formatMoney(minor, currency)),
+  props.row.amounts.map(({ minor, currency }) => `${sign.value}${formatMoney(minor, currency)}`),
 )
 // A purchase shows the dollars, and under them the pesos they cost.
 const amount = computed(() => (props.row.isPurchase ? figures.value[0] : figures.value.join(' · ')))
@@ -72,6 +76,7 @@ const effects = computed(() => {
 <template>
   <li :class="{ voided: row.voided }">
     <div class="head">
+      <span :class="['tile', row.look.tone]"><AppIcon :name="row.look.name" /></span>
       <div class="entry">
         <strong class="description">{{ row.description }}</strong>
         <span v-if="row.isPayment" class="tag">{{ t('history.paymentTag') }}</span>
@@ -85,7 +90,7 @@ const effects = computed(() => {
         <p v-if="row.rate" class="rate">{{ t('history.rate', { rate: formatRate(row.rate) }) }}</p>
       </div>
       <div class="figures">
-        <strong class="amount">{{ amount }}</strong>
+        <strong :class="['amount', { in: row.sign === 'in' }]">{{ amount }}</strong>
         <p v-if="cost" class="cost">{{ cost }}</p>
         <template v-if="!row.voided && !row.isSettlement">
           <p v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
@@ -125,7 +130,17 @@ const effects = computed(() => {
   </li>
 </template>
 
+<style scoped src="../../components/categoryTones.css"></style>
 <style scoped>
+.tile {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+}
+
 li {
   border-bottom: 1px solid var(--line);
   padding: 12px 0;
@@ -170,13 +185,18 @@ li:last-child {
 
 .figures {
   flex: none;
-  max-width: 55%;
+  /* Leaves room for the description beside the icon on a 360 px phone. */
+  max-width: 42%;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
 .amount {
   font-size: 14px;
+}
+
+.amount.in {
+  color: var(--ok);
 }
 
 p.effect {
@@ -193,6 +213,7 @@ p.down {
 
 .voided .description,
 .voided .amount,
+.voided .amount.in,
 .voided .cost {
   color: var(--muted);
   text-decoration: line-through;

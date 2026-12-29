@@ -5,11 +5,13 @@ Snapshot: 2026-12-29, on top of commit `103bb76`. Trust Git over this file. Keep
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
 - CI is green on `103bb76` and everything is deployed (the owner, 2026-12-29).
-- The owner approved all cards in Review; none is waiting.
+- In Review: FW-093 (sign, colour and icon in Movimientos), not committed or deployed yet.
+- The owner's new cards: FW-094 (turns only where they apply) goes next, because today paying the grass from
+  an own account suggests 100% to the turn holder; FW-095 (suggested description) goes after FW-082.
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- Next: **FW-070D** (settle a debt, mockup first), then FW-069.
+- Next: **FW-094** (mockup first, migration 0009), then FW-070D and FW-069.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production

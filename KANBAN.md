@@ -15,8 +15,18 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-093 (M) Sign, colour and icon in Movimientos**
+  - An expense shows a minus in the text colour and an income a green plus; red and green below say who owes.
+  - Transfers, settlements, dollar purchases and the opening have no sign or colour.
+  - Each row starts with the icon of its category; the other kinds have their own. The API lists the icon.
+  - To check: commit, deploy, then Movimientos with an expense, an income and the grass category on the phone.
+
 ## Phase 1: Cuentas (current), in order
 
+- **FW-094 (M) Turns only where they apply** (mockup first)
+  - A category says whether it is paid by turns; it is changed in Más → Categorías (migration 0009).
+  - Water, electricity, ABL and ARBA of Sierra start with turns; every other category, old or new, without.
+  - Without turns the selector is hidden and the split starts at 50/50. Saved entries do not change.
 - **FW-070D (S) Earlier entries: settle a debt** (mockup first)
   - The settlement sheet asks the same. The amount stays limited to today's debt.
 - **FW-087 (S) Command sheet**
@@ -40,12 +50,16 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
 - **FW-072 (S) Fewer colours, with a meaning** (mockup first)
   - The debt sentence and amount are done in FW-091; this card covers the other colours.
-  - Other amounts are in the text colour; blue and purple only identify Carlos and Daniela.
+  - Other amounts are in the text colour, except the green income of FW-093; blue and purple only identify Carlos and Daniela.
   - The wording still says it without colour; contrast passes the accessibility tests.
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
   - A row shows what, when, amount and debt effect; tapping it opens the detail with Editar and Anular.
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
+- **FW-095 (M) Suggested description** (after FW-082, mockup first)
+  - Bills, the Ezeiza rent and the pension suggest name and month of the entry's date ("Agua enero 2027").
+  - "Juani - Corte de pasto" suggests only its name; travel, gifts, repairs, paperwork, personal and other, nothing.
+  - What the user typed is never replaced.
 - **FW-073 (S) Polish the forms**
   - No internal account code is shown (`C:Unreconciled:ARS`); the currency group has a Spanish label.
 - **FW-074 (S) Hide what is not ready**

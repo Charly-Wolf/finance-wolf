@@ -107,7 +107,11 @@ describe('categories API', () => {
     const accounts = await (await request('/api/accounts')).json<Record<string, unknown>[]>()
     const own = accounts.filter((account) => account.id === created?.accounts.ARS)
     expect(own).toMatchObject([
-      { kind: 'expense', currency: 'ARS', category: { name: 'Jardín', group: 'sierra' } },
+      {
+        kind: 'expense',
+        currency: 'ARS',
+        category: { name: 'Jardín', group: 'sierra', icon: 'more' },
+      },
     ])
   })
 

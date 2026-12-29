@@ -71,7 +71,9 @@ describe('History', () => {
     const row = wrapper.get('li')
 
     expect(row.get('.meta').text()).toBe('27 dic · Mi Galicia · 50 / 50')
-    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('$ 100,00')
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
+    expect(row.get('.amount').classes()).not.toContain('in')
+    expect(row.find('.tile.work svg').exists()).toBe(true)
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00 más')
     expect(row.find('.tag').exists()).toBe(false)
   })
@@ -249,6 +251,12 @@ describe('History', () => {
 
     expect(text).toContain('Pago de Daniela a Carlos.')
     expect(text).toContain('→ Mi Galicia')
+    const amounts = wrapper.findAll('.amount')
+    expect(amounts.map((amount) => amount.text().replace(/\s/g, ' '))).toEqual([
+      '$ 5,00',
+      '+ $ 1,00',
+    ])
+    expect(amounts.map((amount) => amount.classes('in'))).toEqual([false, true])
   })
 
   it('reloads and explains when someone else voided it first', async () => {

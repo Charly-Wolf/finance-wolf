@@ -18,7 +18,7 @@ import {
 } from '../../lib/api'
 import { createRetryId } from '../../lib/retryId'
 import CategorySheet from './CategorySheet.vue'
-import { categoryLook } from './icons'
+import { categoryLook } from '../../components/categoryLook'
 
 const { t } = useI18n()
 const categories = ref<Category[]>([])
@@ -141,7 +141,7 @@ function remove() {
   </section>
 </template>
 
-<style scoped src="./tones.css"></style>
+<style scoped src="../../components/categoryTones.css"></style>
 <style scoped>
 .categories {
   display: grid;

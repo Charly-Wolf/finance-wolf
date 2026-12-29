@@ -6,6 +6,7 @@ import {
   type ListedTransaction,
   type LiveOpening,
 } from '@finance-wolf/shared'
+import { categoryLook, type Tone } from '../../components/categoryLook'
 import type { Account } from '../../lib/api'
 import { toLedgerAccounts, transactionIouDeltas } from '../../lib/iouEffect'
 import type { MovementValues, OpeningAnswer } from '../../lib/quickAdd'
@@ -15,6 +16,11 @@ export type OpeningRefusal =
   'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed' | 'beforeOpening.removed'
 
 export type Money = { currency: Currency; minor: number }
+
+type Look = {
+  name: ReturnType<typeof categoryLook>['name'] | 'swap' | 'dollar' | 'scale'
+  tone: Tone
+}
 
 export type HistoryRowModel = {
   id: string
@@ -28,6 +34,9 @@ export type HistoryRowModel = {
   beforeOpening: ListedTransaction['beforeOpening']
   isIncome: boolean
   isPurchase: boolean
+  /** Spent or earned; undefined when the money only moved or was declared. */
+  sign: 'in' | 'out' | undefined
+  look: Look
   /** Pesos per dollar of a purchase. */
   rate: string | undefined
   amounts: Money[]
@@ -52,6 +61,25 @@ function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel
   if (carlos.shareMinor === 0) return 'daniela'
   const total = carlos.shareMinor + daniela.shareMinor
   return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
+}
+
+/** The icon of the category; what is not an expense has its own. */
+function lookOf({ kind, postings }: ListedTransaction, accounts: Account[]): Look {
+  const used = accounts.filter((account) => postings.some((p) => p.accountId === account.id))
+  if (kind === 'expense') {
+    return categoryLook(used.find((account) => account.category)?.category?.icon ?? 'more')
+  }
+  if (kind === 'income') {
+    const isRent = used.some((account) => account.code.startsWith('P:Rent'))
+    return { name: isRent ? 'house' : 'wallet', tone: 'doc' }
+  }
+  if (kind === 'fx') return { name: 'dollar', tone: 'work' }
+  return { name: kind === 'opening' ? 'scale' : 'swap', tone: 'work' }
+}
+
+const signs: Partial<Record<ListedTransaction['kind'], 'in' | 'out'>> = {
+  income: 'in',
+  expense: 'out',
 }
 
 function editableValues(
@@ -138,6 +166,8 @@ function toRow(
     beforeOpening: transaction.beforeOpening,
     isIncome: transaction.kind === 'income',
     isPurchase,
+    sign: signs[transaction.kind],
+    look: lookOf(transaction, accounts),
     rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,
     amounts: listed,
     from: [...from],

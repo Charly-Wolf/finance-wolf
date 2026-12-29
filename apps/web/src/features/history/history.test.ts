@@ -20,6 +20,8 @@ describe('history rows', () => {
         beforeOpening: null,
         needsOpening: false,
         isIncome: false,
+        sign: 'out',
+        look: { name: 'more', tone: 'work' },
         amounts: [{ currency: 'ARS', minor: 10_000 }],
         from: ['C:Galicia:ARS'],
         to: [],
@@ -75,6 +77,59 @@ describe('history rows', () => {
       [entry(2).id, true, false],
       [entry(3).id, false, true],
     ])
+  })
+})
+
+describe('sign and icon', () => {
+  const income = (code: string): Account => ({
+    id: '00000000-0000-4000-8000-000000000009',
+    code,
+    kind: 'income',
+    owner: null,
+    currency: 'ARS',
+    archived: false,
+  })
+  const row = (overrides: Parameters<typeof entry>[1], known = accounts) =>
+    historyRows([entry(1, overrides)], known)[0]
+
+  it.each([
+    ['mower', { name: 'mower', tone: 'doc' }],
+    ['unheard-of', { name: 'more', tone: 'work' }],
+  ])('gives an expense a minus and the icon of its category: %s', (icon, look) => {
+    const known = accounts.map((account) =>
+      account.kind === 'expense'
+        ? { ...account, category: { name: 'Pasto', group: 'sierra' as const, icon } }
+        : account,
+    )
+    expect(row({}, known)).toMatchObject({ sign: 'out', look })
+    expect(row({ instanceId: entry(9).id }, known)).toMatchObject({ sign: 'out', look })
+  })
+
+  it.each([
+    ['P:Rent-Ezeiza2', 'house'],
+    ['P:Pension', 'wallet'],
+  ])('gives an income a plus: %s', (code, name) => {
+    const concept = income(code)
+    const postings = [
+      { accountId: accounts[0]!.id, amountMinor: 100, currency: 'ARS' as const },
+      { accountId: concept.id, amountMinor: -100, currency: 'ARS' as const },
+    ]
+    expect(row({ kind: 'income', postings }, [...accounts, concept])).toMatchObject({
+      sign: 'in',
+      look: { name, tone: 'doc' },
+    })
+  })
+
+  it.each([
+    ['transfer', 'swap'],
+    ['settlement', 'swap'],
+    ['fx', 'dollar'],
+    ['opening', 'scale'],
+  ] as const)('gives no sign to money that is neither: %s', (kind, name) => {
+    expect(row({ ...transfer, kind })).toMatchObject({
+      sign: undefined,
+      look: { name, tone: 'work' },
+    })
   })
 })
 

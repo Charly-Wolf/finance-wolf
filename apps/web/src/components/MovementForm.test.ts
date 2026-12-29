@@ -20,12 +20,12 @@ const accounts: Account[] = [
   account(1, 'P:Sierra:ARBA', {
     kind: 'expense',
     owner: null,
-    category: { name: 'ARBA', group: 'sierra' },
+    category: { name: 'ARBA', group: 'sierra', icon: 'landmark' },
   }),
   account(2, 'P:Sierra:Water', {
     kind: 'expense',
     owner: null,
-    category: { name: 'Agua', group: 'sierra' },
+    category: { name: 'Agua', group: 'sierra', icon: 'drop' },
   }),
   account(3, 'P:BancoNacion:ARS'),
   account(4, 'C:Galicia:ARS', { owner: 'C' }),
@@ -436,7 +436,7 @@ describe('MovementForm categories', () => {
       kind: 'expense',
       owner: null,
       currency,
-      category: { name, group },
+      category: { name, group, icon: 'more' },
     })
   const all: Account[] = [
     ...accounts.filter((item) => item.kind === 'asset'),

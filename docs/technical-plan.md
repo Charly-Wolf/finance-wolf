@@ -180,7 +180,7 @@ Notes:
   does not say who bears the cost (the allocation does), so `C:`/`D:` personal become one "Personal".
   A category is deleted only if neither account has postings nor a template points to it; otherwise
   it is archived. A category a template points to can be neither deleted nor archived, because paying
-  the bill would fail. Columns: id, name, category_group, icon (not editable), archived; names are unique
+  the bill would fail. Columns: id, name, category_group, icon (listed with each account for Movimientos), archived; names are unique
   per group among live ones.
 - Members are not a table: the Worker secret `MEMBERS` maps email → `C`/`D`, so emails stay out of git.
 - Real identifiers (partida, supply numbers, portal links) are loaded from a private seed file
