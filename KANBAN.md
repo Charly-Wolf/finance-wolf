@@ -1,129 +1,133 @@
 # Finance Wolf Kanban
 
-Local-first workflow:
+`Next → In Progress → Review → Done (archived)`
 
-`Backlog → Ready → In Progress → Review → Done`
+Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanban-2026.md`.
 
 ## Rules
 
-- Keep at most one card in **In Progress**.
-- Keep each card small, testable, and suitable for one local commit.
-- Move a card to **Review** only when its acceptance criteria are satisfied.
-- Agents never push; the user pushes with their own scripts.
-- Link details to `docs/design.md`; keep this board focused on delivery status.
-
-## Backlog
-
-Details per card: `docs/technical-plan.md` §5.
-
-No next card is ordered.
-
-### Cuentas — balance per person (current focus)
-
-
-### Parked
-
-- **FW-031C, FW-032 — Excel import** (matching, decisions file, apply)
-- **FW-033, FW-034, FW-035 — Documents**
-- **FW-037 — Rent invoice checklist + income booking**
-- **Daniela's opening dollars** (no card yet)
-
-### M2 — Facturas (parked; using Cuentas does not wait for it)
-
-Balances stay provisional until the opening balances are entered.
-
-- **FW-030 — ICS feed from open instances** (postponed)
-
-### M5 — Vault, invoice, export
-
-- **FW-036 — Property vault screen**
-- **FW-038 — CSV + Beancount export**
-- **FW-039 — Restore drill checks Σ postings = 0 per currency**
-- **FW-040 — R2 documents backup**
-
-## Ready
-
-### M1 — Ledger
-
-### Handoff gate: spikes
-
-- **FW-017 — Spike: pdf.js templates for ARBA and Ezeiza municipal bills**
-  - AC: amount, due date, partida extracted correctly from one real bill of each (owner has no copies yet).
+- One card in progress, at most three in Review.
+- Only cards of the current phase start. Later phases are reviewed with the owner first.
+- One card = one testable change = one commit by the user. Sizes: S, M, L. Split an L when planning it.
+- A finished card moves to the archive as one line.
 
 ## In Progress
 
-
+None.
 
 ## Review
 
-- **FW-065 — Hide EUR** → Quick Add, History edit and the opening debt offer EUR only while some is held or owed (`lib/eur.ts`, `useEurInUse`); editing a EUR entry keeps it. Saldos and Pulso already hid it. Web only, no migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-067 — Saldos, Pulso and debt wording follow the signed-in member** → `useViewer` in web; with D, "Tu saldo", colours, debt wording, signs, "Mío" and account names are Daniela's; with C nothing changes. Web only, no migration. Remaining AC: CI green after push; after deploy, Daniela checks Saldos and Pulso on her iPhone
-- **FW-064 — Editable expense categories in ARS and USD** → migration `0007_categories.sql` (14 categories, one expense account per currency); `GET/POST/PATCH/DELETE /api/categories`; "Categorías de gasto" under Más; Quick Add groups them by name. Remaining AC: CI green after push; `npm run deploy` (applies 0007); owner checks it on Android
-- **FW-063 — Suggest the split from the paying account** → `suggestRotationSplit` in shared; `allocationRule` on `/api/obligations` and new `GET /api/rotation`; "Turno" on Mark Paid and, for Sierra categories, on Quick Add; picking a split no longer resets category or a chosen account. Fix: a split picked before choosing a Sierra category stands, and another month's suggestion is dropped when its turn is not known. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-062 — "Tu saldo" and Daniela's balance** → `calculatePersonBalances` in shared; `people` in `/api/balances` and `/api/pulse`; Saldos and Pulso follow the mockups; "Provisorio" goes away while an opening is live. No migration. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-061 — Plan balance per person, split by account and categories** → `design.md`, `technical-plan.md` and mockups (new `categories.html`); no app code. Remaining AC: owner reviews the mockups
-- **FW-031B3 — Import stage: Carlos and USD tabs** → one event per Carlos bill and month, and per dollar purchase in the `USD Carlos` block; all `unresolved` or `skipped` (no payer, no pesos); the report compares the written dollar balance. Remaining AC: CI green after push; owner reviews the report
-- **FW-031A1 — Import stage: Sierra tab spellings** → the four Sierra concept names and "Charly" (with or without the place) are recognised; the first real run had no `ready` row. Remaining AC: CI green after push; owner runs the import again
-- **FW-031B2 — Import stage: settlement worksheets and arrears tabs** → paid items of 11-4-23 and 10-3-23 with their IOU change (calculations skipped, the Mercado Pago transfer as its own event); arrears with principal and interest and no IOU change until there is an allocation rule; all `unresolved`; the report compares the written differences and the arrears total. Remaining AC: CI green after push; owner reviews the report
-- **FW-031B1 — Import stage: Saldo Daniela and Saldo con Daniela VIEJO tabs** → both tabs become `unresolved` events with the IOU change and the Sierra rows behind it; report adds counts per tab and each tab's written total, which matches the sheet's running balance. Remaining AC: CI green after push; owner reviews the report
-- **FW-031A — Import stage: Sierra tab into events + report** → `node scripts/import-excel.ts` writes `import-manifest.json` and `import-report.md` to `docs/private/`, never to D1; only water, ABL and electricity rows can be `ready`. Remaining AC: CI green after push; owner runs it on the real file and reviews the report
-- **FW-057 — "Por qué este saldo" on Saldos** → per currency with a debt: the five newest movements that changed it (voided ones hidden), "Movimientos anteriores" for the rest, the total from `/api/balances`, and "Ver todos" to Movimientos. Web only; mockup `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-058B — Web: record USD purchases** → third option Gasto | Ingreso | Dólares in Quick Add with its own form (pesos debited, dollars received, derived rate, for whom, debt effect); History tags it "Compra USD" with both amounts, rate, split and peso effect, void only; mockups `quick-add.html#usd`, `movements.html`, `balances.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-058A — USD purchases: ledger, migration and API** → preset `usd-daniela` beside `usd-shared` and `usd-carlos`; `deriveFxRate` (ARS per USD, four decimals); migration `0006_daniela_usd` adds `D:BancoNacion:USD:Daniela`, named "Banco Nación de Daniela" and preselected for her in USD. Web form done in FW-058B. Remaining AC: CI green after push; migration applied by the next deploy
-- **FW-060B — Web: record shared income** → Gasto | Ingreso switch in Quick Add (ARS only; concept Alquiler Ezeiza or Pensión; receiving account, pool preselected; debt effect); History tags it "Ingreso" and allows edit and void; the switch is hidden when editing; mockups `quick-add.html#income` and `movements.html`. Remaining AC: CI green after push; after deploy, owner checks it on Android
-- **FW-060A — Shared income: ledger and API** → preset `shared-income` (50/50, into any asset account) saved as kind `income`; `presetFromTransaction` reads it back; no migration. Remaining AC: CI green after push
-- **FW-059B — Web: opening balances screen** → Más → Saldos iniciales: cutoff date (yesterday), balances of Carlos's and the pool accounts, IOU per currency, review and confirm; a live opening shows its date and leads to Movimientos; History shows it as "Saldo inicial" (void only); specific messages for the three opening 409 codes; mockup `opening.html`. Remaining AC: CI green after push; after deploy, owner enters the real figures
-- **FW-059A — Opening balances: ledger, migration and API** → `buildOpening` in the shared ledger; migration `0005_opening` adds `Equity:Opening:ARS|USD|EUR` and a finalize trigger (one live opening; none over live entries dated up to its date; no new entries under it); create, replace and pay return 409 `opening_exists`, `entries_before_cutoff` or `before_cutoff`. Screen in FW-059B. Remaining AC: CI green after push; migration applied by the next deploy
-- **FW-056 — Web: two areas and navigation from the mockups** → Pulso · Cuentas · + · Facturas · Más with tinted area headers; Saldos | Movimientos switch; Pulso as one Cuentas block and one Facturas block; Facturas filtered only by Todas / Pendientes; movement rows with amount and debt change on the right; mockups and `design.md` §4 updated to match. Left out (no API): property ownership pill, month owner on Pulso, rent invoice item, PDF prefill, attach receipt. Remaining AC: CI green after push
-- **FW-050B — History: edit quick-add entries** → Editar on Mío, De Daniela, Compartido and pool transfers, saved through `/replace`; `presetFromTransaction` in the shared ledger; the Quick Add form is now `components/MovementForm.vue`; no change on save writes nothing; an archived account must be chosen again. Remaining AC: CI green after push
-- **FW-050A — History screen: entries by month + void** → opened from Saldos; a void is dated as the original; either member can void any entry; `GET /api/transactions` adds `reversedById`. Remaining AC: CI green after push
-- **FW-049 — `POST /api/transactions/:id/replace`** → reversal dated as the original plus the corrected entry in one D1 batch; reversals and obligation payments are refused; the two entries are linked only in the audit log. Remaining AC: CI green after push
-- **FW-029C — Mockup parity: Balances + Quick Add screens** → one main ARS balance, pool holder shown, settlement in a bottom sheet with the balance left after paying; Quick Add with account tiles and the real IOU change; `BottomSheet`, `AccountTiles`, `IouEffect` and `lib/iouEffect.ts` shared with Mark Paid; the Quick Add button is visible again on its own screen. Left out: balance-changing movements list (overlaps FW-050), other split, USD purchase, attach receipt. Remaining AC: CI green after push
-- **FW-054 — Web refactor: split Pulse, Quick Add, Balances** → `features/pulse/` (with `PulseDueCard`), `features/quick-add/` and `features/balances/` (with `SettlementForm`); no behavior changes (20 local screenshots identical before and after). Remaining AC: CI green after push
-- **FW-053 — Web refactor: split Obligations** → `features/obligations/` with screen, `ObligationRow`, `PaymentSheet`, labels and payment logic; no behavior changes (Android screenshots identical; desktop differs by 9 anti-aliasing pixels on the frame corner). Remaining AC: CI green after push
-- **FW-052 — Web refactor: shared `composables/` and `lib/`** → date, money, account, icon, retry-ID and API helpers in `lib/`; `useLoad` and `useSession` in `composables/`; no behavior or visual changes (12 local screenshots identical before and after). Remaining AC: CI green after push
-- **FW-051 — Web refactor: split `App.vue`** → `AppBar`, `BottomNav`, `SessionGate` and the More screen as own components; no behavior or visual changes (20 local screenshots identical before and after). Remaining AC: CI green after push
-- **FW-048 — Login screen when signed out** → `GET /api/me` on start; signed out shows only "Iniciar sesión", offline shows a retry, non-members get logout; an expired session mid-use does the same; passkey login documented in `docs/deploy.md`. Remaining AC: CI green after push; after deploy, owner checks the screen on Android
+None.
 
-- **FW-047 — Date defaults to today** → Nuevo movimiento and the settlement form prefill the Buenos Aires date. Remaining AC: CI green after push
-- **FW-029B — Mockup parity: Obligations + Mark Paid screens** → list, bottom sheet, account tiles, shares in pesos, date prefill and IOU effect from the shared ledger; paid and skipped rows no longer open the form; unreadable charges block the payment; mockups place the pool at Banco Nación. Remaining AC: CI green after push
-- **FW-046 — Spanish only** → English and the language switcher removed, vue-i18n kept with `es` only; `AGENTS.md`, design D13 and the mockup skill updated. Remaining AC: CI green after push
-- **FW-045 — Logout** → link on Más to `/cdn-cgi/access/logout`, excluded from the service worker fallback; `GET /api/login` to sign back in; "Iniciar sesión" shows when the API is unreachable. Remaining AC: after deploy, owner logs out and signs in again on Android
-- **FW-044 — Accessibility + core-flow e2e checks** → axe (WCAG 2.1 A/AA) on the five screens at desktop, Android and iPhone; pay, skip and undo e2e on an isolated D1; the list stays visible after paying; contrast and focus fixes. Remaining AC: CI green with WebKit after push
-- **FW-009 — Technical plan: ERD, API contract, TDD slice backlog** → `docs/technical-plan.md`, reviewed by a rubber-duck agent (5 issues folded in); UI mockups of 5 core screens in `docs/mockups/` (open `index.html`). Remaining AC: owner reads and approves
-- **FW-006 — Spike: Excel history mapping** → all 8 tabs and the Sierra columns mapped, decisions recorded (row-by-row import, opening balance 0, rotation as data); see `docs/excel-mapping.md`. Remaining AC: owner reads the doc and confirms
-- **FW-001 — Spike: Cloudflare Access + PWA install on iPhone and Android** → Android ✅ (emailed code, install, no re-login); session set to 30 days; results in `docs/design.md` §8. Remaining AC: sister's iPhone + her email in the Access policy (no device yet)
+## Phase 1: Cuentas (current), in order
 
-## Done
+- **FW-068 (S) Hide Carlos's bank balances from Daniela**
+  - Signed in as D, no API response shows balances of `C:Galicia` or `C:MercadoPago`, including the
+    amounts inside the opening entry; tested in the API, not only hidden in the screen.
+  - Saldos and Movimientos work for her without them; Carlos sees no change.
+  - Both balances per person and the debt stay the same for both.
+  - A payment from one of those accounts still shows its amount and effect on the debt.
+- **FW-069 (M) Correct the opening balances**
+  - Más → Saldos iniciales opens with the live figures filled in; saving voids and re-enters in one batch.
+  - Daniela's dollars can be entered; empty is allowed and keeps the notice on her card.
+  - Entries dated after the opening are kept. If Daniela saves, Carlos's hidden balances are not lost.
+- **FW-083 (M) Check against the bank** (after FW-069, mockup first)
+  - Either sibling enters what the bank shows; if it matches, Saldos says "Coincide con el banco al" and the date.
+  - If it does not, the difference is shown and nothing is changed by itself.
+  - The date stays visible on Saldos, also when the last check is old or there is none.
+- **FW-070 (L) Entries from earlier months** (after FW-069)
+  - An entry dated on or before the opening asks: "ya estaba incluido" or "me lo había olvidado".
+  - Included: it shows in Movimientos under its month, and today's balances and debt do not change.
+  - Forgotten: balances and debt change by its effect.
+  - Works for expenses, incomes and dollar purchases; voiding it restores the previous state.
+  - Plan first with Opus: today a trigger refuses these dates and an opening cannot be negative.
+- **FW-071A (M) Show how each balance is made** (mockup first)
+  - Saldos starts with the total common money in ARS and USD, then each one's part; the parts add up to it.
+  - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
+  - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
+- **FW-071B (S) Debt card that leads to zero** (mockup first)
+  - One card says who owes, how much and since when, per currency, with "Saldar".
+  - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
+- **FW-072 (S) Fewer colours, with a meaning** (mockup first)
+  - Red when the viewer owes, green when they are owed, for the sentence and the amount, on Saldos and Pulso.
+  - Other amounts are in the text colour; blue and purple only identify Carlos and Daniela.
+  - The wording still says it without colour; contrast passes the accessibility tests.
+- **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
+  - A row shows what, when, amount and debt effect; tapping it opens the detail with Editar and Anular.
+  - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
+  - Everything that can be recorded, edited or voided today still can.
+- **FW-073 (S) Polish the forms**
+  - Amounts accept thousands separators (`1.234.567,89`) in every form; ambiguous input is refused.
+  - The category and concept selects show "Seleccionar" (`quickAdd.select` is missing in `es.json`).
+  - No internal account code is shown (`C:Unreconciled:ARS`); the currency group has a Spanish label.
+- **FW-074 (S) Hide what is not ready**
+  - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.
+  - The calendar feed is valid and has no events.
+- **FW-039 (S) Restore drill checks the ledger**
+  - The drill fails unless postings add up to 0 per currency; the nightly backup runs it.
 
-- **FW-066 — Header and greeting follow the signed-in member** → avatar and Pulso greeting use `person` from `/api/me`; names in `shared/src/members.ts`. Deployed; Daniela sees her name. Saldos and Pulso followed in FW-067
-- **FW-055 — Mockups for two areas, Cuentas and Facturas** → navigation A (Pulso · Cuentas · + · Facturas · Más), Movimientos mockup, area colours and headings; `design.md` §4 and `AGENTS.md` updated; no app code.
-- **FW-043 — Project skills** → `.claude/skills/` with `finance-wolf-slice` (card delivery and session checkpoints), `finance-wolf-ledger` (money and IOU rules) and `finance-wolf-web-mockup` (mockup parity)
-- **FW-042 — Claude instructions + handoff** → `CLAUDE.md` imports `AGENTS.md` and adds brief replies, session and model notices, and isolation rules; `CLAUDE_HANDOFF.md` carries state and the next work queue
-- **FW-041 — Isolate local Claude configuration** → ignore rules for secrets, local state and private data; shared `.claude/settings.json` asks before Cloudflare account access and denies Supabase, private files, commit, push, deploy and secrets
-- **FW-029A — Mockup parity: app shell + Pulse screen** → 412px desktop phone canvas, full-screen mobile shell, mockup app bar/bottom nav/FAB/More panel, and Pulse card/icon/status visual parity
-- **FW-029 — `GET /api/pulse` + Pulse screen** → authenticated M2 snapshot with Buenos Aires month status, derived IOU/pool totals, cross-month next-three obligations, and bilingual Pulse-first PWA navigation
-- **FW-028 — Web: obligations month view + mark paid** → bilingual month navigation/filtering, portal/reference actions, shown-allocation payment sheet, retry-safe pay, and skip/undo UI backed by typed API schemas
-- **FW-027 — `GET /api/obligations`, pay, skip** → typed obligation listing/status, allocation suggestions, atomic component-based payment/resolution writes, idempotent skip/unskip, and payment-reversal resolution cleanup
-- **FW-026 — Schedule → instances + monthly cron + `POST /api/obligations/generate`** → strict schedule/rotation helpers, idempotent instance generation, authenticated endpoint, and monthly Buenos Aires cron with frozen responsibility
-- **FW-025 — Migration: property, biller, template, rotation, instance, resolution; private seed** → six obligation tables, relational/check constraints, D1 tests, dedicated Sierra water account, ignored private seed for Cabaña Sierra's two billers/three templates, and idempotent local seed workflow
-- **FW-024 — Web: balances and settle-up** → bilingual balance screen with provisional IOU/pool/account totals, integer-safe money display, and retry-safe settlement recording using existing asset accounts
-- **FW-023 — Web: quick add with presets** → mobile quick-add form for mine, Daniela, shared, pool-to-Carlos, and pool-to-Daniela presets; integer amount parsing, typed API calls, bilingual UI, and E2E submission coverage
-- **FW-018 — Access JWT middleware + `GET /api/me`** → implemented and tested; Carlos's `MEMBERS` mapping configured, sister access still pending
-- **FW-019 — Ledger core in `packages/shared`** → ledger validation, IOU deltas, pool rounding, reversals, and all eight presets implemented; §1.2 tables and odd-cent cases covered
-- **FW-020 — Migration: ledger tables, finalize/append-only triggers, chart of accounts** → D1 schema, append-only/finalization triggers, and confirmed bank/currency seed; 98 tests green
-- **FW-021 — `POST/GET /api/transactions`, reversal, audit log** → account listing, validated/idempotent transaction writes, filtered reads, one-time dated reversals, and immutable audit records
-- **FW-022 — `GET /api/balances`** → finalized per-account and pool balances, derived IOU by currency, and provisional status until history reconciliation
-- **FW-004 — Spike: ICS calendar feed (Google Calendar → Android)** → verified on Android: token URL served through an Access bypass on `api/calendar/*`, calendar synced; Google ignores the feed's alarm, so a default notification is set on the calendar in the app (findings in `docs/design.md` §8). Apple Calendar on iPhone deferred
-- **FW-005 — Spike: Android share target upload (iOS Shortcut deferred until the Android flow works)** → code done: manifest `share_target` + `POST /api/documents/inbox` (PDF magic-byte check, 10 MB cap, R2 `inbox/`), 4 Workers tests + 1 e2e green Verified on Android: shared PDF landed in R2 `inbox/`. iOS Shortcut still open (needs Daniela's iPhone)
-- **FW-003 — Spike: pdf.js extraction on real bills** → coopersive, Tornquist sanitario and ABL parsed correctly (parsers + 9 tests in `packages/shared/src/bills`, `npx tsx scripts/parse-bills.ts`); gotchas in `docs/design.md` §8 (owner confirmed; ARBA and Ezeiza municipal moved to FW-017)
-- **FW-016 — Nightly encrypted D1 backup to private repo `finance-wolf-backups`** → verified: manual workflow run green, `.age` file pushed. Uses age v1.4.0 release (post-quantum key); setup + restore in `docs/backup.md`
-- **FW-002 — Spike: D1 dump + restore drill** → verified against the real D1: `Restore drill OK` (`app_meta` 0 rows, `d1_migrations` 1 row); see `docs/backup.md`. Encryption moved to FW-016
-- **FW-015 — GitHub Actions CI** → verified: first run green on GitHub
-- **FW-014 — PWA installability** → manifest + generated icons + Workbox service worker (app shell only, `/api/*` never cached); 3 Playwright PWA tests green. Lighthouse check dropped; real install is covered by FW-001
-- **FW-013 — Vue shell served by the same Worker, with vue-i18n** → 5 component tests + Playwright smoke test green; Worker serves `apps/web/dist` via static assets
-- **FW-012 — Local D1 + Drizzle with first migration** → verified live: `GET /api/health` → `{"status":"ok","db":"ok"}`
-- **FW-010 — Scaffold npm-workspaces monorepo** → commit 7cf1522
-- **FW-011 — API health endpoint on local Workers runtime** → commit d1587b2; verified live: `GET /api/health` → `{"status":"ok"}`
-- **FW-007 — Decide GitHub usage** → option A (CI + nightly encrypted backup to private repo)
-- **FW-008 — Decide FX valuation source and UI language** → dólar oficial; Spanish default + English
+## Phase 2: Sierra bills
+
+- **FW-075 (L) Create and edit bills**
+  - From the app: property, biller, name, due schedule, reference, portal link and split rule.
+  - Editing or ending a bill does not change paid months. Bills can be generated afterwards.
+- **FW-076 (S) Turns**
+  - The rule for who pays is confirmed with the owner using examples before coding.
+  - The turn of a month can be seen and changed; paid bills do not change.
+- **FW-077 (M) Show Facturas and load Sierra**
+  - Facturas is back on the navigation and Pulso; water, electricity, ABL and ARBA are loaded from a new month.
+  - No loaded bill was already entered as an expense.
+  - Pulso puts overdue bills first and shows what is left after the pending bills with a known amount;
+    how those bills count for each one is agreed with the owner first.
+- **FW-030 (M) Real calendar reminders**
+  - The feed lists open bills by due date; paid and skipped ones disappear; amounts are not exposed.
+
+## Phase 3: Receipts
+
+- **FW-033 (M) See shared PDFs**
+  - Sharing confirms it arrived; the PDF is listed and opens; the same file is not stored twice.
+  - PDFs shared before this card are listed too.
+- **FW-034 (M) Link a PDF to a payment or bill**
+  - A PDF can be linked and unlinked; the payment opens it; deleting is recoverable.
+- **FW-040 (M) Documents backup**
+  - Documents are copied, encrypted, outside Cloudflare, and one restore is tested.
+- **FW-035 (M) Read a bill and prefill the payment**
+  - Coopersive and Tornquist bills fill amount and date; the user confirms; an unknown bill says so.
+  - ARBA (was FW-017) waits for a real bill.
+
+## Phase 4: Carlos's apartment
+
+- **FW-078 (M) Private entries and bills**
+  - What is Carlos's alone and paid from his accounts never reaches Daniela's session, tested in the API.
+  - Paid with common money, she sees at least the amount and the effect.
+- **FW-079 (M) Apartment rent and taxes**
+  - The rent is recorded as Carlos's income and changes neither the common money nor the debt.
+  - Monotributo, municipal and ARBA are bills of the apartment, visible only to him.
+- **FW-037 (M) Monthly invoice**
+  - Each month shows whether the invoice was issued, with number, date and PDF.
+
+## No phase yet
+
+- **FW-080 (M) Sell dollars for pesos** → moves to phase 1 if a sale is coming.
+- **FW-081 (M) Taxes of the shared Ezeiza house** → needs an agreement between the siblings first.
+- **FW-036 (M) Property details screen**
+- **FW-038 (M) CSV and Beancount export**
+
+## Ideas
+
+Not approved. The owner decides if and when an idea becomes a card.
+
+None yet.
+
+## To verify
+
+Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
+
+- **CI green on `d823d75`** (GitHub → Actions) closes: FW-029B, FW-029C, FW-044, FW-046, FW-047,
+  FW-049 to FW-054, FW-056, FW-058A, FW-059A, FW-060A.
+- **CI green and a look on Carlos's phone:**
+  - Log out and in again (FW-045, FW-048).
+  - Record a shared income and a dollar purchase (FW-058B, FW-060B).
+  - Create a category and use it (FW-064).
+  - Saldos and Pulso: each one's balance, "Por qué este saldo", no euros (FW-057, FW-062, FW-065).
+- FW-059B is checked with FW-069; FW-063 with FW-076.

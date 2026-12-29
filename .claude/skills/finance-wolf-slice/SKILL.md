@@ -5,13 +5,17 @@ description: Plan and deliver one Finance Wolf KANBAN card with TDD, validation 
 
 # Deliver one slice
 
-1. Check Git status, `KANBAN.md`, `CLAUDE_HANDOFF.md` and the card in `docs/technical-plan.md`.
+1. Check Git status, `CLAUDE_HANDOFF.md` and the card in `KANBAN.md`. The card must belong to the current
+   phase of `docs/ROADMAP.md`; if it does not, stop and ask.
 2. If another card is in progress or the tree has unrelated changes, stop and ask.
-3. Propose scope, acceptance criteria, files, tests and the diff. Wait for approval.
+3. Propose scope, acceptance criteria, files, tests and the diff, including the mockups in `docs/mockups/`
+   that change. Wait for approval.
 4. Move the card to In Progress. Write a failing test and show that it fails for the right reason.
 5. Implement the minimum, then refactor with tests green.
-6. Run lint, typecheck and tests. For web changes, also build and e2e.
-7. Update KANBAN and the handoff. Report failures and skipped checks plainly.
+6. Run lint, typecheck and tests; for web changes, also build and e2e. Use the `checks` subagent.
+7. Run `code-review` and fix what it confirms; run the checks again if code changed.
+   Update KANBAN and the handoff. Report failures and skipped checks plainly, and any difference between
+   the screen and its mockup.
 8. Propose one conventional commit with the card ID, plus deploy, migration, seed and manual steps.
 9. If the user reports a deploy and asks for a check, follow the production check in `CLAUDE.md`
    at phone and desktop widths, and report differences from local.
@@ -23,8 +27,8 @@ End each checkpoint with one line:
 `Next: <model> · <plan mode or implementation> · <same or new session>`.
 
 - Before planning: Opus, plan mode.
-- Plan approved: Sonnet, implementation, same session. Keep Opus for ledger, migrations, auth or
-  import.
+- Plan approved: Sonnet, implementation, same session. Keep Opus for ledger, migrations, privacy
+  or auth.
 - Same failure twice on Sonnet: Opus, same session.
 - Mid-card with a long context: suggest `/compact`, not a new session.
 - Card finished and committed: new session.
@@ -42,8 +46,14 @@ You cannot switch the model or mode yourself. If the current one does not fit th
 and stop before starting it. Change model at the start of a session when possible: the prompt cache
 is per model.
 
+## Last card of a phase
+
+Check the exit criteria in `docs/ROADMAP.md` with the owner, update `docs/SPEC_TRACEABILITY.md`, and
+review the next phase's cards with them. Do not start the next phase before they confirm.
+
 ## Never
 
+- Build something outside the roadmap; write it under "Ideas" in `KANBAN.md`.
 - Commit, push, deploy or run remote migrations.
 - Mix cards, weaken tests to pass, or invent tax or accounting rules.
 - Read private data or use OTTO/Sparks tooling.

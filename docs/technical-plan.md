@@ -1,6 +1,6 @@
 # Finance Wolf — Technical plan (FW-009)
 
-Status: draft for owner review. Date: 2026-12-27.
+Status: reference for ledger rules, data model and API. Date: 2026-12-27, updated 2026-12-29.
 Inputs: `docs/design.md` (D1–D15, §6 ledger, §8 spike results), `docs/excel-mapping.md`.
 
 ## 1. Ledger model, refined
@@ -186,8 +186,8 @@ Notes:
 
 ## 3. API contract
 
-- Hono routes under `/api`, request/response schemas in `packages/shared` (Zod). The web app uses
-  Hono's typed client (`hono/client`), so there is no OpenAPI tooling to maintain.
+- Hono routes under `/api`, request/response schemas in `packages/shared` (Zod). The web app
+  calls them through `apps/web/src/lib/api.ts`, which checks the responses with those schemas.
 - **Auth middleware**, fail closed, on every `/api/*` route except exactly `GET /api/calendar/:token.ics`:
   verify the `Cf-Access-Jwt-Assertion` header with `jose` against the Access JWKS of the team domain,
   pinning issuer (team domain), audience (app AUD tag), algorithm (RS256) and expiry. Only after
@@ -269,7 +269,10 @@ Opening rules (§1.2) return 409 from create, replace and pay, with code `openin
 `entries_before_cutoff` or `before_cutoff`. An opening is a normal `POST /api/transactions` with
 `kind: "opening"`, built with `buildOpening` from `packages/shared`.
 
-## 4. Excel import (M3)
+## 4. Excel import (archived)
+
+Archived on 2026-12-29: the live opening already covers the history, so applying the import would
+count it twice. The stage scripts stay in `scripts/`; nothing was applied to D1.
 
 - Script `scripts/import-excel.ts` (Node, reads the xlsx with `exceljs`). Real data never
   enters git: input path is an argument, output goes to `$TMPDIR` or `docs/private/`.
@@ -307,96 +310,8 @@ Payment-method → asset-account mapping lives in a small config in the script
 
 ## 5. Delivery plan
 
-Each card is one test-first slice and one commit. Go-live (stop adding new rows to the Excel) is
-after M2; the history import (M3) follows.
-
-### M1 — Ledger
-
-- **FW-018** Access JWT middleware + `GET /api/me` (secret `MEMBERS`, deploy doc update)
-- **FW-019** Ledger core in `packages/shared`: validate transaction (Σ = 0 per currency, shares add up),
-  IOU delta, pool split, reversal, presets. Tests = both tables in §1.2 + odd-cent cases
-- **FW-020** Migration: ledger tables, finalize and append-only triggers, chart-of-accounts seed
-- **FW-021** `POST/GET /api/transactions`, reversal, audit log
-- **FW-022** `GET /api/balances`
-- **FW-023** Web: quick add with presets
-- **FW-024** Web: balances and settle-up
-- **FW-049** `POST /api/transactions/:id/replace`: correct an entry (reversal + new entry, one batch)
-- **FW-050A** History screen, opened from Saldos: entries by month, void (reversal dated as the original);
-  `GET /api/transactions` adds `reversedById`
-- **FW-050B** History: edit quick-add entries through `/replace` (Mío, De Daniela, Compartido and pool
-  transfers; obligation payments, settlements and FX stay void-only)
-
-### Cuentas (current focus)
-
-Order of the next work: FW-062, FW-063, FW-064, FW-065. Parked: FW-031C, FW-032, FW-033 to FW-035,
-FW-037 and Daniela's opening dollars.
-
-- **FW-055** Mockups for two areas, Cuentas and Facturas
-- **FW-056** Web: two areas and navigation from the mockups; code names (obligations) unchanged
-- **FW-059A** Opening balances (ledger, migration, API): one dated entry with account balances and
-  IOU. The Excel import reverses it and loads history only up to that date, so nothing is counted twice
-- **FW-059B** Web: opening balances screen, mockup first
-- **FW-060A** Shared income (rent, pension), ledger and API: preset `shared-income`, 50/50, into any
-  asset account
-- **FW-060B** Web: record shared income in Quick Add and show it in History, mockup first
-- **FW-058A** USD purchases, ledger and API: preset `usd-daniela`, account `D:BancoNacion:USD:Daniela`
-  (migration 0006), rate derived by `deriveFxRate`
-- **FW-058B** Web: record a USD purchase (Gasto | Ingreso | Dólares) and show it in History, mockup first
-- **FW-057** "Por qué este saldo" on Saldos
-- **FW-061** Plan balance per person, split by account and categories: docs and mockups only
-- **FW-062** Balance per person, mockups `balances.html` and `pulse.html`. AC: shared function with
-  table tests (odd centavo, both IOU signs); `people` in `/api/balances`; "Tu saldo" then Daniela's in
-  ARS and USD on Saldos and Pulso; the two add up to the common money; Daniela's card says her opening
-  dollars are not loaded; "Provisorio" disappears once an opening is live
-- **FW-063** Suggested split, mockups `mark-paid.html` and `quick-add.html`. AC: shared function for
-  the three cases in §1.3; recomputed when the account changes, until the user edits it; turn can be
-  changed or not used; Quick Add can read the month's turn for Sierra categories; no new suggestion
-  outside Sierra; saved entries unchanged
-- **FW-064** Categories, mockup `categories.html`. AC: migration 0007 with the initial list and
-  triggers preserved; create, rename, delete, archive; used ones cannot be deleted; Quick Add offers
-  them in ARS and USD; e2e seed stays valid
-- **FW-065** Hide EUR, mockups `opening.html` and `quick-add.html`. AC: no EUR in forms or balances
-  unless a balance or debt in EUR is not 0; ledger, database and API unchanged
-
-### M2 — Facturas (parked; using Cuentas does not wait for it)
-
-Balances stay provisional until the opening balances are entered (FW-062).
-
-- **FW-025** Migration: property, biller, template, rotation, instance, resolution; private seed
-- **FW-026** Schedule → instances (pure function) + monthly cron + `POST /api/obligations/generate`
-- **FW-027** `GET /api/obligations`, pay, skip
-- **FW-028** Web: obligations month view + mark paid (portal link, copy partida)
-- **FW-029** `GET /api/pulse` + Pulse screen
-- **FW-045** Logout link on Más (`/cdn-cgi/access/logout`, excluded from the service worker fallback) and
-  `GET /api/login` to sign back in
-- **FW-048** Login screen when signed out: `GET /api/me` on start, no screens or navigation without a
-  session, also when it expires mid-use
-- **FW-046** Spanish only: remove English and the language switcher; keep vue-i18n
-- **FW-030** ICS feed from open instances (replaces the spike's fake event; postponed)
-
-### M3 — Excel history
-
-- **FW-031A** Import stage: Sierra tab into events, manifest and report
-- **FW-031A1** Import stage: the concept and name spellings of the real Sierra tab
-- **FW-031B1** Import stage: current and old IOU tabs
-- **FW-031B2** Import stage: settlement worksheets and arrears tabs
-- **FW-031B3** Import stage: Carlos and USD tabs
-- **FW-031C** Import stage: Sierra/IOU matching, IOU totals, owner decisions file (owner reviews)
-- **FW-032** Import apply from the approved manifest; set "balances reconciled" flag
-
-### M4 — Documents
-
-- **FW-033** Inbox writes a `document` row (sha256 dedup) + inbox list + `?shared=` banner
-- **FW-034** File a document (link + R2 key convention)
-- **FW-035** In-browser bill parsing prefills "mark paid"
-
-### M5 — Vault, invoice, export
-
-- **FW-036** Property vault screen
-- **FW-037** Rent invoice checklist + income booking
-- **FW-038** CSV + Beancount export
-- **FW-039** Restore drill checks Σ postings = 0 per currency
-- **FW-040** R2 documents backup
+Phases and exit criteria: `docs/ROADMAP.md`. Cards and acceptance criteria: `KANBAN.md`.
+The original M1-M5 slices and finished cards are in `docs/archive/kanban-2026.md`.
 
 ## 6. Test strategy
 
@@ -417,3 +332,22 @@ Balances stay provisional until the opening balances are entered (FW-062).
 | Two users edit at once                 | append-only ledger, client UUIDs, resolution primary key           |
 | Balances trusted before history is in  | "provisional" label until FW-032 reconciles                        |
 | Free-tier limits                       | expected load is < 1% of D1/Workers limits; R2 docs ≈ 100 MB/year  |
+
+## 8. Known gaps
+
+Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`.
+
+- Reversing the reversal of a voided opening (API only) brings its amounts back without counting as a
+  live opening, so a second one could be entered.
+- The API accepts any balanced `kind: 'opening'`; only `buildOpening` enforces the encoding.
+- The API does not check that a USD preset's accounts match the preset, nor `fxRate` the amounts;
+  negative amounts are accepted.
+- The API does not check that a shared-income category is a `P:` income.
+- The API does not tell an edit from a void; only the audit log links the two entries.
+- `GET /api/transactions` is unpaginated and Saldos and the opening screen read all of it.
+- An archived category cannot be restored.
+- A hand-picked split survives a month change, even if the stored turn differs.
+- Copying a reference on Facturas shows no error if it fails (Pulso does).
+- Mockup features without an API: change rotation, attach receipt, PDF prefill, month owner on Pulso,
+  rent invoice item, property ownership pill.
+- `exceljs` (archived import only) brings `npm audit` findings in development dependencies.

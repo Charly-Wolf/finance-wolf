@@ -7,13 +7,17 @@ Personal project (not Otto). Do not apply Otto/Sparks conventions, skills or too
 Installable PWA for two siblings (Carlos in Germany, sister in Argentina) to manage Argentine
 taxes/utilities, a shared account (legally the sister's, economically 50/50), reciprocal debts,
 monthly rental invoicing and documents. Runtime cost must stay $0/month.
-Source of truth: `docs/design.md`. Status: `KANBAN.md`.
+Roadmap and scope: `docs/ROADMAP.md`. Product: `docs/design.md`. Status and cards: `KANBAN.md`.
 The UI has two areas: Cuentas (balances and movements between the siblings) and Facturas (bills by
 property).
 
 ## Workflow
 
 - Always show proposed file changes and wait for approval before creating/editing files.
+- Build only what is in `docs/ROADMAP.md`, one phase at a time. A new idea goes to "Ideas" in
+  `KANBAN.md` until the owner approves it and gives it a phase.
+- Closing a phase needs its exit criteria and the owner's confirmation. Review the next phase's cards
+  with the owner before starting it.
 - Work in small TDD slices: one kanban card = one testable change = one commit.
 - Never commit or push; at the end of a slice propose a commit message.
 - Before proposing a commit message, make sure `KANBAN.md` is current (move finished cards).
@@ -21,7 +25,7 @@ property).
 
 ## Stack
 
-npm workspaces: `apps/web` (Vue 3, TS, Vite, vite-plugin-pwa, Pinia, TanStack Query, vue-i18n),
+npm workspaces: `apps/web` (Vue 3, TS, Vite, vite-plugin-pwa, vue-i18n),
 `apps/api` (Hono on Cloudflare Workers, Drizzle, D1, R2), `packages/shared` (Zod schemas,
 money/date utils). One Worker serves web + API (same origin). Tests: Vitest, Playwright.
 TypeScript strict everywhere. Code, identifiers, comments and docs in English.

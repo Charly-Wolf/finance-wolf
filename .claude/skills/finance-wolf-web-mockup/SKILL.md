@@ -1,12 +1,13 @@
 ---
 name: finance-wolf-web-mockup
-description: Bring a Finance Wolf Vue screen to parity with docs/mockups while keeping behavior and i18n. Use for FW-029B, FW-029C and other mockup work.
+description: Bring a Finance Wolf Vue screen to parity with docs/mockups while keeping behavior and i18n. Use for any card that changes a screen or its mockup.
 ---
 
 # Match a mockup
 
 1. Read the mockup, `docs/mockups/styles.css`, the Vue screen, its tests and `features/pulse/PulseScreen.vue`.
 2. List the differences as: visual, behavior, or missing API. Propose only the approved scope.
+   If the design itself changes, edit the mockup first and get the user's approval.
 3. Protect current behavior with tests before changing markup.
 4. Reuse the app shell, `AppIcon.vue` and existing styles. Keep stable `data-testid` values.
 5. Add every string to `es.json`; the UI is Spanish only.
@@ -17,5 +18,5 @@ description: Bring a Finance Wolf Vue screen to parity with docs/mockups while k
 ## Never
 
 - Copy sample names, amounts or references from mockups into the app.
-- Fake a control whose API does not exist; list it as a follow-up card.
+- Fake a control whose API does not exist; list it under "Ideas" in `KANBAN.md`.
 - Duplicate domain calculations in Vue or add a UI library without approval.

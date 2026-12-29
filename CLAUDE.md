@@ -4,9 +4,11 @@
 
 ## Start of every session
 1. Run `git status --short` and `git log -n 5 --oneline`.
-2. Read `KANBAN.md` and `CLAUDE_HANDOFF.md`. If they disagree with Git, trust Git and report it.
-3. Read the relevant card in `docs/technical-plan.md`; for UI, also its mockup.
-4. State the next card and propose a plan. Do not edit before explicit approval.
+2. Read `CLAUDE_HANDOFF.md` and only the next card in `KANBAN.md`. If they disagree with Git, trust Git
+   and report it.
+3. Read only what the card needs: its section of `docs/technical-plan.md`, and its mockup for UI.
+   Do not read `docs/archive/`.
+4. State the card and propose a plan. Do not edit before explicit approval.
 
 ## Replies
 - Be brief: result first, no restating the request, no repeated summaries.
@@ -17,8 +19,7 @@
 - `packages/shared`: pure domain logic and Zod schemas. No I/O.
 - `apps/api`: auth, routes, D1 writes. Multi-step writes use one `db.batch()`.
 - `apps/web`: Vue UI. Reuse shared logic; never reimplement ledger rules.
-- Pinia, TanStack Query, Tailwind and `hono/client` are documented but not installed.
-  Do not add them without approval.
+- Do not add dependencies without approval.
 
 ## Web layout (`apps/web/src`)
 - `features/<screen>/`: a screen, its own components, logic and tests.
@@ -29,10 +30,16 @@
 - Tests sit next to the file they cover.
 
 ## Slice workflow
-- One card in progress. Failing test first, then implementation.
+- One card in progress, at most three in Review; with three, ask the owner to check them first.
+- Failing test first, then implementation.
+- `docs/mockups/` is the reference for how the app looks. If a card changes the design, update its mockup
+  first and show it to the user for approval before coding. If the design changes during the card, update
+  the mockup in the same card and tell the user what changed.
 - Finish with lint, typecheck and tests; for web changes also build and e2e.
 - E2E starts its own Worker on :8788; stop a stale one that you started there.
-- Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, then propose a conventional commit with the card ID.
+- Move a finished card to `docs/archive/kanban-2026.md` as one line.
+- Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
+- Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose a conventional commit with the card ID.
   Never commit or push: the user does.
 - List deploy, migration, seed and manual steps. The user commits, pushes and deploys.
 
@@ -46,9 +53,17 @@
   session, the recommended model and the mode (plan or implementation). Do not just point to a file.
 - Mid-card, prefer `/compact` over a new session.
 - At each checkpoint, end with one line: `Next: <model> · <plan mode or implementation> · <same or new session>`.
-- Opus: planning, and all work on ledger, migrations, auth or import. Sonnet: approved UI, tests and docs.
+- Opus: planning, and all work on ledger, migrations, privacy or auth. Sonnet: approved UI, tests and docs.
+- One card per session.
 - Change model at the start of a session when possible: the prompt cache is per model.
 - If the current model or mode does not fit the next step, say so and stop before starting it.
+
+## Subagents
+The owner approved these two, both on Haiku, to save tokens. Use them without asking:
+- `checks`: the full validation at the end of a card. Run a single test file yourself.
+- `finder`: a search across many files when only the locations matter.
+Each one starts cold, so do small tasks yourself. Never delegate ledger, privacy or domain decisions,
+and read the code yourself before changing it. Ask before using any other subagent.
 
 ## Domain guardrails
 - Accounts: the pool is at Banco Nación (Daniela's name). Galicia and Mercado Pago are Carlos's own.

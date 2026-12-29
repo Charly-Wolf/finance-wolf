@@ -1,5 +1,7 @@
 # Excel history mapping (FW-006)
 
+Archived on 2026-12-29: the import will not be applied (`docs/design.md` D22). Kept as reference.
+
 Source: the family spreadsheet (8 tabs). It is private and stays outside git. This page has no names, numbers or credentials.
 
 ## Decisions (from the owner)

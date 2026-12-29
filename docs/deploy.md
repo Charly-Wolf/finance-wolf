@@ -44,8 +44,7 @@ Paste a JSON object mapping each allowed Access email to `C` or `D`, for example
 `{"<carlos-access-email>":"C","<sister-access-email>":"D"}`. Do not put this mapping in
 `wrangler.jsonc` or commit real email addresses.
 
-Current setup: only Carlos is in `MEMBERS`; adding Daniela's Access email as `D` is still pending
-before she can use the protected API.
+Current setup: Carlos (`C`) and Daniela (`D`) both have access.
 
 For local development only, put `ENVIRONMENT=development`, `DEV_AUTH_EMAIL=<your-access-email>`,
 and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUTH_EMAIL` is ignored
@@ -70,7 +69,7 @@ If the token leaks, run step 1 again with a new value and re-subscribe.
 | Worker, static assets, D1 and R2 bindings | `apps/api/wrangler.jsonc` (`DB` binding with `database_id`, `DOCS` binding to bucket `finance-wolf-docs`) |
 | Schema and migrations | `apps/api/src/db/schema.ts`, `apps/api/drizzle/` |
 | Login (Cloudflare Access) | Cloudflare dashboard → Zero Trust → Access → Applications → `finance-wolf` |
-| Allowed users | Access policy "Allow Carlos" (add the sister's email as a second Include value) |
+| Allowed users | Access policy "Allow Carlos" (both emails) |
 | Login method | Passkeys only; see [Login with passkeys](#login-with-passkeys) |
 | Session length | Access application, Session Duration (30 days) |
 
@@ -90,7 +89,7 @@ gets in.
 - Remove a passkey (lost device): Zero Trust → Team & Resources → Users → the user → User identity →
   Passkeys → Delete. This does not end open sessions; revoke those separately.
 - Because enrolling relies on an emailed code, whoever controls an allowed mailbox can enroll a passkey.
-- Android sign-in works. iPhone is not tested yet.
+- Sign-in works on Android (Carlos) and iPhone (Daniela).
 
 Source: [Cloudflare passkeys docs](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/passkeys/).
 

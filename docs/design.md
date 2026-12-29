@@ -1,7 +1,6 @@
 # Finance Wolf — Design v0.1
 
-Status: design phase → next: handoff gate (see §11) → technical planning.
-Date: 2026-12-27
+Status: product description. Phases and scope: `docs/ROADMAP.md`. Date: 2026-12-27, updated 2026-12-29.
 
 ## 1. Problem
 
@@ -36,8 +35,11 @@ in ARS and in USD, whichever bank holds it.
 | D18 | The app behaves as if there were one common USD account at Banco Nación, although Daniela buys dollars at another bank |
 | D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts stay rent and pension |
 | D20 | EUR is hidden in the UI; the database and API keep it |
-
-Parked (2026-12-28): Excel import, documents, rent invoice, Daniela's opening dollars.
+| D21 | Delivery in four usable phases (`docs/ROADMAP.md`): Cuentas, Sierra bills, receipts, Carlos's apartment |
+| D22 | The Excel import is archived (replaces D9): the live opening of 2026-12-28 covers the history |
+| D23 | Daniela does not see the balances of Carlos's Galicia and Mercado Pago (phase 1), nor the entries and bills of Carlos's apartment (phase 4). What is paid with common money stays visible to both, at least its amount |
+| D24 | For an entry dated before the opening, the app asks whether it was already included (today's balance stays) or forgotten (the balance changes) |
+| D25 | Dropbox stays the place for receipts until phase 3 is done |
 
 ## 3. Existing tools verdict
 
@@ -88,20 +90,7 @@ Phone input: Android Web Share Target; iOS Shortcut posting to the API; in-app u
 
 ## 5. Feature phases
 
-**MVP (Phase 1):** 2-user auth + audit log, property vault, obligation templates (monthly / annual /
-installments) + monthly instance generation, mark paid + receipts, transactions with funding source
-and split, ledger engine (IOU + pool), USD purchases (shared or Carlos-only), Pulse, ICS feed
-reminders, invoice checklist + rental income booking, full Excel import, backups +
-CSV/Beancount export.
-
-**Phase 2 (automation):** share/Shortcut capture, per-biller PDF templates (pdf.js in browser) with
-Workers AI fallback, Galicia CSV + Mercado Pago API import with dedup/rules/obligation matching,
-reconciliation screen, anomaly checks, rent adjustment (ICL/IPC from BCRA / datos.gob.ar),
-Monotributo category tracker, dollar rates for valuation, Web Push reminders aware of paid/unpaid status.
-
-**Phase 3 (nice to have):** ARCA wsfev1 Factura C automation, Gmail + Apps Script ingestion, Dropbox
-backfill with local Ollama, annual export for German tax return (Anlage V/AUS — check with
-Steuerberater), offline write queue.
+Moved to `docs/ROADMAP.md`. The original MVP and what became of it: `docs/SPEC_TRACEABILITY.md`.
 
 Outside the app: enable débito automático wherever possible; the app confirms via statements.
 
@@ -185,7 +174,7 @@ Rules:
 
 ## 8. Architecture
 
-- npm workspaces monorepo: `apps/web` (Vue 3, Vite, vite-plugin-pwa, Pinia, TanStack Query, Tailwind),
+- npm workspaces monorepo: `apps/web` (Vue 3, Vite, vite-plugin-pwa, vue-i18n),
   `apps/api` (Hono on Workers, Drizzle, D1), `packages/shared` (Zod schemas, money/date utils)
 - One Worker serves frontend + API (same origin, no CORS)
 - Auth: Cloudflare Access (Google / email OTP), Worker verifies Access JWT; fallback passkeys
@@ -221,7 +210,7 @@ Gotchas:
   - Decision: Access session duration 30 days (phone screen lock is the first biometric layer;
     revoke sessions in Zero Trust if a device is lost). A server-verified passkey (WebAuthn)
     step-up is planned for Phase 2; a client-only biometric lock is rejected (no real security).
-  - Still open: iPhone and the sister's email (no device available yet).
+  - iPhone: Daniela signs in and uses the app (owner, 2026-12-29).
 - FW-004 (ICS feed), 2026-12-27, Android + Google Calendar:
   - `GET /api/calendar/<token>.ics` works behind a second Access application on path `api/calendar/*`
     with a Bypass policy (Everyone); the rest of the app still asks for login. Wrong token → 404.
@@ -268,7 +257,7 @@ Gotchas:
 
 - None currently.
 
-## 11. Handoff gate → technical planning
+## 11. Handoff gate → technical planning (passed)
 
 Spikes FW-001..FW-006 done, open questions answered, decisions recorded.
 Output of technical planning: ERD, API contract, thin TDD slice backlog → `docs/technical-plan.md` (FW-009).
