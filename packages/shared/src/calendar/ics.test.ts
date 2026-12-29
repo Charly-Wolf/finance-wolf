@@ -69,5 +69,7 @@ describe('buildIcs', () => {
 
     expect(ics).toContain('BEGIN:VCALENDAR')
     expect(ics).not.toContain('BEGIN:VEVENT')
+    // RFC 5545 requires at least one component.
+    expect(ics).toContain('BEGIN:VTIMEZONE\r\nTZID:America/Argentina/Buenos_Aires\r\n')
   })
 })

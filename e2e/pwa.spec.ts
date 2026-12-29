@@ -24,15 +24,11 @@ test.describe('PWA', () => {
     }
   })
 
-  test('declares a share target that posts PDFs to the inbox', async ({ request }) => {
+  // FW-074: a shared PDF would be stored with nothing to show it.
+  test('offers no share target yet', async ({ request }) => {
     const manifest = await (await request.get('/manifest.webmanifest')).json()
 
-    expect(manifest.share_target).toEqual({
-      action: '/api/documents/inbox',
-      method: 'POST',
-      enctype: 'multipart/form-data',
-      params: { files: [{ name: 'files', accept: ['application/pdf', '.pdf'] }] },
-    })
+    expect(manifest.share_target).toBeUndefined()
   })
 
   test('registers an active service worker', async ({ page }) => {

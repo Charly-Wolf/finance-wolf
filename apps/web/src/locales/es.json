@@ -217,6 +217,10 @@
     "paidBy": "Es el turno de {turn} y pagó {payer}.",
     "loadError": "No se pudo leer el turno: elegilo o revisá el reparto."
   },
+  "comingSoon": {
+    "title": "Todavía no está disponible",
+    "bills": "Acá vas a ver las facturas de cada propiedad, sus vencimientos y quién las pagó."
+  },
   "obligations": {
     "heading": "Facturas",
     "all": "Todas",

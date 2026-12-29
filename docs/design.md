@@ -72,6 +72,7 @@ The app has two areas, each with its own colour and heading:
 Navigation: Pulso · Cuentas · + · Facturas · Más. Saldos and Movimientos switch at the top of Cuentas.
 Pulso is the only screen showing both areas. Code keeps the name "obligation" for what the UI calls
 Facturas. Mockups: `docs/mockups/`.
+Until phase 2, Facturas and its block on Pulso only say they are not available yet.
 
 1. Pulse (5-second check): month status (paid / due ≤7d / overdue), "Tu saldo" and Daniela's balance
    in ARS and USD, next 3 due items (portal link + copy partida), inbox count,

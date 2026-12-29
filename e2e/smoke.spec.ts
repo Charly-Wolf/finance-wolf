@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 
 test('shows system health in Spanish only', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('locale', 'en'))
@@ -62,7 +63,17 @@ test('explains the balance and leads to the movements', async ({ page }) => {
   await expect(page.getByTestId('history-show-voided')).toBeVisible()
 })
 
+test('says Facturas is not available yet', async ({ page }) => {
+  test.skip(BILLS_ENABLED, 'replaced by the list of bills')
+  await page.goto('/')
+
+  await page.getByTestId('screen-obligations').click()
+  await expect(page.getByRole('heading', { name: 'Facturas', level: 1 })).toBeVisible()
+  await expect(page.getByTestId('coming-soon')).toContainText('Todavía no está disponible')
+})
+
 test('shows obligations for the selected month', async ({ page }) => {
+  test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   await page.goto('/')
 
   await page.getByTestId('screen-obligations').click()
@@ -74,7 +85,7 @@ test('shows the Pulse dashboard by default', async ({ page }) => {
   await page.goto('/')
 
   await expect(page.getByTestId('pulse-heading')).toHaveText('Resumen')
-  await expect(page.getByTestId('pulse-summary')).toBeVisible()
+  await expect(page.getByTestId('pulse-month-card')).toBeVisible()
   await expect(page.getByTestId('pulse-money-card')).toContainText('Saldo de Daniela')
 })
 

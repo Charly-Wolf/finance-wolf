@@ -3,9 +3,11 @@ import type { PulseResponse } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import ComingSoon from '../../components/ComingSoon.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { fetchPulse } from '../../lib/api'
+import { BILLS_ENABLED } from '../../lib/features'
 import { formatMoney as money } from '../../lib/money'
 import { personAmounts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
@@ -107,41 +109,44 @@ onMounted(load)
         <span><AppIcon name="file" /></span>{{ t('areas.bills.title') }}
       </h3>
       <article class="mockup-card block area-bills" data-testid="pulse-month-card">
-        <p class="status-count" data-testid="pulse-summary">
-          <strong>{{
-            t('pulse.paidSummary', { paid: pulse.month.paid, total: pulse.month.total })
-          }}</strong>
-        </p>
-        <div class="progress" aria-hidden="true">
-          <span
-            v-if="pulse.month.total > 0"
-            class="paid"
-            :style="{ width: `${(pulse.month.paid / pulse.month.total) * 100}%` }"
-          />
-          <span
-            v-if="pulse.month.total > 0"
-            class="soon"
-            :style="{ width: `${(pulse.month.dueSoon / pulse.month.total) * 100}%` }"
-          />
-          <span
-            v-if="pulse.month.total > 0"
-            class="overdue"
-            :style="{ width: `${(pulse.month.overdue / pulse.month.total) * 100}%` }"
-          />
-        </div>
-        <div class="status-pills">
-          <span v-if="pulse.month.dueSoon > 0" class="pill warning"
-            ><AppIcon name="clock" />{{
-              t('pulse.dueSoonCount', { count: pulse.month.dueSoon })
-            }}</span
-          >
-          <span v-if="pulse.month.overdue > 0" class="pill danger"
-            ><AppIcon name="alert" />{{
-              t('pulse.overdueCount', { count: pulse.month.overdue })
-            }}</span
-          >
-        </div>
-        <PulseDueCard :items="pulse.nextDue" @open-obligations="emit('open', 'obligations')" />
+        <ComingSoon v-if="!BILLS_ENABLED" />
+        <template v-else>
+          <p class="status-count" data-testid="pulse-summary">
+            <strong>{{
+              t('pulse.paidSummary', { paid: pulse.month.paid, total: pulse.month.total })
+            }}</strong>
+          </p>
+          <div class="progress" aria-hidden="true">
+            <span
+              v-if="pulse.month.total > 0"
+              class="paid"
+              :style="{ width: `${(pulse.month.paid / pulse.month.total) * 100}%` }"
+            />
+            <span
+              v-if="pulse.month.total > 0"
+              class="soon"
+              :style="{ width: `${(pulse.month.dueSoon / pulse.month.total) * 100}%` }"
+            />
+            <span
+              v-if="pulse.month.total > 0"
+              class="overdue"
+              :style="{ width: `${(pulse.month.overdue / pulse.month.total) * 100}%` }"
+            />
+          </div>
+          <div class="status-pills">
+            <span v-if="pulse.month.dueSoon > 0" class="pill warning"
+              ><AppIcon name="clock" />{{
+                t('pulse.dueSoonCount', { count: pulse.month.dueSoon })
+              }}</span
+            >
+            <span v-if="pulse.month.overdue > 0" class="pill danger"
+              ><AppIcon name="alert" />{{
+                t('pulse.overdueCount', { count: pulse.month.overdue })
+              }}</span
+            >
+          </div>
+          <PulseDueCard :items="pulse.nextDue" @open-obligations="emit('open', 'obligations')" />
+        </template>
       </article>
     </template>
   </section>

@@ -16,12 +16,6 @@ export default defineConfig({
         start_url: '/',
         theme_color: '#1f2937',
         background_color: '#1f2937',
-        share_target: {
-          action: '/api/documents/inbox',
-          method: 'POST',
-          enctype: 'multipart/form-data',
-          params: { files: [{ name: 'files', accept: ['application/pdf', '.pdf'] }] },
-        },
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

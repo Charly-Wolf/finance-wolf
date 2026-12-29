@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `eb3fa97`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `d1ff1e5`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -11,18 +11,18 @@ Snapshot: 2026-12-29, on top of commit `eb3fa97`. Trust Git over this file. Keep
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
 - No browser test signs in as Daniela; her rules are covered by API and component tests.
-- FW-106 is done: `./ship --deploy` deployed from GitHub Actions (2026-12-29).
-- FW-107 is done: docs-only pushes run no CI.
+- FW-106 and FW-107 are done: deploy only when asked; docs-only pushes run no CI.
 - FW-105 is done (dollar purchase wording and suggested description), not deployed yet.
-- Next: **FW-074**.
-- Check CI with the anonymous GitHub API; `gh` here holds the work account only.
+- FW-074 is done, not deployed: Facturas says it is not available (`lib/features.ts`), no PDF share target,
+  empty calendar feed. After the deploy, Android and Google Calendar may take a day or more to notice.
+- Next: **FW-039**.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.
   Entries dated on or before it ask whether they were already included.
 - Daniela's opening dollars are not loaded; the owner does not know the figure.
 - No bills are loaded. Both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
-- The calendar feed serves a fake event for "tomorrow", so it seems to repeat every day (FW-074).
+- Until FW-074 is deployed, the calendar feed serves a fake event every day.
 
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
@@ -46,4 +46,4 @@ Snapshot: 2026-12-29, on top of commit `eb3fa97`. Trust Git over this file. Keep
 - Accepted gaps: `docs/technical-plan.md` §8.
 
 ## Manual operations
-Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.
+Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `docs/backup.md`.

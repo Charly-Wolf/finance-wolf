@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 
 // Seeded in e2e/seed.sql: each device owns one obligation to pay and one to skip.
 const devices = ['desktop', 'android', 'iphone']
@@ -14,6 +15,7 @@ async function openObligations(page: Page) {
 }
 
 test('pays an obligation from the pool and keeps the list visible', async ({ page }, testInfo) => {
+  test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   const id = instanceId(testInfo.project.name, 'pay')
   const row = page.getByTestId(`open-obligation-${id}`)
 
@@ -32,6 +34,7 @@ test('pays an obligation from the pool and keeps the list visible', async ({ pag
 })
 
 test('skips an obligation and undoes it', async ({ page }, testInfo) => {
+  test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   const id = instanceId(testInfo.project.name, 'skip')
   const row = page.getByTestId(`open-obligation-${id}`)
   const toggle = page.getByTestId(`skip-obligation-${id}`)
@@ -47,6 +50,7 @@ test('skips an obligation and undoes it', async ({ page }, testInfo) => {
 })
 
 test('suggests the split of a Sierra bill from the paying account', async ({ page }) => {
+  test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   await openObligations(page)
   await page.getByTestId('open-obligation-00000000-0000-4000-8000-e2e400000006').click()
   const carlos = page.getByTestId('pay-share-c')

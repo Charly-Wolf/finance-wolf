@@ -23,10 +23,10 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | R13 | Mark a bill as paid | design0 §5 | Done | `PaymentSheet.vue`, `e2e/core-flow.spec.ts` | |
 | R14 | Alternating responsibility, with exceptions | idea 3 | Partial | `rotation` table, `TurnSelect.vue` | Cannot be edited in the app: FW-076 |
 | R15 | Due dates, portal links, copy partida | idea 4 | Partial | `ObligationRow.vue` | Shown, but only loadable with SQL: FW-075 |
-| R16 | Reminders by calendar feed | design0 D3 | Partial | `apps/api/src/app.ts` | Serves a fake event: FW-074, then FW-030 |
+| R16 | Reminders by calendar feed | design0 D3 | Partial | `apps/api/src/app.ts` | Lists no events until FW-030 |
 | R17 | Web Push reminders | design0 §5 | Not started | | Moved after the MVP by D14 |
 | R18 | Receipts linked to payments | design0 §5 | Not started | | FW-033, FW-034 |
-| R19 | Share a PDF from the phone | design0 Phase 2 | Partial | `POST /api/documents/inbox`, `inbox.test.ts` | Stored without a list or a confirmation; no iPhone Shortcut |
+| R19 | Share a PDF from the phone | design0 Phase 2 | Partial | `POST /api/documents/inbox`, `inbox.test.ts` | Not offered for now (FW-074); stored without a list or a confirmation; no iPhone Shortcut |
 | R20 | Read bills automatically | design0 Phase 2 | Partial | `packages/shared/src/bills/` | Two billers, used only by `scripts/parse-bills.ts`: FW-035 |
 | R21 | Property vault | design0 §5 | Partial | `property` table, migration `0003` | No screen: FW-036 |
 | R22 | Monthly invoice checklist for the apartment | design0 D8 | Not started | | FW-037 |
@@ -48,7 +48,7 @@ Status: Done, Partial, Not started, Archived. "Done" means code and tests exist,
 | "Por qué este saldo" | FW-057 | Keep |
 | Editable categories | FW-064 | Keep |
 | Split suggested from the paying account | FW-063 | Keep; review with examples in FW-076 |
-| Two areas, Cuentas and Facturas | FW-055, FW-056 | Keep; Facturas hidden until phase 2 (FW-074) |
+| Two areas, Cuentas and Facturas | FW-055, FW-056 | Keep; Facturas says it is not available until phase 2 (FW-074, FW-077) |
 | Mockup parity and web refactors | FW-029A-C, FW-051 to FW-054 | Keep; no more visual work without a card |
 | Excel stage scripts | FW-031A, A1, B1-B3 | Archived, not applied |
 

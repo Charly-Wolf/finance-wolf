@@ -5,6 +5,13 @@ import { person } from '../../composables/useSession'
 import { formatMoneyMinor } from '../../lib/money'
 import { createI18nInstance } from '../../i18n'
 
+const flags = vi.hoisted(() => ({ bills: true }))
+vi.mock('../../lib/features', () => ({
+  get BILLS_ENABLED() {
+    return flags.bills
+  },
+}))
+
 const pulse = {
   period: '2026-12',
   month: { total: 3, paid: 1, dueSoon: 1, overdue: 1 },
@@ -55,6 +62,7 @@ const pulse = {
 } as const
 
 afterEach(() => {
+  flags.bills = true
   vi.unstubAllGlobals()
 })
 
@@ -99,6 +107,19 @@ describe('PulseScreen', () => {
     expect(bills.text()).toContain('1 vencidas')
     expect(bills.text()).toContain('ABL Sierra')
     expect(bills.get('[data-testid="pulse-view-all"]').text()).toBe('Ver todas las facturas')
+  })
+
+  it('says bills are not available yet, without counts or due items', async () => {
+    flags.bills = false
+    const wrapper = mountView()
+    await flushPromises()
+
+    const bills = wrapper.get('[data-testid="pulse-month-card"]')
+    expect(bills.classes()).toContain('area-bills')
+    expect(bills.text()).toContain('Todavía no está disponible')
+    expect(bills.find('button').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="pulse-summary"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('ABL Sierra')
   })
 
   it('says there is no debt, not that the balance is zero', async () => {

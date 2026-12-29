@@ -260,3 +260,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-106** Deploy from GitHub Actions, only when chosen
 - **FW-107** No CI run for docs-only pushes
 - **FW-105** Dollar purchase form wording and suggested description
+- **FW-074** Say Facturas is not available yet; no PDF share target; empty calendar feed

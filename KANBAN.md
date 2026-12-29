@@ -19,9 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ### Part A: figures to trust
 
-- **FW-074 (S) Hide what is not ready**
-  - Facturas, its block on Pulso and the PDF share target are not offered; the code stays.
-  - The calendar feed is valid and has no events.
 - **FW-039 (S) Restore drill checks the ledger**
   - The drill fails unless postings add up to 0 per currency; the nightly backup runs it.
 - **FW-097 (M) Edit income concepts** (mockup first)
@@ -35,7 +32,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Pesos are checked against the common account; dollars per person, against what each one really holds (D27).
   - The date stays visible on Saldos, also when the last check is old or there is none.
 - **FW-102 (S) Web security layer**
-  - The API refuses writes that come from another site; sharing a PDF from Android and signing in still work.
+  - The API refuses writes that come from another site; signing in still works.
   - The page sends protective headers (content policy, no framing, no sniffing), also with the service worker.
   - Unexpected errors are logged without amounts, descriptions or emails. The Access cookie setting is reviewed by the owner.
 
@@ -88,7 +85,7 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
   - The rule for who pays is confirmed with the owner using examples before coding.
   - The turn of a month can be seen and changed; paid bills do not change.
 - **FW-077 (M) Show Facturas and load Sierra**
-  - Facturas is back on the navigation and Pulso; water, electricity, ABL and ARBA are loaded from a new month.
+  - Facturas and its block on Pulso show the bills again, and PDF sharing is offered again if it is used (the Pulso mockup of the block with bills is in Git before FW-074); water, electricity, ABL and ARBA are loaded from a new month.
   - No loaded bill was already entered as an expense.
   - Pulso puts overdue bills first and shows what is left after the pending bills with a known amount;
     how those bills count for each one is agreed with the owner first.

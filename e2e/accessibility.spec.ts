@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 import { expect, test, type Page } from '@playwright/test'
 
 async function expectNoViolations(page: Page) {
@@ -23,11 +24,19 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('Pulse has no accessibility violations', async ({ page }) => {
-  await expect(page.getByTestId('pulse-summary')).toBeVisible()
+  await expect(page.getByTestId('pulse-month-card')).toBeVisible()
+  await expectNoViolations(page)
+})
+
+test('Facturas, not available yet, has no accessibility violations', async ({ page }) => {
+  test.skip(BILLS_ENABLED, 'replaced by the list of bills')
+  await page.getByTestId('screen-obligations').click()
+  await expect(page.getByTestId('coming-soon')).toBeVisible()
   await expectNoViolations(page)
 })
 
 test('Obligations and the payment sheet have no accessibility violations', async ({ page }) => {
+  test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   await page.getByTestId('screen-obligations').click()
   await expect(page.locator('.obligations[aria-busy="false"]')).toBeVisible()
   await expectNoViolations(page)

@@ -63,6 +63,19 @@ export function buildIcs(events: CalendarEvent[], now: Date): string {
     'CALSCALE:GREGORIAN',
     'X-WR-CALNAME:Finance Wolf',
   ]
+  // A calendar needs at least one component (RFC 5545), also when there is nothing to list.
+  if (events.length === 0) {
+    lines.push(
+      'BEGIN:VTIMEZONE',
+      'TZID:America/Argentina/Buenos_Aires',
+      'BEGIN:STANDARD',
+      'DTSTART:19700101T000000',
+      'TZOFFSETFROM:-0300',
+      'TZOFFSETTO:-0300',
+      'END:STANDARD',
+      'END:VTIMEZONE',
+    )
+  }
   for (const event of events) {
     lines.push(
       'BEGIN:VEVENT',

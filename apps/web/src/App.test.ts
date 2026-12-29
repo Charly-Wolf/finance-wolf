@@ -131,6 +131,8 @@ describe('App', () => {
     await wrapper.get('[data-testid="screen-obligations"]').trigger('click')
     expect(wrapper.get('h1').text()).toBe('Facturas')
     expect(wrapper.text()).toContain('Pagos por propiedad')
+    expect(wrapper.text()).toContain('Todavía no está disponible')
+    expect(wrapper.find('[data-testid="obligations-month"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="open-history"]').exists()).toBe(false)
   })
 

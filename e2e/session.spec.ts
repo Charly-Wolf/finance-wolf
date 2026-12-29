@@ -32,7 +32,7 @@ test('shows only the login screen when signed out', async ({ page }) => {
 
 test('goes to the login screen when the session expires mid-use', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('pulse-summary')).toBeVisible()
+  await expect(page.getByTestId('pulse-month-card')).toBeVisible()
 
   await expireSession(page, '**/api/balances')
   await page.getByTestId('screen-balances').click()
