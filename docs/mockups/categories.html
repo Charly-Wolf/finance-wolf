@@ -14,6 +14,9 @@
     .picker > * { flex-shrink: 0; }
     .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
     .icon-grid .icon-tile { width: 100%; height: 44px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
+    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: #c3c8d1; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
     .icon-grid .on { box-shadow: 0 0 0 2px var(--brand); }
   </style>
 </head>
@@ -31,22 +34,22 @@
       <div class="list">
         <div class="item">
           <div class="icon-tile water"><svg class="i"><use href="#drop"/></svg></div>
-          <div class="grow"><div class="title">Agua</div><div class="meta">ARS · USD</div></div>
+          <div class="grow"><div class="title">Agua</div><div class="meta">ARS · USD · Por turnos</div></div>
           <a class="btn" href="#edit" aria-label="Editar Agua">Editar</a>
         </div>
         <div class="item">
           <div class="icon-tile elec"><svg class="i"><use href="#zap"/></svg></div>
-          <div class="grow"><div class="title">Luz</div><div class="meta">ARS · USD</div></div>
+          <div class="grow"><div class="title">Luz</div><div class="meta">ARS · USD · Por turnos</div></div>
           <a class="btn" href="#edit" aria-label="Editar Luz">Editar</a>
         </div>
         <div class="item">
           <div class="icon-tile city"><svg class="i"><use href="#building"/></svg></div>
-          <div class="grow"><div class="title">ABL</div><div class="meta">ARS · USD</div></div>
+          <div class="grow"><div class="title">ABL</div><div class="meta">ARS · USD · Por turnos</div></div>
           <a class="btn" href="#edit" aria-label="Editar ABL">Editar</a>
         </div>
         <div class="item">
           <div class="icon-tile tax"><svg class="i"><use href="#landmark"/></svg></div>
-          <div class="grow"><div class="title">ARBA</div><div class="meta">ARS · USD</div></div>
+          <div class="grow"><div class="title">ARBA</div><div class="meta">ARS · USD · Por turnos</div></div>
           <a class="btn" href="#edit" aria-label="Editar ARBA">Editar</a>
         </div>
       </div>
@@ -129,6 +132,10 @@
       <div class="row between"><b class="mid">Editar categoría</b><a class="btn" href="#">Cerrar</a></div>
       <div class="field"><label>Nombre</label><div class="input focus"><span>Viajes</span></div></div>
       <div class="field"><label>Grupo</label><div class="input"><span>Otros</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="field">
+        <div class="switch-row"><span>Se paga por turnos</span><span class="switch" role="switch" aria-checked="false"></span></div>
+        <div class="xs muted">Si sale de una cuenta propia, paga todo quien tiene el turno del mes.</div>
+      </div>
       <div class="field">
         <label>Ícono</label>
         <div class="picker">

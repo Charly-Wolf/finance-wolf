@@ -19,7 +19,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   close: []
-  save: [values: { name: string; group: CategoryGroup; icon?: CategoryIcon }]
+  save: [values: { name: string; group: CategoryGroup; icon?: CategoryIcon; turns?: boolean }]
   archive: []
   remove: []
 }>()
@@ -27,6 +27,7 @@ const { t } = useI18n()
 const name = ref(props.category?.name ?? '')
 const group = ref<CategoryGroup>(props.category?.group ?? 'other')
 const icon = ref(props.category?.icon ?? 'more')
+const turns = ref(props.category?.turns ?? false)
 
 /** What the second button does; a category a bill uses has none. */
 const retire = computed(() => {
@@ -43,6 +44,7 @@ function save() {
     name: trimmed,
     group: group.value,
     ...(changed ? { icon: icon.value as CategoryIcon } : {}),
+    ...(turns.value !== (props.category?.turns ?? false) ? { turns: turns.value } : {}),
   })
 }
 </script>
@@ -80,6 +82,18 @@ function save() {
         </option>
       </select>
     </label>
+    <label class="switch-row">
+      <span>{{ t('categories.turns') }}</span>
+      <input
+        v-model="turns"
+        type="checkbox"
+        role="switch"
+        class="switch"
+        data-testid="category-turns"
+        aria-describedby="category-turns-hint"
+      />
+    </label>
+    <p id="category-turns-hint" class="hint">{{ t('categories.turnsHint') }}</p>
     <IconPicker v-model="icon" />
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <button class="confirm" data-testid="category-save" :disabled="submitting">
@@ -146,6 +160,51 @@ select {
   padding: 10px 12px;
   color: var(--text);
   font-size: 16px;
+}
+
+.switch-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.switch {
+  position: relative;
+  width: 44px;
+  min-height: 26px;
+  height: 26px;
+  flex: none;
+  margin: 0;
+  border: 0;
+  border-radius: 13px;
+  background: #c3c8d1;
+  padding: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--brand);
+}
+
+.switch:checked::after {
+  transform: translateX(18px);
 }
 
 .hint {

@@ -60,6 +60,7 @@ export const createCategorySchema = z
     name: nameSchema,
     group: categoryGroupSchema,
     icon: categoryIconSchema.optional(),
+    turns: z.boolean().optional(),
   })
   .strict()
 
@@ -68,6 +69,7 @@ export const updateCategorySchema = z
     name: nameSchema.optional(),
     group: categoryGroupSchema.optional(),
     icon: categoryIconSchema.optional(),
+    turns: z.boolean().optional(),
     archived: z.literal(true).optional(),
   })
   .strict()
@@ -79,6 +81,8 @@ export const categorySchema = z.object({
   group: categoryGroupSchema,
   icon: z.string(),
   archived: z.boolean(),
+  /** Paid by the month's turn. */
+  turns: z.boolean(),
   /** Has movements, so it can only be archived. */
   used: z.boolean(),
   /** A bill books its payments here, so it cannot be archived or deleted. */

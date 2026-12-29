@@ -31,7 +31,7 @@ in ARS and in USD, whichever bank holds it.
 | D14 | Notifications: MVP = ICS calendar feed (fixed reminders); Web Push with paid/unpaid awareness after MVP |
 | D15 | Monorepo tool: npm workspaces |
 | D16 | Balance per person first: own part of the common money + half the shared + the IOU (§6). Carlos's Galicia and Mercado Pago are outside it |
-| D17 | The split is suggested from the paying account (§6): Sierra from the common account is 50/50; from an own account, whoever has the turn bears the total |
+| D17 | The split is suggested from the paying account (§6): a category paid by turns is 50/50 from the common account; from an own account, whoever has the turn bears the total. The others start at 50/50 |
 | D18 | The app behaves as if each one had dollars at Banco Nación, although Daniela buys dollars at another bank |
 | D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts stay rent and pension |
 | D20 | EUR is hidden in the UI; the database and API keep it |
@@ -142,12 +142,13 @@ Rules:
   common money. Carlos's Galicia and Mercado Pago and the `Unreconciled` accounts are not part of it.
 - **Suggested split** (always shown, always editable, frozen when saved):
 
-  | Sierra bill paid from        | Suggested split          | IOU effect                                  |
+  | Paid by turns, paid from     | Suggested split          | IOU effect                                  |
   | ---------------------------- | ------------------------ | ------------------------------------------- |
   | Common account               | 50/50                    | none                                        |
   | Own account, with a turn     | turn holder bears all    | none if they paid; otherwise they owe it all |
   | Own account, turn not used   | 50/50                    | the other owes half                         |
 
+  Each category says whether it is paid by turns; at first only Sierra water, electricity, ABL and ARBA.
   The turn can be changed or left unused for one payment. Entries already saved keep their split.
 
 - Initial categories: Sierra (water, electricity, ABL, ARBA), Ezeiza (municipal, ARBA), house

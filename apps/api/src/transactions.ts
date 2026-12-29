@@ -532,7 +532,8 @@ export async function writeTransaction(
 routes.get('/api/accounts', async (c) => {
   const result = await c.env.DB.prepare(
     `SELECT a.id, a.code, a.kind, a.owner, a.currency, a.archived,
-            c.name AS categoryName, c.category_group AS categoryGroup, c.icon AS categoryIcon
+            c.name AS categoryName, c.category_group AS categoryGroup, c.icon AS categoryIcon,
+            c.turns AS categoryTurns
      FROM account a LEFT JOIN category c ON c.id = a.category_id
      ORDER BY a.code`,
   ).all<
@@ -540,6 +541,7 @@ routes.get('/api/accounts', async (c) => {
       categoryName: string | null
       categoryGroup: string | null
       categoryIcon: string | null
+      categoryTurns: number | null
     }
   >()
 
@@ -554,7 +556,12 @@ routes.get('/api/accounts', async (c) => {
       ...(row.categoryName === null
         ? {}
         : {
-            category: { name: row.categoryName, group: row.categoryGroup, icon: row.categoryIcon },
+            category: {
+              name: row.categoryName,
+              group: row.categoryGroup,
+              icon: row.categoryIcon,
+              turns: row.categoryTurns === 1,
+            },
           }),
     })),
   )

@@ -269,14 +269,14 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
 // Accounts may arrive after the form is shown.
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
 
-// A new Sierra expense suggests its split from the paying account (technical plan §1.3).
-const isSierra = computed(
+// A new expense paid by turns suggests its split from the paying account (technical plan §1.3).
+const isByTurns = computed(
   () =>
     !initial &&
     !isIncome.value &&
     !isPoolTransfer.value &&
     categoryAccounts.value.some(
-      (account) => account.id === categoryAccountId.value && account.category?.group === 'sierra',
+      (account) => account.id === categoryAccountId.value && account.category?.turns,
     ),
 )
 const month = computed(() => date.value.slice(0, 7))
@@ -294,13 +294,13 @@ const turn = computed<TurnChoice>({
   },
 })
 
-// Asked once per month, when a Sierra expense first needs it.
+// Asked once per month, when an expense paid by turns first needs it.
 let askedMonth = ''
 let shownMonth = ''
 
 watch(
-  [isSierra, month],
-  async ([sierra, next]) => {
+  [isByTurns, month],
+  async ([byTurns, next]) => {
     if (next !== shownMonth) {
       shownMonth = next
       askedMonth = ''
@@ -308,7 +308,7 @@ watch(
       monthTurn.value = undefined
       turnFailed.value = false
     }
-    if (!sierra || !next || askedMonth === next) return
+    if (!byTurns || !next || askedMonth === next) return
     askedMonth = next
     turnFailed.value = false
     try {
@@ -325,7 +325,7 @@ watch(
 )
 
 const suggestion = computed<QuickAddPreset | undefined>(() => {
-  if (!isSierra.value) return undefined
+  if (!isByTurns.value) return undefined
   const payer = fundingAccounts.value.find(
     (account) => account.id === fundingAccountId.value,
   )?.owner
@@ -346,13 +346,13 @@ function applySuggestion() {
     beforeSuggestion ??= preset.value
     preset.value = suggestion.value
   } else if (beforeSuggestion) {
-    // Also inside Sierra: a suggestion from another month must not outlive its turn.
+    // Also with turns: a suggestion from another month must not outlive its turn.
     preset.value = beforeSuggestion
     beforeSuggestion = undefined
   }
 }
 
-watch([isSierra, suggestion], applySuggestion, { immediate: true })
+watch([isByTurns, suggestion], applySuggestion, { immediate: true })
 
 /** A split picked by hand stands, and leaves the chosen accounts alone. */
 function choosePreset(next: QuickAddPreset) {
@@ -446,7 +446,7 @@ function read(): MovementValues | undefined {
   }
   if (amountMinor === undefined || !common.date || !common.description) return undefined
   // Saving before the turn arrives would keep a split the account does not call for.
-  const waiting = isSierra.value && !splitChosen && !turn.value && !turnFailed.value
+  const waiting = isByTurns.value && !splitChosen && !turn.value && !turnFailed.value
   if (waiting && !suggestion.value) return undefined
 
   const chosen = selection()
@@ -576,7 +576,7 @@ defineExpose({ read, clear, unanswered, askAgain: before.reset })
       </div>
     </fieldset>
 
-    <template v-if="isSierra">
+    <template v-if="isByTurns">
       <TurnSelect v-model="turn" testid="quick-add-turn" />
       <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
     </template>

@@ -41,6 +41,14 @@ describe('category migration', () => {
     )
   })
 
+  it('starts with turns only for the four Sierra services', async () => {
+    const { results } = await env.DB.prepare(
+      'SELECT category_group AS grp, name FROM category WHERE turns = 1 ORDER BY rowid',
+    ).all()
+
+    expect(results).toEqual(expected.slice(0, 4).map(([grp, name]) => ({ grp, name })))
+  })
+
   it('leaves no live expense account without a category', async () => {
     const { results } = await env.DB.prepare(
       "SELECT code, archived FROM account WHERE kind = 'expense' AND category_id IS NULL",

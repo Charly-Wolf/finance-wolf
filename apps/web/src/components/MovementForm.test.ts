@@ -20,12 +20,12 @@ const accounts: Account[] = [
   account(1, 'P:Sierra:ARBA', {
     kind: 'expense',
     owner: null,
-    category: { name: 'ARBA', group: 'sierra', icon: 'landmark' },
+    category: { name: 'ARBA', group: 'sierra', icon: 'landmark', turns: true },
   }),
   account(2, 'P:Sierra:Water', {
     kind: 'expense',
     owner: null,
-    category: { name: 'Agua', group: 'sierra', icon: 'drop' },
+    category: { name: 'Agua', group: 'sierra', icon: 'drop', turns: true },
   }),
   account(3, 'P:BancoNacion:ARS'),
   account(4, 'C:Galicia:ARS', { owner: 'C' }),
@@ -431,12 +431,13 @@ describe('MovementForm categories', () => {
     name: string,
     group: 'sierra' | 'ezeiza' | 'other',
     currency: 'ARS' | 'USD',
+    turns = false,
   ) =>
     account(number, `Expense:${number}`, {
       kind: 'expense',
       owner: null,
       currency,
-      category: { name, group, icon: 'more' },
+      category: { name, group, icon: 'more', turns },
     })
   const all: Account[] = [
     ...accounts.filter((item) => item.kind === 'asset'),
@@ -493,14 +494,24 @@ describe('MovementForm categories', () => {
     expect((select(wrapper).element as HTMLSelectElement).value).toBe(id(24))
   })
 
-  it('takes the Sierra turn from the group of the category', async () => {
-    const { wrapper } = mountForm({ accounts: all, initial: undefined })
-
-    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(false)
-    await select(wrapper).setValue(id(22))
+  it('asks for the turn only where the category is paid by turns', async () => {
+    const byTurns = category(25, 'Gas', 'other', 'ARS', true)
+    const { wrapper, read } = mountForm({ accounts: [...all, byTurns], initial: undefined })
+    const turn = () => wrapper.find('[data-testid="quick-add-turn"]').exists()
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
 
-    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(true)
+    // A Sierra category without turns: the split stays in halves.
+    await select(wrapper).setValue(id(22))
+    await flushPromises()
+    expect(turn()).toBe(false)
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Pasto')
+    expect(read()).toMatchObject({ preset: 'shared', fundingAccountId: id(4) })
+
+    await select(wrapper).setValue(id(25))
+    await flushPromises()
+    expect(turn()).toBe(true)
+    expect(read()).toMatchObject({ preset: 'mine' })
   })
 })
 

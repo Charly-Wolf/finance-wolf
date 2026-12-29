@@ -76,7 +76,17 @@ async function write(request: () => Promise<void>) {
   }
 }
 
-function save(values: { name: string; group: CategoryGroup; icon?: CategoryIcon }) {
+function details(item: Category): string {
+  const currencies = Object.keys(item.accounts)
+  return [...currencies, ...(item.turns ? [t('categories.byTurns')] : [])].join(' · ')
+}
+
+function save(values: {
+  name: string
+  group: CategoryGroup
+  icon?: CategoryIcon
+  turns?: boolean
+}) {
   const target = edited.value
   if (target) return write(() => updateCategory(target.id, values))
   const id = retry.idFor(JSON.stringify(values))
@@ -112,7 +122,7 @@ function remove() {
           </span>
           <span class="name">
             <strong>{{ item.name }}</strong>
-            <small>{{ Object.keys(item.accounts).join(' · ') }}</small>
+            <small>{{ details(item) }}</small>
           </span>
           <button
             type="button"

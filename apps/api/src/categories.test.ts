@@ -110,7 +110,7 @@ describe('categories API', () => {
       {
         kind: 'expense',
         currency: 'ARS',
-        category: { name: 'Jardín', group: 'sierra', icon: 'more' },
+        category: { name: 'Jardín', group: 'sierra', icon: 'more', turns: false },
       },
     ])
   })
@@ -238,5 +238,32 @@ describe('categories API', () => {
     expect(created.status).toBe(400)
     expect((await request(`/api/categories/${id}`, 'PATCH', { icon: 'rocket' })).status).toBe(400)
     expect((await find(id))?.icon).toBe('more')
+  })
+
+  it('has no turns unless asked, and keeps them until changed', async () => {
+    const plain = await create('Sin turnos', 'sierra')
+    expect((await find(plain))?.turns).toBe(false)
+
+    const id = crypto.randomUUID()
+    const body = { id, name: 'Gas', group: 'other', turns: true }
+    expect((await request('/api/categories', 'POST', body)).status).toBe(201)
+    expect((await request('/api/categories', 'POST', body)).status).toBe(200)
+    const other = { ...body, turns: false }
+    expect((await request('/api/categories', 'POST', other)).status).toBe(409)
+
+    await request(`/api/categories/${id}`, 'PATCH', { name: 'Garrafa' })
+    expect((await find(id))?.turns).toBe(true)
+    await request(`/api/categories/${id}`, 'PATCH', { turns: false })
+    expect((await find(id))?.turns).toBe(false)
+  })
+
+  it('says on each expense account whether it is paid by turns', async () => {
+    const accounts = await (
+      await request('/api/accounts')
+    ).json<{ code: string; category?: { turns: boolean } }[]>()
+    const turns = (code: string) => accounts.find((item) => item.code === code)?.category?.turns
+
+    expect(turns('P:Sierra:Water')).toBe(true)
+    expect(turns('C:Ezeiza:Municipal')).toBe(false)
   })
 })

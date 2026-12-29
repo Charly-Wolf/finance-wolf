@@ -13,6 +13,7 @@ const category = (number: number, name: string, extra: Partial<Category> = {}): 
   archived: false,
   used: false,
   billed: false,
+  turns: false,
   accounts: { ARS: id(number + 100), USD: id(number + 200) },
   ...extra,
 })
@@ -71,6 +72,21 @@ describe('CategoriesScreen', () => {
     expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Sierra', 'Otros'])
     expect(wrapper.text()).toContain('Agua')
     expect(wrapper.text()).not.toContain('Vieja')
+  })
+
+  it('marks the ones paid by turns and changes it from the sheet', async () => {
+    const api = stubApi([category(2, 'Gas', { turns: true }), category(4, 'Viajes')])
+    const wrapper = await mountScreen()
+
+    const rows = wrapper.findAll('li').map((row) => row.text())
+    expect(rows[0]).toContain('Por turnos')
+    expect(rows[1]).not.toContain('Por turnos')
+
+    await click(wrapper, `category-edit-${id(4)}`)
+    await wrapper.get('[data-testid="category-turns"]').setValue(true)
+    await save(wrapper)
+
+    expect(api.writes()).toMatchObject([{ method: 'PATCH', body: { turns: true } }])
   })
 
   it('creates one', async () => {

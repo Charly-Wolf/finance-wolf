@@ -98,7 +98,7 @@ describe('sign and icon', () => {
   ])('gives an expense a minus and the icon of its category: %s', (icon, look) => {
     const known = accounts.map((account) =>
       account.kind === 'expense'
-        ? { ...account, category: { name: 'Pasto', group: 'sierra' as const, icon } }
+        ? { ...account, category: { name: 'Pasto', group: 'sierra' as const, icon, turns: false } }
         : account,
     )
     expect(row({}, known)).toMatchObject({ sign: 'out', look })

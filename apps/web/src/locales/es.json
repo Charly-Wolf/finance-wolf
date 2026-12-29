@@ -445,6 +445,9 @@
     "close": "Cerrar",
     "name": "Nombre",
     "group": "Grupo",
+    "turns": "Se paga por turnos",
+    "turnsHint": "Si sale de una cuenta propia, paga todo quien tiene el turno del mes.",
+    "byTurns": "Por turnos",
     "groups": {
       "sierra": "Sierra",
       "ezeiza": "Ezeiza",

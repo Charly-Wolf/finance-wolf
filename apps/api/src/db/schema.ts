@@ -37,6 +37,8 @@ export const category = sqliteTable(
     group: text('category_group', { enum: ['sierra', 'ezeiza', 'other'] }).notNull(),
     icon: text('icon').notNull().default('more'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
+    /** Paid by the month's turn: from an own account, whoever has it bears the total. */
+    turns: integer('turns', { mode: 'boolean' }).notNull().default(false),
   },
   (table) => [
     // Names are compared without case by the migration (COLLATE NOCASE).
@@ -45,6 +47,7 @@ export const category = sqliteTable(
       .where(sql`${table.archived} = 0`),
     check('category_group_check', sql`${table.group} IN ('sierra', 'ezeiza', 'other')`),
     check('category_archived_check', sql`${table.archived} IN (0, 1)`),
+    check('category_turns_check', sql`${table.turns} IN (0, 1)`),
   ],
 )
 

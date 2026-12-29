@@ -37,7 +37,7 @@ export type Account = {
   currency: Currency
   archived: boolean
   /** Only on expense accounts that belong to a category. */
-  category?: { name: string; group: CategoryGroup; icon: string } | undefined
+  category?: { name: string; group: CategoryGroup; icon: string; turns: boolean } | undefined
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -57,6 +57,7 @@ function isAccount(value: unknown): value is Account {
       (isRecord(value.category) &&
         typeof value.category.name === 'string' &&
         typeof value.category.icon === 'string' &&
+        typeof value.category.turns === 'boolean' &&
         categoryGroupSchema.safeParse(value.category.group).success))
   )
 }

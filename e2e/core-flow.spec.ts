@@ -76,6 +76,24 @@ test('suggests the split of a Sierra expense in quick add', async ({ page }) => 
   await expect(page.getByTestId('preset-hers')).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('asks for the turn once a category is paid by turns', async ({ page }, testInfo) => {
+  // All devices share one database, so each needs its own category.
+  const name = `E2E turnos ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-categories').click()
+  await page.getByTestId('category-new').click()
+  await page.getByTestId('category-name').fill(name)
+  await page.getByTestId('category-turns').check()
+  await page.getByTestId('category-save').click()
+  await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Por turnos')
+
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-category').selectOption({ label: name })
+  await expect(page.getByTestId('quick-add-turn')).toBeVisible()
+})
+
 test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   // All devices share one database, so each needs its own description.
   const description = `E2E void ${testInfo.project.name} ${testInfo.retry}`
