@@ -55,6 +55,18 @@ To try the app as either sibling, also set `DEV_USER_PICKER=true` there, with bo
 `carlos.localhost` and `daniela.localhost` sign in as that person, and other local hosts keep
 `DEV_AUTH_EMAIL`. It works through the Vite dev server too.
 
+## Local copy of the production data
+
+```bash
+npm run db:copy-prod    # reads production: exports the cloud D1 and loads it in apps/api/.wrangler/prod-copy
+npm run dev:prod-copy   # builds the web app, applies new migrations to the copy and serves it on :8787
+```
+
+Needs `wrangler login`; the database may not answer for a few seconds while it is exported. It uses the
+same `.dev.vars` as `npm run dev`, so stop that one first; stop `dev:prod-copy` too before copying again. The normal local database and the e2e one are
+not touched, and documents (R2) are not copied. The copy is real data in plaintext: delete the
+`prod-copy` folder when you are done.
+
 ## Calendar feed (ICS)
 
 `GET /api/calendar/<token>.ics` is read by Google Calendar, which cannot log in, so it must bypass Access. The secret token in the URL is its only protection (wrong token → 404).

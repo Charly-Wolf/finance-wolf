@@ -17,17 +17,13 @@ None.
 
 ## Review
 
-- **FW-088 (S) Restore drill loads the dump again**
-  - A dump whose rows come before the referenced table restores; a missing referenced row fails the drill.
-  - The nightly backup passes "Restore drill" and stores the encrypted dump.
-
-## Phase 1: Cuentas (current), in order
-
-- **FW-086 (M) Local copy of the production data** (Opus, after FW-085)
+- **FW-086 (M) Local copy of the production data**
   - `npm run db:copy-prod` exports production, read only, into a separate local D1
     (`apps/api/.wrangler/prod-copy`); `npm run dev:prod-copy` builds, migrates and serves it.
   - The normal local D1 and the e2e one are not touched. The owner runs both; agents never read the dump.
-  - The restore drill failed on the last backup, so loading the dump may fail too.
+
+## Phase 1: Cuentas (current), in order
+
 - **FW-087 (S) Command sheet** (after FW-086)
   - A short `README.md` with copy-paste commands: run, production copy, backup and restore, tests, deploy.
   - Commands that touch production are marked; details link to `docs/backup.md` and `docs/deploy.md`.

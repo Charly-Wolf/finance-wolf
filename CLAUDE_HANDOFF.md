@@ -1,14 +1,17 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-29, on top of commit `28d4ea5`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-29, on top of commit `1965aa8`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-088 (restore drill) is in Review: commit, push, then run Backup by hand. No backup is stored until it passes.
+- Phase 1, Cuentas (`docs/ROADMAP.md`). FW-086 (local production copy) is in Review: commit, then the owner
+  runs `npm run db:copy-prod` and `npm run dev:prod-copy`. The real dump has not been loaded yet.
+- **Open security issue:** `backup.yml` runs `wrangler d1 export --remote`, which prints a one-hour download
+  link to the whole database into the log of this public repo. Fix proposed to the owner, not applied.
+- FW-088 is done: the Backup run on `1965aa8` passed and stored the dump.
 - FW-068 is committed and waits for deploy.
-- Next card: **FW-086**, Opus, new session. Then FW-087 and FW-069.
-- With FW-088: lint and typecheck pass; 903 tests pass, 1 fails locally (`obligations.test.ts`, "requires authentication",
-  503 instead of 401). Probably local variables reaching the test; not verified.
-- CI is green on `ab13168`.
+- Next card: **FW-087**, Sonnet, new session. Then FW-069 (Opus).
+- With FW-086: lint and typecheck pass; one test fails locally (`obligations.test.ts`, "requires
+  authentication", 503 instead of 401). Probably local variables reaching the test; not verified.
 - Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
@@ -33,6 +36,7 @@ Snapshot: 2026-12-29, on top of commit `28d4ea5`. Trust Git over this file. Keep
 - Local user picker: `apps/api/src/dev-picker.ts`, page at `/api/dev` (`docs/deploy.md`).
 - Parent scoped styles reach a child component's root element.
 - Generating bills fails without at least one `rotation` row.
+- Never read `apps/api/.wrangler/prod-copy`: it is real data.
 - The import scripts are archived; do not run them on the real workbook.
 - Until FW-069, if Daniela voids the opening and enters it again, Carlos's hidden balances are lost.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
