@@ -3,16 +3,17 @@
 Snapshot: 2026-12-29, on top of commit `4dde867`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`). The owner moved FW-070 before FW-069 and split it in A to D.
+- Phase 1, Cuentas (`docs/ROADMAP.md`).
 - Everything up to FW-096 is deployed and checked by the owner (2026-12-29).
-- New cards: FW-097 (income concepts, phase 1, before FW-083); FW-098 and FW-099 (bank and card details), later.
-- The owner's new cards: FW-095 (suggested description, after FW-082) and FW-100 (all movements with
-  filters, after FW-095; changes where FW-096 lands).
+- Plan reviewed with the owner (2026-12-29): phase 1 has part A (figures to trust) and part B (easy to understand).
+  New cards: FW-101, FW-102, FW-103, FW-104. FW-072 and FW-073 were merged into others; FW-095 left the phase.
+- Found on a local copy: a future date already counts in today's balance, negative amounts are accepted (FW-101),
+  and the API does not check where a write comes from (FW-102).
+- Before phase 2, remind the owner to find out about direct debit; it is not decided.
 - Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening
   stay refused; a settlement stays limited to today's debt.
-- FW-087 done (`README.md`, checked by `scripts/readme.test.ts`). Next: **FW-069**.
-- Check CI with the anonymous GitHub API; `gh` here holds the work account only.
+- Next: **FW-069**. Check CI with the anonymous GitHub API; `gh` here holds the work account only.
 
 ## Production
 - A live opening balance dated 2026-12-28 holds approximate figures; the owner corrects them later.

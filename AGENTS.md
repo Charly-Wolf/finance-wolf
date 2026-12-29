@@ -6,7 +6,7 @@ Personal project (not Otto). Do not apply Otto/Sparks conventions, skills or too
 
 Installable PWA for two siblings (Carlos in Germany, sister in Argentina) to manage Argentine
 taxes/utilities, a shared account (legally the sister's, economically 50/50), reciprocal debts,
-monthly rental invoicing and documents. Runtime cost must stay $0/month.
+monthly rental invoicing and documents. Runtime cost is $0/month by default (design D26).
 Roadmap and scope: `docs/ROADMAP.md`. Product: `docs/design.md`. Status and cards: `KANBAN.md`.
 The UI has two areas: Cuentas (balances and movements between the siblings) and Facturas (bills by
 property).
@@ -45,7 +45,7 @@ TypeScript strict everywhere. Code, identifiers, comments and docs in English.
 - Valuation FX: dólar oficial (display only; the ledger keeps the real rate used).
 - UI: Spanish only; all user-facing strings via vue-i18n.
 - Secrets: never store clave fiscal or bank passwords. Secrets only via Wrangler/GitHub secrets.
-- Free tier only: no paid services; Workers CPU is 10 ms/request → heavy work (PDF parsing) client-side.
+- Free tier by default: a paid service needs the owner's approval, all together under $5/month; Workers CPU is 10 ms/request → heavy work (PDF parsing) client-side.
 
 ## Glossary
 

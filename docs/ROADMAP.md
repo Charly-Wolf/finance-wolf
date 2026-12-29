@@ -7,7 +7,8 @@ Cards: `KANBAN.md`. Product: `docs/design.md`. Original requirements: `docs/SPEC
 
 Carlos and Daniela see, at any moment and from their own phones, how much of their common money
 belongs to each one, in pesos and in dollars, and why. Bills, receipts and Carlos's own apartment are
-added on top, one usable phase at a time. Runtime cost stays $0/month.
+added on top, one usable phase at a time. Runtime cost is $0/month; an exception needs the owner's approval,
+and all of them together stay under $5/month.
 
 ## Properties
 
@@ -30,13 +31,20 @@ they do, and the debt is easy to understand and to bring to zero.
 **Exit criteria**
 
 - Both see the same totals on their phones.
-- The totals match the bank, in pesos and in dollars.
+- Two bank checks at least 7 days apart match to the centavo, or their difference is recorded. Pesos are
+  checked against the common account, dollars per person.
 - Two weeks pass without opening the Excel for this.
+- Carlos enters a common expense in under 20 seconds, and Daniela understands her balance without help.
+- No serious finding of the audit (FW-084) or of security (FW-102) is open.
 
-**Cards, in order:** FW-068, FW-085, FW-086, FW-090, FW-091, FW-073A, FW-092, FW-070A, FW-070B, FW-070C,
-FW-093, FW-094, FW-070D, FW-096, FW-087, FW-069, FW-097, FW-083, FW-071A, FW-071B, FW-072, FW-082,
-FW-095, FW-100,
-FW-073, FW-074, FW-039, FW-084.
+**Done:** FW-068, FW-085, FW-086, FW-090, FW-091, FW-073A, FW-092, FW-070A to FW-070D, FW-093, FW-094,
+FW-096, FW-087.
+
+**Part A, figures to trust, in order:** FW-069, FW-101, FW-074, FW-039, FW-097, FW-083, FW-102.
+The two weeks without Excel start when part A is deployed.
+
+**Part B, easy to understand, in order:** FW-084, FW-071A, FW-071B, FW-082, FW-100.
+FW-072 and FW-073 are now part of these cards.
 
 **Out:** due dates, receipts, Carlos's apartment, the old Excel history.
 
@@ -49,7 +57,10 @@ app and reflected in Cuentas.
 
 **Exit criteria:** one full month of Sierra bills is seen, paid and reflected in Cuentas.
 
-**Cards, in order:** FW-075, FW-076, FW-077, FW-030.
+**Cards, in order:** FW-075, FW-076, FW-077, FW-030. The first slice is one real bill from end to end; its cards
+are split for that when the phase is reviewed.
+
+**To ask first:** which bills can go on direct debit, and from which account. Not decided.
 
 **Risk:** counting a bill twice when it was already entered as an expense. Start with a new month.
 
@@ -59,7 +70,7 @@ app and reflected in Cuentas.
 
 **Exit criteria:** a payment opens its receipt, and new receipts no longer need Dropbox.
 
-**Cards, in order:** FW-033, FW-034, FW-040, FW-035.
+**Cards, in order:** FW-033, FW-034, FW-040, FW-035. FW-035 only if typing the amounts is a nuisance.
 
 Until then Dropbox stays the place for receipts. PDFs already shared to the app stay in storage.
 
@@ -75,7 +86,10 @@ Until then Dropbox stays the place for receipts. PDFs already shared to the app 
 
 ## Later, without a phase
 
-- **FW-098** See and copy the CBU and alias of the common account. First one after phase 1.
+- **FW-104** Month close: both confirm the figures. Right after phase 1.
+- **FW-098** See and copy the CBU and alias of the common account. After FW-104.
+- **FW-095** Suggested description. After phase 1; it does not help to meet its exit criteria.
+- **FW-103** Spike: ask from an AI assistant, read only. Reviewed after phase 2.
 - **FW-099A, FW-099B** Debit card details, encrypted with each one's passkey. After FW-098, only if the
   spike works on both phones.
 - **FW-080** Sell dollars for pesos. Moves to phase 1 if a sale is coming.
@@ -87,7 +101,9 @@ Until then Dropbox stays the place for receipts. PDFs already shared to the app 
 
 - **Web Push:** the calendar feed of phase 2 has to prove insufficient first.
 - **Automatic ARCA invoices:** one invoice a month does not justify handling the certificate.
-- **AI for bills:** the few billers are read with fixed rules.
+- **AI for bills:** the few billers are read with fixed rules. Other uses of AI wait for FW-103.
+- **Paying from the app:** no official, safe and free way is known, and bank passwords are never stored.
+- **Own domain:** the owner does not want one.
 - **Galicia and Mercado Pago import:** those accounts are outside the common money.
 - **Offline writes:** risk of conflicts, no need reported.
 

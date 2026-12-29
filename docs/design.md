@@ -40,6 +40,11 @@ in ARS and in USD, whichever bank holds it.
 | D23 | Daniela does not see the balances of Carlos's Galicia and Mercado Pago (phase 1), nor the entries and bills of Carlos's apartment (phase 4). What is paid with common money stays visible to both, at least its amount |
 | D24 | For an entry dated before the opening, the app asks whether it was already included (today's balance stays) or forgotten (the balance changes). A forgotten one becomes included when the opening is corrected. Editing keeps the answer; with no opening, such an entry can only be voided |
 | D25 | Dropbox stays the place for receipts until phase 3 is done |
+| D26 | Cost: $0/month by default. An exception needs the owner's approval, and all together stay under $5/month. No own domain |
+| D27 | Bank check: pesos against the common account; dollars per person, against what each one holds, because of D18 |
+| D28 | A debt can be settled from the common account; it goes down by half of what is taken out, because half was already the creditor's |
+| D29 | Carlos enters most movements and usually pays the Sierra bills; Daniela can do the same |
+| D30 | AI may only propose: a person confirms and the app does the sums. The ledger stays the source of truth |
 
 ## 3. Existing tools verdict
 

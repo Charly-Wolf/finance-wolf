@@ -356,7 +356,8 @@ The original M1-M5 slices and finished cards are in `docs/archive/kanban-2026.md
 
 ## 8. Known gaps
 
-Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`.
+Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`. FW-101 closes the first three and
+FW-100 paginates the list; remove them here when done.
 
 - Reversing the reversal of a voided opening (API only) brings its amounts back without counting as a
   live opening, so a second one could be entered.
