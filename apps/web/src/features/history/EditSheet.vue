@@ -26,15 +26,20 @@ const emit = defineEmits<{ close: []; submit: [values: MovementValues] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
-const invalid = ref<'history.editIncomplete' | 'beforeOpening.answer' | null>(null)
+const invalid = ref<'fields' | 'history.editIncomplete' | 'beforeOpening.answer' | null>(null)
 
 function submit() {
   const values = form.value?.read()
+  // A missing field says so itself.
+  const marked = !values && form.value?.showErrors()
+  // `fields` also hides what an earlier try ended with.
   invalid.value = values
     ? null
-    : form.value?.unanswered
-      ? 'beforeOpening.answer'
-      : 'history.editIncomplete'
+    : marked
+      ? 'fields'
+      : form.value?.unanswered
+        ? 'beforeOpening.answer'
+        : 'history.editIncomplete'
   if (values) emit('submit', values)
 }
 
@@ -45,7 +50,13 @@ defineExpose({
 </script>
 
 <template>
-  <BottomSheet labelledby="edit-title" :busy="submitting" @close="emit('close')" @submit="submit">
+  <BottomSheet
+    novalidate
+    labelledby="edit-title"
+    :busy="submitting"
+    @close="emit('close')"
+    @submit="submit"
+  >
     <div class="heading">
       <h3 id="edit-title">{{ t('history.editTitle') }}</h3>
       <button type="button" class="close" :aria-label="t('history.close')" @click="emit('close')">
@@ -61,10 +72,11 @@ defineExpose({
       :show-eur="eurInUse"
       :opening="opening"
     />
-    <p v-if="invalid" class="error" role="alert">{{ t(invalid) }}</p>
+    <template v-if="invalid === 'fields'" />
+    <p v-else-if="invalid" class="error" role="alert">{{ t(invalid) }}</p>
     <p v-else-if="refusal" class="error" role="alert">{{ t(refusal) }}</p>
     <p v-else-if="failed" class="error" role="alert">{{ t('history.editError') }}</p>
-    <button class="confirm" data-testid="edit-submit" :disabled="submitting || form?.unanswered">
+    <button class="confirm" data-testid="edit-submit" :disabled="submitting">
       {{ submitting ? t('history.saving') : t('history.save') }}
     </button>
     <button

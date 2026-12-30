@@ -195,7 +195,7 @@ describe('BankCheckSheet', () => {
     await submit()
     await submit()
 
-    expect(text()).toContain('Completa todos los campos.')
+    expect(text()).toContain('Elige la categoría.')
     expect(sent('/api/transactions')).toEqual([])
   })
 
@@ -249,7 +249,10 @@ describe('BankCheckSheet', () => {
     await verify('990')
     await submit()
     const button = wrapper.get('[data-testid="bank-check-submit"]')
-    expect(button.attributes('disabled')).toBeDefined()
+    expect(button.attributes('disabled')).toBeUndefined()
+    await submit()
+    expect(sent('/api/transactions')).toEqual([])
+    expect(wrapper.get('.field-error').text()).toBe('Elige una de las dos opciones.')
 
     await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
     await submit()

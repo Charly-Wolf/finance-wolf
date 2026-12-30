@@ -2,15 +2,27 @@
 import type { BeforeOpening } from '@finance-wolf/shared'
 import { useI18n } from 'vue-i18n'
 import { fullDate } from '../lib/dates'
+import FieldError from './FieldError.vue'
 
-defineProps<{ openingDate: string }>()
+const props = defineProps<{
+  openingDate: string
+  /** Saving was tried without an answer. */
+  missing?: boolean
+}>()
 const answer = defineModel<BeforeOpening | undefined>()
 const { t } = useI18n()
 const options = ['included', 'forgotten'] as const
+const unanswered = () => props.missing && !answer.value
 </script>
 
 <template>
-  <fieldset class="before" data-testid="before-opening">
+  <fieldset
+    class="before"
+    data-testid="before-opening"
+    :data-invalid="unanswered() || undefined"
+    :aria-describedby="unanswered() ? 'before-opening-error' : undefined"
+    :tabindex="unanswered() ? -1 : undefined"
+  >
     <legend>{{ t('beforeOpening.question', { date: fullDate(openingDate) }) }}</legend>
     <div class="options">
       <button
@@ -26,6 +38,11 @@ const options = ['included', 'forgotten'] as const
         <small>{{ t(`beforeOpening.details.${option}`) }}</small>
       </button>
     </div>
+    <FieldError
+      id="before-opening-error"
+      class="below"
+      :message="unanswered() ? t('quickAdd.missing.before') : undefined"
+    />
   </fieldset>
 </template>
 
@@ -35,6 +52,10 @@ const options = ['included', 'forgotten'] as const
   margin: 0;
   border: 0;
   padding: 0;
+}
+
+.below {
+  margin-top: 6px;
 }
 
 legend {

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useToday } from '../../composables/useToday'
 import type { BalancesResponse, Currency, LiveOpening } from '@finance-wolf/shared'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { focusFirstInvalid } from '../../lib/focusFirstInvalid'
 import AccountTiles from '../../components/AccountTiles.vue'
 import AppIcon from '../../components/AppIcon.vue'
 import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
@@ -51,6 +52,9 @@ const settlementAmount = ref(minorToAmountInput(Math.abs(props.iouMinor)))
 const carlosAccountId = ref(carlosAccounts.value[0]?.id ?? '')
 const danielaAccountId = ref(danielaAccounts.value[0]?.id ?? '')
 const invalid = ref(false)
+/** Saving was tried: the opening question says if it has no answer. */
+const tried = ref(false)
+const root = ref<HTMLElement | null>(null)
 
 const before = useBeforeOpening(
   () => settlementDate.value,
@@ -108,7 +112,11 @@ const effectLabel = computed(() => {
 
 function submit() {
   const mark = before.mark.value
-  if (!mark) return
+  if (!mark) {
+    tried.value = true
+    void nextTick(() => focusFirstInvalid(root.value))
+    return
+  }
   const amountMinor = parseAmountMinor(settlementAmount.value)
   invalid.value =
     !amountMinor ||
@@ -168,7 +176,9 @@ function submit() {
         @focus="refreshToday"
       />
     </label>
-    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
+    <div v-if="openingDate" ref="root">
+      <BeforeOpeningQuestion v-model="answer" :opening-date="openingDate" :missing="tried" />
+    </div>
     <AccountTiles
       v-model="carlosAccountId"
       name="settlement-carlos"
@@ -194,11 +204,7 @@ function submit() {
     <p v-if="invalid || failed || unclear || shownRefusal" class="banner error" role="alert">
       {{ t(errorKey) }}
     </p>
-    <button
-      class="primary submit"
-      data-testid="settlement-submit"
-      :disabled="submitting || unanswered"
-    >
+    <button class="primary submit" data-testid="settlement-submit" :disabled="submitting">
       {{ submitting ? t('balances.saving') : t('balances.save') }}
     </button>
   </BottomSheet>

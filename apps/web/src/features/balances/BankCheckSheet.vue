@@ -139,7 +139,11 @@ async function submitMovement() {
   if (!check.value) return
   const values = form.value?.read()
   if (!values) {
-    error.value = form.value?.unanswered ? 'beforeOpening.answer' : 'bankCheck.recordIncomplete'
+    // A missing field says so itself.
+    if (form.value?.showErrors()) error.value = null
+    else {
+      error.value = form.value?.unanswered ? 'beforeOpening.answer' : 'bankCheck.recordIncomplete'
+    }
     return
   }
   const { bankMinor } = check.value
@@ -182,7 +186,13 @@ function submit() {
 </script>
 
 <template>
-  <BottomSheet labelledby="bank-check-title" :busy="saving" @close="close" @submit="submit">
+  <BottomSheet
+    novalidate
+    labelledby="bank-check-title"
+    :busy="saving"
+    @close="close"
+    @submit="submit"
+  >
     <div class="heading">
       <h3 id="bank-check-title">
         {{ step === 'record' ? t('bankCheck.record') : title }}
@@ -259,7 +269,7 @@ function submit() {
       v-if="step !== 'result' || recordable || difference === 0"
       class="primary"
       data-testid="bank-check-submit"
-      :disabled="busy || (step === 'record' && form?.unanswered)"
+      :disabled="busy"
     >
       <template v-if="step === 'result'">
         {{ t(recordable ? 'bankCheck.record' : 'bankCheck.done') }}

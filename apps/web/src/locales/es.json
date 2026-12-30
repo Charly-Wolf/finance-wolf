@@ -160,6 +160,19 @@
         "USD": "Otros dólares de {name}",
         "EUR": "Euros de {name}"
       }
+    },
+    "missing": {
+      "amount": "Escribe el importe.",
+      "description": "Escribe qué fue.",
+      "date": "Elige la fecha.",
+      "future": "La fecha no puede ser posterior a hoy.",
+      "category": "Elige la categoría.",
+      "concept": "Elige el concepto.",
+      "account": "Elige la cuenta.",
+      "turn": "Elige el turno.",
+      "usd": "Escribe los dólares comprados.",
+      "ars": "Escribe los pesos pagados.",
+      "before": "Elige una de las dos opciones."
     }
   },
   "balances": {

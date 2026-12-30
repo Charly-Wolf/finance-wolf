@@ -59,6 +59,35 @@ test('Quick add has no accessibility violations', async ({ page }) => {
   await expectNoViolations(page)
 })
 
+test('Quick add names what is missing and keeps Guardar above the navigation', async ({
+  page,
+}, testInfo) => {
+  await page.getByTestId('screen-quick-add').click()
+  await expect(page.locator('.quick-add[aria-busy="false"]')).toBeVisible()
+
+  const submit = page.getByTestId('quick-add-submit')
+  const gap = async () => {
+    const bar = (await page.locator('.savebar').boundingBox())!
+    const nav = (await page.getByTestId('bottom-navigation').boundingBox())!
+    return Math.abs(nav.y - (bar.y + bar.height))
+  }
+  await expect(submit).toBeInViewport({ ratio: 1 })
+  expect(await gap()).toBeLessThan(2)
+
+  await submit.click()
+  await expect(page.getByText('Escribe el importe.')).toBeVisible()
+  await expect(submit).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: testInfo.outputPath('errors.png') })
+  await expectNoViolations(page)
+
+  await page.getByTestId('quick-add-amount').fill('100')
+  await expect(page.getByTestId('quick-add-effect')).toBeInViewport({ ratio: 1 })
+  // Also at the end of the form, where the bar is in its own place.
+  await page.locator('.screen-content').evaluate((element) => element.scrollTo(0, 100_000))
+  expect(await gap()).toBeLessThan(2)
+  await page.screenshot({ path: testInfo.outputPath('filled.png') })
+})
+
 test('The discard sheet has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('10')

@@ -515,6 +515,9 @@ describe('MovementForm for a Sierra expense', () => {
         return Promise.resolve(Response.json({ period, responsible: 'D' }, { status }))
       }),
     )
+    // The next month has to be reachable: no day after today can be saved.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-15T12:00:00Z'))
     const { wrapper, read, payFrom } = await mountNew()
     await payFrom(4)
     expect(read()).toMatchObject({ preset: 'hers' })
@@ -524,6 +527,7 @@ describe('MovementForm for a Sierra expense', () => {
     expect(read()).toMatchObject({ preset: 'shared', fundingAccountId: id(4) })
     expect(wrapper.text()).toContain('No se pudo leer el turno')
     wrapper.unmount()
+    vi.useRealTimers()
   })
 
   it('suggests nothing outside Sierra and restores the split on leaving it', async () => {
@@ -861,5 +865,75 @@ describe('MovementForm for a new expense', () => {
 
     expect(checked(wrapper)).toBe('Sin conciliar')
     expect(read()).toMatchObject({ fundingAccountId: id(9) })
+  })
+})
+
+describe('MovementForm with data missing', () => {
+  type Exposed = { showErrors(): boolean }
+
+  async function mountMissing() {
+    const form = mountForm({ initial: undefined })
+    const invalid = (form.wrapper.vm as unknown as Exposed).showErrors()
+    await flushPromises()
+    return { ...form, invalid }
+  }
+  const errors = (form: Awaited<ReturnType<typeof mountMissing>>) =>
+    form.wrapper.findAll('.field-error').map((error) => error.text())
+
+  it('says nothing before saving is tried', () => {
+    const { wrapper } = mountForm({ initial: undefined })
+    expect(wrapper.find('.field-error').exists()).toBe(false)
+  })
+
+  it('names each missing field, and drops the message once it is corrected', async () => {
+    const form = await mountMissing()
+
+    expect(form.invalid).toBe(true)
+    expect(errors(form)).toEqual(['Escribe el importe.', 'Escribe qué fue.', 'Elige la categoría.'])
+    const amount = form.wrapper.get('[data-testid="quick-add-amount"]')
+    expect(amount.attributes('aria-invalid')).toBe('true')
+
+    await amount.setValue('100')
+    await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Luz')
+    expect(errors(form)).toEqual(['Elige la categoría.'])
+    expect(amount.attributes('aria-invalid')).toBeUndefined()
+
+    await form.wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await flushPromises()
+    expect(errors(form)).toEqual([])
+  })
+
+  it('refuses a day after today, naming the date', async () => {
+    const { wrapper, read } = mountForm()
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2999-01-01')
+
+    expect(read()).toBeUndefined()
+    ;(wrapper.vm as unknown as Exposed).showErrors()
+    await flushPromises()
+    expect(wrapper.get('.field-error').text()).toBe('La fecha no puede ser posterior a hoy.')
+  })
+
+  it('shows the debt line with the scale', async () => {
+    const { wrapper } = mountForm()
+    expect(wrapper.get('[data-testid="quick-add-effect"]').classes()).toContain('scale')
+  })
+})
+
+describe('MovementForm after a refused save', () => {
+  it('takes the user to the first field with a message', async () => {
+    const wrapper = mount(MovementForm, {
+      props: { accounts },
+      global: { plugins: [createI18nInstance()] },
+      attachTo: document.body,
+    })
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
+
+    ;(wrapper.vm as unknown as { showErrors(): boolean }).showErrors()
+    await flushPromises()
+
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-testid="quick-add-description"]').element,
+    )
+    wrapper.unmount()
   })
 })

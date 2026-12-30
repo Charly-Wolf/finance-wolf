@@ -5,6 +5,8 @@ const props = defineProps<{
   labelledby: string
   /** Something is being saved: the sheet stays until it is known how it ended. */
   busy?: boolean
+  /** The content names its own missing fields, instead of the browser. */
+  novalidate?: boolean
 }>()
 const emit = defineEmits<{ close: []; submit: [] }>()
 const dialog = ref<HTMLFormElement | null>(null)
@@ -51,6 +53,7 @@ function trapFocus(event: KeyboardEvent) {
     <form
       ref="dialog"
       class="sheet"
+      :novalidate="novalidate"
       role="dialog"
       aria-modal="true"
       :aria-labelledby="labelledby"

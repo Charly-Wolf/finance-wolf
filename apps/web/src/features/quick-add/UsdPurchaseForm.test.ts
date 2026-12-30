@@ -66,7 +66,7 @@ describe('UsdPurchaseForm', () => {
 
   it('asks for the dollars first, then for the pesos paid', () => {
     const { wrapper } = mountForm()
-    const fields = wrapper.findAll('label.field').slice(0, 2)
+    const fields = wrapper.findAll('.field').slice(0, 2)
 
     expect(fields.map((field) => field.get('span').text())).toEqual([
       'USD comprados',

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `df3ada2` (FW-082, part 3). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `ba7e1a7` (FW-082, part 4). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
@@ -14,13 +14,12 @@ Snapshot: 2026-12-30, on top of commit `df3ada2` (FW-082, part 3). Trust Git ove
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - FW-116 (in Review): bottom bar has Movimientos; Ajustes (`features/more`) opens from the avatar in `AppBar.vue`.
-- **FW-082** in progress, in 5 commits; the owner approved the plan (2026-12-30). 1 done: a change says what it does to
-  the debt (`shared/debt-change.ts`, `lib/debtWording.ts`; Movimientos reads every entry). 2 done: short rows,
-  `features/history/DetailSheet.vue`. 3 done: form order, no preset category, payer never moved, chips and names. 4 done:
-  "Transferencia" tab (was "Retiro"), turn only while it changes the split, her pesos named "Galicia de Daniela" (the
-  owner assumes, for now, that they are all there). The edit sheet keeps the five splits. Left: 5 errors per field, fixed bar, scale icon, close the card, **then remind the owner of the two
-  ideas** (`KANBAN.md`, "Ideas"). Ingreso keeps rent preselected. Carlos's placeholder is offered only for euros (no other
-  account there) and on an entry that used it ("Sin conciliar"). Mockup states: `page.html#name` (`docs/mockups/states.js`).
+- **FW-082** done (2026-12-30), 5 commits. The form names each missing field (`components/FieldError.vue`; forms
+  are `novalidate`, so they check the range of the date too; "Saldar" keeps "Guardar pago" on as well); in a new entry the debt line and "Guardar" sit in a bar
+  above the navigation (`features/quick-add/QuickAddScreen.vue`); the edit sheet keeps them inline. Carlos's placeholder
+  is offered only for euros and on an entry that used it. Mockup states: `page.html#name` (`docs/mockups/states.js`).
+  The two ideas to remind (CI speed, finding mockups) stay in `KANBAN.md`, "Ideas".
+- Next card: **FW-100** (all movements with filters), mockup first.
 - `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
   Its installer adds a browser bridge (`NativeMessagingHosts/style.impeccable.browser.json`): remove it.
 

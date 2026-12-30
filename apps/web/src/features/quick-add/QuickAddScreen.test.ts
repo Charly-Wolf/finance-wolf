@@ -700,11 +700,10 @@ describe('a movement dated on or before the opening', () => {
     const { wrapper, question } = await fill(date)
 
     expect(question().text()).toContain('28 dic 2026')
-    // Sent past the disabled button: the form itself must refuse too.
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(posts()).toHaveLength(0)
-    expect(wrapper.text()).toContain('Responde si ya estaba incluido')
+    expect(wrapper.text()).toContain('Elige una de las dos opciones.')
   })
 
   it('sends an included one without the opening', async () => {
@@ -753,14 +752,20 @@ describe('a movement dated on or before the opening', () => {
     expect(wrapper.text()).toContain('Responde si ya estaba incluido')
   })
 
-  it('keeps save disabled until the question is answered', async () => {
-    stub()
-    const { wrapper, answer } = await fill('2026-12-27')
-    const save = () => wrapper.get('[data-testid="quick-add-submit"]').attributes('disabled')
+  it('says under the question that it needs an answer, with save enabled', async () => {
+    const posts = stub()
+    const { wrapper, submit, answer } = await fill('2026-12-27')
+    const save = () => wrapper.get('[data-testid="quick-add-submit"]')
 
-    expect(save()).toBeDefined()
+    expect(save().attributes('disabled')).toBeUndefined()
+    await submit()
+    expect(posts()).toHaveLength(0)
+    expect(wrapper.get('[data-testid="before-opening"] .field-error').text()).toBe(
+      'Elige una de las dos opciones.',
+    )
+
     await answer('included')
-    expect(save()).toBeUndefined()
+    expect(wrapper.find('.field-error').exists()).toBe(false)
   })
 
   it('asks for a dollar purchase too', async () => {
@@ -771,8 +776,6 @@ describe('a movement dated on or before the opening', () => {
     await wrapper.get('[data-testid="usd-date"]').setValue('2026-12-27')
 
     expect(wrapper.find('[data-testid="before-opening"]').exists()).toBe(true)
-    const save = wrapper.get('[data-testid="quick-add-submit"]')
-    expect(save.attributes('disabled')).toBeDefined()
   })
 
   it('asks for an income too', async () => {
@@ -781,5 +784,47 @@ describe('a movement dated on or before the opening', () => {
     await wrapper.get('[data-testid="kind-income"]').trigger('click')
 
     expect(question().exists()).toBe(true)
+  })
+})
+
+describe('QuickAddScreen save bar', () => {
+  it('keeps the debt line with the save button, below the form', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+
+    const bar = wrapper.get('.savebar')
+    expect(bar.find('[data-testid="quick-add-effect"]').exists()).toBe(true)
+    expect(bar.find('[data-testid="quick-add-submit"]').exists()).toBe(true)
+    expect(wrapper.findAll('[data-testid="quick-add-effect"]')).toHaveLength(1)
+  })
+
+  it('names what is missing by field, without calling it a failed save', async () => {
+    const fetchMock = stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Escribe el importe.')
+    expect(wrapper.text()).not.toContain('No se pudo guardar el movimiento')
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0)
+  })
+
+  it('names what a dollar purchase is missing', async () => {
+    stubApi(201, {}, usdAccounts)
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.findAll('.field-error').map((error) => error.text())).toEqual([
+      'Escribe los dólares comprados.',
+      'Escribe los pesos pagados.',
+    ])
   })
 })

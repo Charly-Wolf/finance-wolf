@@ -9,8 +9,9 @@ import {
   type IouDeltas,
   type LiveOpening,
 } from '@finance-wolf/shared'
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
 import { accountKey, accountMessage } from '../lib/accounts'
@@ -25,6 +26,7 @@ import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
 import AmountInput from './AmountInput.vue'
+import FieldError from './FieldError.vue'
 
 // `initial` is read once: mount the form again to edit another movement. A new movement is of
 // the `kind` given ('draw' takes money from the common account). An edited one has no kind: an
@@ -38,6 +40,8 @@ const props = defineProps<{
   opening?: LiveOpening | null | undefined
   /** The debt the movement changes; without it a change is not worded. */
   debt?: IouDeltas | undefined
+  /** The parent shows the debt line, from `effect`. */
+  effectOutside?: boolean
 }>()
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
@@ -525,25 +529,96 @@ const effectLabel = computed(() => {
   return before === undefined ? undefined : debtPhrase(t, me.value, before, delta, currency)?.text
 })
 
+// What is shown under the debt line, also by a parent that keeps it next to its save button.
+const effect = computed(() => {
+  if (answer.value === 'included' && openingDate.value) return t('beforeOpening.noEffect')
+  return unanswered.value ? undefined : effectLabel.value
+})
+
+/** Saving was tried: from then on each missing field says so, until it is corrected. */
+const checked = ref(false)
+const root = ref<HTMLElement | null>(null)
+watch(
+  () => props.kind,
+  () => (checked.value = false),
+)
+
+type Field =
+  | 'amount'
+  | 'before'
+  | 'description'
+  | 'date'
+  | 'category'
+  | 'concept'
+  | 'funding'
+  | 'receiving'
+  | 'pool'
+  | 'recipient'
+  | 'turn'
+
+function missing(): Partial<Record<Field, string>> {
+  const found: Partial<Record<Field, string>> = {}
+  const need = (field: Field, ok: unknown, message: string = field) => {
+    if (!ok) found[field] = t(`quickAdd.missing.${message}`)
+  }
+  need('amount', parseAmountMinor(amount.value) !== undefined)
+  need('description', description.value.trim())
+  need('date', date.value)
+  // Its message is written by the question itself.
+  need('before', before.mark.value)
+  // The browser does not check the range: the form turns its own checks off.
+  if (date.value > today.value) need('date', false, 'future')
+  if (isIncome.value) {
+    need('concept', incomeAccountId.value)
+    need('receiving', receivingAccountId.value, 'account')
+  } else if (isPoolTransfer.value) {
+    need('pool', poolAccountId.value, 'account')
+    need('recipient', recipientAccountId.value, 'account')
+  } else {
+    need('category', categoryAccountId.value)
+    need('funding', fundingAccountId.value, 'account')
+    // Saving before the turn arrives would keep a split the account does not call for.
+    const waiting = isByTurns.value && !splitChosen.value && !turn.value && !turnFailed.value
+    need('turn', !waiting || suggestion.value)
+  }
+  return found
+}
+const errors = computed(() => (checked.value ? missing() : {}))
+
+/** Marks what is missing; true when something is. */
+function showErrors(): boolean {
+  checked.value = true
+  // Once the messages are on screen.
+  void nextTick(() => focusFirstInvalid(root.value))
+  return Object.keys(missing()).length > 0
+}
+
+/** The attributes of a field with a message. */
+function invalid(field: Field) {
+  if (!errors.value[field]) return {}
+  const described = { 'data-invalid': true, 'aria-describedby': `movement-${field}-error` }
+  return { ...described, 'aria-invalid': true }
+}
+
+/** A group of choices with a message: it takes the focus itself. */
+function invalidGroup(field: Field) {
+  if (!errors.value[field]) return {}
+  return { 'data-invalid': true, 'aria-describedby': `movement-${field}-error`, tabindex: -1 }
+}
+
 /** The values as typed, or undefined while something is missing or invalid. */
 function read(): MovementValues | undefined {
   const amountMinor = parseAmountMinor(amount.value)
-  const common = {
+  const mark = before.mark.value
+  if (amountMinor === undefined || !mark || Object.keys(missing()).length) return undefined
+  return {
     date: date.value,
     description: description.value.trim(),
     currency: activeCurrency.value,
+    ...mark,
+    amountMinor,
+    ...selection(),
   }
-  if (amountMinor === undefined || !common.date || !common.description) return undefined
-  // Saving before the turn arrives would keep a split the account does not call for.
-  const waiting = isByTurns.value && !splitChosen.value && !turn.value && !turnFailed.value
-  if (waiting && !suggestion.value) return undefined
-
-  const chosen = selection()
-  // Every remaining value is an account ID, blank until one is chosen.
-  if (Object.values(chosen).some((value) => !value)) return undefined
-  const mark = before.mark.value
-  if (!mark) return undefined
-  return { ...common, ...mark, amountMinor, ...chosen }
 }
 
 // Only what was typed: a date or an account picked alone is quick to pick again.
@@ -554,11 +629,11 @@ watch(
 
 const unanswered = computed(() => !before.mark.value)
 
-defineExpose({ read, unanswered, askAgain: before.reset })
+defineExpose({ read, unanswered, askAgain: before.reset, effect, showErrors })
 </script>
 
 <template>
-  <div class="movement">
+  <div ref="root" class="movement">
     <div
       v-if="offeredCurrencies.length > 1"
       class="segmented"
@@ -587,71 +662,104 @@ defineExpose({ read, unanswered, askAgain: before.reset })
           placeholder="0,00"
           data-testid="quick-add-amount"
           required
+          v-bind="invalid('amount')"
         />
       </span>
     </label>
+    <FieldError id="movement-amount-error" class="centred" :message="errors.amount" />
 
-    <label class="field">
-      <span>{{ t('quickAdd.description') }}</span>
-      <input
-        v-model="description"
-        data-testid="quick-add-description"
-        autocomplete="off"
-        required
-      />
-    </label>
-
-    <div class="field-row">
-      <label class="field">
-        <span>{{ t('quickAdd.date') }}</span>
+    <div class="field">
+      <label>
+        <span>{{ t('quickAdd.description') }}</span>
         <input
-          v-model="date"
-          data-testid="quick-add-date"
-          type="date"
-          :max="today"
+          v-model="description"
+          data-testid="quick-add-description"
+          autocomplete="off"
           required
-          @focus="refreshToday"
+          v-bind="invalid('description')"
         />
       </label>
-      <label v-if="!isPoolTransfer && !isIncome" class="field">
-        <span>{{ t('quickAdd.category') }}</span>
-        <select v-model="categoryAccountId" data-testid="quick-add-category" required>
-          <option value="" disabled>{{ t('quickAdd.select') }}</option>
-          <optgroup
-            v-for="entry in categoryGroupOptions"
-            :key="entry.group"
-            :label="t(`categories.groups.${entry.group}`)"
-          >
-            <option v-for="option in entry.options" :key="option.id" :value="option.id">
-              {{ option.label }}
-            </option>
-          </optgroup>
-          <option v-for="account in uncategorised" :key="account.id" :value="account.id">
-            {{ accountLabel(account) }}
-          </option>
-        </select>
-      </label>
-      <label v-if="isIncome" class="field">
-        <span>{{ t('quickAdd.concept') }}</span>
-        <select v-model="incomeAccountId" data-testid="quick-add-concept" required>
-          <option value="" disabled>{{ t('quickAdd.select') }}</option>
-          <option v-for="account in incomeAccounts" :key="account.id" :value="account.id">
-            {{ incomeLabel(account) }}
-          </option>
-        </select>
-      </label>
+      <FieldError id="movement-description-error" :message="errors.description" />
     </div>
 
-    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
+    <div class="field-row">
+      <div class="field">
+        <label>
+          <span>{{ t('quickAdd.date') }}</span>
+          <input
+            v-model="date"
+            data-testid="quick-add-date"
+            type="date"
+            :max="today"
+            required
+            v-bind="invalid('date')"
+            @focus="refreshToday"
+          />
+        </label>
+        <FieldError id="movement-date-error" :message="errors.date" />
+      </div>
+      <div v-if="!isPoolTransfer && !isIncome" class="field">
+        <label>
+          <span>{{ t('quickAdd.category') }}</span>
+          <select
+            v-model="categoryAccountId"
+            data-testid="quick-add-category"
+            required
+            v-bind="invalid('category')"
+          >
+            <option value="" disabled>{{ t('quickAdd.select') }}</option>
+            <optgroup
+              v-for="entry in categoryGroupOptions"
+              :key="entry.group"
+              :label="t(`categories.groups.${entry.group}`)"
+            >
+              <option v-for="option in entry.options" :key="option.id" :value="option.id">
+                {{ option.label }}
+              </option>
+            </optgroup>
+            <option v-for="account in uncategorised" :key="account.id" :value="account.id">
+              {{ accountLabel(account) }}
+            </option>
+          </select>
+        </label>
+        <FieldError id="movement-category-error" :message="errors.category" />
+      </div>
+      <div v-if="isIncome" class="field">
+        <label>
+          <span>{{ t('quickAdd.concept') }}</span>
+          <select
+            v-model="incomeAccountId"
+            data-testid="quick-add-concept"
+            required
+            v-bind="invalid('concept')"
+          >
+            <option value="" disabled>{{ t('quickAdd.select') }}</option>
+            <option v-for="account in incomeAccounts" :key="account.id" :value="account.id">
+              {{ incomeLabel(account) }}
+            </option>
+          </select>
+        </label>
+        <FieldError id="movement-concept-error" :message="errors.concept" />
+      </div>
+    </div>
+
+    <BeforeOpeningQuestion
+      v-if="openingDate"
+      v-model="answer"
+      :opening-date="openingDate"
+      :missing="!!errors.before"
+    />
 
     <template v-if="isIncome">
       <AccountTiles
         v-model="receivingAccountId"
         name="quick-add-receiving"
+        v-bind="invalidGroup('receiving')"
         :legend="t(isForeign ? 'quickAdd.receivingDollars' : 'quickAdd.receiving')"
         :options="tiles(fundingAccounts)"
         chips
       />
+      <FieldError id="movement-receiving-error" :message="errors.receiving" />
       <p class="note">{{ t('quickAdd.incomeSplit') }}</p>
     </template>
 
@@ -677,41 +785,54 @@ defineExpose({ read, unanswered, askAgain: before.reset })
       v-if="!isPoolTransfer && !isIncome"
       :model-value="fundingAccountId"
       name="quick-add-funding"
+      v-bind="invalidGroup('funding')"
       :legend="t(activeCurrency === 'USD' ? 'quickAdd.fundingDollars' : 'quickAdd.funding')"
       :options="tiles(fundingAccounts)"
       chips
       @update:model-value="fundingAccountId = $event"
     />
-    <template v-else-if="isPoolTransfer">
+    <FieldError
+      v-if="!isPoolTransfer && !isIncome"
+      id="movement-funding-error"
+      :message="errors.funding"
+    />
+    <template v-if="isPoolTransfer">
       <AccountTiles
         v-if="kind !== 'draw' || poolAccounts.length > 1"
         v-model="poolAccountId"
         name="quick-add-pool"
+        v-bind="invalidGroup('pool')"
         :legend="t('quickAdd.poolAccount')"
         :options="tiles(poolAccounts)"
         chips
       />
+      <FieldError id="movement-pool-error" :message="errors.pool" />
       <AccountTiles
         v-model="recipientAccountId"
         name="quick-add-recipient"
+        v-bind="invalidGroup('recipient')"
         :legend="t(kind === 'draw' ? 'quickAdd.drawAccount' : 'quickAdd.recipientAccount')"
         :options="tiles(recipientAccounts)"
         chips
       />
+      <FieldError id="movement-recipient-error" :message="errors.recipient" />
       <p v-if="kind === 'draw'" class="note">{{ t('quickAdd.drawSource') }}</p>
     </template>
 
     <template v-if="showTurn">
-      <TurnSelect v-model="turn" testid="quick-add-turn" :hint="turnHint" />
+      <TurnSelect
+        v-model="turn"
+        testid="quick-add-turn"
+        :hint="turnHint"
+        :field="invalid('turn')"
+      />
+      <FieldError id="movement-turn-error" :message="errors.turn" />
       <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
     </template>
 
     <p v-if="needsAccount" class="hint">{{ t('history.archivedHint') }}</p>
-    <IouEffect v-if="answer === 'included' && openingDate" data-testid="quick-add-effect">
-      {{ t('beforeOpening.noEffect') }}
-    </IouEffect>
-    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="quick-add-effect">
-      {{ effectLabel }}
+    <IouEffect v-if="effect && !effectOutside" icon="scale" data-testid="quick-add-effect">
+      {{ effect }}
     </IouEffect>
   </div>
 </template>
@@ -799,6 +920,16 @@ button {
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
+}
+
+.centred {
+  align-self: center;
+}
+
+.field label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .field {

@@ -228,7 +228,8 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.get(alert).text()).toContain('Los saldos iniciales cambiaron')
-    expect(wrapper.get('[data-testid="settlement-submit"]').attributes('disabled')).toBeDefined()
+    const chosen = wrapper.findAll('[data-testid="before-opening"] [aria-pressed="true"]')
+    expect(chosen).toHaveLength(0)
   })
 
   it('asks when the opening appears only after the refusal', async () => {

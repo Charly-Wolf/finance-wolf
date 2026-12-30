@@ -613,7 +613,7 @@ describe('History editing', () => {
     await save()
 
     expect(posts()).toHaveLength(0)
-    expect(wrapper.get('[role="alert"]').text()).toBe('Completa todos los campos.')
+    expect(wrapper.get('.field-error').text()).toBe('Escribe el importe.')
   })
 
   it('cannot be closed while the correction is being sent', async () => {
@@ -823,11 +823,11 @@ describe('editing an entry dated before the opening', () => {
 
     await set('quick-add-date', '2026-12-19')
     const button = () => wrapper.get('[data-testid="edit-submit"]').attributes('disabled')
-    expect(button()).toBeDefined()
+    expect(button()).toBeUndefined()
     await save()
     expect(posted()).toHaveLength(0)
-    expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toBe(
-      'Responde si ya estaba incluido en los saldos iniciales.',
+    expect(wrapper.get('[data-testid="before-opening"] .field-error').text()).toBe(
+      'Elige una de las dos opciones.',
     )
 
     await wrapper.get('[data-testid="before-opening-included"]').trigger('click')

@@ -64,6 +64,17 @@ button {
   min-height: 100vh;
 }
 
+.field-error {
+  margin: 0;
+  color: #a31d26;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:root :is(input, select)[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
 .area-money {
   --area: #0d7a69;
   --area-soft: #e3f3ef;

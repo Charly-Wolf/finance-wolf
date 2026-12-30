@@ -2,6 +2,7 @@
 import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import IouEffect from '../../components/IouEffect.vue'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import {
@@ -42,8 +43,8 @@ const formError = ref<FormError | null>(null)
 // Kept here: the form that is off screen cannot be asked.
 const movementDirty = ref(false)
 const usdDirty = ref(false)
-/** The form on screen asks about the opening and has no answer yet. */
-const unanswered = computed(() => !!(kind.value === 'usd' ? usdForm.value : form.value)?.unanswered)
+const shownForm = () => (kind.value === 'usd' ? usdForm.value : form.value)
+const effect = computed(() => shownForm()?.effect)
 // One per form: saving on one side must not forget an unclear save on the other.
 const movementSaver = keptEntrySaver('movement')
 const usdSaver = keptEntrySaver('usd')
@@ -134,8 +135,11 @@ async function submit() {
 
   const current = reading()
   if (!current) {
-    const shown = kind.value === 'usd' ? usdForm.value : form.value
-    formError.value = shown?.unanswered ? 'beforeOpening.answer' : 'quickAdd.saveError'
+    const shown = shownForm()
+    // A missing field says so itself.
+    if (!shown?.showErrors()) {
+      formError.value = shown?.unanswered ? 'beforeOpening.answer' : 'quickAdd.saveError'
+    }
     return
   }
 
@@ -184,7 +188,7 @@ defineExpose({
 
 <template>
   <section class="quick-add" :aria-busy="loadingAccounts">
-    <form class="quick-add__form" @submit.prevent="submit">
+    <form class="quick-add__form" novalidate @submit.prevent="submit">
       <div class="kind" role="group" :aria-label="t('quickAdd.kind.label')">
         <button
           v-for="option in kinds"
@@ -204,6 +208,7 @@ defineExpose({
         <UsdPurchaseForm
           v-if="kind === 'usd'"
           ref="usdForm"
+          effect-outside
           :accounts="accounts"
           :opening="opening"
           :debt="debt"
@@ -212,6 +217,7 @@ defineExpose({
         <MovementForm
           v-else
           ref="form"
+          effect-outside
           :accounts="accounts"
           :kind="kind"
           :show-eur="eurInUse"
@@ -220,32 +226,67 @@ defineExpose({
           @dirty="movementDirty = $event"
         />
       </KeepAlive>
-      <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
-      <p v-if="formError" class="message error">{{ t(formError) }}</p>
+      <div class="savebar">
+        <IouEffect
+          v-if="effect"
+          icon="scale"
+          :data-testid="kind === 'usd' ? 'usd-effect' : 'quick-add-effect'"
+        >
+          {{ effect }}
+        </IouEffect>
+        <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
+        <p v-if="formError" class="message error">{{ t(formError) }}</p>
 
-      <!-- Without accounts the browser's required check would swallow the click silently. -->
-      <button
-        class="submit"
-        data-testid="quick-add-submit"
-        :class="{ blocked: unanswered || (kind === 'usd' && usdForm?.blocked) }"
-        :disabled="
-          loadingAccounts || submitting || unanswered || (kind === 'usd' && usdForm?.blocked)
-        "
-      >
-        {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
-      </button>
+        <!-- Without accounts the browser's required check would swallow the click silently. -->
+        <button
+          class="submit"
+          data-testid="quick-add-submit"
+          :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
+          :disabled="loadingAccounts || submitting || (kind === 'usd' && usdForm?.blocked)"
+        >
+          {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
+        </button>
+      </div>
     </form>
   </section>
 </template>
 
 <style scoped>
+/* The screen scrolls under the save bar, which rests on the bottom navigation: the 20px are
+   what the container leaves above it. */
 .quick-add {
+  display: flex;
   width: min(100%, 560px);
-  margin: 0 auto;
+  min-height: calc(100% + 20px - env(safe-area-inset-bottom));
+  flex-direction: column;
+  margin: 0 auto calc(env(safe-area-inset-bottom) - 20px);
   color: var(--text);
 }
 
+.savebar {
+  position: sticky;
+  bottom: calc(env(safe-area-inset-bottom) - 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: auto -16px 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  padding: 8px 16px 10px;
+}
+
+.savebar :deep(.effect) {
+  background: var(--card);
+  padding: 8px 12px;
+}
+
+/* A field that takes the focus is not left behind the bar. */
+.quick-add :deep(:is(input, select, button, fieldset)) {
+  scroll-margin-bottom: 150px;
+}
+
 .quick-add__form {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 14px;

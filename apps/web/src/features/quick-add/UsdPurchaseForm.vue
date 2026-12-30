@@ -6,11 +6,13 @@ import {
   type IouDeltas,
   type LiveOpening,
 } from '@finance-wolf/shared'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { focusFirstInvalid } from '../../lib/focusFirstInvalid'
 import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import AmountInput from '../../components/AmountInput.vue'
+import FieldError from '../../components/FieldError.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
@@ -23,6 +25,8 @@ const props = defineProps<{
   accounts: Account[]
   opening?: LiveOpening | null
   debt?: IouDeltas | undefined
+  /** The parent shows the debt line, from `effect`. */
+  effectOutside?: boolean
 }>()
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
@@ -135,11 +139,50 @@ const effectLabel = computed(() => {
   return before === undefined ? undefined : debtPhrase(t, me.value, before, delta, 'ARS')?.text
 })
 
+const effect = computed(() => {
+  if (answer.value === 'included' && openingDate.value) return t('beforeOpening.noEffect')
+  return unanswered.value ? undefined : effectLabel.value
+})
+
+/** Saving was tried: from then on each missing field says so, until it is corrected. */
+const checked = ref(false)
+const root = ref<HTMLElement | null>(null)
+type Field = 'usd' | 'ars' | 'description' | 'date' | 'before'
+
+function missing(): Partial<Record<Field, string>> {
+  const found: Partial<Record<Field, string>> = {}
+  const need = (field: Field, ok: unknown, message: string = field) => {
+    if (!ok) found[field] = t(`quickAdd.missing.${message}`)
+  }
+  need('usd', parseAmountMinor(usd.value) !== undefined)
+  need('ars', parseAmountMinor(ars.value) !== undefined)
+  need('description', description.value.trim())
+  need('date', date.value)
+  // Its message is written by the question itself.
+  need('before', before.mark.value)
+  if (date.value > today.value) need('date', false, 'future')
+  return found
+}
+const errors = computed(() => (checked.value ? missing() : {}))
+
+function showErrors(): boolean {
+  checked.value = true
+  // Once the messages are on screen.
+  void nextTick(() => focusFirstInvalid(root.value))
+  return Object.keys(missing()).length > 0
+}
+
+function invalid(field: Field) {
+  if (!errors.value[field]) return {}
+  const described = { 'data-invalid': true, 'aria-describedby': `purchase-${field}-error` }
+  return { ...described, 'aria-invalid': true }
+}
+
 /** The values as typed, or undefined while something is missing or invalid. */
 function read(): UsdPurchaseValues | undefined {
   const text = description.value.trim()
   const mark = before.mark.value
-  if (!purchase.value || !date.value || !text || !mark) return undefined
+  if (!purchase.value || !mark || Object.keys(missing()).length) return undefined
   return { date: date.value, description: text, ...mark, ...purchase.value }
 }
 
@@ -148,40 +191,76 @@ watch(
   (dirty) => emit('dirty', dirty),
 )
 
-defineExpose({ read, blocked, unanswered, askAgain: before.reset })
+defineExpose({ read, blocked, unanswered, askAgain: before.reset, effect, showErrors })
 </script>
 
 <template>
-  <div class="purchase">
-    <label class="field">
-      <span>{{ t('quickAdd.usd.usd') }}</span>
-      <AmountInput v-model="usd" data-testid="usd-usd" placeholder="0,00" required />
-    </label>
-    <label class="field">
-      <span>{{ t('quickAdd.usd.ars') }}</span>
-      <AmountInput v-model="ars" data-testid="usd-ars" placeholder="0,00" required />
-    </label>
+  <div ref="root" class="purchase">
+    <div class="field">
+      <label>
+        <span>{{ t('quickAdd.usd.usd') }}</span>
+        <AmountInput
+          v-model="usd"
+          data-testid="usd-usd"
+          placeholder="0,00"
+          required
+          v-bind="invalid('usd')"
+        />
+      </label>
+      <FieldError id="purchase-usd-error" :message="errors.usd" />
+    </div>
+    <div class="field">
+      <label>
+        <span>{{ t('quickAdd.usd.ars') }}</span>
+        <AmountInput
+          v-model="ars"
+          data-testid="usd-ars"
+          placeholder="0,00"
+          required
+          v-bind="invalid('ars')"
+        />
+      </label>
+      <FieldError id="purchase-ars-error" :message="errors.ars" />
+    </div>
     <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
       {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}
     </p>
 
-    <label class="field">
-      <span>{{ t('quickAdd.description') }}</span>
-      <input v-model="description" data-testid="usd-description" autocomplete="off" required />
-    </label>
-    <label class="field">
-      <span>{{ t('quickAdd.date') }}</span>
-      <input
-        v-model="date"
-        data-testid="usd-date"
-        type="date"
-        :max="today"
-        required
-        @focus="refreshToday"
-      />
-    </label>
+    <div class="field">
+      <label>
+        <span>{{ t('quickAdd.description') }}</span>
+        <input
+          v-model="description"
+          data-testid="usd-description"
+          autocomplete="off"
+          required
+          v-bind="invalid('description')"
+        />
+      </label>
+      <FieldError id="purchase-description-error" :message="errors.description" />
+    </div>
+    <div class="field">
+      <label>
+        <span>{{ t('quickAdd.date') }}</span>
+        <input
+          v-model="date"
+          data-testid="usd-date"
+          type="date"
+          :max="today"
+          required
+          v-bind="invalid('date')"
+          @focus="refreshToday"
+        />
+      </label>
+      <FieldError id="purchase-date-error" :message="errors.date" />
+    </div>
 
-    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
+    <BeforeOpeningQuestion
+      v-if="openingDate"
+      v-model="answer"
+      :opening-date="openingDate"
+      :missing="!!errors.before"
+    />
 
     <fieldset>
       <legend>{{ t('quickAdd.usd.forWhom') }}</legend>
@@ -203,11 +282,8 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset })
 
     <p class="note">{{ t('quickAdd.usd.hint') }}</p>
     <p v-if="blocked && accounts.length" class="missing">{{ t('quickAdd.usd.missingAccount') }}</p>
-    <IouEffect v-if="answer === 'included' && openingDate" data-testid="usd-effect">
-      {{ t('beforeOpening.noEffect') }}
-    </IouEffect>
-    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="usd-effect">
-      {{ effectLabel }}
+    <IouEffect v-if="effect && !effectOutside" icon="scale" data-testid="usd-effect">
+      {{ effect }}
     </IouEffect>
   </div>
 </template>
@@ -217,6 +293,12 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset })
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+.field label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .field {

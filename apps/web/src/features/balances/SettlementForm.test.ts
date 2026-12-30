@@ -126,14 +126,15 @@ describe('a date on or before the opening', () => {
     expect(wrapper.get(save).attributes('disabled')).toBeUndefined()
   })
 
-  it('cannot be saved while the question is unanswered', async () => {
+  it('says under the question that it needs an answer, with save enabled', async () => {
     const wrapper = await mountDated('2026-12-20')
     await wrapper.get('form').trigger('submit')
 
     expect(wrapper.find(question).exists()).toBe(true)
     expect(wrapper.find(effect).exists()).toBe(false)
-    expect(wrapper.get(save).attributes('disabled')).toBeDefined()
+    expect(wrapper.get(save).attributes('disabled')).toBeUndefined()
     expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.get('.field-error').text()).toBe('Elige una de las dos opciones.')
   })
 
   it('says an included payment changes nothing and sends the answer', async () => {
@@ -162,8 +163,9 @@ describe('a date on or before the opening', () => {
     const wrapper = await mountDated('2026-12-20')
     await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
     await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-21')
+    await wrapper.get('form').trigger('submit')
 
-    expect(wrapper.get(save).attributes('disabled')).toBeDefined()
+    expect(wrapper.emitted('submit')).toBeUndefined()
   })
 })
 

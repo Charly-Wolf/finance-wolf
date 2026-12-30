@@ -13,8 +13,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-- **FW-082** (card below, Part B): commit 3 of 5 ready, form order, no preset category, payer never moved, chips
-  and names (A04, A21). Ideas for the owner to hear again when this card closes: see "Ideas".
+Nothing.
 
 ## Review
 
@@ -35,27 +34,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
-  - The debt line of the entry form uses the icons of its mockup; today it always shows the same one (FW-114).
-  - A row shows what, when, amount and debt effect (only if there is one, FW-110); tapping it opens the detail with Editar and Anular.
-  - Decided 2026-12-30: rows are grouped under their day; in grey, the category or income concept and for whom
-    as their initial in a circle like the avatars (both when shared 50 / 50); pesos are written "AR$" everywhere and Movimientos puts a small round flag after each
-    "AR$" and "US$" amount (owner, 2026-12-30); "Incluido en saldo inicial" and, in amber, "No
-    incluido en saldo inicial" (owner, 2026-12-30) show on the row and in the detail; money taken from the common account is its own kind, "Transferencia" (renamed from "Retiro", owner, 2026-12-30).
-  - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
-  - Everything that can be recorded, edited or voided today still can.
-  - No category is chosen in advance, and "Guardar" is always visible above the navigation.
-  - No internal account code is shown (`C:Unreconciled:ARS`), Carlos's placeholder account is not offered (except
-    for euros, where Carlos has no other one), and
-    the currency group has a Spanish label (was FW-073). The colour rules of FW-071A apply.
-  - Choosing "for whom" never changes who paid, and the debt line stays in view (A04). When the turn changes the split, the
-    form says so (A20).
-  - The effect says what happens to the current debt, from the viewer's side: it goes up or down (A05).
-  - Missing data is named by its field, and the message goes away when corrected (A22). Money taken from the common account
-    is not a "Gasto" (A23). Changing the kind does not carry over the description (A24).
-  - The opening row shows its name, date and starting debt, without totals (A41); its detail lists each account with
-    its amount (owner, 2026-12-30). The detail's "Editar" and "Anular" have an icon and their own colour.
-- **FW-100 (M) All movements with filters** (after FW-082, mockup first)
+- **FW-100 (M) All movements with filters** (mockup first)
   - Movimientos lists every entry, newest first, grouped by month, 30 at a time with "Ver más", paginated by the API.
   - "Filtrar" picks period (all, year, month), type (all, expense, income, other) and category or concept.
   - Search by description; "Mostrar anulados" moves into the filters; active filters are removed with one tap.
@@ -166,10 +145,11 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
-- **Remind the owner when FW-082 closes** (2026-12-30):
-  - A faster CI, for example tests in parallel: today about 3 minutes before a deploy of a few seconds.
-  - Mockups are hard to find from `docs/mockups/index.html`, also the one just changed; and could a changed
-    mockup be shown next to the current one, to see the difference (or is that not advisable)?
+- A faster CI (2026-12-30), for example tests in parallel: today about 3 minutes before a deploy of a few seconds.
+- Mockups (2026-12-30): they are hard to find from `docs/mockups/index.html`, also the one just changed; and could a changed
+  mockup be shown next to the current one, to see the difference (or is that not advisable)?
+- Tarjeta chica (S) (2026-12-30), mockup first, on Resumen and Saldos: the green card shows only the pesos of the common
+  account; dollars go per person; the other one's figures are in a more compact row.
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.
