@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="area-money">
-<!-- States: #daniela, #saved, the detail (#detail, #detail-bill, #detail-opening, #no-opening), #void, #edit. -->
+<!-- States: #daniela, #saved, #saved-month, the filters (#filter, #filtered, #no-results), #end (nothing more to load), the detail (#detail, #detail-bill, #detail-opening, #no-opening), #void, #edit. -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -18,63 +18,113 @@
     </div>
   </div>
   <div class="content">
-    <div class="monthbar"><span class="btn" aria-label="Mes anterior">‹</span><b>Diciembre 2026</b><span class="btn" aria-label="Mes siguiente">›</span></div>
-    <div class="check"><i></i>Mostrar anulados</div>
+    <div class="searchrow">
+      <div class="input grow" data-hide="no-results"><svg class="i sm"><use href="#search"/></svg><span class="grow muted">Buscar por descripción</span></div>
+      <div class="input grow" data-show="no-results"><svg class="i sm"><use href="#search"/></svg><span class="grow">heladera</span><a href="#" aria-label="Borrar búsqueda"><svg class="i sm"><use href="#x"/></svg></a></div>
+      <a class="btn" href="#filter" data-hide="filtered no-results"><svg class="i sm"><use href="#sliders"/></svg> Filtrar</a>
+      <a class="btn active" href="#filter" data-show="filtered"><svg class="i sm"><use href="#sliders"/></svg> Filtrar · 3</a>
+      <a class="btn active" href="#filter" data-show="no-results"><svg class="i sm"><use href="#sliders"/></svg> Filtrar · 1</a>
+    </div>
+    <div class="chips" data-show="filtered"><a class="chip removable" href="#" aria-label="Quitar filtro: Diciembre 2026">Diciembre 2026 <svg class="i sm"><use href="#x"/></svg></a><a class="chip removable" href="#" aria-label="Quitar filtro: Gasto">Gasto <svg class="i sm"><use href="#x"/></svg></a><a class="chip removable" href="#" aria-label="Quitar filtro: Con anulados">Con anulados <svg class="i sm"><use href="#x"/></svg></a></div>
+    <div class="chips" data-show="no-results"><a class="chip removable" href="#" aria-label="Quitar filtro: Gasto">Gasto <svg class="i sm"><use href="#x"/></svg></a></div>
     <div class="effect" data-show="saved" role="status"><svg class="i ok"><use href="#check"/></svg><div>Movimiento guardado</div></div>
+    <div class="effect" data-show="saved-month" role="status"><svg class="i ok"><use href="#check"/></svg><div>Movimiento guardado en noviembre</div></div>
+    <div data-hide="no-results" class="months">
+    <h2 class="month-title">Diciembre 2026</h2>
+    <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">28 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail-opening"><div class="icon-tile work"><svg class="i "><use href="#scale"/></svg></div><div class="grow"><div class="title">Saldos iniciales</div></div><div class="effectcol"><div class="debtline" data-hide="daniela"><span class="ok">Daniela te debe AR$&nbsp;48.320,00</span></div><div class="debtline" data-show="daniela"><span class="bad">Debes AR$&nbsp;48.320,00 a Carlos</span></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day">
     <div class="small muted bold" style="text-transform:uppercase">27 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile doc"><svg class="i "><use href="#cart"/></svg></div><div class="grow"><div class="title">Supermercado <span class="tag">Incluido en saldo inicial</span></div><div class="meta">Supermercado · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;42.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day">
     <div class="small muted bold" style="text-transform:uppercase">26 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile tax"><svg class="i "><use href="#flame"/></svg></div><div class="grow"><div class="title">Gas Sierra <span class="tag" style="background:var(--warn-soft);color:#8a4207" data-hide="no-opening">No incluido en saldo inicial</span><span class="tag" data-show="no-opening">Incluido en saldo inicial</span></div><div class="meta">Sierra · Gas · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;18.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div><div class="debtline" data-hide="daniela no-opening"><span class="ok">La deuda de Daniela sube AR$&nbsp;9.000,00</span></div><div class="debtline" data-show="daniela"><span class="bad">Tu deuda sube AR$&nbsp;9.000,00</span></div></div></a>
+        <a class="item voided" data-show="filtered" href="#detail"><div class="icon-tile tax"><svg class="i "><use href="#flame"/></svg></div><div class="grow"><div class="title">Gas Sierra </div><div class="meta">Sierra · Gas · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div><span class="pill neutral">Anulado</span></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;81.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day">
     <div class="small muted bold" style="text-transform:uppercase">20 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile work"><svg class="i "><use href="#plane"/></svg></div><div class="grow"><div class="title">Vuelo Daniela</div><div class="meta">Viajes · <span data-hide="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">D</span></span><span data-show="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">D</span></span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;150.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div><div class="debtline" data-hide="daniela"><span class="ok">La deuda de Daniela sube AR$&nbsp;75.000,00</span></div><div class="debtline" data-show="daniela"><span class="bad">Tu deuda sube AR$&nbsp;75.000,00</span></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day">
     <div class="small muted bold" style="text-transform:uppercase">19 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail-bill"><div class="icon-tile elec"><svg class="i "><use href="#zap"/></svg></div><div class="grow"><div class="title">Luz Sierra</div><div class="meta">Sierra · Luz · <span data-hide="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span></span><span data-show="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span></span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;30.840,54<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day">
     <div class="small muted bold" style="text-transform:uppercase">12 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile work"><svg class="i "><use href="#wrench"/></svg></div><div class="grow"><div class="title">Arreglo techo Sierra</div><div class="meta">Sierra · Arreglos · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;85.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">10 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile doc"><svg class="i "><use href="#house"/></svg></div><div class="grow"><div class="title">Alquiler diciembre</div><div class="meta">Alquiler Ezeiza · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div></div><div class="effectcol"><div class="num bold small in">+&nbsp;AR$&nbsp;450.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">5 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile work"><svg class="i "><use href="#dollar"/></svg></div><div class="grow"><div class="title">Dólares diciembre</div><div class="meta">Compra USD</div></div><div class="effectcol"><div class="num bold small">US$ 100,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#fff"/><path d="M0 1.2h16M0 5.6h16M0 10.2h16M0 14.8h16" stroke="#e0364c" stroke-width="2.4"/><rect width="8.5" height="8" fill="#31418c"/><path d="M2.8 2.8h.01M5.8 2.8h.01M4.3 4.6h.01M2.8 6.4h.01M5.8 6.4h.01" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="debtline" data-hide="daniela"><span class="bad">La deuda de Daniela baja AR$&nbsp;26.680,00</span></div><div class="debtline" data-show="daniela"><span class="ok">Tu deuda baja AR$&nbsp;26.680,00</span></div></div></a>
       </div>
     </div>
+    </div>
+    <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">2 de diciembre</div>
     <div class="card" style="padding:4px 14px">
       <div class="list">
         <a class="item" href="#detail"><div class="icon-tile work"><svg class="i "><use href="#swap"/></svg></div><div class="grow"><div class="title">Pago entre Carlos y Daniela</div></div><div class="effectcol"><div class="num bold small">AR$ 20.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div><div class="debtline" data-hide="daniela"><span class="bad">La deuda de Daniela baja AR$&nbsp;20.000,00</span></div><div class="debtline" data-show="daniela"><span class="ok">Tu deuda baja AR$&nbsp;20.000,00</span></div></div></a>
       </div>
     </div>
+    </div>
+    <h2 class="month-title" data-hide="filtered">Noviembre 2026</h2>
+    <div class="day" data-hide="filtered">
+    <div class="small muted bold" style="text-transform:uppercase">19 de noviembre</div>
+    <div class="card" style="padding:4px 14px">
+      <div class="list">
+        <a class="item" href="#detail-bill"><div class="icon-tile elec"><svg class="i "><use href="#zap"/></svg></div><div class="grow"><div class="title">Luz Sierra</div><div class="meta">Sierra · Luz · <span data-hide="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span></span><span data-show="daniela"><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span></span></div></div><div class="effectcol"><div class="num bold small">−&nbsp;AR$&nbsp;28.415,20<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
+      </div>
+    </div>
+    </div>
+    <div class="day" data-hide="filtered">
+    <div class="small muted bold" style="text-transform:uppercase">10 de noviembre</div>
+    <div class="card" style="padding:4px 14px">
+      <div class="list">
+        <a class="item" href="#detail"><div class="icon-tile doc"><svg class="i "><use href="#house"/></svg></div><div class="grow"><div class="title">Alquiler noviembre</div><div class="meta">Alquiler Ezeiza · <span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span></div></div><div class="effectcol"><div class="num bold small in">+&nbsp;AR$&nbsp;450.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div></div></a>
+      </div>
+    </div>
+    </div>
+    <a class="btn block" href="#end" data-hide="end filtered">Ver más</a>
+    <div class="small muted center" data-show="end filtered">No hay más movimientos.</div>
+    </div>
+    <div class="soon" data-show="no-results"><b>Ningún movimiento coincide</b><div class="small muted">Prueba con otra palabra o quita algún filtro.</div><a class="btn" href="#">Limpiar filtros</a></div>
   </div>
 
   <nav class="bottomnav">
@@ -84,7 +134,7 @@
     <a class="tab on" href="movements.html" aria-current="page"><svg class="i"><use href="#list"/></svg>Movimientos</a>
     <a class="tab bills" href="obligations-soon.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
   </nav>
-  <div class="scrim" data-show="detail detail-bill detail-opening void edit no-opening"></div>
+  <div class="scrim" data-show="detail detail-bill detail-opening void edit no-opening filter"></div>
   <div class="sheet" data-show="detail no-opening">
     <div class="grabber"></div><div class="row between"><b class="mid">Gas Sierra</b><a class="btn" href="#">Cerrar</a></div><div class="kv"><span>Fecha</span><span>26 dic 2026</span></div><div class="kv"><span>Importe</span><span>AR$ 18.000,00<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:6px;vertical-align:-3px;border-radius:50%;box-shadow:0 0 0 1px #0002"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></span></div><div class="kv"><span>Categoría</span><span>Sierra · Gas</span></div><div class="kv"><span>Para quién</span><span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--carlos);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle">C</span><span style="display:inline-grid;width:18px;height:18px;place-items:center;border-radius:50%;background:var(--dani);color:#fff;font-size:10.5px;font-weight:700;vertical-align:middle;margin-left:-4px;box-shadow:0 0 0 1.5px var(--card)">D</span> 50 / 50</span></div><div class="kv"><span>Pagado desde</span><span><span data-hide="daniela">Mi Galicia</span><span data-show="daniela">Galicia de Carlos</span></span></div><div class="kv"><span>Saldos iniciales</span><span><span data-hide="no-opening">No incluido en saldo inicial</span><span data-show="no-opening">Incluido en saldo inicial</span></span></div>
     <div class="effect" data-hide="no-opening"><svg class="i "><use href="#scale"/></svg><div data-hide="daniela"><span class="ok">La deuda de Daniela sube AR$&nbsp;9.000,00.</span></div><div data-show="daniela"><span class="bad">Tu deuda sube AR$&nbsp;9.000,00.</span></div></div>
@@ -107,6 +157,15 @@
     <div class="small muted">Se registra un contraasiento con la misma fecha. El original no se borra.</div>
     <a class="btn block" href="#" style="background:var(--bad);border-color:var(--bad);color:#fff">Confirmar anulación</a>
     <a class="btn block" href="#">Cancelar</a>
+  </div>
+  <div class="sheet" data-show="filter">
+    <div class="grabber"></div><div class="row between"><b class="mid">Filtrar movimientos</b><a class="btn" href="#">Cerrar</a></div>
+    <div class="field"><label>Período</label><div class="chips"><span class="chip">Año</span><span class="chip on">Mes <svg class="i sm"><use href="#x"/></svg></span><span class="chip">Día</span></div><div class="input">Diciembre 2026 <svg class="i sm"><use href="#down"/></svg></div></div>
+    <div class="field"><label>Tipo</label><div class="chips"><span class="chip">Todos</span><span class="chip on">Gasto</span><span class="chip">Ingreso</span><span class="chip">Transferencia</span><span class="chip">Compra USD</span><span class="chip">Saldar deuda</span><span class="chip">Saldos iniciales</span></div></div>
+    <div class="field"><label>Categoría</label><div class="input">Todas <svg class="i sm"><use href="#down"/></svg></div></div>
+    <div class="check"><i class="on"><svg class="i sm"><use href="#check"/></svg></i>Mostrar anulados</div>
+    <a class="btn primary block" href="#filtered">Ver movimientos</a>
+    <a class="btn block" href="#">Limpiar filtros</a>
   </div>
   <div class="sheet" data-show="edit">
     <div class="grabber"></div><div class="row between"><b class="mid">Corregir movimiento</b><a class="btn" href="#">Cerrar</a></div>

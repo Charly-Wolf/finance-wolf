@@ -199,6 +199,12 @@ test('History and the void sheet have no accessibility violations', async ({ pag
   await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
   await expectNoViolations(page)
 
+  await page.getByTestId('history-filter').click()
+  await page.getByTestId('filter-type-expense').click()
+  await page.getByTestId('filter-period-month').click()
+  await expectNoViolations(page)
+  await page.getByTestId('filter-close').click()
+
   await page.getByRole('button', { name: description }).click()
   await expectNoViolations(page)
   await page.getByRole('button', { name: 'Editar' }).click()

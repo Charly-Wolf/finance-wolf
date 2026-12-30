@@ -1,5 +1,14 @@
-import type { ListedTransaction } from '@finance-wolf/shared'
+import {
+  debtTimeline,
+  matchesMovement,
+  movementsQuerySchema,
+  pageMovements,
+  type ListedMovement,
+  type ListedTransaction,
+  type MovementPage,
+} from '@finance-wolf/shared'
 import type { Account } from '../../lib/api'
+import { transactionIouDeltas } from '../../lib/iouEffect'
 
 const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
 
@@ -60,4 +69,48 @@ export const transfer: Partial<ListedTransaction> = {
     { accountId: id(2), amountMinor: 700, currency: 'ARS' },
   ],
   allocations: [],
+}
+
+/** The entries with the debt the API puts beside each. */
+export function withDebt(transactions: ListedTransaction[], known: Account[]): ListedMovement[] {
+  const deltaOf = (transaction: ListedTransaction) => transactionIouDeltas(transaction, known)
+  const { before, total } = debtTimeline(transactions, deltaOf)
+  return transactions.map((transaction) => {
+    const debtBefore = before.get(transaction.id)
+    const delta = debtBefore && deltaOf(transaction)
+    return {
+      ...transaction,
+      debtBefore,
+      debtWithout: {
+        ARS: total.ARS - (delta?.ARS ?? 0),
+        USD: total.USD - (delta?.USD ?? 0),
+        EUR: total.EUR - (delta?.EUR ?? 0),
+      },
+    }
+  })
+}
+
+/** What `GET /api/movements` answers for these entries, newest first. */
+export function movementPage(
+  url: string,
+  transactions: ListedTransaction[],
+  known: Account[],
+  limit?: number,
+): MovementPage {
+  const params = Object.fromEntries(new URL(url, 'http://test').searchParams)
+  const { cursor, ...filter } = movementsQuerySchema.parse(params)
+  const page = pageMovements(
+    withDebt(transactions, known),
+    (item) => matchesMovement(item, filter, { categoryIds: [], conceptIds: [] }),
+    cursor,
+    limit,
+  )
+  const months = transactions.filter((item) => item.kind !== 'reversal')
+  return {
+    movements: page?.items ?? [],
+    nextCursor: page?.nextCursor ?? null,
+    months: [...new Set(months.map((item) => item.date.slice(0, 7)))],
+    categories: [{ id: id(20), name: 'Gas', group: 'sierra' }],
+    concepts: [{ id: id(30), name: 'Alquiler' }],
+  }
 }

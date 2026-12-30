@@ -13,10 +13,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-Nothing.
-
 ## Review
 
+- **FW-100** All movements with filters (2026-12-30): check on the phone the list, "Filtrar" (a second tap on
+  Año, Mes or Día removes it), search, "Ver más" with more than 30 and coming back to the same place.
 - **FW-117** Find and compare mockups (owner, 2026-12-30): run `npm run mockups` and check the gallery,
   its Carlos / Daniela switch and the tab icon.
 - **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (owner, 2026-12-30): check on the phone that
@@ -36,11 +36,6 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-100 (M) All movements with filters** (mockup first)
-  - Movimientos lists every entry, newest first, grouped by month, 30 at a time with "Ver más", paginated by the API.
-  - "Filtrar" picks period (all, year, month), type (all, expense, income, other) and category or concept.
-  - Search by description; "Mostrar anulados" moves into the filters; active filters are removed with one tap.
-  - No totals per filter. After a save (FW-096) the full list is what opens. Coming back keeps the place (A38).
 - **FW-115 (M) Small fixes from the audit** (mockup of what changes first)
   - Back closes a sheet or returns to the previous screen (A16). A correction with changes asks before closing (A17).
   - Saldos and Movimientos say they are loading, and Saldos offers "Reintentar" (A14). Figures are read again when the
@@ -167,6 +162,8 @@ Not approved. The owner decides if and when an idea becomes a card.
 - Categories in foreign currency (2026-12-30): a per-category setting in Ajustes, like "Por turnos", so that in USD or
   EUR only those are offered (taxes and utilities are paid in pesos; a house repair may not be). Needs a migration;
   an edited entry keeps its category.
+- Pull to refresh in Movimientos (2026-12-30): dragging down at the top of the list reads it again, to see whether
+  there are new movements, as current apps do.
 
 ## To verify
 

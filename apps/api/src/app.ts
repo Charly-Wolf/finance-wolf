@@ -11,6 +11,7 @@ import { categoryRoutes } from './categories'
 import { incomeConceptRoutes } from './income-concepts'
 import { devPickerRoutes } from './dev-picker'
 import { logError } from './log-error'
+import { movementRoutes } from './movements'
 import { obligationRoutes } from './obligations'
 import { openingRoutes } from './opening'
 import { pulseRoutes } from './pulse'
@@ -27,6 +28,7 @@ app.route('/', balanceRoutes)
 app.route('/', bankCheckRoutes)
 app.route('/', categoryRoutes)
 app.route('/', incomeConceptRoutes)
+app.route('/', movementRoutes)
 app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', openingRoutes)

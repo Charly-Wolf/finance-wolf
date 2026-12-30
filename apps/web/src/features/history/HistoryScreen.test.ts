@@ -1,7 +1,10 @@
+import type { ListedTransaction } from '@finance-wolf/shared'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, ref } from 'vue'
 import { createI18nInstance } from '../../i18n'
-import { accounts, entry } from './fixtures'
+import { accounts, entry, movementPage } from './fixtures'
+import { forgetMovements, movementMemory } from './movementMemory'
 import { euroDebt } from '../../lib/eurFixtures'
 import HistoryScreen from './HistoryScreen.vue'
 
@@ -16,18 +19,18 @@ function stubApi(reverseStatuses: number[] = [201]) {
     }
     return Promise.resolve(
       Response.json(
-        path === '/api/transactions'
+        path.startsWith('/api/movements')
           ? [entry(1), entry(2, { description: 'Old taxi', reversedById: entry(3).id })]
           : [],
       ),
     )
   })
-  vi.stubGlobal('fetch', fetchMock)
+  stubFetch(fetchMock)
   const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
   const lists = () =>
     fetchMock.mock.calls
       .map(([url]) => String(url))
-      .filter((url) => url.startsWith('/api/transactions') && !url.includes('/reverse'))
+      .filter((url) => url.startsWith('/api/movements'))
   return { posts, lists }
 }
 
@@ -43,7 +46,48 @@ async function act(wrapper: Screen, action: 'edit' | 'void', id = entry(1).id) {
   await wrapper.get(`[data-testid="${action}-${id}"]`).trigger('click')
 }
 
+async function showVoided(wrapper: Screen) {
+  await wrapper.get('[data-testid="history-filter"]').trigger('click')
+  await wrapper.get('[data-testid="history-show-voided"]').setValue(true)
+  await wrapper.get('[role="dialog"]').trigger('submit')
+  await flushPromises()
+}
+
 const detailText = (wrapper: Screen) => wrapper.get('[role="dialog"]').text().replace(/\s/g, ' ')
+
+/** Answers `/api/movements` from the list a stub gives for every entry. */
+function stubFetch(
+  fetchMock: (url: string, init?: RequestInit) => Promise<Response>,
+  limit?: number,
+) {
+  vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+    const url = String(input)
+    const response = await fetchMock(url, init)
+    if (!url.startsWith('/api/movements') || !response.ok) return response
+    const listed: unknown = await response.json()
+    return Response.json(movementPage(url, listed as ListedTransaction[], accounts, limit))
+  })
+}
+
+const many = [entry(1), entry(2), entry(3)]
+
+/** A list the screen can page through. */
+function stubList(listed: ListedTransaction[], limit?: number) {
+  let failing = false
+  const fetchMock = vi.fn((url: string) => {
+    if (url === '/api/accounts') return Promise.resolve(Response.json(accounts))
+    if (url === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
+    if (failing) {
+      failing = false
+      return Promise.resolve(Response.json({}, { status: 500 }))
+    }
+    return Promise.resolve(Response.json(listed))
+  })
+  stubFetch(fetchMock, limit)
+  const lists = () =>
+    fetchMock.mock.calls.map(([url]) => url).filter((url) => url.startsWith('/api/movements'))
+  return { lists, failNext: () => (failing = true) }
+}
 
 async function mountScreen() {
   const wrapper = mount(HistoryScreen, { global: { plugins: [createI18nInstance()] } })
@@ -52,6 +96,7 @@ async function mountScreen() {
 }
 
 beforeEach(() => {
+  forgetMovements()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date('2026-12-28T15:00:00Z'))
 })
@@ -62,37 +107,276 @@ afterEach(() => {
 })
 
 describe('History', () => {
-  it('lists the current month and moves between months', async () => {
-    const { lists } = stubApi()
+  it('lists every month, newest first, under its title', async () => {
+    const { lists } = stubList([entry(1), entry(2, { date: '2026-11-05' })])
     const wrapper = await mountScreen()
 
-    expect(lists()).toEqual(['/api/transactions'])
-    expect(wrapper.text()).toContain('Diciembre de 2026')
-    expect(wrapper.text()).toContain('Entry 1')
-
-    await wrapper.get('[data-testid="history-previous"]').trigger('click')
-    await flushPromises()
-    expect(lists()).toHaveLength(2)
-    expect(wrapper.text()).toContain('No hay movimientos en este mes.')
-
-    await wrapper.get('[data-testid="history-next"]').trigger('click')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Entry 1')
+    expect(lists()).toEqual(['/api/movements'])
+    expect(wrapper.findAll('h2').map((title) => title.text())).toEqual([
+      'Diciembre 2026',
+      'Noviembre 2026',
+    ])
+    expect(wrapper.text()).toContain('No hay más movimientos.')
+    expect(wrapper.find('[data-testid="history-more"]').exists()).toBe(false)
   })
 
-  it('opens on the month of a movement just saved, and says so', async () => {
+  it.each([
+    ['2026-12', 'Movimiento guardado'],
+    ['2026-11', 'Movimiento guardado en noviembre'],
+    ['2025-11', 'Movimiento guardado en noviembre de 2025'],
+  ])('confirms a movement saved in %s, on the whole list', async (savedMonth, message) => {
+    movementMemory.filter = { type: 'income' }
+    movementMemory.pages = 3
     const { lists } = stubApi()
     const wrapper = mount(HistoryScreen, {
-      props: { savedMonth: '2026-11' },
+      props: { savedMonth },
       global: { plugins: [createI18nInstance()] },
     })
     await flushPromises()
 
-    expect(lists()).toEqual(['/api/transactions'])
-    expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado')
+    expect(lists()).toEqual(['/api/movements'])
+    expect(wrapper.get('[role="status"]').text()).toBe(message)
+  })
 
-    await wrapper.get('[data-testid="history-next"]').trigger('click')
-    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+  it('shows more on request, and offers again what failed', async () => {
+    const { lists, failNext } = stubList(many, 2)
+    const wrapper = await mountScreen()
+    expect(wrapper.findAll('li')).toHaveLength(2)
+
+    failNext()
+    await wrapper.get('[data-testid="history-more"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toBe('No se pudieron cargar más movimientos')
+    expect(wrapper.findAll('li')).toHaveLength(2)
+
+    await wrapper.get('[data-testid="history-more"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('li')).toHaveLength(3)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+    expect(lists().at(-1)).toBe(`/api/movements?cursor=${entry(2).id}`)
+  })
+
+  it('comes back to the same filters, pages and place (A38)', async () => {
+    const { lists } = stubList(many, 2)
+    // Switched as the app does: the screen goes while its scroller stays.
+    const visible = ref(true)
+    const app = mount(
+      defineComponent(
+        () => () => h('div', { class: 'screen-content' }, visible.value ? [h(HistoryScreen)] : []),
+      ),
+      { attachTo: document.body, global: { plugins: [createI18nInstance()] } },
+    )
+    await flushPromises()
+    await app.get('[data-testid="history-more"]').trigger('click')
+    await flushPromises()
+
+    app.element.scrollTop = 120
+    visible.value = false
+    await flushPromises()
+    app.element.scrollTop = 0
+    visible.value = true
+    await flushPromises()
+
+    expect(app.findAll('li')).toHaveLength(3)
+    expect(app.element.scrollTop).toBe(120)
+    expect(lists()).toHaveLength(4)
+    app.unmount()
+  })
+
+  it('filters from the sheet, and removes a filter with one tap', async () => {
+    const { lists } = stubList([entry(1), entry(2, { date: '2026-11-05' })])
+    const wrapper = await mountScreen()
+    const tap = async (testId: string) => {
+      await wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+      await flushPromises()
+    }
+
+    await tap('history-filter')
+    expect(wrapper.find('[data-testid="filter-category"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="filter-concept"]').exists()).toBe(false)
+    await tap('filter-type-income')
+    expect(wrapper.find('[data-testid="filter-concept"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="filter-category"]').exists()).toBe(false)
+    await tap('filter-type-expense')
+    await tap('filter-period-month')
+    await wrapper.get('[data-testid="filter-period"]').setValue('2026-11')
+    await wrapper.get('[role="dialog"]').trigger('submit')
+    await flushPromises()
+
+    expect(lists().at(-1)).toBe('/api/movements?period=2026-11&type=expense')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="history-filter"]').text()).toBe('Filtrar · 2')
+    expect(wrapper.findAll('li')).toHaveLength(1)
+
+    await wrapper.get('[aria-label="Quitar filtro: Noviembre 2026"]').trigger('click')
+    await flushPromises()
+    expect(lists().at(-1)).toBe('/api/movements?type=expense')
+    expect(wrapper.findAll('li')).toHaveLength(2)
+  })
+
+  it('filters by one day, and a second tap on the period removes it', async () => {
+    const { lists } = stubList([entry(1), entry(2, { date: '2026-12-05' })])
+    const wrapper = await mountScreen()
+    const tap = async (testId: string) => {
+      await wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+      await flushPromises()
+    }
+    const apply = async () => {
+      await wrapper.get('[role="dialog"]').trigger('submit')
+      await flushPromises()
+    }
+
+    await tap('history-filter')
+    expect(wrapper.findAll('[data-testid^="filter-type-"]').map((chip) => chip.text())).toEqual([
+      'Todos',
+      'Gasto',
+      'Ingreso',
+      'Transferencia',
+      'Compra USD',
+      'Saldar deuda',
+      'Saldos iniciales',
+    ])
+    expect(wrapper.find('[data-testid="filter-period-all"]').exists()).toBe(false)
+    await tap('filter-period-day')
+    await wrapper.get('[data-testid="filter-period"]').setValue('2026-12-05')
+    await apply()
+    expect(lists().at(-1)).toBe('/api/movements?period=2026-12-05')
+    expect(wrapper.find('[aria-label="Quitar filtro: 5 dic 2026"]').exists()).toBe(true)
+
+    await tap('history-filter')
+    await tap('filter-period-day')
+    expect(wrapper.find('[data-testid="filter-period"]').exists()).toBe(false)
+    await apply()
+    expect(lists().at(-1)).toBe('/api/movements')
+  })
+
+  it('searches once the typing pauses, and says when nothing matches', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date('2026-12-28T15:00:00Z'))
+    const { lists } = stubList([entry(1)])
+    const wrapper = await mountScreen()
+    const search = wrapper.get('[data-testid="history-search"]')
+
+    await search.setValue('hela')
+    await search.setValue('heladera')
+    await vi.advanceTimersByTimeAsync(300)
+    await flushPromises()
+
+    expect(lists()).toEqual(['/api/movements', '/api/movements?q=heladera'])
+    expect(wrapper.text()).toContain('Ningún movimiento coincide')
+    await wrapper.get('[data-testid="history-clear"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    expect((search.element as HTMLInputElement).value).toBe('')
+  })
+
+  const later = async (ms: number) => {
+    await vi.advanceTimersByTimeAsync(ms)
+    await flushPromises()
+  }
+
+  it('searches while a phone keyboard is still composing the word', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    const { lists } = stubList([entry(1)])
+    const wrapper = await mountScreen()
+    const search = wrapper.get('[data-testid="history-search"]')
+
+    await search.trigger('compositionstart')
+    // Only `input`: a `change` would end the composition.
+    ;(search.element as HTMLInputElement).value = 'hela'
+    await search.trigger('input')
+    await later(300)
+
+    expect(lists().at(-1)).toBe('/api/movements?q=hela')
+  })
+
+  it('keeps what was typed just before leaving', async () => {
+    stubList([entry(1)])
+    const wrapper = await mountScreen()
+
+    await wrapper.get('[data-testid="history-search"]').setValue('gas')
+    wrapper.unmount()
+
+    expect(movementMemory.filter).toEqual({ q: 'gas' })
+  })
+
+  it('leaves out a day that is not a date, and gives the focus back', async () => {
+    const { lists } = stubList([entry(1)])
+    const wrapper = mount(HistoryScreen, {
+      attachTo: document.body,
+      global: { plugins: [createI18nInstance()] },
+    })
+    await flushPromises()
+    const button = wrapper.get('[data-testid="history-filter"]')
+
+    await button.trigger('click')
+    await wrapper.get('[data-testid="filter-period-day"]').trigger('click')
+    await wrapper.get('[data-testid="filter-period"]').setValue('202666-01-01')
+    await wrapper.get('[role="dialog"]').trigger('submit')
+    await flushPromises()
+
+    expect(lists()).toEqual(['/api/movements'])
+    expect(document.activeElement).toBe(button.element)
+    wrapper.unmount()
+  })
+
+  it('clears the search too from the sheet', async () => {
+    const { lists } = stubList([entry(1)])
+    const wrapper = await mountScreen()
+    const search = wrapper.get('[data-testid="history-search"]')
+    await search.setValue('gas')
+    await search.trigger('keydown.enter')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="history-filter"]').trigger('click')
+    await wrapper.get('[data-testid="filter-clear"]').trigger('click')
+    await flushPromises()
+
+    expect(lists().at(-1)).toBe('/api/movements')
+    expect((search.element as HTMLInputElement).value).toBe('')
+  })
+
+  it('does not leave "Ver más" busy for the list of another filter', async () => {
+    stubFetch((url) => {
+      if (url === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (url.includes('cursor=')) return new Promise<Response>(() => {})
+      return Promise.resolve(Response.json(many))
+    }, 2)
+    const wrapper = await mountScreen()
+    const more = () => wrapper.get('[data-testid="history-more"]')
+
+    await more().trigger('click')
+    const search = wrapper.get('[data-testid="history-search"]')
+    await search.setValue('Entry')
+    await search.trigger('keydown.enter')
+    await flushPromises()
+
+    expect(more().text()).toBe('Ver más')
+    expect(more().attributes('disabled')).toBeUndefined()
+  })
+
+  it('keeps the newest answer when an older one arrives late', async () => {
+    let answerFirst: (response: Response) => void = () => {}
+    stubFetch((url) => {
+      if (url === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (url === '/api/movements?q=b') return Promise.resolve(Response.json([entry(2)]))
+      if (url === '/api/movements?q=a') {
+        return new Promise<Response>((resolve) => (answerFirst = resolve))
+      }
+      return Promise.resolve(Response.json([entry(1)]))
+    })
+    const wrapper = await mountScreen()
+    const search = wrapper.get('[data-testid="history-search"]')
+
+    for (const text of ['a', 'b']) {
+      await search.setValue(text)
+      await search.trigger('keydown.enter')
+      await flushPromises()
+    }
+    answerFirst(Response.json([entry(1)]))
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('Entry 1')
   })
 
   it('puts the amount and the change in debt beside each entry', async () => {
@@ -115,8 +399,7 @@ describe('History', () => {
     const listed = accounts.map((account) =>
       account.kind === 'expense' ? { ...account, category } : account,
     )
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? listed : [entry(1)])),
       ),
@@ -128,8 +411,7 @@ describe('History', () => {
 
   it('lists the entries under their day', async () => {
     const listed = [entry(1), entry(2), entry(3, { date: '2026-12-05' })]
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : listed)),
       ),
@@ -152,8 +434,7 @@ describe('History', () => {
         { currency: 'ARS', person: 'D', shareMinor: 10_000 - carlos },
       ],
     })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [listed])),
       ),
@@ -189,8 +470,7 @@ describe('History', () => {
         { currency: 'ARS', person: 'D', shareMinor: 0 },
       ],
     })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [payment])),
       ),
@@ -226,8 +506,7 @@ describe('History', () => {
         { currency: 'ARS', person: 'D', shareMinor: 0 },
       ],
     })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? [...accounts, equity] : [opening])),
       ),
@@ -250,7 +529,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
 
     expect(wrapper.text()).not.toContain('Old taxi')
-    await wrapper.get('[data-testid="history-show-voided"]').setValue(true)
+    await showVoided(wrapper)
 
     expect(wrapper.text()).toContain('Old taxi')
     expect(wrapper.text()).toContain('Anulado')
@@ -313,9 +592,8 @@ describe('History', () => {
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 
-  it('says so when every entry of the month is voided', async () => {
-    vi.stubGlobal(
-      'fetch',
+  it('says so when every entry is voided', async () => {
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(
           Response.json(
@@ -326,7 +604,7 @@ describe('History', () => {
     )
     const wrapper = await mountScreen()
 
-    expect(wrapper.text()).toContain('Todos los movimientos de este mes están anulados.')
+    expect(wrapper.text()).toContain('Todos los movimientos están anulados.')
   })
 
   it('words a settlement as a payment and marks incoming money', async () => {
@@ -349,8 +627,7 @@ describe('History', () => {
         { currency: 'ARS', person: 'D', shareMinor: 0 },
       ],
     })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [settlement, income])),
       ),
@@ -396,14 +673,15 @@ describe('History editing', () => {
       }
       return Promise.resolve(Response.json(listed))
     })
-    vi.stubGlobal('fetch', fetchMock)
+    stubFetch(fetchMock)
     const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
     const body = (index: number) =>
       JSON.parse(String(posts()[index]?.[1]?.body)) as {
         reversalId: string
         transaction: { id: string }
       }
-    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url) === '/api/transactions')
+    const lists = () =>
+      fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/movements'))
     return { posts, body, lists }
   }
 
@@ -429,7 +707,7 @@ describe('History editing', () => {
       ],
     })
     const wrapper = await mountScreen()
-    await wrapper.get('[data-testid="history-show-voided"]').setValue(true)
+    await showVoided(wrapper)
 
     const editable: string[] = []
     for (const number of [1, 2, 3, 4]) {
@@ -546,7 +824,7 @@ describe('History editing', () => {
     expect(wrapper.get('[role="status"]').text()).toBe(
       'Movimiento corregido. Ahora está en noviembre de 2026.',
     )
-    expect(wrapper.text()).toContain('Diciembre de 2026')
+    expect(wrapper.text()).toContain('Diciembre 2026')
   })
 
   it('asks for another account when the original one is archived', async () => {
@@ -584,8 +862,7 @@ describe('History editing', () => {
 
   it('ignores the old rows while the list reloads after a save', async () => {
     let lists = 0
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string, init?: RequestInit) => {
         if (url === '/api/accounts') return Promise.resolve(Response.json(open))
         if (init?.method === 'POST') return Promise.resolve(Response.json({}, { status: 201 }))
@@ -638,8 +915,7 @@ describe('signed in as Daniela', () => {
   })
   it('sends her to correct the opening instead of voiding it', async () => {
     const opening = entry(1, { kind: 'opening' })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
       ),
@@ -665,8 +941,7 @@ describe('signed in as Daniela', () => {
       ],
       allocations: [],
     })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
       ),
@@ -698,8 +973,7 @@ describe('entries dated before the opening', () => {
     overrides: Parameters<typeof entry>[1] = {},
   ) {
     const listed = entry(1, { beforeOpening, ...overrides })
-    vi.stubGlobal(
-      'fetch',
+    stubFetch(
       vi.fn((url: string) =>
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [listed])),
       ),
@@ -753,7 +1027,7 @@ describe('editing an entry dated before the opening', () => {
       }
       return Promise.resolve(Response.json(listed))
     })
-    vi.stubGlobal('fetch', fetchMock)
+    stubFetch(fetchMock)
     const posted = () =>
       fetchMock.mock.calls
         .filter(([, init]) => init?.method === 'POST')
@@ -762,7 +1036,8 @@ describe('editing an entry dated before the opening', () => {
             (JSON.parse(String(init?.body)) as { transaction: Record<string, unknown> })
               .transaction,
         )
-    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url) === '/api/transactions')
+    const lists = () =>
+      fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/movements'))
     return { posted, lists }
   }
 

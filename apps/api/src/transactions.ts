@@ -372,7 +372,7 @@ async function readTransactionState(db: D1Database, id: string): Promise<Transac
     .first<TransactionState>()
 }
 
-async function readTransactions(
+export async function readTransactions(
   db: D1Database,
   where: string,
   bindings: (string | number)[],

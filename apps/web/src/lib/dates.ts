@@ -36,6 +36,12 @@ export function monthLabel(period: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
+/** A month named inside a sentence, which in Spanish is lower case: "noviembre". */
+export function monthInSentence(period: string, today: string = currentPeriod()): string {
+  const label = monthLabel(period).toLocaleLowerCase('es-AR')
+  return period.slice(0, 4) === today.slice(0, 4) ? (label.split(' ')[0] ?? label) : label
+}
+
 export function shortMonthLabel(period: string): string {
   const label = new Intl.DateTimeFormat('es-AR', { timeZone: 'UTC', month: 'short' })
     .format(new Date(`${period}-01T00:00:00Z`))

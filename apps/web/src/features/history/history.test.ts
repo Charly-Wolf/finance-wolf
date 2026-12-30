@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Account } from '../../lib/api'
-import { accounts, entry, transfer } from './fixtures'
+import { accounts, entry, transfer, withDebt } from './fixtures'
 import { usdAccounts } from '../../lib/usdFixtures'
-import { historyRows } from './history'
+import { historyRows as rowsOf } from './history'
+
+const historyRows = (
+  listed: Parameters<typeof withDebt>[0],
+  known: Account[],
+  opening?: Parameters<typeof rowsOf>[2],
+) => rowsOf(withDebt(listed, known), known, opening)
 
 describe('history rows', () => {
   it('describes an expense with its funding, split and IOU effect', () => {
@@ -70,13 +76,9 @@ describe('history rows', () => {
     )
   })
 
-  it('lists no reversals and marks what was voided or paid', () => {
+  it('marks what was voided or paid', () => {
     const rows = historyRows(
-      [
-        entry(1, { kind: 'reversal', reversesId: entry(2).id }),
-        entry(2, { reversedById: entry(1).id }),
-        entry(3, { instanceId: entry(9).id }),
-      ],
+      [entry(2, { reversedById: entry(1).id }), entry(3, { instanceId: entry(9).id })],
       accounts,
     )
     expect(rows.map((row) => [row.id, row.voided, row.isPayment])).toEqual([

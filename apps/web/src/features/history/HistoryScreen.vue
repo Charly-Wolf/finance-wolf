@@ -1,12 +1,17 @@
 <script setup lang="ts">
-import type { LiveOpening } from '@finance-wolf/shared'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import type {
+  ListedMovement,
+  LiveOpening,
+  MovementFilter,
+  MovementPage,
+} from '@finance-wolf/shared'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import { useLoad } from '../../composables/useLoad'
 import {
   fetchAccounts,
-  fetchTransactions,
+  fetchMovements,
   fetchOpening,
   isOpeningRefusal,
   replaceTransaction,
@@ -14,25 +19,45 @@ import {
   reverseTransaction,
   type Account,
 } from '../../lib/api'
-import { currentPeriod, dayLabel, monthLabel, shiftPeriod } from '../../lib/dates'
+import { currentPeriod, dayLabel, monthInSentence, monthLabel } from '../../lib/dates'
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import DetailSheet from './DetailSheet.vue'
 import EditSheet from './EditSheet.vue'
+import { activeFilters, periodLabel, type FilterOptions } from './filterLabels'
+import FilterSheet from './FilterSheet.vue'
 import type { OpeningRefusal } from './history'
 import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
+import { forgetMovements, movementMemory } from './movementMemory'
 import VoidSheet from './VoidSheet.vue'
 
-type Outcome = 'saved' | 'voided' | 'edited' | 'moved' | 'conflict' | 'noOpening'
+type Outcome = 'saved' | 'savedMonth' | 'voided' | 'edited' | 'moved' | 'conflict' | 'noOpening'
 
-/** The month of a movement just saved, which the screen opens on and confirms. */
+type Loaded = FilterOptions & {
+  key: string
+  movements: ListedMovement[]
+  nextCursor: string | null
+  accounts: Account[]
+}
+
+/** The month of a movement just saved, which the screen confirms. */
 const props = defineProps<{ savedMonth?: string | undefined }>()
 const { t } = useI18n()
+// A new movement opens the whole list, from the top.
+if (props.savedMonth) forgetMovements()
 let opener: HTMLElement | null = null
-const period = ref(props.savedMonth ?? currentPeriod())
-const loaded = ref<{ period: string; rows: HistoryRowModel[]; accounts: Account[] } | null>(null)
-const showVoided = ref(false)
+const root = ref<HTMLElement | null>(null)
+const filter = ref<MovementFilter>(movementMemory.filter)
+const filterKey = computed(() => JSON.stringify(filter.value))
+const search = ref(filter.value.q ?? '')
+const filtering = ref(false)
+const loaded = ref<Loaded | null>(null)
+/** The list being extended, so another one is not left waiting for it. */
+const extending = ref<Loaded | null>(null)
+const loadingMore = computed(() => !!extending.value && extending.value === loaded.value)
+const filterButton = ref<HTMLButtonElement | null>(null)
+const moreFailed = ref(false)
 const detail = ref<HistoryRowModel | null>(null)
 const selected = ref<HistoryRowModel | null>(null)
 const editing = ref<HistoryRowModel | null>(null)
@@ -42,9 +67,13 @@ const refusal = ref<OpeningRefusal | null>(null)
 /** Null when none is live, undefined when it could not be read. */
 const opening = ref<LiveOpening | null>()
 const editSheet = ref<InstanceType<typeof EditSheet> | null>(null)
-const notice = ref<{ kind: Outcome; month?: string } | null>(
-  props.savedMonth ? { kind: 'saved' } : null,
-)
+function savedNotice(month: string | undefined): { kind: Outcome; month?: string } | null {
+  if (!month) return null
+  return month === currentPeriod()
+    ? { kind: 'saved' }
+    : { kind: 'savedMonth', month: monthInSentence(month) }
+}
+const notice = ref(savedNotice(props.savedMonth))
 const retry = createRetryId()
 // Kept while the screen lives, so reopening a failed edit replays it instead of writing twice.
 const reversalRetry = createRetryId()
@@ -52,20 +81,55 @@ const entryRetry = createRetryId()
 const status = ref<HTMLElement | null>(null)
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
-  const requested = period.value
-  const [transactions, accounts, live] = await Promise.all([
-    fetchTransactions(),
+  const key = filterKey.value
+  const query = filter.value
+  const wanted = movementMemory.pages
+  const firstPages = async () => {
+    let page: MovementPage = await fetchMovements(query)
+    const movements = [...page.movements]
+    let pages = 1
+    // As many as were on show, read again.
+    for (; pages < wanted && page.nextCursor; pages += 1) {
+      page = await fetchMovements({ ...query, cursor: page.nextCursor })
+      movements.push(...page.movements)
+    }
+    return { page, movements, pages }
+  }
+  const [{ page, movements, pages }, accounts, live] = await Promise.all([
+    firstPages(),
     fetchAccounts(),
     readOpening(),
   ])
   // A slow answer must not replace a newer one.
   if (!isCurrent()) return
   opening.value = live
-  const rows = historyRows(transactions, accounts, live).filter((row) =>
-    row.date.startsWith(requested),
-  )
-  loaded.value = { period: requested, rows, accounts }
+  movementMemory.pages = pages
+  moreFailed.value = false
+  loaded.value = { ...page, key, movements, accounts }
 })
+
+async function loadMore() {
+  const list = loaded.value
+  if (!list?.nextCursor || loadingMore.value) return
+  extending.value = list
+  moreFailed.value = false
+  try {
+    const page = await fetchMovements({ ...filter.value, cursor: list.nextCursor })
+    // Dropped when the list was loaded again meanwhile.
+    if (loaded.value !== list) return
+    extending.value = null
+    loaded.value = {
+      ...list,
+      movements: [...list.movements, ...page.movements],
+      nextCursor: page.nextCursor,
+    }
+    movementMemory.pages += 1
+  } catch {
+    if (loaded.value === list) moreFailed.value = true
+  } finally {
+    if (extending.value === list) extending.value = null
+  }
+}
 
 /** The list is still worth showing without it: the API refuses what needs an answer. */
 async function readOpening(): Promise<LiveOpening | null | undefined> {
@@ -76,26 +140,103 @@ async function readOpening(): Promise<LiveOpening | null | undefined> {
   }
 }
 
-const monthRows = computed(() =>
-  loaded.value?.period === period.value ? loaded.value.rows : undefined,
+/** What the answer for the filters on show holds. */
+const shown = computed(() => (loaded.value?.key === filterKey.value ? loaded.value : undefined))
+const rows = computed(
+  () => shown.value && historyRows(shown.value.movements, shown.value.accounts, opening.value),
 )
-const rows = computed(() => monthRows.value?.filter((row) => showVoided.value || !row.voided))
 
-/** The rows under their day; they arrive newest first. */
-const days = computed(() => {
-  const byDate = new Map<string, HistoryRowModel[]>()
-  for (const row of rows.value ?? []) byDate.set(row.date, [...(byDate.get(row.date) ?? []), row])
-  return [...byDate].map(([date, listed]) => ({ date, rows: listed }))
+/** The rows under their month and day; they arrive newest first. */
+const months = computed(() => {
+  const byMonth = new Map<string, Map<string, HistoryRowModel[]>>()
+  for (const row of rows.value ?? []) {
+    const month = row.date.slice(0, 7)
+    const days = byMonth.get(month) ?? new Map<string, HistoryRowModel[]>()
+    days.set(row.date, [...(days.get(row.date) ?? []), row])
+    byMonth.set(month, days)
+  }
+  return [...byMonth].map(([month, days]) => ({
+    month,
+    days: [...days].map(([date, listed]) => ({ date, rows: listed })),
+  }))
 })
 
-watch(period, () => {
+const chips = computed(() => activeFilters(t, filter.value, loaded.value ?? undefined))
+const narrowed = computed(() => Object.keys(filter.value).some((key) => key !== 'voided'))
+
+function closeFilters() {
+  filtering.value = false
+  filterButton.value?.focus()
+}
+
+function applyFilter(next: MovementFilter) {
+  closeFilters()
+  const q = filter.value.q
+  filter.value = q ? { ...next, q } : next
+}
+
+function removeFilter(rest: MovementFilter) {
+  filter.value = rest
+}
+
+let typing: ReturnType<typeof setTimeout> | undefined
+
+function searched(text: string): MovementFilter {
+  const rest = { ...filter.value }
+  delete rest.q
+  const q = text.trim()
+  return q ? { ...rest, q } : rest
+}
+
+function setSearch(text: string) {
+  clearTimeout(typing)
+  filter.value = searched(text)
+}
+
+/** One request once the typing pauses, not one per letter. */
+function type(event: Event) {
+  search.value = (event.target as HTMLInputElement).value
+  clearTimeout(typing)
+  typing = setTimeout(() => setSearch(search.value), 300)
+}
+
+function clearSearch() {
+  search.value = ''
+  setSearch('')
+}
+
+function clearFilters() {
+  clearTimeout(typing)
+  search.value = ''
+  filter.value = {}
+}
+
+function clearSheet() {
+  closeFilters()
+  clearFilters()
+}
+
+const scroller = () => root.value?.closest('.screen-content')
+
+watch(filterKey, () => {
+  movementMemory.filter = filter.value
+  movementMemory.pages = 1
   notice.value = null
   return load()
 })
 onMounted(async () => {
+  const { scrollTop } = movementMemory
   await load()
   await nextTick()
-  if (notice.value?.kind === 'saved') status.value?.focus()
+  const element = scroller()
+  if (element) element.scrollTop = scrollTop
+  if (notice.value) status.value?.focus()
+})
+onBeforeUnmount(() => {
+  clearTimeout(typing)
+  movementMemory.filter = searched(search.value)
+  // Left before it loaded, the place kept is still the good one.
+  if (loaded.value) movementMemory.scrollTop = scroller()?.scrollTop ?? 0
 })
 
 function openDetail(row: HistoryRowModel, event: Event) {
@@ -228,34 +369,60 @@ async function submitEdit(values: MovementValues) {
 </script>
 
 <template>
-  <section class="history" :aria-busy="loading">
-    <div class="month">
+  <section ref="root" class="history" :aria-busy="loading">
+    <div class="searchrow">
+      <div class="search">
+        <AppIcon name="search" />
+        <input
+          :value="search"
+          type="text"
+          enterkeyhint="search"
+          maxlength="500"
+          data-testid="history-search"
+          :aria-label="t('history.search')"
+          :placeholder="t('history.search')"
+          @input="type"
+          @keydown.enter="setSearch(search)"
+        />
+        <button
+          v-if="search"
+          type="button"
+          class="clear"
+          data-testid="history-search-clear"
+          :aria-label="t('history.clearSearch')"
+          @click="clearSearch"
+        >
+          <AppIcon name="close" />
+        </button>
+      </div>
       <button
+        ref="filterButton"
         type="button"
-        data-testid="history-previous"
-        :aria-label="t('history.previousMonth')"
-        @click="period = shiftPeriod(period, -1)"
+        :class="['filter', { active: chips.length }]"
+        data-testid="history-filter"
+        :disabled="!loaded"
+        @click="filtering = true"
       >
-        ‹
+        <AppIcon name="sliders" />
+        {{ chips.length ? t('history.filterCount', { count: chips.length }) : t('history.filter') }}
       </button>
-      <h2 aria-live="polite">{{ monthLabel(period) }}</h2>
+    </div>
+    <div v-if="chips.length" class="chips">
       <button
+        v-for="chip in chips"
+        :key="chip.label"
         type="button"
-        data-testid="history-next"
-        :aria-label="t('history.nextMonth')"
-        @click="period = shiftPeriod(period, 1)"
+        class="chip"
+        :aria-label="t('history.removeFilter', { filter: chip.label })"
+        @click="removeFilter(chip.rest)"
       >
-        ›
+        {{ chip.label }}
+        <AppIcon name="close" />
       </button>
     </div>
 
-    <label class="toggle">
-      <input v-model="showVoided" type="checkbox" data-testid="history-show-voided" />
-      {{ t('history.showVoided') }}
-    </label>
-
     <p v-if="notice" ref="status" :class="['message', notice.kind]" role="status" tabindex="-1">
-      <AppIcon v-if="notice.kind === 'saved'" name="check" />
+      <AppIcon v-if="notice.kind === 'saved' || notice.kind === 'savedMonth'" name="check" />
       {{ t(`history.notice.${notice.kind}`, { month: notice.month }) }}
     </p>
     <div v-if="loadFailed" class="message error">
@@ -264,23 +431,56 @@ async function submitEdit(values: MovementValues) {
     </div>
     <template v-else-if="rows">
       <template v-if="rows.length">
-        <section v-for="day in days" :key="day.date" class="day">
-          <h3>{{ dayLabel(day.date) }}</h3>
-          <ul class="card">
-            <HistoryRow
-              v-for="row in day.rows"
-              :key="row.id"
-              :row="row"
-              @open="openDetail(row, $event)"
-            />
-          </ul>
-        </section>
+        <template v-for="group in months" :key="group.month">
+          <h2>{{ periodLabel(group.month) }}</h2>
+          <section v-for="day in group.days" :key="day.date" class="day">
+            <h3>{{ dayLabel(day.date) }}</h3>
+            <ul class="card">
+              <HistoryRow
+                v-for="row in day.rows"
+                :key="row.id"
+                :row="row"
+                @open="openDetail(row, $event)"
+              />
+            </ul>
+          </section>
+        </template>
+        <template v-if="shown?.nextCursor">
+          <p v-if="moreFailed" class="message error" role="alert">{{ t('history.moreError') }}</p>
+          <button
+            type="button"
+            class="more"
+            data-testid="history-more"
+            :disabled="loadingMore || loading"
+            @click="loadMore"
+          >
+            {{
+              t(loadingMore ? 'history.loadingMore' : moreFailed ? 'history.retry' : 'history.more')
+            }}
+          </button>
+        </template>
+        <p v-else class="end">{{ t('history.end') }}</p>
       </template>
+      <div v-else-if="narrowed" class="nothing">
+        <strong>{{ t('history.noResults') }}</strong>
+        <p>{{ t('history.noResultsHint') }}</p>
+        <button type="button" data-testid="history-clear" @click="clearFilters">
+          {{ t('history.clearFilters') }}
+        </button>
+      </div>
       <p v-else class="empty">
-        {{ t(monthRows?.length ? 'history.allVoided' : 'history.empty') }}
+        {{ t(shown?.months.length ? 'history.allVoided' : 'history.empty') }}
       </p>
     </template>
 
+    <FilterSheet
+      v-if="filtering && loaded"
+      :filter="filter"
+      :options="loaded"
+      @close="closeFilters"
+      @apply="applyFilter"
+      @clear="clearSheet"
+    />
     <DetailSheet
       v-if="detail"
       :row="detail"
@@ -331,16 +531,101 @@ button {
   color: var(--text);
 }
 
-.month {
+/* Stays in sight while the list scrolls under it. */
+.searchrow {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  margin: -8px -16px;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  padding: 8px 16px;
+}
+
+/* A row reached with the keyboard must not end up behind it. */
+.history :deep(li button) {
+  scroll-margin-top: 72px;
+}
+
+.search {
+  display: flex;
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  padding-left: 12px;
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--area);
+  box-shadow: 0 0 0 3px var(--area-soft);
+}
+
+.search input {
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+.search .clear {
+  display: flex;
+  width: 44px;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.filter,
+.chip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.filter {
+  min-height: 44px;
+}
+
+.filter.active,
+.chip {
+  border-color: var(--area);
+  background: var(--area-soft);
+  color: var(--area);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
+.chip {
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 h2 {
-  margin: 0;
-  font-size: 16px;
+  margin: 6px 4px -4px;
+  font-size: 17px;
 }
 
 h3 {
@@ -350,15 +635,6 @@ h3 {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-
-.toggle {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 .card {
@@ -385,7 +661,8 @@ h3 {
   color: var(--ok);
 }
 
-.saved {
+.saved,
+.savedMonth {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -394,7 +671,8 @@ h3 {
   font-weight: 600;
 }
 
-.saved :deep(.icon) {
+.saved :deep(.icon),
+.savedMonth :deep(.icon) {
   color: var(--ok);
 }
 
@@ -412,8 +690,30 @@ h3 {
   color: #a31d26;
 }
 
-.empty {
+.empty,
+.end,
+.nothing {
   color: var(--muted);
   text-align: center;
+}
+
+.end {
+  font-size: 13px;
+}
+
+.nothing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.nothing strong {
+  color: var(--text);
+}
+
+.nothing p {
+  margin: 0;
+  font-size: 13px;
 }
 </style>

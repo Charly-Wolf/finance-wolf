@@ -31,6 +31,8 @@ defineProps<{
     | 'sparkle'
     | 'pencil'
     | 'ban'
+    | 'search'
+    | 'sliders'
     | keyof typeof categoryGlyphs
 }>()
 </script>
@@ -135,6 +137,15 @@ defineProps<{
     <template v-else-if="name === 'ban'">
       <circle cx="12" cy="12" r="9" />
       <path d="m5.6 5.6 12.8 12.8" />
+    </template>
+    <template v-else-if="name === 'search'">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </template>
+    <template v-else-if="name === 'sliders'">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2" />
+      <circle cx="8" cy="17" r="2" />
     </template>
     <template v-else-if="name === 'close'">
       <path d="M18 6 6 18M6 6l12 12" />

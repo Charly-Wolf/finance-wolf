@@ -32,6 +32,9 @@ import {
   type CreateIncomeConceptRequest,
   type IncomeConcept,
   type UpdateIncomeConceptRequest,
+  movementPageSchema,
+  type MovementPage,
+  type MovementsQuery,
 } from '@finance-wolf/shared'
 import { apiFetch } from './apiFetch'
 
@@ -174,6 +177,16 @@ export async function postTransaction(request: CreateTransactionRequest): Promis
     // A stalled connection must end in an error: a new movement cannot be left while it saves.
     signal: AbortSignal.timeout(20_000),
   })
+}
+
+/** A page of the movements a filter leaves. */
+export async function fetchMovements(query: MovementsQuery): Promise<MovementPage> {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(query)) if (value) params.set(key, value)
+  const search = params.size ? `?${params}` : ''
+  const parsed = movementPageSchema.safeParse(await requestJson(`/api/movements${search}`))
+  if (!parsed.success) throw new Error('Invalid movement response')
+  return parsed.data
 }
 
 /** Without a range it lists every entry. */

@@ -74,7 +74,8 @@ const { t } = useI18n()
   gap: 2px;
   padding: 0 6px env(safe-area-inset-bottom);
   border-top: 1px solid var(--line);
-  background: rgb(255 255 255 / 94%);
+  -webkit-backdrop-filter: blur(14px);
+  background: rgb(255 255 255 / 80%);
   backdrop-filter: blur(14px);
 }
 

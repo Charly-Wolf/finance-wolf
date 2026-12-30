@@ -394,8 +394,7 @@ The original M1-M5 slices and finished cards are in `docs/archive/kanban-2026.md
 
 ## 8. Known gaps
 
-Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`. FW-100 paginates the list;
-remove that gap here when done.
+Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`.
 
 - The API does not tell an edit from a void; only the audit log links the two entries.
 - The server does not check that a corrected opening still counts an entry forgotten between the
@@ -403,6 +402,8 @@ remove that gap here when done.
 - Using the API directly, Daniela can record a movement from a hidden account of Carlos and learn
   from `opening_needs_carlos` whether it exceeds the balance.
 - `GET /api/transactions` is unpaginated and Saldos and the opening screen read all of it.
+- `GET /api/movements` sends 30 at a time but reads the whole ledger for each page, for the debt
+  on each date and the filter options (FW-100).
 - An archived category cannot be restored.
 - More money in someone's own account than in the app cannot be recorded as one person's income (FW-083).
 - A hand-picked split survives a month change, even if the stored turn differs.

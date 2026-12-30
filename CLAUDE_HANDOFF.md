@@ -1,28 +1,27 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `2fbaab7` (FW-082). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `82a538d` (FW-117). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
+- Deployed up to FW-113, migration `0011` included (owner's screenshots, 2026-12-30).
 - Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
 - Before phase 2, ask about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
-  The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
-  Mercado Pago are checked too, by Carlos only.
-- FW-102 (web security layer): origin check and API headers: `apps/api/src/request-origin.ts`;
-  page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
-  sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
+  The owner corrects the approximate opening figures first. More money in an own account is only shown; Carlos alone checks Galicia and Mercado Pago.
+- FW-102 (web security): `apps/api/src/{request-origin,log-error}.ts`, `apps/web/public/_headers`. Access cookie `Lax` and
+  HttpOnly, sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - FW-116 (in Review): bottom bar has Movimientos; Ajustes (`features/more`) opens from the avatar in `AppBar.vue`.
-- **FW-082** done (2026-12-30), 5 commits. The form names each missing field (`components/FieldError.vue`; forms
-  are `novalidate`, so they check the range of the date too; "Saldar" keeps "Guardar pago" on as well); in a new entry the debt line and "Guardar" sit in a bar
-  above the navigation (`features/quick-add/QuickAddScreen.vue`); the edit sheet keeps them inline. Carlos's placeholder
-  is offered only for euros and on an entry that used it. Mockup states: `page.html#name` (`docs/mockups/states.js`).
-  The idea to remind (CI speed) stays in `KANBAN.md`, "Ideas". Next card: **FW-100**, mockup first.
+- **FW-082** done: forms are `novalidate` and name each missing field (`components/FieldError.vue`), so they check the date
+  range too; a new entry's debt line and "Guardar" sit above the navigation. Mockup states: `page.html#name`
+  (`docs/mockups/states.js`). Idea to remind (CI speed): `KANBAN.md`, "Ideas".
+- **FW-100** (in Review): Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the
+  whole ledger); filters and place last until a reload (`features/history/movementMemory.ts`). Review holds three cards:
+  ask the owner to check them before the next one.
 - **FW-117** (in Review): `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`,
   `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` on a figure lets the
   Carlos / Daniela switch change it (only where her view is drawn).
-- `/impeccable` (this project only, ignored by Git) is for `critique` of new mockups; remove the browser bridge it installs (`NativeMessagingHosts/style.impeccable.browser.json`).
+- `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
@@ -31,9 +30,9 @@ Snapshot: 2026-12-30, on top of commit `2fbaab7` (FW-082). Trust Git over this f
 
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
-- Categories and income concepts: `apps/api/src/{categories,income-concepts}.ts`
+- Categories, income concepts: `apps/api/src/{categories,income-concepts}.ts`
 - Entries before the opening, corrections: `packages/shared/src/{before-opening,opening-figures}.ts`, `apps/api/src/opening.ts`
-- Bills: `packages/shared/src/obligations.ts`, `apps/api/src/obligations.ts`
+- Bills: `obligations.ts` in `packages/shared/src` and `apps/api/src`
 - Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`. Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`
 - Web screens and the back gesture: `composables/useNavigation.ts` (no router). Parent scoped styles reach a child's root element.
 - Entry form: `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`. Unanswered saves: `lib/entrySaver.ts` (a reload loses the unclear ID). Web: `apps/web/src/features/`; `composables/useViewer.ts` words everything from the viewer's side
@@ -44,6 +43,7 @@ Snapshot: 2026-12-30, on top of commit `2fbaab7` (FW-082). Trust Git over this f
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
 - A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`).
 - Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
-- Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
-- The import scripts are archived; do not run them on the real workbook. Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
+- Whatever returns entries passes them through `apps/api/src/privacy.ts`. The import scripts are archived; never run
+  them on the real workbook.
+- Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.

@@ -2,6 +2,7 @@ import { useI18n } from 'vue-i18n'
 import { useViewer } from '../../composables/useViewer'
 import { debtPhrase, type DebtPhrase } from '../../lib/debtWording'
 import { formatMoney } from '../../lib/money'
+import { categoryLabel } from './filterLabels'
 import type { HistoryRowModel } from './history'
 
 /** What the list and the detail of an entry both say about it. */
@@ -12,8 +13,7 @@ export function useRowWording() {
   /** What it was for. Only a property's group is named: "Otros" says nothing. */
   function purpose(row: HistoryRowModel): string | undefined {
     if (row.category) {
-      const { group, name } = row.category
-      return group === 'other' ? name : `${t(`categories.groups.${group}`)} · ${name}`
+      return categoryLabel(t, row.category)
     }
     if (row.concept) return row.concept
     if (row.isPurchase) return t('history.purchase')

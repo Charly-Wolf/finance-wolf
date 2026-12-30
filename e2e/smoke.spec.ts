@@ -84,7 +84,7 @@ test('explains the balance and leads to the movements', async ({ page }) => {
   await expect(page.getByTestId('why-ARS')).toContainText('Daniela te debe')
   await page.getByTestId('why-history').click()
 
-  await expect(page.getByTestId('history-show-voided')).toBeVisible()
+  await expect(page.getByTestId('history-filter')).toBeVisible()
 })
 
 test('says Facturas is not available yet', async ({ page }) => {

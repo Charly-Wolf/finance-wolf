@@ -161,13 +161,11 @@ describe('leaving a new movement', () => {
     await flushPromises()
 
     expect(title()).toBe('Movimientos')
-    expect(wrapper.text()).toContain('Marzo de 2020')
-    expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado')
+    expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado en marzo de 2020')
     expect(back).toHaveBeenCalledTimes(1)
 
     await click('screen-balances')
     await click('screen-history')
     expect(wrapper.text()).not.toContain('Movimiento guardado')
-    expect(wrapper.text()).not.toContain('Marzo de 2020')
   })
 })

@@ -1,10 +1,10 @@
 import {
-  debtTimeline,
   isCommonForeignAccount,
   presetFromTransaction,
   splitPoolAmount,
   type Currency,
   type IouDeltas,
+  type ListedMovement,
   type ListedTransaction,
   type LiveOpening,
 } from '@finance-wolf/shared'
@@ -219,26 +219,16 @@ function toRow(
   }
 }
 
-/** Entries as listed; reversals are shown through the entry they void. */
+/** Entries as listed; the debt around each comes from the API, which reads the whole ledger. */
 export function historyRows(
-  /** Every entry, newest first: the debt on a date comes from all before it. */
-  transactions: ListedTransaction[],
+  movements: ListedMovement[],
   accounts: Account[],
   /** Null when none is live; left out when it could not be read. */
   opening?: LiveOpening | null,
 ): HistoryRowModel[] {
-  const deltaOf = (transaction: ListedTransaction) => transactionIouDeltas(transaction, accounts)
-  const { before, total } = debtTimeline(transactions, deltaOf)
-  return transactions
-    .filter((transaction) => transaction.kind !== 'reversal')
-    .map((transaction) => {
-      const debtBefore = before.get(transaction.id)
-      const delta = debtBefore && deltaOf(transaction)
-      const without = (currency: Currency) => total[currency] - (delta?.[currency] ?? 0)
-      return {
-        ...toRow(transaction, accounts, opening),
-        debtBefore,
-        debtWithout: { ARS: without('ARS'), USD: without('USD'), EUR: without('EUR') },
-      }
-    })
+  return movements.map((movement) => ({
+    ...toRow(movement, accounts, opening),
+    debtBefore: movement.debtBefore,
+    debtWithout: movement.debtWithout,
+  }))
 }

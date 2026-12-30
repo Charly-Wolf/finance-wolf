@@ -108,6 +108,12 @@ test('asks for the turn once a category is paid by turns', async ({ page }, test
   await expect(page.getByTestId('quick-add-turn')).toBeVisible()
 })
 
+async function showVoided(page: Page) {
+  await page.getByTestId('history-filter').click()
+  await page.getByTestId('history-show-voided').check()
+  await page.getByTestId('filter-apply').click()
+}
+
 test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   // All devices share one database, so each needs its own description.
   const description = `E2E void ${testInfo.project.name} ${testInfo.retry}`
@@ -127,7 +133,7 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
 
   await expect(page.getByRole('status')).toHaveText('Movimiento anulado')
   await expect(page.getByText(description)).toHaveCount(0)
-  await page.getByTestId('history-show-voided').check()
+  await showVoided(page)
   await expect(page.getByRole('listitem').filter({ hasText: description })).toContainText('Anulado')
 })
 
@@ -153,7 +159,7 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
   await expect(page.getByRole('status')).toHaveText('Movimiento corregido')
   await expect(page.getByRole('listitem').filter({ hasText: corrected })).toContainText('456')
   await expect(page.getByText(description, { exact: true })).toHaveCount(0)
-  await page.getByTestId('history-show-voided').check()
+  await showVoided(page)
   await expect(
     page.getByRole('listitem').filter({ has: page.getByText(description, { exact: true }) }),
   ).toContainText('Anulado')

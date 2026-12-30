@@ -1,0 +1,104 @@
+import { z } from 'zod'
+import { dateOnlySchema, transactionListSchema } from './transaction-schemas'
+
+export const MOVEMENTS_PAGE_SIZE = 30
+
+const id = z.string().uuid()
+
+export const movementsQuerySchema = z
+  .object({
+    /** A year, a month or a day. */
+    period: z.union([z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/), dateOnlySchema]).optional(),
+    type: z.enum(['expense', 'income', 'transfer', 'fx', 'settlement', 'opening']).optional(),
+    category: id.optional(),
+    concept: id.optional(),
+    q: z.string().max(500).optional(),
+    voided: z.literal('1').optional(),
+    /** The last entry of the previous page. */
+    cursor: id.optional(),
+  })
+  .strict()
+  .superRefine((query, context) => {
+    if (query.category && query.type !== 'expense') {
+      context.addIssue({ code: 'custom', path: ['category'], message: 'Only expenses have one' })
+    }
+    if (query.concept && query.type !== 'income') {
+      context.addIssue({ code: 'custom', path: ['concept'], message: 'Only income has one' })
+    }
+  })
+
+export type MovementsQuery = z.infer<typeof movementsQuerySchema>
+export type MovementFilter = Omit<MovementsQuery, 'cursor'>
+
+const iouSchema = z.object({ ARS: z.number(), USD: z.number(), EUR: z.number() })
+const named = z.object({ id, name: z.string() })
+
+export const movementPageSchema = z.object({
+  movements: z.array(
+    transactionListSchema.element.extend({
+      /** The debt there was on its date, before it; left out when it does not count. */
+      debtBefore: iouSchema.optional(),
+      /** The debt now without it, which a correction starts from. */
+      debtWithout: iouSchema,
+    }),
+  ),
+  nextCursor: id.nullable(),
+  /** What there is to filter by, whatever the filter. */
+  months: z.array(z.string()),
+  categories: z.array(named.extend({ group: z.string() })),
+  concepts: z.array(named),
+})
+
+export type MovementPage = z.infer<typeof movementPageSchema>
+export type ListedMovement = MovementPage['movements'][number]
+
+type FilteredEntry = {
+  readonly date: string
+  readonly kind: string
+  readonly description: string
+  readonly reversedById: string | null
+}
+
+export type MovementTags = {
+  readonly categoryIds: readonly string[]
+  readonly conceptIds: readonly string[]
+}
+
+/** Without case or accents. */
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+
+/** A reversal is never listed: it shows through the entry it voids. */
+export function matchesMovement(
+  entry: FilteredEntry & { readonly id?: string },
+  { period, type, category, concept, q, voided }: MovementFilter,
+  { categoryIds, conceptIds }: MovementTags,
+): boolean {
+  const { kind } = entry
+  if (kind === 'reversal') return false
+  if (entry.reversedById !== null && !voided) return false
+  if (period && !entry.date.startsWith(period)) return false
+  if (type && kind !== type) return false
+  if (category && !categoryIds.includes(category)) return false
+  if (concept && !conceptIds.includes(concept)) return false
+  return !q || plain(entry.description).includes(plain(q.trim()))
+}
+
+/**
+ * The next `limit` matches after `cursor`, or null when it is not an entry of the list.
+ * `entries` is the whole list, so the cursor holds even once it stops matching.
+ */
+export function pageMovements<T extends { readonly id: string }>(
+  entries: readonly T[],
+  matches: (entry: T) => boolean,
+  cursor: string | undefined,
+  limit: number = MOVEMENTS_PAGE_SIZE,
+): { items: T[]; nextCursor: string | null } | null {
+  let start = 0
+  if (cursor !== undefined) {
+    start = entries.findIndex((entry) => entry.id === cursor) + 1
+    if (start === 0) return null
+  }
+  const found = entries.slice(start).filter(matches)
+  const items = found.slice(0, limit)
+  return { items, nextCursor: found.length > limit ? (items.at(-1)?.id ?? null) : null }
+}
