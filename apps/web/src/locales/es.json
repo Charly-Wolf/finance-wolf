@@ -161,7 +161,7 @@
     "settled": "Saldo en cero",
     "upToDate": "Al día",
     "recordPayment": "Registrar pago entre nosotros",
-    "poolHeading": "Cuenta común",
+    "poolHeading": "Dinero mezclado",
     "settlementHeading": "Registrar pago entre nosotros",
     "danielaPaysCarlos": "Daniela pagó a Carlos.",
     "carlosPaysDaniela": "Carlos pagó a Daniela.",
@@ -184,9 +184,9 @@
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "accountsHeading": "Mis cuentas",
-    "poolHolder": "BNA + Deel + otros",
+    "poolHolder": "BNA + Deel + Dolar App + Galicia (Daniela)",
     "poolCurrencies": {
-      "ARS": "ARS (50 / 50)",
+      "ARS": "ARS en BNA (50 / 50)",
       "USD": "Dólares compartidos",
       "EUR": "Euros (50/50)"
     },

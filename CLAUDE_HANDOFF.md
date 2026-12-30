@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `6463f74` (FW-102) plus FW-112. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `6463f74` (FW-102) plus FW-112 and FW-113. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -17,7 +17,7 @@ Snapshot: 2026-12-30, on top of commit `6463f74` (FW-102) plus FW-112. Trust Git
 - FW-102 (web security layer): committed; deploy not confirmed; no migration. Origin check and API headers: `apps/api/src/request-origin.ts`;
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
-- Part A is complete. Next: **FW-084** (UI/UX audit), first card of part B; the owner reviews the `/impeccable` skill first.
+- FW-113 (Saldos labels: "Dinero mezclado") is done; no migration. Other screens still say "Cuenta común". Part A is complete. Next: **FW-084** (UI/UX audit), first card of part B; the owner reviews the `/impeccable` skill first.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

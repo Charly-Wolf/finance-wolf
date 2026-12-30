@@ -270,3 +270,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-083** Check pesos, each one's dollars and Carlos's accounts against the bank, and record the difference (migration 0011)
 - **FW-102** Web security layer: writes from another site are refused, protective headers, errors logged without private data
 - **FW-112** Own dollars are named "USD de Carlos" and "USD de Daniela"; Saldos iniciales says where they are
+- **FW-113** Saldos calls the common money "Dinero mezclado", names BNA on its pesos and lists where it is

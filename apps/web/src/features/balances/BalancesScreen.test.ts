@@ -134,7 +134,7 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('USD · Al día')
     expect(wrapper.find('[data-testid="balance-settle-USD"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="balance-settle-EUR"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('BNA + Deel + otros')
+    expect(wrapper.text()).toContain('BNA + Deel + Dolar App + Galicia (Daniela)')
   })
 
   it.each([
@@ -526,7 +526,7 @@ describe('signed in as Daniela', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-testid="balance-outside-hers"]').exists()).toBe(false)
-    expect(wrapper.text()).not.toContain('Galicia')
+    expect(wrapper.text()).not.toContain('Galicia de Carlos')
     expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
   })
 })
