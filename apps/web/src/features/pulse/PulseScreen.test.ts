@@ -28,12 +28,12 @@ const pulse = {
       { currency: 'USD', minor: 240_000 },
     ],
     people: [
-      { person: 'C', currency: 'ARS', minor: 67_097_025 },
-      { person: 'C', currency: 'EUR', minor: 0 },
-      { person: 'C', currency: 'USD', minor: 200_000 },
-      { person: 'D', currency: 'ARS', minor: 57_433_025 },
-      { person: 'D', currency: 'EUR', minor: 0 },
-      { person: 'D', currency: 'USD', minor: 150_000 },
+      { person: 'C', currency: 'ARS', minor: 67_097_025, poolMinor: 62_265_025, ownMinor: 0 },
+      { person: 'C', currency: 'EUR', minor: 0, poolMinor: 0, ownMinor: 0 },
+      { person: 'C', currency: 'USD', minor: 200_000, poolMinor: 0, ownMinor: 200_000 },
+      { person: 'D', currency: 'ARS', minor: 57_433_025, poolMinor: 62_265_025, ownMinor: 0 },
+      { person: 'D', currency: 'EUR', minor: 0, poolMinor: 0, ownMinor: 0 },
+      { person: 'D', currency: 'USD', minor: 150_000, poolMinor: 0, ownMinor: 150_000 },
     ],
   },
   nextDue: [

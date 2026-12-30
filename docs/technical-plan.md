@@ -108,7 +108,8 @@ Rules:
   the sum of that person's asset accounts held in the common money (today
   `C:BancoNacion:USD:Carlos` and `D:BancoNacion:USD:Daniela`). Galicia, Mercado Pago and
   `Unreconciled` are excluded. The pool half uses the rounding rule above, so
-  `B_C + B_D` equals the common money exactly. A pure function in `packages/shared`.
+  `B_C + B_D` equals the common money exactly. A pure function in `packages/shared`. Each balance also brings
+  its `poolMinor` and `ownMinor` (FW-071A), so the screens show the sum without calculating it.
 - **Bank check** (FW-083, design D27): pesos against `P:BancoNacion:ARS`, dollars against each one's own
   Banco Nación account. Either sibling can check any of the three. Carlos also checks Galicia and Mercado
   Pago; those checks never reach Daniela (D23). A check is the picture of one day and

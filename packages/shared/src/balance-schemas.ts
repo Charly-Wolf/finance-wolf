@@ -20,6 +20,9 @@ const accountBalanceSchema = z.object({
 
 const personBalanceSchema = currencyBalanceSchema.extend({
   person: z.enum(['C', 'D']),
+  /** Their half of the pool, and what they hold themselves; `minor` adds or takes off the debt. */
+  poolMinor: safeIntegerSchema,
+  ownMinor: safeIntegerSchema,
 })
 
 export const balancesResponseSchema = z.object({

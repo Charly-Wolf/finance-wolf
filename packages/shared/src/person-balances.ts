@@ -11,6 +11,11 @@ export interface PersonBalanceAccount {
 export interface PersonBalance {
   readonly person: Person
   readonly currency: Currency
+  /** Their half of the pool. */
+  readonly poolMinor: number
+  /** What they hold themselves in the common money. */
+  readonly ownMinor: number
+  /** Both of them, plus or minus the debt. */
   readonly minor: number
 }
 
@@ -49,14 +54,16 @@ export function calculatePersonBalances(
       sum(held.filter((account) => account.owner === 'P').map((account) => account.minor)),
     )
     const debt = sum(iou.filter((row) => row.currency === currency).map((row) => row.minor))
-    const own = (person: Person) =>
-      held
-        .filter((account) => account.owner === person && isOwnCommonAccount(account))
-        .map((account) => account.minor)
+    const balance = (person: Person, poolMinor: number, debtMinor: number) => {
+      const ownMinor = sum(
+        held
+          .filter((account) => account.owner === person && isOwnCommonAccount(account))
+          .map((account) => account.minor),
+      )
+      const minor = sum([ownMinor, poolMinor, debtMinor])
+      return { person, currency, poolMinor, ownMinor, minor }
+    }
 
-    return [
-      { person: 'C' as const, currency, minor: sum([...own('C'), pool.carlosMinor, debt]) },
-      { person: 'D' as const, currency, minor: sum([...own('D'), pool.sisterMinor, -debt]) },
-    ]
+    return [balance('C', pool.carlosMinor, debt), balance('D', pool.sisterMinor, -debt)]
   })
 }

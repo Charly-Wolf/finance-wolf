@@ -57,6 +57,39 @@ describe('calculatePersonBalances', () => {
     expect(pair(result, 'ARS')).toEqual([10, -4])
   })
 
+  it.each([
+    { name: 'no debt', iou: 0 },
+    { name: 'Daniela owes Carlos', iou: 30 },
+    { name: 'Carlos owes Daniela', iou: -30 },
+    { name: 'debt larger than the part', iou: 90 },
+  ])('says what each balance is made of: $name', ({ iou }) => {
+    const [carlos, daniela] = calculatePersonBalances(
+      [
+        account('P:BancoNacion:USD:Shared', 'P', 101, 'USD'),
+        account('C:BancoNacion:USD:Carlos', 'C', 800, 'USD'),
+        account('D:BancoNacion:USD:Daniela', 'D', 300, 'USD'),
+        account('C:Galicia:USD', 'C', 999, 'USD'),
+      ],
+      [{ currency: 'USD', minor: iou }],
+    ).filter((balance) => balance.currency === 'USD')
+
+    // The odd centavo is Carlos's, and the debt is the only thing left between the two.
+    expect(carlos).toEqual({
+      person: 'C',
+      currency: 'USD',
+      poolMinor: 51,
+      ownMinor: 800,
+      minor: 851 + iou,
+    })
+    expect(daniela).toEqual({
+      person: 'D',
+      currency: 'USD',
+      poolMinor: 50,
+      ownMinor: 300,
+      minor: 350 - iou,
+    })
+  })
+
   it('returns both people in every currency', () => {
     expect(calculatePersonBalances([], [])).toHaveLength(6)
   })

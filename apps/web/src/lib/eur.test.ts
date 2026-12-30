@@ -7,7 +7,7 @@ const none: BalancesResponse = {
   iou: [{ currency: 'EUR', minor: 0 }],
   pool: [{ currency: 'ARS', minor: 100 }],
   accounts: [{ id: '1', code: 'C:Unreconciled:EUR', owner: 'C', currency: 'EUR', minor: 0 }],
-  people: [{ person: 'C', currency: 'USD', minor: 100 }],
+  people: [{ person: 'C', currency: 'USD', minor: 100, poolMinor: 0, ownMinor: 100 }],
 }
 
 describe('hasEur', () => {
@@ -30,7 +30,7 @@ describe('hasEur', () => {
       'account',
       { accounts: [{ id: '1', code: 'C:Wallet:EUR', owner: 'C', currency: 'EUR', minor: 1 }] },
     ],
-    ['person', { people: [{ person: 'D', currency: 'EUR', minor: 1 }] }],
+    ['person', { people: [{ person: 'D', currency: 'EUR', minor: 1, poolMinor: 0, ownMinor: 1 }] }],
   ])('is true with euros in a %s', (_, change) => {
     expect(hasEur({ ...none, ...change })).toBe(true)
   })

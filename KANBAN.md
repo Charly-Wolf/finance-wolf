@@ -14,7 +14,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 ## In Progress
 
 - **FW-071A (M) Show how each balance is made** (mockup first; several commits, asked by the owner)
-  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row. Mockups drawn, waiting for approval.
+  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row. Mockups approved; the API gives
+    the parts of each balance (`poolMinor`, `ownMinor`). Left: the screens.
   - The green card shows the total pesos of the common account, big, and "Tu parte" small under it. On Saldos "Tu parte"
     opens its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
   - "Tus dólares" is one figure, the viewer's; Carlos also reads that they are in Daniela's accounts.

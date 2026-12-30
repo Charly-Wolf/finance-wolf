@@ -205,6 +205,12 @@ describe('GET /api/balances', () => {
     const poolBefore = minorFor(before.balances.pool, 'ARS') ?? 0
     expect(poolAfter).toBe(poolBefore - 5)
     expect(person(after.balances, 'C') + person(after.balances, 'D')).toBe(poolAfter)
+    // What each balance is made of comes with it, in every currency.
+    expect(after.balances.people).toHaveLength(6)
+    for (const { person: who, currency, minor, poolMinor, ownMinor } of after.balances.people) {
+      const debt = minorFor(after.balances.iou, currency) ?? 0
+      expect(poolMinor + ownMinor + (who === 'C' ? debt : 0 - debt)).toBe(minor)
+    }
     expect(
       Math.abs(person(after.balances, 'C') - person(before.balances, 'C')),
     ).toBeLessThanOrEqual(1)

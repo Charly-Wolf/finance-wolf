@@ -119,7 +119,7 @@ describe('postTransaction', () => {
         provisional: true,
         iou: [{ currency: 'ARS', minor: 100 }],
         pool: [{ currency: 'ARS', minor: 200 }],
-        people: [{ person: 'C', currency: 'ARS', minor: 150 }],
+        people: [{ person: 'C', currency: 'ARS', minor: 150, poolMinor: 150, ownMinor: 0 }],
         accounts: [
           {
             id: '00000000-0000-4000-8000-000000000001',
@@ -151,7 +151,7 @@ describe('postTransaction', () => {
           provisional: true,
           iou: [{ currency: 'ARS', minor: 100 }],
           pool: [{ currency: 'ARS', minor: 200 }],
-          people: [{ person: 'C', currency: 'ARS', minor: 150 }],
+          people: [{ person: 'C', currency: 'ARS', minor: 150, poolMinor: 150, ownMinor: 0 }],
         },
         nextDue: [],
       }
