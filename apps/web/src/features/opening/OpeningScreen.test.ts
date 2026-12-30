@@ -116,9 +116,16 @@ describe('OpeningScreen', () => {
     const date = wrapper.get('[data-testid="opening-date"]').element as HTMLInputElement
     expect(date.value).toBe('2026-12-27')
     expect(date.max).toBe('2026-12-28')
-    expect(wrapper.text()).toContain('Mi Galicia · ARS')
-    expect(wrapper.text()).toContain('Mi Banco Nación · USD')
-    expect(wrapper.text()).toContain('Cuenta común · ARS')
+    expect(wrapper.text()).toContain('Galicia · ARS')
+    expect(wrapper.text()).not.toContain('Mi Galicia')
+    expect(wrapper.text()).not.toContain('Mi Mercado Pago')
+    expect(wrapper.text()).toContain('Mis USD en cuentas de Daniela')
+    expect(wrapper.text()).not.toContain('Mis USD en cuentas de Daniela · USD')
+    expect(wrapper.text()).toContain('Galicia (Daniela), Deel, Dólar App, etc.')
+    expect(wrapper.text()).not.toContain('Si no sabes la cifra')
+    expect(wrapper.text()).toContain('USD de Daniela')
+    expect(wrapper.text()).not.toContain('Banco Nación')
+    expect(wrapper.text()).toContain('ARS en BNA (50 / 50)')
     expect(wrapper.text()).not.toContain('Unreconciled')
   })
 
@@ -148,7 +155,7 @@ describe('OpeningScreen', () => {
     await review(wrapper)
 
     const dialog = wrapper.get('[role="dialog"]')
-    expect(text(dialog.text())).toContain('Cuenta común · ARS$ 1.000,00')
+    expect(text(dialog.text())).toContain('ARS en BNA (50 / 50)$ 1.000,00')
     expect(text(dialog.text())).toContain('Le debes $ 300,00 a Daniela.')
     expect(posts()).toEqual([])
 
@@ -336,9 +343,10 @@ describe('signed in as Daniela', () => {
     stubApi([], [loadedOpening])
     const wrapper = await mountScreen()
 
-    expect(wrapper.text()).not.toContain('Galicia')
-    expect(wrapper.text()).toContain('Banco Nación de Carlos')
-    expect(wrapper.text()).toContain('Sus otras cuentas se mantienen como están.')
+    expect(wrapper.text()).not.toContain('Galicia de Carlos')
+    expect(wrapper.text()).not.toContain('Mi Galicia')
+    expect(wrapper.text()).toContain('USD de Carlos')
+    expect(wrapper.text()).not.toContain('Sus otras cuentas')
     expect(wrapper.find(`[data-testid="opening-balance-${accountId(1)}"]`).exists()).toBe(false)
     expect(balanceOf(wrapper, 2)).toBe('1.000,00')
   })
@@ -349,7 +357,8 @@ describe('signed in as Daniela', () => {
 
     expect(wrapper.text()).toContain('Cuentas de Carlos')
     expect(wrapper.text()).toContain('Galicia de Carlos')
-    expect(wrapper.text()).toContain('Mi Banco Nación · USD')
+    expect(wrapper.text()).toContain('USD de Daniela')
+    expect(wrapper.text()).toContain('En mis cuentas: Galicia, Deel, Dólar App, etc.')
     expect(wrapper.get('[data-testid="opening-owes-ARS"]').text()).toContain('Le debo a Carlos')
 
     await review(wrapper)

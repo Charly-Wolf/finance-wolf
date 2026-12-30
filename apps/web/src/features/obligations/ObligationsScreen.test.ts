@@ -347,7 +347,7 @@ describe('ObligationsScreen', () => {
     expect(wrapper.findAll('label.option span').map((label) => label.text())).toEqual([
       'Mi Galicia',
       'Mi Mercado Pago',
-      'Mi Banco Nación',
+      'USD de Carlos',
       'Cuenta por conciliar de Carlos',
       'Cuenta común',
       'Cuenta por conciliar de Daniela',

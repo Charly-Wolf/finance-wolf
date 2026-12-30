@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `4a7f883` plus FW-102. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `6463f74` (FW-102) plus FW-112. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`).
@@ -13,7 +13,8 @@ Snapshot: 2026-12-30, on top of commit `4a7f883` plus FW-102. Trust Git over thi
 - FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
   The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
   Mercado Pago are checked too, by Carlos only.
-- FW-102 (web security layer) is done, not deployed; no migration. Origin check and API headers: `apps/api/src/request-origin.ts`;
+- FW-112 (own dollars named "USD de …", detail on Saldos iniciales) is done; no migration. Deploy it with `./ship --deploy`.
+- FW-102 (web security layer): committed; deploy not confirmed; no migration. Origin check and API headers: `apps/api/src/request-origin.ts`;
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - Part A is complete. Next: **FW-084** (UI/UX audit), first card of part B; the owner reviews the `/impeccable` skill first.
@@ -44,6 +45,5 @@ Snapshot: 2026-12-30, on top of commit `4a7f883` plus FW-102. Trust Git over thi
 - The import scripts are archived; do not run them on the real workbook.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
 - Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
-
 ## Manual operations
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.

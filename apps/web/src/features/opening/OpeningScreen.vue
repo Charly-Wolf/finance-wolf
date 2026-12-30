@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
   currentOpeningFigures,
+  isOwnCommonAccount,
   type Currency,
   type OpeningFigures,
   type Person,
@@ -116,7 +117,17 @@ const groups = computed(() => {
 
 function label(account: Account): string {
   const message = accountMessage('opening', account.code, me.value)
-  return message ? `${t(message)} · ${account.currency}` : account.code
+  if (!message) return account.code
+  if (account.code === 'P:BancoNacion:ARS') return t('opening.commonPesos')
+  // "USD de …" already names the currency.
+  return isOwnCommonAccount(account) ? t(message) : `${t(message)} · ${account.currency}`
+}
+
+/** Where someone's own dollars really are, as the viewer should read it. */
+function detail(account: Account): string | undefined {
+  if (!isOwnCommonAccount(account)) return undefined
+  if (account.owner === 'D') return t('opening.dollarsDetail.D')
+  return t(`opening.dollarsDetail.${me.value === 'D' ? 'inMine' : 'C'}`)
 }
 
 function headingLabel(owner: Person | 'P'): string {
@@ -124,12 +135,6 @@ function headingLabel(owner: Person | 'P'): string {
   if (owner === me.value) return t('opening.carlosHeading')
   const key = owner === 'D' ? 'opening.dollarsHeading' : 'opening.otherHeading'
   return t(key, { name: otherName.value })
-}
-
-function hint(owner: Person | 'P'): string | undefined {
-  if (owner === 'D') return t('opening.leaveEmpty')
-  if (owner === 'C' && me.value === 'D' && live.value) return t('opening.othersKept')
-  return undefined
 }
 
 const reviewRows = computed(() =>
@@ -277,7 +282,10 @@ onMounted(load)
           <legend>{{ headingLabel(group.owner) }}</legend>
           <template v-for="account in group.accounts" :key="account.id">
             <label class="row">
-              <span>{{ label(account) }}</span>
+              <span>
+                {{ label(account) }}
+                <span v-if="detail(account)" class="detail">{{ detail(account) }}</span>
+              </span>
               <AmountInput
                 v-model="form.balances[account.id]"
                 :data-testid="`opening-balance-${account.id}`"
@@ -290,7 +298,6 @@ onMounted(load)
               {{ t('opening.belowZero') }}
             </p>
           </template>
-          <p v-if="hint(group.owner)" class="hint">{{ hint(group.owner) }}</p>
         </fieldset>
 
         <fieldset class="card">
@@ -443,6 +450,13 @@ select {
   color: var(--text);
   font: inherit;
   font-size: 15px;
+}
+
+.detail {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .row input {

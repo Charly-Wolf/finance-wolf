@@ -32,7 +32,7 @@ in ARS and in USD, whichever bank holds it.
 | D15 | Monorepo tool: npm workspaces |
 | D16 | Balance per person first: own part of the common money + half the shared + the IOU (§6). Carlos's Galicia and Mercado Pago are outside it |
 | D17 | The split is suggested from the paying account (§6): a category paid by turns is 50/50 from the common account; from an own account, whoever has the turn bears the total. The others start at 50/50 |
-| D18 | The app behaves as if each one had dollars at Banco Nación, although Daniela buys dollars at another bank |
+| D18 | Each one has their own dollars inside the common money, shown as "USD de Carlos" and "USD de Daniela"; they are spread over accounts of Daniela's, not at Banco Nación (FW-112). The account codes keep `BancoNacion` |
 | D19 | Expense categories are editable (create, edit, delete; used ones are archived), each usable in ARS and USD. Income concepts are editable the same way (FW-097), always split 50/50, in ARS and USD |
 | D20 | EUR is hidden in the UI; the database and API keep it |
 | D21 | Delivery in four usable phases (`docs/ROADMAP.md`): Cuentas, Sierra bills, receipts, Carlos's apartment |
@@ -140,7 +140,7 @@ Rules:
 
 - Refined in `docs/technical-plan.md` §1: fractions became integer shares per person
   (`ΔIOU = −Δa_C − share_C`), FX uses trading accounts, append-only is enforced by SQLite triggers.
-- USD purchases are paid with pool pesos and the dollars stay at Banco Nación. The pesos entered
+- USD purchases are paid with pool pesos and each one keeps their own dollars (D18). The pesos entered
   are everything debited (taxes and fees included); the rate is derived from both amounts (ARS per
   USD, four decimals) with source `Banco Nación`.
 - The month rotation is only a suggestion; the ledger is the truth.

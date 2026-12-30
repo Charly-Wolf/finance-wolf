@@ -269,3 +269,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-111** "Total en común" on Resumen and Saldos; the notices about missing opening dollars are gone
 - **FW-083** Check pesos, each one's dollars and Carlos's accounts against the bank, and record the difference (migration 0011)
 - **FW-102** Web security layer: writes from another site are refused, protective headers, errors logged without private data
+- **FW-112** Own dollars are named "USD de Carlos" and "USD de Daniela"; Saldos iniciales says where they are

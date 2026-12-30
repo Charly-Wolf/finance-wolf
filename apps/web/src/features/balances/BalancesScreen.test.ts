@@ -476,7 +476,7 @@ describe('Balances', () => {
     expect(rows.map((row) => row.text())).toEqual([
       'Galicia ARS',
       'Mercado Pago',
-      'Mi Banco Nación',
+      'USD de Carlos',
       'Cuenta por conciliar de Carlos',
       'X:Unknown:ARS',
     ])

@@ -327,7 +327,7 @@ describe('QuickAddScreen', () => {
     expect(wrapper.findAll('.option span').map((tile) => tile.text())).toEqual([
       'Mi Galicia',
       'Mi Mercado Pago',
-      'Mi Banco Nación',
+      'USD de Carlos',
       'C:Unreconciled:ARS',
       'Cuenta común',
       'Daniela',

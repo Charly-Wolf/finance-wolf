@@ -16,7 +16,10 @@ export interface PersonBalance {
 
 const currencies: Currency[] = ['ARS', 'EUR', 'USD']
 
-/** One person's own dollars kept at Banco Nación are part of the common money. */
+/**
+ * One person's own dollars are part of the common money. The `BancoNacion` in the code is only a
+ * name: they are spread over accounts of Daniela's.
+ */
 export function isOwnCommonAccount(account: {
   readonly code: string
   readonly owner: AccountOwner | null

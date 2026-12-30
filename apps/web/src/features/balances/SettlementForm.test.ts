@@ -102,7 +102,7 @@ describe('SettlementForm', () => {
       .findAll('label')
       .filter((label) => label.find('input[type="radio"]:checked').exists())
       .map((label) => label.text())
-    expect(checked).toContain('Banco Nación de Daniela')
+    expect(checked).toContain('USD de Daniela')
   })
 })
 

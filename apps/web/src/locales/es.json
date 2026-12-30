@@ -88,7 +88,7 @@
         "carlos": "Carlos 100%",
         "daniela": "Daniela 100%"
       },
-      "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares en Banco Nación.",
+      "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.",
       "missingAccount": "Falta una cuenta para registrar esta compra."
     },
     "concept": "Concepto",
@@ -127,12 +127,12 @@
       "pool-to-her": "desde el fondo"
     },
     "accounts": {
-      "danielaBancoNacion": "Banco Nación de Daniela",
+      "danielaBancoNacion": "USD de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
       "daniela": "Daniela",
-      "bancoNacion": "Mi Banco Nación"
+      "bancoNacion": "USD de Carlos"
     },
     "effect": {
       "none": "No cambia la deuda entre ustedes.",
@@ -175,18 +175,18 @@
     "saved": "Pago registrado",
     "saveError": "No se pudo registrar el pago",
     "accounts": {
-      "danielaBancoNacion": "Banco Nación de Daniela",
+      "danielaBancoNacion": "USD de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
-      "bancoNacion": "Mi Banco Nación",
+      "bancoNacion": "USD de Carlos",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "accountsHeading": "Mis cuentas",
     "poolHolder": "BNA + Deel + otros",
     "poolCurrencies": {
-      "ARS": "Pesos (50/50)",
+      "ARS": "ARS (50 / 50)",
       "USD": "Dólares compartidos",
       "EUR": "Euros (50/50)"
     },
@@ -257,12 +257,12 @@
       "open": "Abierta"
     },
     "accounts": {
-      "danielaBancoNacion": "Banco Nación de Daniela",
+      "danielaBancoNacion": "USD de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
-      "bancoNacion": "Mi Banco Nación",
+      "bancoNacion": "USD de Carlos",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "due": "Vence {date}",
@@ -334,11 +334,11 @@
       "carlosOwes": "Carlos debe {amount} más"
     },
     "accounts": {
-      "danielaBancoNacion": "Banco Nación de Daniela",
+      "danielaBancoNacion": "USD de Daniela",
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
-      "bancoNacion": "Mi Banco Nación",
+      "bancoNacion": "USD de Carlos",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
@@ -415,11 +415,11 @@
       "iOwe": "Le debo a {name}"
     },
     "accounts": {
-      "galicia": "Mi Galicia",
-      "mercadoPago": "Mi Mercado Pago",
-      "bancoNacion": "Mi Banco Nación",
+      "galicia": "Galicia",
+      "mercadoPago": "Mercado Pago",
+      "bancoNacion": "Mis USD en cuentas de Daniela",
       "shared": "Cuenta común",
-      "danielaBancoNacion": "Banco Nación de Daniela",
+      "danielaBancoNacion": "USD de Daniela",
       "danielaUnreconciled": "Cuenta por conciliar de Daniela",
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
@@ -448,10 +448,14 @@
     "replacesPrevious": "Reemplaza los saldos anteriores.",
     "reviewChanges": "Revisar cambios",
     "saveCorrection": "Guardar corrección",
+    "commonPesos": "ARS en BNA (50 / 50)",
     "dollarsHeading": "Dólares de {name}",
-    "leaveEmpty": "Si no sabes la cifra, déjalo vacío.",
+    "dollarsDetail": {
+      "C": "Galicia (Daniela), Deel, Dólar App, etc.",
+      "D": "Galicia, Deel, Dólar App, etc.",
+      "inMine": "En mis cuentas: Galicia, Deel, Dólar App, etc."
+    },
     "notLoaded": "Sin cargar",
-    "othersKept": "Sus otras cuentas se mantienen como están.",
     "belowZero": "Con los movimientos olvidados quedó por debajo de cero. Escribe el saldo real.",
     "stale": "Hubo movimientos nuevos mientras los revisabas. Mira los importes y revisa otra vez.",
     "needsCarlos": "No se pudo guardar. Esta corrección la tiene que hacer Carlos.",
@@ -563,8 +567,7 @@
   "viewerAccounts": {
     "galicia": "Galicia de Carlos",
     "mercadoPago": "Mercado Pago de Carlos",
-    "bancoNacion": "Banco Nación de Carlos",
-    "danielaBancoNacion": "Mi Banco Nación"
+    "bancoNacion": "USD de Carlos"
   },
   "bankCheck": {
     "verify": "Verificar",

@@ -25,12 +25,7 @@ export function accountKey(code: string): AccountKey | undefined {
 }
 
 /** Names written as "Mi …" or by the other one's name, which change when Daniela looks. */
-const ownershipNames: readonly AccountKey[] = [
-  'galicia',
-  'mercadoPago',
-  'bancoNacion',
-  'danielaBancoNacion',
-]
+const ownershipNames: readonly AccountKey[] = ['galicia', 'mercadoPago', 'bancoNacion']
 
 /** Message key naming a known account on a screen, as `viewer` should read it. */
 export function accountMessage(screen: string, code: string, viewer: Person): string | undefined {
