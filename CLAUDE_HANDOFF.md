@@ -17,11 +17,11 @@ Snapshot: 2026-12-30, on top of commit `f2a0c5f`. Trust Git over this file. Keep
   (`docs/mockups/states.js`).
 - Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
-- `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
+- `npm run mockups` screenshots every figure (both views) and shows "Actual / Nuevo" only where it looks different (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
-  come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** (in Review, check on the phones): the days until a
+  come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration). Next: FW-121, FW-071B.
 
 ## Production

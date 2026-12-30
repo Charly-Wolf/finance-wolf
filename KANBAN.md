@@ -15,10 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-122 (S) Days until a bank check is old** (built 2026-12-30; to check on both phones after the deploy)
-  - In Ajustes the 14 days of FW-071C can be changed to 7, 30 or 60, or "Nunca" chosen. One setting for both; 14 by default.
-  - It does not block closing phase 1.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

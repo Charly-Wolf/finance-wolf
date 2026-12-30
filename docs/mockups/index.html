@@ -14,6 +14,10 @@
     em { margin-left: 6px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-style: normal; color: var(--warn); background: var(--warn-soft); }
     .pair { display: flex; gap: 12px; padding: 8px; border: 2px solid var(--warn); border-radius: 36px; }
     .pair small { display: block; margin: 0 0 6px 8px; font-weight: 600; }
+    body:not(.daniela) figure:not([data-changed~='carlos']) .pair, body.daniela figure:not([data-changed~='daniela']) .pair { padding: 0; border: 0; }
+    body:not(.daniela) figure:not([data-changed~='carlos']) .pair :is(.before, small), body.daniela figure:not([data-changed~='daniela']) .pair :is(.before, small) { display: none; }
+    body:not(.daniela) figure[data-changed='daniela'] figcaption::after { content: ' · cambia en la vista de Daniela'; color: var(--warn); }
+    body.daniela figure[data-changed='carlos'] figcaption::after { content: ' · cambia en la vista de Carlos'; color: var(--warn); }
     iframe { display: block; }
     body.daniela figure:not([data-views], [data-daniela]) figcaption::after { content: ' · solo está dibujada la vista de Carlos'; color: var(--warn); }
     .viewer { display: flex; gap: 2px; margin-right: 12px; }

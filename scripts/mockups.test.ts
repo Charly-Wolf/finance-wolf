@@ -6,8 +6,35 @@ import { prepareComparison } from './mockups.ts'
 
 const folders: string[] = []
 
+/** Stands for a screenshot: the page, its styles and, if the page names it, the state. */
+function drawing(path: string) {
+  const [file = '', state = ''] = path.split('#')
+  const read = (name: string) => {
+    const at = join(dirname(file), name)
+    return existsSync(at) ? readFileSync(at, 'utf8') : ''
+  }
+  const page = readFileSync(file, 'utf8')
+  const used = state && page.includes(`[${state}]`) ? state : ''
+  const styles = page.includes('[styled]') ? read('styles.css') : ''
+  return Promise.resolve(Buffer.from(`${page}|${styles}|${used}`))
+}
+
+/** A gallery with these figures; a `+` in front marks the ones drawn in both views. */
+function index(...sources: string[]) {
+  return sources
+    .map((source) => {
+      const views = source.startsWith('+') ? ' data-views' : ''
+      return `<figure${views}><figcaption>x</figcaption><iframe src="${source.replace('+', '')}"></iframe></figure>`
+    })
+    .join('\n')
+}
+
 /** A folder with these mockups on disk, and a `git` that answers with these committed ones. */
-function prepare(committed: Record<string, string>, onDisk: Record<string, string>) {
+async function prepare(
+  committed: Record<string, string>,
+  onDisk: Record<string, string>,
+  capture = drawing,
+) {
   const root = mkdtempSync(join(tmpdir(), 'mockups-'))
   folders.push(root)
   const write = (path: string, text: string) => {
@@ -29,61 +56,147 @@ function prepare(committed: Record<string, string>, onDisk: Record<string, strin
     return Buffer.from(committed[name] ?? '')
   }
 
-  const changes = prepareComparison(root, git)
+  const captured: string[] = []
+  const changes = await prepareComparison(root, git, async (path) => {
+    captured.push(path.slice(join(root, 'docs/mockups/').length))
+    return capture(path)
+  })
   const current = (name: string) => {
     const path = join(root, 'docs/mockups/.current', name)
     return existsSync(path) ? readFileSync(path, 'utf8') : undefined
   }
-  return { changes, current }
+  return { changes, current, captured }
 }
 
 afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
-const none = { changed: [], added: [], removed: [] }
+const none = {
+  changed: [],
+  added: [],
+  removed: [],
+  figures: { carlos: [], daniela: [], added: [] },
+}
 
 describe('mockup comparison', () => {
-  it('finds nothing when the mockups are as committed', () => {
-    const same = { 'pulse.html': 'a', 'styles.css': 'b' }
-    expect(prepare(same, same).changes).toEqual(none)
+  it('finds nothing, without capturing, when the mockups are as committed', async () => {
+    const same = { 'index.html': index('pulse.html'), 'pulse.html': 'a', 'styles.css': 'b' }
+    const { changes, captured } = await prepare(same, same)
+
+    expect(changes).toEqual(none)
+    expect(captured).toEqual([])
   })
 
-  it('tells changed, new and removed screens apart', () => {
-    const { changes } = prepare(
-      { 'pulse.html': 'a', 'more.html': 'b', 'old.html': 'c' },
-      { 'pulse.html': 'a2', 'more.html': 'b', 'new.html': 'd' },
+  it('tells changed, new and removed screens apart', async () => {
+    const { changes } = await prepare(
+      {
+        'index.html': index('pulse.html', 'more.html', 'old.html'),
+        'pulse.html': 'a',
+        'more.html': 'b',
+        'old.html': 'c',
+      },
+      {
+        'index.html': index('pulse.html', 'more.html', 'new.html'),
+        'pulse.html': 'a2',
+        'more.html': 'b',
+        'new.html': 'd',
+      },
     )
 
-    expect(changes).toEqual({ changed: ['pulse.html'], added: ['new.html'], removed: ['old.html'] })
+    expect(changes).toEqual({
+      changed: ['pulse.html'],
+      added: ['new.html'],
+      removed: ['old.html'],
+      figures: { carlos: ['pulse.html'], daniela: ['pulse.html'], added: [] },
+    })
   })
 
-  it.each(['styles.css', 'icons.js', 'states.js'])(
-    'marks every screen when %s changes',
-    (shared) => {
-      const committed = { 'pulse.html': 'a', 'more.html': 'b', [shared]: 'c' }
-      const { changes } = prepare(committed, { ...committed, [shared]: 'c2' })
+  it('marks only the figures of a page that look different', async () => {
+    const gallery = index('pulse.html', 'pulse.html#open')
+    const same = { 'index.html': gallery, 'pulse.html': 'a' }
+    const { changes } = await prepare(same, { ...same, 'styles.css': 'new' }, (path) =>
+      Promise.resolve(Buffer.from(path.endsWith('#open') ? path : 'same')),
+    )
 
-      expect(changes.changed).toEqual(['more.html', 'pulse.html'])
-    },
-  )
+    expect(changes.figures).toEqual({
+      carlos: ['pulse.html#open'],
+      daniela: ['pulse.html#open'],
+      added: [],
+    })
+  })
 
-  it('does not count the gallery as a screen', () => {
-    const { changes } = prepare(
-      { 'index.html': 'a', 'gallery.js': 'b' },
-      { 'index.html': 'a2', 'gallery.js': 'b2' },
+  it('compares both views of the figures that have them', async () => {
+    const gallery = index('+pulse.html', '+pulse.html#open', 'pulse.html#none')
+    const committed = { 'index.html': gallery, 'pulse.html': '[daniela-open] [none]' }
+    const { changes } = await prepare(committed, {
+      ...committed,
+      'pulse.html': '[daniela-open] [none]',
+      'styles.css': 'unused',
+    })
+    const hers = await prepare(
+      { 'index.html': gallery, 'pulse.html': 'a' },
+      { 'index.html': gallery, 'pulse.html': 'a' },
+      (path) => Promise.resolve(Buffer.from(path.endsWith('#daniela-open') ? path : 'same')),
+    )
+    const changed = await prepare(
+      { 'index.html': gallery, 'pulse.html': 'a' },
+      { 'index.html': gallery, 'pulse.html': 'a', 'styles.css': 'new' },
+      (path) => Promise.resolve(Buffer.from(path.endsWith('#daniela-open') ? path : 'same')),
     )
 
     expect(changes).toEqual(none)
+    expect(hers.changes).toEqual(none)
+    expect(changed.changes.figures).toEqual({ carlos: [], daniela: ['pulse.html#open'], added: [] })
+    expect(changed.changes.changed).toEqual(['pulse.html'])
+    expect(changed.captured).toContain('pulse.html#daniela')
+    expect(changed.captured).not.toContain('pulse.html#daniela-none')
   })
 
-  it('leaves the committed mockups and the list of changes for the gallery', () => {
-    const { current } = prepare({ 'pulse.html': 'a' }, { 'pulse.html': 'a2' })
+  it('does not compare a state the last commit did not show', async () => {
+    const { changes, captured } = await prepare(
+      { 'index.html': index('pulse.html'), 'pulse.html': 'a' },
+      { 'index.html': index('pulse.html', 'pulse.html#new'), 'pulse.html': 'a [new]' },
+    )
+
+    expect(changes.figures.added).toEqual(['pulse.html#new'])
+    expect(captured).not.toContain('.current/pulse.html#new')
+  })
+
+  it.each(['styles.css', 'icons.js', 'states.js'])(
+    'marks only the screens where %s shows',
+    async (shared) => {
+      const committed = {
+        'index.html': index('pulse.html', 'more.html'),
+        'pulse.html': 'a',
+        'more.html': 'b',
+        [shared]: 'c',
+      }
+      const { changes } = await prepare(committed, { ...committed, [shared]: 'c2' }, (path) =>
+        Promise.resolve(
+          Buffer.from(
+            path.endsWith('pulse.html')
+              ? readFileSync(join(dirname(path), shared), 'utf8')
+              : 'same',
+          ),
+        ),
+      )
+
+      expect(changes.changed).toEqual(['pulse.html'])
+    },
+  )
+
+  it('leaves the committed mockups and the list of changes for the gallery', async () => {
+    const gallery = index('pulse.html')
+    const { current } = await prepare(
+      { 'index.html': gallery, 'pulse.html': 'a' },
+      { 'index.html': gallery, 'pulse.html': 'a2' },
+    )
 
     expect(current('pulse.html')).toBe('a')
     expect(current('left-over.html')).toBeUndefined()
     expect(current('changes.js')).toMatch(
-      /^window\.mockupChanges = \{"changed":\["pulse\.html"\],"added":\[\],"removed":\[\]\}\nwindow\.mockupComparedAt = "\d{4}-\d{2}-\d{2}T[\d:.]+Z"\n$/,
+      /^window\.mockupChanges = \{"changed":\["pulse\.html"\],"added":\[\],"removed":\[\],"figures":\{"carlos":\["pulse\.html"\],"daniela":\["pulse\.html"\],"added":\[\]\}\}\nwindow\.mockupComparedAt = "\d{4}-\d{2}-\d{2}T[\d:.]+Z"\n$/,
     )
   })
 })

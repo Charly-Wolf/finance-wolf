@@ -283,3 +283,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-120** Create a category or concept from the entry (checked by the owner, 2026-12-30)
 - **FW-071C** Notices on the balances: failed and old bank checks, a debt larger than the part, and the initial debt in "Por qué esta deuda" (checked by the owner on both phones, 2026-12-30)
 - **FW-071A** Resumen and Saldos redesigned with Daniela's feedback: common pesos with "Tu parte" and its sum, each one's dollars in their colour, the other one's part folded; also voseo in every text (checked by the owner on both phones, 2026-12-30)
+- **FW-122** The days until a bank check is old are chosen in Ajustes (checked by the owner on both phones, 2026-12-30)

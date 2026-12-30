@@ -2,6 +2,7 @@
 // Puts the screens with uncommitted changes first, each frame next to its committed version.
 // `window.mockupChanges` comes from `npm run mockups`; without it only the viewer switch works.
 const changes = window.mockupChanges ?? { changed: [], added: [], removed: [] }
+const figures = changes.figures ?? { carlos: [], daniela: [], added: [] }
 const gallery = document.querySelector('main')
 const menu = document.querySelector('nav')
 
@@ -33,9 +34,20 @@ for (const section of gallery.querySelectorAll('section')) {
     for (const figure of section.querySelectorAll('figure')) {
       const iframe = figure.querySelector('iframe')
       const src = iframe.getAttribute('src')
+      if (figures.added.includes(src)) {
+        const tag = document.createElement('em')
+        tag.textContent = 'Nuevo'
+        figure.querySelector('figcaption').append(tag)
+      }
+      const views = ['carlos', 'daniela'].filter((view) => figures[view].includes(src))
+      if (views.length === 0) continue
+      // index.html shows the pair, or says where to look, according to the viewer.
+      figure.dataset.changed = views.join(' ')
       const pair = document.createElement('div')
       pair.className = 'pair'
-      pair.append(frame(`.current/${src}`, 'Actual'), frame(src, 'Nuevo'))
+      const before = frame(`.current/${src}`, 'Actual')
+      before.className = 'before'
+      pair.append(before, frame(src, 'Nuevo'))
       iframe.replaceWith(pair)
     }
   }
