@@ -15,37 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **The add button closes a new movement** (no card, owner's request 2026-12-31; check on both phones after the deploy)
-  - While a new movement is open the + is a dark grey ×, called "Cerrar", and does what the × above does.
-  - Opening it spins the plus into the ×, with a squeeze and a ring; none with reduced motion.
-
-- **Editable category groups and who uses each category** (no card, owner's request 2026-12-30; mockup approved; to check after the deploy)
-  - Settings → Categories creates, renames and deletes groups, only empty ones; "Otros" stays; no reordering.
-  - Each category is for both, Carlos or Daniela. It only changes what the entry form offers: not privacy, not the
-    split or the debt. A group with nothing for the viewer is not offered; a corrected entry keeps its category.
-  - Description suggestions use the group's current name. Migration `0012`: run `./backup` before the deploy. It renames "Ezeiza" to "Depto Ezeiza Carlos" and
-    creates "Casa Ezeiza" (owner).
-
-- **FW-095 (M) Suggested description** (moved into phase 1 by the owner, 2026-12-30; to check after the deploy)
-  - A new expense or income suggests its description from the category or concept, with the month of its date
-    (`12/26`): Ezeiza rent, pension, bank interest, lawn, electricity, water and ABL of the Sierra, municipal tax,
-    monotributo, phone and internet, and bank fees. Both ARBAs suggest the year, being paid yearly.
-  - Software, house repairs, paperwork, travel, gifts, music, personal and other suggest nothing.
-  - What the user typed is never replaced; correcting an entry suggests nothing.
-  - Once emptied, the field suggests again on the next category, concept or date.
-
-- **Eye on the money cards and settings per person** (no card, owner's request 2026-12-30; check on both phones)
-  - The dollar card starts hidden and the peso card in sight; each one chooses in Ajustes, apart from the other.
-  - The days for an old bank check are per person too. Ajustes separates "Solo para vos" from "Compartido".
-
-- **FW-071B (M) Debt card that leads to zero** (to check on both phones after the deploy)
-  - One card per currency says who owes, how much and since when, with "Saldar"; with no debt, "Están al día".
-  - A debt card starts folded; unfolded it also holds "Por qué esta deuda" (owner, 2026-12-30).
-  - "Since when" (agreed 2026-12-30): the date of the entry that took the debt out of zero or to the other side;
-    since the opening otherwise, and never a date before it. Voided entries do not count.
-  - "Saldar" can take pesos from the common account, only for whoever is owed: up to twice the debt, which
-    goes down by half (D28). Only the viewer's own account is chosen beforehand.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -60,7 +29,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-All its cards are built; FW-071B is in Review.
+All its cards are done.
 
 ## Phase 2: Sierra bills
 

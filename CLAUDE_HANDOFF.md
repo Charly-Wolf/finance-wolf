@@ -1,8 +1,8 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `0be07fb`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-31, on top of commit `1d5e486`. Trust Git over this file. Keep it under 50 lines.
 ## Now
-- Migration `0012` (category groups) applied locally, not in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
+- Migration `0012` (category groups) applied locally and in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
@@ -19,13 +19,10 @@ Snapshot: 2026-12-30, on top of commit `0be07fb`. Trust Git over this file. Keep
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- **FW-071B** in Review (no migration): `features/balances/DebtCard.vue`, `debtSince` in `packages/shared/src/debt-change.ts`
-  (`iou[].since` in `/api/balances`), a `settlement` may leave the common account. Check it on both phones, then
-  close phase 1. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
-  `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left.
-
-- **FW-095** in Review (no migration): `lib/suggestedDescription.ts`, by account code; to check after the deploy.
-- The add button closes a new movement (`components/BottomNav.vue`), in Review (no migration).
+- Nothing in Progress or Review: all phase 1 cards are done (FW-071B, FW-095 and the last requests checked on the phones,
+  2026-12-31). Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
+  `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,
+  `packages/shared/src/debt-change.ts`. Closing phase 1 needs its exit criteria and the owner's confirmation.
 - Phase 1 (2026-12-30): no bank check yet of the common pesos or dollars held there; no close before 2027-01-13.
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
