@@ -330,3 +330,8 @@ a.item { color: inherit; }
 .debtline .ok { color: var(--ok); }
 .debtline .bad { color: var(--bad); }
 .common .warnmark { width: 14px; height: 14px; vertical-align: -2px; color: #ffd48a; }
+
+/* The avatar opens Ajustes; the menu lines say there is more behind it. */
+.avatarmenu { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); box-shadow: var(--shadow); }
+.areahead .appbar .avatarmenu { margin-left: auto; }
+.back { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 4px 0 -12px; font-size: 28px; }

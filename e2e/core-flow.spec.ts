@@ -85,7 +85,7 @@ test('asks for the turn once a category is paid by turns', async ({ page }, test
   const name = `E2E turnos ${testInfo.project.name} ${testInfo.retry}`
 
   await page.goto('/')
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-categories').click()
   await page.getByTestId('category-new').click()
   await page.getByTestId('category-name').fill(name)
@@ -109,8 +109,7 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
-  await page.getByTestId('screen-balances').click()
-  await page.getByTestId('open-history').click()
+  await page.getByTestId('screen-history').click()
   await page.getByRole('button', { name: description }).click()
   await page.getByRole('button', { name: 'Anular' }).click()
   await page.getByTestId('void-submit').click()
@@ -132,8 +131,7 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
-  await page.getByTestId('screen-balances').click()
-  await page.getByTestId('open-history').click()
+  await page.getByTestId('screen-history').click()
   await page.getByRole('button', { name: description }).click()
   await page.getByRole('button', { name: 'Editar' }).click()
   await page.getByTestId('quick-add-amount').fill('456')
@@ -161,8 +159,7 @@ test('records a shared income and shows it in the history', async ({ page }, tes
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
-  await page.getByTestId('screen-balances').click()
-  await page.getByTestId('open-history').click()
+  await page.getByTestId('screen-history').click()
   const row = page.getByRole('listitem').filter({ hasText: description })
   await expect(row).not.toContainText('deuda')
   await row.getByRole('button').click()
@@ -185,8 +182,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
-  await page.getByTestId('screen-balances').click()
-  await page.getByTestId('open-history').click()
+  await page.getByTestId('screen-history').click()
   const row = page.getByRole('listitem').filter({ hasText: description })
   await expect(row).toContainText('Compra USD')
   await expect(row).toContainText(/deuda|deberle/)
@@ -273,7 +269,7 @@ test('loads the opening balances and corrects them', async ({ page }, testInfo) 
 
   await voidLiveOpening()
   await page.goto('/')
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-opening').click()
   await page.getByTestId('opening-date').fill(cutoff)
   await page.getByRole('textbox', { name: 'ARS en BNA (50 / 50)' }).fill('1000')
@@ -308,7 +304,7 @@ test('loads the opening balances and corrects them', async ({ page }, testInfo) 
   expect(await mercadoPago()).toBe(before - 10_000)
 
   // Correcting: the forgotten entry is in the figures, and left this account below zero.
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-opening').click()
   const field = page.getByRole('textbox', { name: 'Mercado Pago · ARS' })
   await expect(field).toHaveValue('−100,00')
@@ -342,7 +338,7 @@ test('creates a category, offers it in dollars and deletes it', async ({ page },
   // All devices share one database, so each needs its own name.
   const name = `E2E ${testInfo.project.name} ${testInfo.retry}`
   const openCategories = async () => {
-    await page.getByTestId('screen-more').click()
+    await page.getByTestId('open-settings').click()
     await page.getByTestId('open-categories').click()
   }
 
@@ -360,7 +356,8 @@ test('creates a category, offers it in dollars and deletes it', async ({ page },
     page.getByTestId('quick-add-category').getByRole('option', { name, exact: true }),
   ).toHaveCount(1)
 
-  await openCategories()
+  // Closing the new movement comes back to the categories.
+  await page.getByTestId('entry-close').click()
   await page.getByRole('button', { name: `Editar ${name}` }).click()
   await page.getByTestId('category-delete').click()
   await expect(page.getByRole('button', { name: `Editar ${name}` })).toHaveCount(0)

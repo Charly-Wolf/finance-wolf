@@ -34,4 +34,19 @@ describe('AppBar', () => {
     expect(wrapper.find('p').exists()).toBe(false)
     expect(wrapper.find('.avatar').exists()).toBe(false)
   })
+
+  it('opens Ajustes from the avatar and goes back with the arrow', async () => {
+    const wrapper = mount(AppBar, {
+      props: { title: 'Saldos', subtitle: '', person: 'C', menuLabel: 'Ajustes' },
+    })
+
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
+    expect(wrapper.emitted('settings')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="back"]').exists()).toBe(false)
+
+    await wrapper.setProps({ menuLabel: undefined, backLabel: 'Volver' })
+    await wrapper.get('[data-testid="back"]').trigger('click')
+    expect(wrapper.emitted('back')).toHaveLength(1)
+    expect(wrapper.find('[data-testid="open-settings"]').exists()).toBe(false)
+  })
 })

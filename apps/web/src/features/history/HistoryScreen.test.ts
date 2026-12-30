@@ -648,7 +648,7 @@ describe('signed in as Daniela', () => {
     await openRow(wrapper)
 
     expect(wrapper.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(false)
-    expect(detailText(wrapper)).toContain('Más → Saldos iniciales')
+    expect(detailText(wrapper)).toContain('Ajustes → Saldos iniciales')
 
     person.value = 'C'
     const asCarlos = await mountScreen()

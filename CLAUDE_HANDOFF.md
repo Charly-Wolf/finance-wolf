@@ -13,6 +13,7 @@ Snapshot: 2026-12-30, on top of commit `f8a0a3b` (FW-114). Trust Git over this f
 - FW-102 (web security layer): origin check and API headers: `apps/api/src/request-origin.ts`;
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
+- FW-116 (in Review): bottom bar has Movimientos; Ajustes (`features/more`) opens from the avatar in `AppBar.vue`.
 - **FW-082** in progress, in 5 commits; the owner approved the plan (2026-12-30). 1 done: a change says what it does to
   the debt (`shared/debt-change.ts`, `lib/debtWording.ts`; Movimientos reads every entry). 2 done: short rows,
   `features/history/DetailSheet.vue`. Left: 3 form order, no preset category, payer never moved, chips and names; 4 "Retiro" and turn; 5 errors per field,
@@ -24,7 +25,7 @@ Snapshot: 2026-12-30, on top of commit `f8a0a3b` (FW-114). Trust Git over this f
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
   approximate. Entries dated on or before it ask whether they were already included.
-- No bills are loaded; both siblings sign in with passkeys, Carlos on Android and Daniela on iPhone.
+- No bills are loaded; passkeys: Carlos on Android, Daniela on iPhone.
 
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
@@ -43,8 +44,7 @@ Snapshot: 2026-12-30, on top of commit `f8a0a3b` (FW-114). Trust Git over this f
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
 - A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`).
 - Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
-- The import scripts are archived; do not run them on the real workbook.
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
-- Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
+- The import scripts are archived; do not run them on the real workbook. Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
 ## Manual operations
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.

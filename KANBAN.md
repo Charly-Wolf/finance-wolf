@@ -17,6 +17,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (owner, 2026-12-30): check on the phone that
+  "Movimientos" is not cut.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

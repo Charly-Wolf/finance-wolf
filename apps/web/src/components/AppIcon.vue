@@ -8,6 +8,8 @@ defineProps<{
     | 'plus'
     | 'scale'
     | 'more'
+    | 'menu'
+    | 'chevron'
     | 'external'
     | 'copy'
     | 'check'
@@ -48,6 +50,12 @@ defineProps<{
       <path
         d="M12 3v18M7 21h10M4 7h16M4 7l-2.5 6a2.5 2.5 0 0 0 5 0zM20 7l-2.5 6a2.5 2.5 0 0 0 5 0z"
       />
+    </template>
+    <template v-else-if="name === 'chevron'">
+      <path d="m9 18 6-6-6-6" />
+    </template>
+    <template v-else-if="name === 'menu'">
+      <path d="M4 6h16M4 12h16M4 18h16" />
     </template>
     <template v-else-if="name === 'more'">
       <circle cx="5" cy="12" r="1" />

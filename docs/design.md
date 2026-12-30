@@ -69,7 +69,8 @@ The app has two areas, each with its own colour and heading:
 - **Facturas** (bills and the rent invoice), grouped by property: Sierra (shared), Ezeiza rented
   (shared), Carlos's Ezeiza apartment.
 
-Navigation: Pulso · Cuentas · + · Facturas · Más. Saldos and Movimientos switch at the top of Cuentas.
+Navigation: Resumen · Saldos · + · Movimientos · Facturas. Ajustes (opening balances, categories, sign out)
+opens from the avatar, shown with menu lines.
 Pulso is the only screen showing both areas. Code keeps the name "obligation" for what the UI calls
 Facturas. Mockups: `docs/mockups/`.
 Until phase 2, Facturas and its block on Pulso only say they are not available yet.
@@ -87,9 +88,9 @@ Until phase 2, Facturas and its block on Pulso only say they are not available y
    rent-adjustment clause)
 7. Documents inbox + archive
 8. Invoices (monthly checklist, record number + PDF)
-9. Settings (accounts, categories, rotation, notifications, export); categories open from Más, grouped
+9. Settings (accounts, categories, rotation, notifications, export); categories open from Ajustes, grouped
    (Sierra, Ezeiza, others), with create, rename, delete and archive
-10. Opening balances (from Más): cutoff date (yesterday by default), the balances of Carlos's and the
+10. Opening balances (from Ajustes): cutoff date (yesterday by default), the balances of Carlos's and the
     pool accounts and the IOU per currency, review and confirm. Only one can be live; to correct it,
     void it in Movimientos and enter it again.
 

@@ -39,6 +39,15 @@ const { t } = useI18n()
       <AppIcon name="plus" />
     </button>
     <button
+      type="button"
+      data-testid="screen-history"
+      :aria-pressed="modelValue === 'history'"
+      @click="emit('update:modelValue', 'history')"
+    >
+      <AppIcon name="list" />
+      <span>{{ t('navigation.history') }}</span>
+    </button>
+    <button
       class="area-bills"
       type="button"
       data-testid="screen-obligations"
@@ -47,15 +56,6 @@ const { t } = useI18n()
     >
       <AppIcon name="file" />
       <span>{{ t('navigation.obligations') }}</span>
-    </button>
-    <button
-      type="button"
-      data-testid="screen-more"
-      :aria-pressed="modelValue === 'more'"
-      @click="emit('update:modelValue', 'more')"
-    >
-      <AppIcon name="more" />
-      <span>{{ t('navigation.more') }}</span>
     </button>
   </nav>
 </template>

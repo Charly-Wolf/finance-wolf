@@ -3,7 +3,6 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { PERSON_NAMES } from '@finance-wolf/shared'
 import AppBar from './components/AppBar.vue'
-import AreaSwitch from './components/AreaSwitch.vue'
 import BottomNav from './components/BottomNav.vue'
 import ComingSoon from './components/ComingSoon.vue'
 import DiscardSheet from './components/DiscardSheet.vue'
@@ -21,6 +20,7 @@ import { currentPeriod, monthLabel } from './lib/dates'
 import { BILLS_ENABLED } from './lib/features'
 import { useNavigation } from './composables/useNavigation'
 import { checkSession, person, session } from './composables/useSession'
+import type { Screen } from './components/screen'
 
 const { t } = useI18n()
 const health = ref<Health | null>(null)
@@ -35,9 +35,21 @@ const area = computed(() => {
   if (screen.value === 'balances' || screen.value === 'history') return 'money'
   return screen.value === 'obligations' ? 'bills' : undefined
 })
+const inSettings = computed(() => ['more', 'opening', 'categories'].includes(screen.value))
+/** Where the avatar was tapped, for the arrow of Ajustes. */
+const settingsFrom = ref<Screen>('pulse')
+function openSettings() {
+  settingsFrom.value = screen.value
+  open('more')
+}
+function back() {
+  open(screen.value === 'more' ? settingsFrom.value : 'more')
+}
 const title = computed(() => {
   if (session.value !== 'signed-in') return t('title')
-  if (area.value) return t(`areas.${area.value}.title`)
+  if (screen.value === 'balances') return t('balances.heading')
+  if (screen.value === 'history') return t('history.heading')
+  if (screen.value === 'obligations') return t('areas.bills.title')
   if (screen.value === 'pulse') return monthLabel(currentPeriod())
   if (screen.value === 'more') return t('more.heading')
   if (screen.value === 'opening') return t('opening.heading')
@@ -86,17 +98,17 @@ onMounted(checkSession)
         :close-label="
           session === 'signed-in' && screen === 'quick-add' ? t('entry.close') : undefined
         "
+        :menu-label="session === 'signed-in' && !inSettings ? t('navigation.settings') : undefined"
+        :back-label="session === 'signed-in' && inSettings ? t('navigation.back') : undefined"
+        :icon="screen === 'history' ? 'list' : undefined"
         @close="close"
+        @settings="openSettings"
+        @back="back"
       />
 
       <SessionGate v-if="session !== 'signed-in'" class="screen-content" />
 
       <div v-else class="screen-content" tabindex="0">
-        <AreaSwitch
-          v-if="screen === 'balances' || screen === 'history'"
-          :model-value="screen"
-          @update:model-value="open"
-        />
         <PulseScreen v-if="screen === 'pulse'" @open="open" />
         <QuickAddScreen v-else-if="screen === 'quick-add'" ref="quickAdd" @saved="saved" />
         <BalancesScreen v-else-if="screen === 'balances'" @open="open" />
@@ -110,18 +122,7 @@ onMounted(checkSession)
         <MoreScreen v-else :health="health" :unreachable="unreachable" @open="open" />
       </div>
 
-      <!-- Movimientos is part of Cuentas; the opening and categories of Más. -->
-      <BottomNav
-        v-if="session === 'signed-in'"
-        :model-value="
-          screen === 'history'
-            ? 'balances'
-            : screen === 'opening' || screen === 'categories'
-              ? 'more'
-              : screen
-        "
-        @update:model-value="open"
-      />
+      <BottomNav v-if="session === 'signed-in'" :model-value="screen" @update:model-value="open" />
       <DiscardSheet v-if="leavingTo" :unclear="quickAdd?.unclear" @keep="keep" @discard="discard" />
     </main>
   </div>

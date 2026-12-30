@@ -55,11 +55,11 @@ const goBack = async () => {
   await flushPromises()
 }
 
-/** Starts a new movement from Más. */
+/** Starts a new movement from Ajustes. */
 async function openEntry() {
   wrapper = mount(App, { global: { plugins: [createI18nInstance()] } })
   await flushPromises()
-  await click('screen-more')
+  await click('open-settings')
   await click('screen-quick-add')
 }
 
@@ -70,7 +70,7 @@ describe('leaving a new movement', () => {
 
     await click('entry-close')
 
-    expect(title()).toBe('Más')
+    expect(title()).toBe('Ajustes')
     expect(back).toHaveBeenCalledTimes(1)
     expect(find('entry-close').exists()).toBe(false)
   })
@@ -80,7 +80,7 @@ describe('leaving a new movement', () => {
 
     await goBack()
 
-    expect(title()).toBe('Más')
+    expect(title()).toBe('Ajustes')
     expect(back).not.toHaveBeenCalled()
   })
 
@@ -117,7 +117,7 @@ describe('leaving a new movement', () => {
     wrapper = mount(App, { global: { plugins: [createI18nInstance()] } })
     await flushPromises()
 
-    await click('screen-more')
+    await click('open-settings')
 
     expect(back).toHaveBeenCalledTimes(1)
   })
@@ -144,7 +144,7 @@ describe('leaving a new movement', () => {
 
     await goBack()
     await click('discard-confirm')
-    expect(title()).toBe('Más')
+    expect(title()).toBe('Ajustes')
     expect(back).not.toHaveBeenCalled()
   })
 
@@ -157,13 +157,13 @@ describe('leaving a new movement', () => {
     await find('quick-add-submit').trigger('submit')
     await flushPromises()
 
-    expect(title()).toBe('Cuentas')
+    expect(title()).toBe('Movimientos')
     expect(wrapper.text()).toContain('Marzo de 2020')
     expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado')
     expect(back).toHaveBeenCalledTimes(1)
 
     await click('screen-balances')
-    await click('open-history')
+    await click('screen-history')
     expect(wrapper.text()).not.toContain('Movimiento guardado')
     expect(wrapper.text()).not.toContain('Marzo de 2020')
   })

@@ -24,12 +24,14 @@
     "label": "Navegación principal",
     "pulse": "Resumen",
     "quickAdd": "Carga rápida",
-    "balances": "Cuentas",
+    "balances": "Saldos",
+    "history": "Movimientos",
     "obligations": "Facturas",
-    "more": "Más"
+    "settings": "Ajustes",
+    "back": "Volver"
   },
   "more": {
-    "heading": "Más",
+    "heading": "Ajustes",
     "ledger": "Cuentas"
   },
   "totals": {
@@ -353,7 +355,7 @@
     "purchase": "Compra USD",
     "withdrawal": "Retiro",
     "bill": "Factura",
-    "openingHint": "Se corrigen en Más → Saldos iniciales.",
+    "openingHint": "Se corrigen en Ajustes → Saldos iniciales.",
     "detail": {
       "date": "Fecha",
       "amount": "Importe",
@@ -398,8 +400,7 @@
   "areas": {
     "money": {
       "title": "Cuentas",
-      "subtitle": "Entre Carlos y Daniela",
-      "views": "Vistas de Cuentas"
+      "subtitle": "Entre Carlos y Daniela"
     },
     "bills": {
       "title": "Facturas",

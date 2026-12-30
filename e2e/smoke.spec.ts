@@ -5,7 +5,7 @@ test('shows system health in Spanish only', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('locale', 'en'))
   await page.goto('/')
 
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await expect(page.getByText('Estado del sistema')).toBeVisible()
   await expect(page.getByText('API: ok')).toBeVisible()
   await expect(page.getByText('Base de datos: ok')).toBeVisible()
@@ -38,7 +38,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-balances').click()
-  await expect(page.getByRole('heading', { name: 'Cuentas', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Saldos', level: 1 })).toBeVisible()
   await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
   await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Daniela')
   await page.getByTestId('balance-settle-ARS').click()
@@ -146,11 +146,11 @@ test('leaves a new movement with the close button or back, asking if something w
   page,
 }) => {
   await page.goto('/')
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
 
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('entry-close').click()
-  await expect(page.getByRole('heading', { name: 'Más', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
 
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('10')
@@ -159,5 +159,5 @@ test('leaves a new movement with the close button or back, asking if something w
   await expect(page.getByTestId('quick-add-amount')).toHaveValue('10')
   await page.goBack()
   await page.getByTestId('discard-confirm').click()
-  await expect(page.getByRole('heading', { name: 'Más', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
 })

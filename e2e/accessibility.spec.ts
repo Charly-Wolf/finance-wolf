@@ -157,8 +157,7 @@ test('History and the void sheet have no accessibility violations', async ({ pag
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
-  await page.getByTestId('screen-balances').click()
-  await page.getByTestId('open-history').click()
+  await page.getByTestId('screen-history').click()
   await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
   await expectNoViolations(page)
 
@@ -182,7 +181,7 @@ test('Pulse links to the movements of Cuentas', async ({ page }) => {
 })
 
 test('More has no accessibility violations', async ({ page }) => {
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await expect(page.getByText('API: ok')).toBeVisible()
   await expectNoViolations(page)
 })
@@ -191,7 +190,7 @@ test('Opening balances and its review have no accessibility violations', async (
   // Hide any live opening, so the form shows whatever runs at the same time. Nothing is written.
   await page.route('**/api/transactions', (route) => route.fulfill({ json: [] }))
 
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-opening').click()
   await expect(page.locator('.opening[aria-busy="false"]')).toBeVisible()
   await expectNoViolations(page)
@@ -204,7 +203,7 @@ test('Opening balances and its review have no accessibility violations', async (
 
 test('Categories and its sheet have no accessibility violations', async ({ page }, testInfo) => {
   await page.goto('/')
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-categories').click()
   await expect(page.getByRole('button', { name: 'Editar Agua' })).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('categories.png') })

@@ -38,7 +38,7 @@ test('no screen breaks the content policy', async ({ page }) => {
   await expect(page.getByTestId('pulse-month-card')).toBeVisible()
   await page.getByTestId('screen-balances').click()
   await expect(page.getByTestId('common-total')).toBeVisible()
-  await page.getByTestId('screen-more').click()
+  await page.getByTestId('open-settings').click()
   await page.getByTestId('open-categories').click()
   await expect(page.getByTestId('category-new')).toBeVisible()
   await page.getByTestId('screen-quick-add').click()

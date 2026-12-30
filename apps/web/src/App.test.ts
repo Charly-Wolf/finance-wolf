@@ -36,7 +36,7 @@ describe('App', () => {
     expect(wrapper.get('[data-testid="bottom-navigation"]').classes()).toContain('bottom-nav')
     expect(wrapper.get('[data-testid="screen-quick-add"]').classes()).toContain('quick-add-fab')
 
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
     expect(wrapper.text()).toContain('Estado del sistema')
     expect(wrapper.text()).toContain('API: ok')
     expect(wrapper.text()).toContain('Base de datos: ok')
@@ -48,7 +48,7 @@ describe('App', () => {
 
     const wrapper = mountApp()
     await flushPromises()
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
 
     expect(wrapper.text()).toContain('Estado del sistema')
     expect(wrapper.text()).not.toContain('Idioma')
@@ -61,16 +61,16 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
     expect(wrapper.text()).toContain('No se pudo contactar la API')
   })
 
-  it('offers logout on the More screen', async () => {
+  it('offers logout in Ajustes', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'ok' }))
 
     const wrapper = mountApp()
     await flushPromises()
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
 
     expect(wrapper.get('[data-testid="logout"]').attributes('href')).toBe('/cdn-cgi/access/logout')
     expect(wrapper.find('[data-testid="login"]').exists()).toBe(false)
@@ -114,26 +114,42 @@ describe('App', () => {
     expect(wrapper.find('[data-testid="bottom-navigation"]').exists()).toBe(false)
   })
 
-  it('heads each area and switches between Saldos and Movimientos', async () => {
+  it('heads Saldos, Movimientos and Facturas, each from the bottom bar', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'ok' }))
 
     const wrapper = mountApp()
     await flushPromises()
     await wrapper.get('[data-testid="screen-balances"]').trigger('click')
 
-    expect(wrapper.get('h1').text()).toBe('Cuentas')
+    expect(wrapper.get('h1').text()).toBe('Saldos')
     expect(wrapper.text()).toContain('Entre Carlos y Daniela')
 
-    await wrapper.get('[data-testid="open-history"]').trigger('click')
-    expect(wrapper.get('h1').text()).toBe('Cuentas')
-    expect(wrapper.get('[data-testid="screen-balances"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-testid="screen-history"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Movimientos')
+    expect(wrapper.get('[data-testid="screen-history"]').attributes('aria-pressed')).toBe('true')
 
     await wrapper.get('[data-testid="screen-obligations"]').trigger('click')
     expect(wrapper.get('h1').text()).toBe('Facturas')
     expect(wrapper.text()).toContain('Pagos por propiedad')
     expect(wrapper.text()).toContain('Todavía no está disponible')
     expect(wrapper.find('[data-testid="obligations-month"]').exists()).toBe(false)
-    expect(wrapper.find('[data-testid="open-history"]').exists()).toBe(false)
+  })
+
+  it('goes back from Ajustes and its screens to where the avatar was tapped', async () => {
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
+
+    const wrapper = mountApp()
+    await flushPromises()
+    await wrapper.get('[data-testid="screen-balances"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Ajustes')
+
+    await wrapper.get('[data-testid="open-categories"]').trigger('click')
+    await wrapper.get('[data-testid="back"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Ajustes')
+
+    await wrapper.get('[data-testid="back"]').trigger('click')
+    expect(wrapper.get('h1').text()).toBe('Saldos')
   })
 
   it.each([
@@ -158,7 +174,7 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
-    await wrapper.get('[data-testid="screen-more"]').trigger('click')
+    await wrapper.get('[data-testid="open-settings"]').trigger('click')
     expect(wrapper.text()).toContain('API: ok')
     expect(wrapper.text()).toContain('Base de datos: error')
   })

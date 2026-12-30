@@ -20,15 +20,11 @@
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
     <div class="appbar">
       <div class="area-icon"><svg class="i"><use href="#wallet"/></svg></div>
-      <div class="titles"><h1>Cuentas</h1><div class="sub">Entre Carlos y Daniela</div></div>
-      <div class="avatar c" data-hide="daniela">C</div><div class="avatar s" data-show="daniela">D</div>
+      <div class="titles"><h1>Saldos</h1><div class="sub">Entre Carlos y Daniela</div></div>
+      <a class="avatarmenu" href="more.html" aria-label="Ajustes" data-hide="daniela"><svg class="i"><use href="#menu"/></svg><span class="avatar c">C</span></a><a class="avatarmenu" href="more.html" aria-label="Ajustes" data-show="daniela"><svg class="i"><use href="#menu"/></svg><span class="avatar s">D</span></a>
     </div>
   </div>
   <div class="content">
-    <div class="switch">
-      <a href="balances.html" class="on" aria-current="page">Saldos</a>
-      <a href="movements.html">Movimientos</a>
-    </div>
     <div class="effect" data-show="saved" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
     <div class="banner warn" data-show="earlier" role="status"><svg class="i "><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez.</span></div>
     <div class="banner warn" data-show="nothing" role="status"><svg class="i "><use href="#alert"/></svg><span>Ya no queda deuda. Mira en Movimientos si este pago se guardó.</span></div>
@@ -154,10 +150,10 @@
 
   <nav class="bottomnav">
     <a class="tab" href="pulse.html"><svg class="i"><use href="#home"/></svg>Resumen</a>
-    <a class="tab on" href="balances.html" aria-current="page"><svg class="i"><use href="#wallet"/></svg>Cuentas</a>
+    <a class="tab on" href="balances.html" aria-current="page"><svg class="i"><use href="#wallet"/></svg>Saldos</a>
     <a class="fab" href="quick-add.html" aria-label="Nuevo movimiento"><svg class="i"><use href="#plus"/></svg></a>
+    <a class="tab" href="movements.html"><svg class="i"><use href="#list"/></svg>Movimientos</a>
     <a class="tab bills" href="obligations-soon.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
-    <span class="tab"><svg class="i"><use href="#more"/></svg>Más</span>
   </nav>
   <div class="scrim" data-show="settle before included forgotten unclear limit pool check match diff more record"></div>
   <div class="sheet" data-show="settle before included forgotten unclear limit pool">

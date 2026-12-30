@@ -12,10 +12,10 @@ describe('BottomNav', () => {
 
     expect(wrapper.findAll('button').map((button) => button.text())).toEqual([
       'Resumen',
-      'Cuentas',
+      'Saldos',
       '',
+      'Movimientos',
       'Facturas',
-      'Más',
     ])
     expect(wrapper.get('[data-testid="screen-obligations"]').classes()).toContain('area-bills')
   })
@@ -27,9 +27,9 @@ describe('BottomNav', () => {
     })
 
     expect(wrapper.get('[data-testid="screen-pulse"]').attributes('aria-pressed')).toBe('true')
-    expect(wrapper.get('[data-testid="screen-more"]').attributes('aria-pressed')).toBe('false')
+    expect(wrapper.get('[data-testid="screen-history"]').attributes('aria-pressed')).toBe('false')
 
-    for (const screen of ['obligations', 'quick-add', 'balances', 'more', 'pulse']) {
+    for (const screen of ['obligations', 'quick-add', 'balances', 'history', 'pulse']) {
       await wrapper.get(`[data-testid="screen-${screen}"]`).trigger('click')
     }
 
@@ -37,7 +37,7 @@ describe('BottomNav', () => {
       ['obligations'],
       ['quick-add'],
       ['balances'],
-      ['more'],
+      ['history'],
       ['pulse'],
     ])
   })
