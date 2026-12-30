@@ -4,7 +4,7 @@ import AppIcon from './AppIcon.vue'
 import type { Screen } from './screen'
 
 defineProps<{ modelValue: Screen }>()
-const emit = defineEmits<{ 'update:modelValue': [Screen] }>()
+const emit = defineEmits<{ 'update:modelValue': [Screen]; close: [] }>()
 const { t } = useI18n()
 </script>
 
@@ -28,13 +28,13 @@ const { t } = useI18n()
       <AppIcon name="wallet" />
       <span>{{ t('navigation.balances') }}</span>
     </button>
+    <!-- While a new movement is open, the add button closes it. -->
     <button
-      class="quick-add-fab"
+      :class="['quick-add-fab', { closing: modelValue === 'quick-add' }]"
       type="button"
       data-testid="screen-quick-add"
-      :aria-label="t('navigation.quickAdd')"
-      :aria-pressed="modelValue === 'quick-add'"
-      @click="emit('update:modelValue', 'quick-add')"
+      :aria-label="t(modelValue === 'quick-add' ? 'entry.close' : 'navigation.quickAdd')"
+      @click="modelValue === 'quick-add' ? emit('close') : emit('update:modelValue', 'quick-add')"
     >
       <AppIcon name="plus" />
     </button>
@@ -100,8 +100,8 @@ const { t } = useI18n()
   background: var(--area-soft);
 }
 
-.bottom-nav .quick-add-fab,
-.bottom-nav .quick-add-fab[aria-pressed='true'] {
+.bottom-nav .quick-add-fab {
+  position: relative;
   width: 54px;
   height: 54px;
   flex: none;
@@ -110,10 +110,70 @@ const { t } = useI18n()
   color: #fff;
   background: var(--brand);
   box-shadow: 0 6px 16px rgb(13 122 105 / 35%);
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
 }
 
 .quick-add-fab :deep(.icon) {
   width: 26px;
   height: 26px;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The plus turns into an ×, no longer green. */
+.bottom-nav .quick-add-fab.closing {
+  background: #3f4753;
+  box-shadow: 0 6px 16px rgb(15 23 42 / 30%);
+  animation: fab-morph 0.45s ease-out;
+}
+
+.quick-add-fab.closing :deep(.icon) {
+  transform: rotate(135deg);
+}
+
+/* A ring that leaves the button once, as it changes. */
+.quick-add-fab.closing::after {
+  position: absolute;
+  border: 2px solid var(--brand);
+  border-radius: inherit;
+  content: '';
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: fab-ring 0.55s ease-out;
+}
+
+@keyframes fab-morph {
+  35% {
+    border-radius: 27px;
+    transform: scale(0.86);
+  }
+
+  70% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fab-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav .quick-add-fab,
+  .bottom-nav .quick-add-fab.closing,
+  .bottom-nav .quick-add-fab::after,
+  .quick-add-fab :deep(.icon) {
+    animation: none;
+    transition: none;
+  }
 }
 </style>

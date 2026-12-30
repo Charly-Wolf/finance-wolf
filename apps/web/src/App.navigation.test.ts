@@ -90,6 +90,23 @@ describe('leaving a new movement', () => {
     expect(find('entry-close').exists()).toBe(false)
   })
 
+  it('returns to it with the add button, now a close button', async () => {
+    await openEntry()
+
+    await click('screen-quick-add')
+
+    expect(title()).toBe('Ajustes')
+  })
+
+  it('asks first when the add button closes something typed', async () => {
+    await openEntry()
+    await type('quick-add-amount', '10')
+
+    await click('screen-quick-add')
+
+    expect(wrapper.text()).toContain('¿Descartar el movimiento?')
+  })
+
   it('returns to it with the back gesture', async () => {
     await openEntry()
 

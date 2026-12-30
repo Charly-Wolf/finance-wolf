@@ -15,6 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **The add button closes a new movement** (no card, owner's request 2026-12-31; check on both phones after the deploy)
+  - While a new movement is open the + is a dark grey ×, called "Cerrar", and does what the × above does.
+  - Opening it spins the plus into the ×, with a squeeze and a ring; none with reduced motion.
+
 - **Editable category groups and who uses each category** (no card, owner's request 2026-12-30; mockup approved; to check after the deploy)
   - Settings → Categories creates, renames and deletes groups, only empty ones; "Otros" stays; no reordering.
   - Each category is for both, Carlos or Daniela. It only changes what the entry form offers: not privacy, not the

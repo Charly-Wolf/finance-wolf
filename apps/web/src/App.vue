@@ -132,7 +132,12 @@ onMounted(checkSession)
         <MoreScreen v-else :health="health" :unreachable="unreachable" @open="open" />
       </div>
 
-      <BottomNav v-if="session === 'signed-in'" :model-value="screen" @update:model-value="open" />
+      <BottomNav
+        v-if="session === 'signed-in'"
+        :model-value="screen"
+        @update:model-value="open"
+        @close="close"
+      />
       <DiscardSheet v-if="leavingTo" :unclear="quickAdd?.unclear" @keep="keep" @discard="discard" />
     </main>
   </div>

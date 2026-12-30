@@ -25,6 +25,7 @@ Snapshot: 2026-12-30, on top of commit `0be07fb`. Trust Git over this file. Keep
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left.
 
 - **FW-095** in Review (no migration): `lib/suggestedDescription.ts`, by account code; to check after the deploy.
+- The add button closes a new movement (`components/BottomNav.vue`), in Review (no migration).
 - Phase 1 (2026-12-30): no bank check yet of the common pesos or dollars held there; no close before 2027-01-13.
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

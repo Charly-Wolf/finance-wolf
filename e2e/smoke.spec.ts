@@ -163,6 +163,11 @@ test('leaves a new movement with the close button or back, asking if something w
   await page.getByTestId('entry-close').click()
   await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
 
+  // The add button closes it too.
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('screen-quick-add').click()
+  await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
+
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('10')
   await page.goBack()

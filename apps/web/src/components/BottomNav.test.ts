@@ -41,4 +41,20 @@ describe('BottomNav', () => {
       ['pulse'],
     ])
   })
+
+  it('turns the add button into a close button while a new movement is open', async () => {
+    const wrapper = mount(BottomNav, {
+      props: { modelValue: 'quick-add' },
+      global: { plugins: [createI18nInstance()] },
+    })
+    const button = wrapper.get('[data-testid="screen-quick-add"]')
+
+    expect(button.attributes('aria-label')).toBe('Cerrar')
+    expect(button.attributes('aria-pressed')).toBeUndefined()
+    expect(button.classes()).toContain('closing')
+    await button.trigger('click')
+
+    expect(wrapper.emitted('close')).toHaveLength(1)
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
 })

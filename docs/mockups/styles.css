@@ -200,6 +200,20 @@ body {
   box-shadow: 0 6px 16px rgb(13 122 105 / 35%);
 }
 .fab .i { width: 26px; height: 26px; }
+/* While a new movement is open the same button closes it: the plus turned into an ×, not green. */
+.fab.close-entry { background: #3f4753; box-shadow: 0 6px 16px rgb(15 23 42 / 30%); }
+.fab.close-entry .i { transform: rotate(135deg); }
+/* Opening: the plus spins into the ×, the button squeezes and a ring leaves it. */
+.fab.close-entry { position: relative; animation: fab-morph .45s ease-out; }
+.fab.close-entry .i { animation: fab-spin .45s cubic-bezier(.34, 1.56, .64, 1); }
+.fab.close-entry::after {
+  content: ''; position: absolute; inset: 0; border: 2px solid var(--brand); border-radius: inherit;
+  opacity: 0; pointer-events: none; animation: fab-ring .55s ease-out;
+}
+@keyframes fab-morph { from { background: var(--brand); } 35% { border-radius: 27px; transform: scale(.86); } 70% { transform: scale(1.08); } }
+@keyframes fab-spin { from { transform: rotate(0); } }
+@keyframes fab-ring { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .fab.close-entry, .fab.close-entry .i, .fab.close-entry::after { animation: none; } }
 
 .scrim { position: absolute; inset: 0; background: rgb(15 18 24 / 42%); }
 .sheet {
