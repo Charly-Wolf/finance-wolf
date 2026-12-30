@@ -17,7 +17,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 - **FW-071A (M) Show how each balance is made** (mockup first; several commits, asked by the owner)
   - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row.
-  - Built (2026-12-30); deploy and phone check pending.
+  - Built (2026-12-30), deployed; phone check pending. Then, with the owner: the dollars have a card of their own in the
+    viewer's colour, as big as the common pesos, and the other one's dollars come before their pesos.
+  - The colour says whose the money is (green is both's), not its currency; an icon says that.
   - The green card shows the total pesos of the common account, big, and "Tu parte" smaller under it, which opens
     its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
   - "Tus dólares" is one figure, the viewer's; a line says where they are and what is left

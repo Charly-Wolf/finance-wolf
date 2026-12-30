@@ -285,8 +285,6 @@ useResume(() => {
 
 .hers {
   margin-top: 12px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
 }
 
 .linkrow {

@@ -181,7 +181,7 @@
     "theirPesos": "Su parte de los pesos",
     "their": {
       "USD": {
-        "C": "Dólares de Carlos que tienes en tus cuentas",
+        "C": "Dólares que le guardas a Carlos",
         "D": "Dólares de Daniela"
       },
       "EUR": {

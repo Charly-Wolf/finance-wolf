@@ -300,7 +300,12 @@ a { text-decoration: none; color: inherit; }
 .mypart summary { display: flex; align-items: center; gap: 8px; }
 .mypart b { margin-left: auto; font-size: 19px; letter-spacing: -0.02em; white-space: nowrap; }
 .common .sum { color: rgb(255 255 255 / 92%); }
-.big { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+/* What is only the viewer's, in their colour and as big as the common pesos. */
+.mydollars { border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+.mydollars.carlos { background: var(--carlos-soft); border: 1px solid #c9d9fb; }
+.mydollars.dani { background: var(--dani-soft); border: 1px solid #e2cbfa; }
+.card.mydollars, .content > div > .common { margin-bottom: 0; }
+.big { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* What is folded: a whole row to tap. */
 summary { min-height: 44px; list-style: none; cursor: pointer; }

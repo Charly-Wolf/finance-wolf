@@ -12,7 +12,7 @@ const props = defineProps<{ parts: ReturnType<typeof personParts>; detail?: bool
 const { t } = useI18n()
 const { other, otherName } = useViewer()
 
-const rows = computed(() => [props.parts.ars, ...props.parts.foreign])
+const rows = computed(() => [...props.parts.foreign, props.parts.ars])
 
 function label({ currency }: PersonPart): string {
   if (currency === 'ARS') return t('balances.theirPesos')

@@ -319,9 +319,12 @@ onMounted(async () => {
 
       <CommonTotal :minor="common" :part="mine.ars" class="balances-common" />
 
-      <article class="card" data-testid="balance-mine">
-        <OwnDollars :parts="mine.foreign" detail />
-      </article>
+      <OwnDollars
+        :parts="mine.foreign"
+        detail
+        class="balances-dollars"
+        data-testid="balance-mine"
+      />
 
       <article class="card" data-testid="balance-hers">
         <OtherPart :parts="hers" detail />
@@ -525,7 +528,8 @@ onMounted(async () => {
   box-shadow: var(--shadow);
 }
 
-.balances-common {
+.balances-common,
+.balances-dollars {
   margin-bottom: 12px;
 }
 
