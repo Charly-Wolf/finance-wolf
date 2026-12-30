@@ -9,6 +9,7 @@ import { accountMessage } from '../../lib/accounts'
 import { fullDate } from '../../lib/dates'
 import { formatMoney, formatRate } from '../../lib/money'
 import type { HistoryRowModel } from './history'
+import MoneyText from './MoneyText.vue'
 import SplitTag from './SplitTag.vue'
 import { useRowWording } from './useRowWording'
 
@@ -86,7 +87,7 @@ const canVoid = computed(() => !props.row.voided && !(props.row.isOpening && me.
         <dt>{{ line.label }}</dt>
         <dd>
           <SplitTag v-if="line.isSplit" :row="row" named />
-          <template v-else>{{ line.value }}</template>
+          <MoneyText v-else :text="line.value" />
         </dd>
       </div>
     </dl>

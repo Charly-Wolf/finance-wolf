@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import type { HistoryRowModel } from './history'
+import MoneyText from './MoneyText.vue'
 import SplitTag from './SplitTag.vue'
 import { useRowWording } from './useRowWording'
 
@@ -34,7 +35,7 @@ const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.
       <span class="figures">
         <!-- The opening's total would add up money of different owners. -->
         <strong v-if="!row.isOpening" :class="['amount', { in: row.sign === 'in' }]">
-          {{ amount(row) }}
+          <MoneyText :text="amount(row)" />
         </strong>
         <span v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
           {{ effect.text }}
