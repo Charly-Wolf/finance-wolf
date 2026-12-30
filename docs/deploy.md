@@ -24,8 +24,9 @@ A push to `main` that changes only `KANBAN.md`, `CLAUDE_HANDOFF.md`, `CLAUDE.md`
 filtered, so `./ship --deploy` works after such a push. If a new file is ever read by a check, take it off
 `paths-ignore` in `ci.yml` (`scripts/ci-workflow.test.ts` pins the list).
 
-The workflow (`.github/workflows/ci.yml`) runs the checks first (lint, typecheck, tests, web build and e2e).
-Only if they pass does the `deploy` job build the web app, apply pending migrations to the cloud D1 and run
+The workflow (`.github/workflows/ci.yml`) runs the checks first, side by side: one job for lint, typecheck and
+tests, and one e2e job for each Playwright project (desktop, Android, iPhone), which builds the web app.
+Only if all of them pass does the `deploy` job build the web app, apply pending migrations to the cloud D1 and run
 `wrangler deploy`.
 
 - The migrations are applied **without asking**. Run any check on production data before asking for the deploy.

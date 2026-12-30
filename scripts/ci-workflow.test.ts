@@ -24,7 +24,20 @@ describe('CI workflow', () => {
   })
 
   it('deploys only after the checks pass', () => {
-    expect(deploy).toContain('needs: verify')
+    expect(deploy).toContain('needs: [checks, e2e]')
+    for (const command of ['npm run lint', 'npm run typecheck', 'npm test', 'npm run test:e2e']) {
+      expect(beforeDeploy).toContain(command)
+    }
+  })
+
+  it('runs every Playwright project, each in its own job', () => {
+    const config = readFileSync(new URL('../playwright.config.ts', import.meta.url), 'utf8')
+    const projects = [...config.matchAll(/\{ name: '([^']+)', use:/g)].map((match) => match[1])
+    const matrix = [...beforeDeploy.matchAll(/- project: (\S+)/g)].map((match) => match[1])
+
+    expect(projects.length).toBeGreaterThan(0)
+    expect(matrix).toEqual(projects)
+    expect(beforeDeploy).toContain('npm run test:e2e -- --project=${{ matrix.project }}')
   })
 
   it('deploys only when chosen', () => {

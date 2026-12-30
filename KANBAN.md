@@ -15,6 +15,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-118 (S) Faster CI** (owner, 2026-12-30): checks and each e2e project run side by side. To check after the
+  push: every job is green and the run takes about 2 minutes.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -131,8 +134,6 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
-- A faster CI (2026-12-30), for example tests in parallel: today about 3 minutes before a deploy of a few seconds.
-- CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.
 - The debt also shown in official dollars, for information only, if a free and reliable rate source exists.

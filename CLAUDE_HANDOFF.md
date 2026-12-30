@@ -15,12 +15,13 @@ Snapshot: 2026-12-30, on top of commit `7f2f2b6` (FW-100). Trust Git over this f
   entry per level; every `BottomSheet` joins it). `useResume` + `useLoad().refresh` read again on return.
 - **FW-082** done: forms are `novalidate` and name each missing field (`components/FieldError.vue`), so they check the date
   range too; a new entry's debt line and "Guardar" sit above the navigation. Mockup states: `page.html#name`
-  (`docs/mockups/states.js`). Idea to remind (CI speed): `KANBAN.md`, "Ideas".
+  (`docs/mockups/states.js`).
 - Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`).
   A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
+- **FW-118** (CI in parallel jobs): in Review until the run times are read after the push. Then FW-071A.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

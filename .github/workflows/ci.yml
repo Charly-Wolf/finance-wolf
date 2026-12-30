@@ -26,7 +26,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -39,20 +39,44 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build -w @finance-wolf/web
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+
+  # One job for each Playwright project: they run side by side, each with its own D1.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop
+            browser: chromium
+          - project: android
+            browser: chromium
+          - project: iphone
+            browser: webkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # It downloads system packages and has hung before: fail soon.
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        timeout-minutes: 5
+      # Its web server builds the web app first.
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: |
             playwright-report
             test-results
           if-no-files-found: ignore
 
   deploy:
-    needs: verify
+    needs: [checks, e2e]
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/deploy-')) ||
       (github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main')
