@@ -516,7 +516,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
     <label class="amount-field">
       <span>{{ t('quickAdd.amount') }}</span>
       <span class="amount-field__value">
-        <span>{{ activeCurrency === 'USD' ? 'US$' : activeCurrency === 'EUR' ? '€' : '$' }}</span>
+        <span>{{ activeCurrency === 'USD' ? 'US$' : activeCurrency === 'EUR' ? '€' : 'AR$' }}</span>
         <AmountInput
           v-model="amount"
           :style="{ width: `${Math.max(amount.length, 4) + 0.5}ch` }"

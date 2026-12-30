@@ -24,6 +24,8 @@ export function formatMoneyMinor(minor: number, currency: Currency, locale: stri
         return groupedWhole
       }
       if (part.type === 'fraction') return fraction
+      // A bare "$" reads as dollars from abroad.
+      if (part.type === 'currency' && currency === 'ARS') return 'AR$'
       return part.value
     })
     .join('')
@@ -38,7 +40,7 @@ export function formatMoney(minor: number, currency: Currency): string {
 export function formatRate(rate: string): string {
   const [whole = '0', fraction = ''] = rate.split('.')
   const grouped = new Intl.NumberFormat('es-AR').format(BigInt(whole))
-  return `$\u00a0${grouped},${fraction.padEnd(2, '0')}`
+  return `AR$\u00a0${grouped},${fraction.padEnd(2, '0')}`
 }
 
 /**

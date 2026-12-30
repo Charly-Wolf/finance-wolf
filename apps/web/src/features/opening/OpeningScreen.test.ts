@@ -155,8 +155,8 @@ describe('OpeningScreen', () => {
     await review(wrapper)
 
     const dialog = wrapper.get('[role="dialog"]')
-    expect(text(dialog.text())).toContain('ARS en BNA (50 / 50)$ 1.000,00')
-    expect(text(dialog.text())).toContain('Le debes $ 300,00 a Daniela.')
+    expect(text(dialog.text())).toContain('ARS en BNA (50 / 50)AR$ 1.000,00')
+    expect(text(dialog.text())).toContain('Le debes AR$ 300,00 a Daniela.')
     expect(posts()).toEqual([])
 
     await dialog.trigger('submit')
@@ -362,7 +362,7 @@ describe('signed in as Daniela', () => {
     expect(wrapper.get('[data-testid="opening-owes-ARS"]').text()).toContain('Le debo a Carlos')
 
     await review(wrapper)
-    expect(text(wrapper.text())).toMatch(/Carlos te debe \$ 300,00\./)
+    expect(text(wrapper.text())).toMatch(/Carlos te debe AR\$ 300,00\./)
     expect(posts()).toEqual([])
   })
 })

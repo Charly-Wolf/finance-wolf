@@ -94,7 +94,7 @@ describe('PulseScreen', () => {
     expect(text).not.toContain('iniciales')
     const common = money.get('[data-testid="common-total"]').text().replace(/\s/g, ' ')
     expect(common).toContain('Total en común')
-    expect(common).toContain('$ 1.245.300,50')
+    expect(common).toContain('AR$ 1.245.300,50')
     expect(common).toContain('US$ 3.500,00')
     expect(common).not.toContain('€')
     expect(text).toContain(formatMoneyMinor(57_433_025, 'ARS', 'es-AR'))

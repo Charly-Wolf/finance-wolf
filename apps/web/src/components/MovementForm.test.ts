@@ -172,7 +172,7 @@ describe('MovementForm recording an income', () => {
 
     expect(effect()).toContain('No cambia la deuda')
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
-    expect(effect()).toContain('Tu deuda sube $ 50,00')
+    expect(effect()).toContain('Tu deuda sube AR$ 50,00')
   })
 
   const pickCurrency = (wrapper: ReturnType<typeof mountForm>['wrapper'], code: string) =>

@@ -38,10 +38,10 @@ describe('USD purchase', () => {
 
 describe('formatRate', () => {
   it.each([
-    ['533.6', '$ 533,60'],
-    ['1000', '$ 1.000,00'],
-    ['1234.5678', '$ 1.234,5678'],
-    ['0.0001', '$ 0,0001'],
+    ['533.6', 'AR$ 533,60'],
+    ['1000', 'AR$ 1.000,00'],
+    ['1234.5678', 'AR$ 1.234,5678'],
+    ['0.0001', 'AR$ 0,0001'],
   ])('shows %s as %s', (rate, expected) => {
     expect(formatRate(rate).replace(/\s/g, ' ')).toBe(expected)
   })

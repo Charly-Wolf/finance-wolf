@@ -121,8 +121,8 @@ describe('Balances', () => {
 
     expect(wrapper.text()).toContain('Provisorio')
     expect(wrapper.text()).toContain('Daniela te debe')
-    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 48.320,00')
-    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 1.245.300,50')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 48.320,00')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 1.245.300,50')
     expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
   })
 
@@ -132,7 +132,7 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="balance-main"]').text().replace(/\s/g, ' ')).toContain(
-      '$ 48.320,00',
+      'AR$ 48.320,00',
     )
     expect(wrapper.text()).toContain('USD · Al día')
     expect(wrapper.find('[data-testid="balance-settle-USD"]').exists()).toBe(false)
@@ -371,7 +371,7 @@ describe('Balances', () => {
     expect(stored).toHaveLength(1)
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     expect(wrapper.text()).toContain('Pago registrado')
-    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 100.000,00')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 100.000,00')
   })
 
   it('records a payment once when it is tried again after closing the sheet', async () => {
@@ -499,7 +499,7 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="balance-main"]').text().replace(/\s/g, ' ')).toContain(
-      '$ 50.000,00',
+      'AR$ 50.000,00',
     )
   })
 
@@ -562,16 +562,16 @@ describe('Balances', () => {
     const mine = wrapper.get('[data-testid="balance-mine"]').text().replace(/\s/g, ' ')
     const hers = wrapper.get('[data-testid="balance-hers"]').text().replace(/\s/g, ' ')
     expect(mine).toContain('Tu saldo')
-    expect(mine).toContain('$ 670.970,25')
+    expect(mine).toContain('AR$ 670.970,25')
     expect(mine).toContain('US$ 2.000,00')
     expect(mine).not.toContain('€')
     expect(hers).toContain('Saldo de Daniela')
-    expect(hers).toContain('$ 574.330,25')
+    expect(hers).toContain('AR$ 574.330,25')
     expect(hers).toContain('US$ 1.500,00')
     expect(hers).not.toContain('iniciales')
     const common = wrapper.get('[data-testid="common-total"]').text().replace(/\s/g, ' ')
     expect(common).toContain('Total en común')
-    expect(common).toContain('$ 1.245.300,50')
+    expect(common).toContain('AR$ 1.245.300,50')
     expect(common).toContain('US$ 3.500,00')
     expect(wrapper.html().indexOf('common-total')).toBeLessThan(
       wrapper.html().indexOf('balance-mine'),

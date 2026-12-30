@@ -101,11 +101,11 @@ describe('History', () => {
     const row = wrapper.get('li')
 
     expect(row.get('.split [role="img"]').attributes('aria-label')).toBe('50 / 50')
-    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− AR$ 100,00')
     expect(row.get('.amount').classes()).not.toContain('in')
     expect(row.find('.tile.work svg').exists()).toBe(true)
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain(
-      'La deuda de Daniela sube $ 50,00',
+      'La deuda de Daniela sube AR$ 50,00',
     )
     expect(row.find('.tag').exists()).toBe(false)
   })
@@ -176,7 +176,7 @@ describe('History', () => {
     expect(detailText(wrapper)).toContain('27 dic 2026')
     expect(detailText(wrapper)).toContain('50 / 50')
     expect(detailText(wrapper)).toContain('Mi Galicia')
-    expect(detailText(wrapper)).toContain('La deuda de Daniela sube $ 50,00.')
+    expect(detailText(wrapper)).toContain('La deuda de Daniela sube AR$ 50,00.')
     await wrapper.get('[data-testid="detail-close"]').trigger('click')
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
@@ -236,11 +236,11 @@ describe('History', () => {
     const row = wrapper.get('li')
 
     // No total: it would add up money of different owners.
-    expect(row.text().replace(/\s/g, ' ')).toBe('Saldo inicialDaniela te debe $ 50,00')
+    expect(row.text().replace(/\s/g, ' ')).toBe('Saldo inicialDaniela te debe AR$ 50,00')
     await openRow(wrapper)
-    expect(detailText(wrapper)).toContain('Cuenta común$ 100,00')
-    expect(detailText(wrapper)).toContain('Mi Galicia$ 3,00')
-    expect(detailText(wrapper)).toContain('Daniela te debe $ 50,00.')
+    expect(detailText(wrapper)).toContain('Cuenta comúnAR$ 100,00')
+    expect(detailText(wrapper)).toContain('Mi GaliciaAR$ 3,00')
+    expect(detailText(wrapper)).toContain('Daniela te debe AR$ 50,00.')
     expect(wrapper.find(`[data-testid="edit-${entry(1).id}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="void-${entry(1).id}"]`).exists()).toBe(true)
   })
@@ -358,11 +358,11 @@ describe('History', () => {
     const wrapper = await mountScreen()
     const text = wrapper.text().replace(/\s/g, ' ')
 
-    expect(text).toContain('Tu deuda sube $ 2,50')
+    expect(text).toContain('Tu deuda sube AR$ 2,50')
     const amounts = wrapper.findAll('.amount')
     expect(amounts.map((amount) => amount.text().replace(/\s/g, ' '))).toEqual([
-      '$ 5,00',
-      '+ $ 1,00',
+      'AR$ 5,00',
+      '+ AR$ 1,00',
     ])
     expect(amounts.map((amount) => amount.classes('in'))).toEqual([false, true])
   })
@@ -674,7 +674,7 @@ describe('signed in as Daniela', () => {
     const wrapper = await mountScreen()
 
     expect(wrapper.get('li .effect').text().replace(/\s/g, ' ')).toMatch(
-      /^(Debes \$ [\d.,]+ a Carlos|Carlos te debe \$ [\d.,]+)$/,
+      /^(Debes AR\$ [\d.,]+ a Carlos|Carlos te debe AR\$ [\d.,]+)$/,
     )
   })
 

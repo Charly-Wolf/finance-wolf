@@ -320,11 +320,11 @@ describe('ObligationsScreen', () => {
     expect(effect().exists()).toBe(false)
 
     await wrapper.get('[data-testid="pay-share-d"]').setValue('0')
-    expect(effect().text()).toMatch(/Carlos le debe \$\s50,00 más a Daniela/)
+    expect(effect().text()).toMatch(/Carlos le debe AR\$\s50,00 más a Daniela/)
 
     await wrapper.get('[data-testid="pay-share-c"]').setValue('0')
     await wrapper.get('[data-testid="pay-share-d"]').setValue('100.01')
-    expect(effect().text()).toMatch(/Daniela le debe \$\s50,01 más a Carlos/)
+    expect(effect().text()).toMatch(/Daniela le debe AR\$\s50,01 más a Carlos/)
   })
 
   it('labels each funding account', async () => {

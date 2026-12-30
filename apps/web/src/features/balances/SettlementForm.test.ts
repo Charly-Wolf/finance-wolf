@@ -52,7 +52,7 @@ describe('SettlementForm', () => {
     expect(effect().text()).toContain('quedan al día')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('20')
-    expect(effect().text().replace(/\s/g, ' ')).toContain('le debes $ 30,00 a Daniela')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('le debes AR$ 30,00 a Daniela')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('50.01')
     expect(effect().exists()).toBe(false)
@@ -179,7 +179,7 @@ describe('signed in as Daniela', () => {
     await wrapper.get('input.amount').setValue('20')
 
     const effect = wrapper.get('[data-testid="settlement-effect"]').text().replace(/\s+/g, ' ')
-    expect(effect).toMatch(/Carlos te debe \$ 30,00/)
+    expect(effect).toMatch(/Carlos te debe AR\$ 30,00/)
     expect(wrapper.text()).toContain('Galicia de Carlos')
   })
 })

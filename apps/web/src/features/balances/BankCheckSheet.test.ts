@@ -99,7 +99,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('BankCheckSheet', () => {
   it('shows what the app says and stores what the bank shows', async () => {
     const { wrapper, text, verify, sent } = open()
-    expect(wrapper.get('.figure strong').text().replace(/\s+/g, ' ')).toBe('$ 1.000,00')
+    expect(wrapper.get('.figure strong').text().replace(/\s+/g, ' ')).toBe('AR$ 1.000,00')
     await verify('1000')
 
     expect(sent('/api/bank-checks')).toEqual([

@@ -12,7 +12,7 @@ describe('obligation labels', () => {
   })
 
   it('formats an amount, or says it is pending', () => {
-    expect(moneyLabel(t, 10_001, 'ARS')).toMatch(/\$\s100,01/)
+    expect(moneyLabel(t, 10_001, 'ARS')).toMatch(/AR\$\s100,01/)
     expect(moneyLabel(t, null, 'ARS')).toBe(t('obligations.amountPending'))
   })
 

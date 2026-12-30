@@ -112,16 +112,16 @@ describe('UsdPurchaseForm', () => {
     expect(text('usd-effect')).toBeUndefined()
 
     await fill()
-    expect(text('usd-rate')).toBe('Cotización: $ 533,60 por dólar')
+    expect(text('usd-rate')).toBe('Cotización: AR$ 533,60 por dólar')
     expect(text('usd-effect')?.replace(/\s/g, ' ')).toBe(
       'US$ 50,00 para cada uno. El saldo entre ustedes no cambia.',
     )
 
     await choose('carlos')
-    expect(text('usd-effect')).toContain('Tu deuda sube $ 26.680,00')
+    expect(text('usd-effect')).toContain('Tu deuda sube AR$ 26.680,00')
 
     await choose('daniela')
-    expect(text('usd-effect')).toContain('La deuda de Daniela sube $ 26.680,00')
+    expect(text('usd-effect')).toContain('La deuda de Daniela sube AR$ 26.680,00')
   })
 
   it('says on the button how many dollars each one gets', async () => {

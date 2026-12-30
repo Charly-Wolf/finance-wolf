@@ -84,9 +84,9 @@ describe('WhyBalance', () => {
     expect(text(wrapper)).toContain('Por qué este saldo')
     expect(text(wrapper)).toContain('Vuelo Daniela')
     expect(text(wrapper)).toContain('20 dic · Mi Galicia')
-    expect(text(wrapper)).toContain('+ $ 75.000,00')
-    expect(text(wrapper)).toMatch(/Movimientos anteriores\s*− \$ 26\.680,00/)
-    expect(text(wrapper)).toMatch(/Daniela te debe\s*\$ 48\.320,00/)
+    expect(text(wrapper)).toContain('+ AR$ 75.000,00')
+    expect(text(wrapper)).toMatch(/Movimientos anteriores\s*− AR\$ 26\.680,00/)
+    expect(text(wrapper)).toMatch(/Daniela te debe\s*AR\$ 48\.320,00/)
     expect(wrapper.get('.total').classes()).toContain('up')
   })
 
@@ -129,7 +129,7 @@ describe('WhyBalance', () => {
 
     await wrapper.setProps({ iou: iou(100) })
 
-    expect(text(wrapper)).toMatch(/Daniela te debe\s*\$ 75\.000,00/)
+    expect(text(wrapper)).toMatch(/Daniela te debe\s*AR\$ 75\.000,00/)
     expect(text(wrapper)).not.toContain('Movimientos anteriores')
   })
 
@@ -149,7 +149,7 @@ describe('WhyBalance', () => {
     await flushPromises()
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
-    expect(text(wrapper)).toMatch(/Daniela te debe\s*\$ 1,00/)
+    expect(text(wrapper)).toMatch(/Daniela te debe\s*AR\$ 1,00/)
   })
 })
 

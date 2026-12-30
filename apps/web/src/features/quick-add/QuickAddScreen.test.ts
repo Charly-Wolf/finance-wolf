@@ -437,7 +437,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
     await wrapper.get('input[type="radio"][value="' + accounts[2].id + '"]').setValue()
-    expect(effect().text().replace(/\s/g, ' ')).toContain('La deuda de Daniela sube $ 100,00')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('La deuda de Daniela sube AR$ 100,00')
   })
 
   it('reads the debt again after a save, so the next change is worded against it', async () => {
