@@ -96,8 +96,11 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
   - Once a month both confirm the figures and the month is shown as agreed, with the date of each confirmation.
   - What happens to an entry dated in a closed month is agreed with the owner before coding.
 - **FW-095 (M) Suggested description** (mockup first) → after phase 1.
-  - Bills, the Ezeiza rent and the pension suggest name and month of the entry's date ("Agua enero 2027").
-  - "Juani - Corte de pasto" suggests only its name; travel, gifts, repairs, paperwork, personal and other, nothing.
+  - Agreed 2026-12-30, with the month of the entry's date as `12/26`: Ezeiza rent ("Alquiler casa Ezeiza 12/26"),
+    pension, lawn ("Corte de pasto Sierra 12/26"), electricity, water and ABL of the Sierra, bank interest, bank
+    fees, municipal tax, monotributo and phone and internet.
+  - ARBA is usually yearly: it suggests the year ("ARBA Sierra 2026"), not the month.
+  - Software, house repairs, paperwork, travel, gifts, music, personal and other suggest nothing.
   - What the user typed is never replaced.
   - Dollar purchases already suggest "Compra USD DD-MM-YYYY" (FW-105).
 - **FW-098 (S) See and copy the bank details** (mockup first) → after FW-104.
