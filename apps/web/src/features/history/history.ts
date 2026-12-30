@@ -30,6 +30,12 @@ export type HistoryRowModel = {
   description: string
   voided: boolean
   isPayment: boolean
+  /** Money taken from the common account by one of the two. */
+  isWithdrawal: boolean
+  /** What an expense was for. */
+  category: Account['category']
+  /** What an income was. */
+  concept: string | undefined
   isSettlement: boolean
   isOpening: boolean
   /** Set for an entry dated on or before the opening, as it counts today. */
@@ -69,9 +75,14 @@ function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel
   return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
 }
 
+function usedBy({ postings }: ListedTransaction, accounts: Account[]): Account[] {
+  return accounts.filter((account) => postings.some((p) => p.accountId === account.id))
+}
+
 /** The icon of the category; what is not an expense has its own. */
-function lookOf({ kind, postings }: ListedTransaction, accounts: Account[]): Look {
-  const used = accounts.filter((account) => postings.some((p) => p.accountId === account.id))
+function lookOf(transaction: ListedTransaction, accounts: Account[]): Look {
+  const { kind } = transaction
+  const used = usedBy(transaction, accounts)
   if (kind === 'expense') {
     return categoryLook(used.find((account) => account.category)?.category?.icon ?? 'more')
   }
@@ -158,6 +169,7 @@ function toRow(
   // What was bought comes first.
   if (isPurchase) listed.sort((a, b) => Number(b.currency === 'USD') - Number(a.currency === 'USD'))
 
+  const used = usedBy(transaction, accounts)
   const editable = editableValues(transaction, accounts, opening)
   const needsOpening = !!editable && transaction.beforeOpening !== null && opening === null
 
@@ -167,6 +179,12 @@ function toRow(
     description: transaction.description,
     voided: transaction.reversedById !== null,
     isPayment: transaction.instanceId !== null,
+    isWithdrawal:
+      transaction.kind === 'transfer' &&
+      [...from].some((code) => code.startsWith('P:')) &&
+      [...to].some((code) => !code.startsWith('P:')),
+    category: used.find((account) => account.category)?.category,
+    concept: used.find((account) => account.concept)?.concept?.name,
     isSettlement: transaction.kind === 'settlement',
     isOpening: transaction.kind === 'opening',
     beforeOpening: transaction.beforeOpening,

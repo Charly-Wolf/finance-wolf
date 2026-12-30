@@ -17,6 +17,7 @@ import {
 import { currentPeriod, monthLabel, shiftPeriod } from '../../lib/dates'
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
+import DetailSheet from './DetailSheet.vue'
 import EditSheet from './EditSheet.vue'
 import type { OpeningRefusal } from './history'
 import { historyRows, type HistoryRowModel } from './history'
@@ -32,6 +33,7 @@ let opener: HTMLElement | null = null
 const period = ref(props.savedMonth ?? currentPeriod())
 const loaded = ref<{ period: string; rows: HistoryRowModel[]; accounts: Account[] } | null>(null)
 const showVoided = ref(false)
+const detail = ref<HistoryRowModel | null>(null)
 const selected = ref<HistoryRowModel | null>(null)
 const editing = ref<HistoryRowModel | null>(null)
 const submitting = ref(false)
@@ -89,15 +91,28 @@ onMounted(async () => {
   if (notice.value?.kind === 'saved') status.value?.focus()
 })
 
-function open(target: 'void' | 'edit', row: HistoryRowModel, event: Event) {
+function openDetail(row: HistoryRowModel, event: Event) {
   // Until the reload after a write ends, the rows still show what was there before it.
   if (submitting.value || loading.value) return
   opener = event.currentTarget as HTMLElement
+  detail.value = row
+  notice.value = null
+}
+
+function closeDetail() {
+  detail.value = null
+  opener?.focus()
+}
+
+/** From the detail of an entry to voiding or correcting it. */
+function open(target: 'void' | 'edit') {
+  const row = detail.value
+  if (!row) return
+  detail.value = null
   if (target === 'void') selected.value = row
   else editing.value = row
   failed.value = false
   refusal.value = null
-  notice.value = null
 }
 
 function closeSheet() {
@@ -242,19 +257,20 @@ async function submitEdit(values: MovementValues) {
     </div>
     <template v-else-if="rows">
       <ul v-if="rows.length" class="card">
-        <HistoryRow
-          v-for="row in rows"
-          :key="row.id"
-          :row="row"
-          @edit="open('edit', row, $event)"
-          @void="open('void', row, $event)"
-        />
+        <HistoryRow v-for="row in rows" :key="row.id" :row="row" @open="openDetail(row, $event)" />
       </ul>
       <p v-else class="empty">
         {{ t(monthRows?.length ? 'history.allVoided' : 'history.empty') }}
       </p>
     </template>
 
+    <DetailSheet
+      v-if="detail"
+      :row="detail"
+      @close="closeDetail"
+      @edit="open('edit')"
+      @void="open('void')"
+    />
     <VoidSheet
       v-if="selected"
       :row="selected"

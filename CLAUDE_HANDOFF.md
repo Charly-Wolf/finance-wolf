@@ -14,8 +14,8 @@ Snapshot: 2026-12-30, on top of commit `f8a0a3b` (FW-114). Trust Git over this f
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - **FW-082** in progress, in 5 commits; the owner approved the plan (2026-12-30). 1 done: a change says what it does to
-  the debt (`shared/debt-change.ts`, `lib/debtWording.ts`; Movimientos reads every entry). Left: 2 short rows and detail
-  sheet; 3 form order, no preset category, payer never moved, chips and names; 4 "Retiro" and turn; 5 errors per field,
+  the debt (`shared/debt-change.ts`, `lib/debtWording.ts`; Movimientos reads every entry). 2 done: short rows,
+  `features/history/DetailSheet.vue`. Left: 3 form order, no preset category, payer never moved, chips and names; 4 "Retiro" and turn; 5 errors per field,
   fixed bar, scale icon, close the card. Ingreso keeps rent preselected; the placeholder account shows as "Sin conciliar"
   only when editing. Mockup states: `page.html#name` (`docs/mockups/states.js`).
 - `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.

@@ -306,9 +306,7 @@
     "loadError": "No se pudieron cargar los movimientos",
     "retry": "Reintentar",
     "voided": "Anulado",
-    "correctOpening": "Para corregirlos, ve a Más → Saldos iniciales.",
     "void": "Anular",
-    "voidEntry": "Anular {description}",
     "voidTitle": "Anular movimiento",
     "voidHint": "Se registra un contraasiento con la misma fecha. El original no se borra.",
     "voidPaymentHint": "Es el pago de una factura: volverá a quedar sin pagar.",
@@ -339,7 +337,6 @@
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "edit": "Editar",
-    "editEntry": "Editar {description}",
     "editTitle": "Corregir movimiento",
     "editHint": "Se anula el original y se registra el movimiento corregido.",
     "save": "Guardar cambios",
@@ -349,29 +346,42 @@
     "editIncomplete": "Completa todos los campos.",
     "archivedHint": "Una cuenta de este movimiento está archivada. Elige otra.",
     "allVoided": "Todos los movimientos de este mes están anulados.",
-    "settlement": {
-      "danielaOwes": "Pago de Carlos a Daniela.",
-      "carlosOwes": "Pago de Daniela a Carlos."
-    },
-    "paymentTag": "Factura",
-    "openingTag": "Saldo inicial",
-    "incomeTag": "Ingreso",
-    "purchaseTag": "Compra USD",
     "beforeOpeningTag": {
       "included": "Ya incluido",
       "forgotten": "Olvidado"
     },
     "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
     "rate": "{rate} por dólar",
-    "opening": {
-      "none": "Sin deuda",
-      "danielaOwes": "Daniela debe {amount}",
-      "carlosOwes": "Carlos debe {amount}"
+    "purchase": "Compra USD",
+    "withdrawal": "Retiro",
+    "bill": "Factura",
+    "openingHint": "Los importes están en Más → Saldos iniciales, donde también se corrigen.",
+    "detail": {
+      "date": "Fecha",
+      "amount": "Importe",
+      "cost": "Pesos pagados",
+      "rate": "Cotización",
+      "type": "Tipo",
+      "category": "Categoría",
+      "concept": "Concepto",
+      "kind": "Qué fue",
+      "split": "Para quién",
+      "paidFrom": "Pagado desde",
+      "from": "Desde",
+      "receivedIn": "Entró en",
+      "to": "A",
+      "opening": "Saldos iniciales"
     }
   },
   "debt": {
-    "up": { "mine": "Tu deuda sube {amount}", "theirs": "La deuda de {name} sube {amount}" },
-    "down": { "mine": "Tu deuda baja {amount}", "theirs": "La deuda de {name} baja {amount}" },
+    "up": {
+      "mine": "Tu deuda sube {amount}",
+      "theirs": "La deuda de {name} sube {amount}"
+    },
+    "down": {
+      "mine": "Tu deuda baja {amount}",
+      "theirs": "La deuda de {name} baja {amount}"
+    },
     "flipped": {
       "mine": "Pasas a deberle {amount} a {name}",
       "theirs": "{name} pasa a deberte {amount}"

@@ -31,6 +31,20 @@ function stubApi(reverseStatuses: number[] = [201]) {
   return { posts, lists }
 }
 
+type Screen = Awaited<ReturnType<typeof mountScreen>>
+
+/** Opens the detail of an entry. */
+const openRow = (wrapper: Screen, id = entry(1).id) =>
+  wrapper.get(`[data-testid="row-${id}"]`).trigger('click')
+
+/** Opens its detail and takes one of the actions there. */
+async function act(wrapper: Screen, action: 'edit' | 'void', id = entry(1).id) {
+  await openRow(wrapper, id)
+  await wrapper.get(`[data-testid="${action}-${id}"]`).trigger('click')
+}
+
+const detailText = (wrapper: Screen) => wrapper.get('[role="dialog"]').text().replace(/\s/g, ' ')
+
 async function mountScreen() {
   const wrapper = mount(HistoryScreen, { global: { plugins: [createI18nInstance()] } })
   await flushPromises()
@@ -55,7 +69,6 @@ describe('History', () => {
     expect(lists()).toEqual(['/api/transactions'])
     expect(wrapper.text()).toContain('Diciembre de 2026')
     expect(wrapper.text()).toContain('Entry 1')
-    expect(wrapper.text()).toContain('Mi Galicia')
 
     await wrapper.get('[data-testid="history-previous"]').trigger('click')
     await flushPromises()
@@ -87,7 +100,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
     const row = wrapper.get('li')
 
-    expect(row.get('.meta').text()).toBe('27 dic · Mi Galicia · 50 / 50')
+    expect(row.get('.meta').text()).toBe('27 dic')
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
     expect(row.get('.amount').classes()).not.toContain('in')
     expect(row.find('.tile.work svg').exists()).toBe(true)
@@ -97,7 +110,36 @@ describe('History', () => {
     expect(row.find('.tag').exists()).toBe(false)
   })
 
-  it('tags bill payments and says nothing when the debt does not change', async () => {
+  it('says next to the date what it was for', async () => {
+    const category = { name: 'Gas', group: 'sierra' as const, icon: 'flame' as const, turns: false }
+    const listed = accounts.map((account) =>
+      account.kind === 'expense' ? { ...account, category } : account,
+    )
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? listed : [entry(1)])),
+      ),
+    )
+    const wrapper = await mountScreen()
+
+    expect(wrapper.get('li .meta').text()).toBe('27 dic · Sierra · Gas')
+  })
+
+  it('shows the whole entry on tapping its row', async () => {
+    stubApi()
+    const wrapper = await mountScreen()
+    await openRow(wrapper)
+
+    expect(detailText(wrapper)).toContain('27 dic 2026')
+    expect(detailText(wrapper)).toContain('50 / 50')
+    expect(detailText(wrapper)).toContain('Mi Galicia')
+    expect(detailText(wrapper)).toContain('La deuda de Daniela sube $ 50,00.')
+    await wrapper.get('[data-testid="detail-close"]').trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('says a bill payment is one, and only lets it be voided', async () => {
     const payment = entry(1, {
       instanceId: entry(9).id,
       allocations: [
@@ -113,47 +155,30 @@ describe('History', () => {
     )
     const wrapper = await mountScreen()
 
-    expect(wrapper.get('li .tag').text()).toBe('Factura')
     expect(wrapper.find('li .effect').exists()).toBe(false)
+    await openRow(wrapper)
+    expect(detailText(wrapper)).toContain('Factura')
+    expect(wrapper.find(`[data-testid="edit-${entry(1).id}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="void-${entry(1).id}"]`).exists()).toBe(true)
   })
 
-  it('shows the opening as a starting point, with only void', async () => {
-    const equity = {
-      id: entry(50).id,
-      code: 'Equity:Opening:ARS',
-      kind: 'equity',
-      owner: null,
-      currency: 'ARS',
-      archived: false,
-    }
-    const opening = entry(1, {
-      kind: 'opening',
-      description: 'Saldo inicial',
-      postings: [
-        { accountId: accounts[0]?.id ?? '', amountMinor: 10_000, currency: 'ARS' },
-        { accountId: equity.id, amountMinor: -10_000, currency: 'ARS' },
-      ],
-      allocations: [
-        { currency: 'ARS', person: 'C', shareMinor: -10_000 },
-        { currency: 'ARS', person: 'D', shareMinor: 0 },
-      ],
-    })
+  it('shows only the name and date of the opening, which can only be voided', async () => {
+    const opening = entry(1, { kind: 'opening', description: 'Saldos iniciales' })
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
-        Promise.resolve(Response.json(url === '/api/accounts' ? [...accounts, equity] : [opening])),
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
       ),
     )
     const wrapper = await mountScreen()
     const row = wrapper.get('li')
 
-    expect(row.get('.tag').text()).toBe('Saldo inicial')
-    expect(row.get('.meta').text()).toBe('27 dic · Cuenta común')
-    // Carlos owns half the pool (5000) and is owed 5000 more, with no "más".
-    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00')
-    expect(row.get('.figures').text()).not.toContain('sube')
-    expect(row.find('[data-testid^="edit-"]').exists()).toBe(false)
-    expect(row.find('[data-testid^="void-"]').exists()).toBe(true)
+    expect(row.text()).toBe('Saldos iniciales27 dic')
+    await openRow(wrapper)
+    expect(detailText(wrapper)).toContain('Más → Saldos iniciales')
+    expect(detailText(wrapper)).not.toContain('100,00')
+    expect(wrapper.find(`[data-testid="edit-${entry(1).id}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="void-${entry(1).id}"]`).exists()).toBe(true)
   })
 
   it('shows voided entries only on request, without actions', async () => {
@@ -165,6 +190,7 @@ describe('History', () => {
 
     expect(wrapper.text()).toContain('Old taxi')
     expect(wrapper.text()).toContain('Anulado')
+    await openRow(wrapper, entry(2).id)
     expect(wrapper.find(`[data-testid="void-${entry(2).id}"]`).exists()).toBe(false)
   })
 
@@ -172,7 +198,7 @@ describe('History', () => {
     stubApi()
     const wrapper = await mountScreen()
 
-    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'edit')
     await flushPromises()
 
     expect(wrapper.get('[aria-label="currency"]').text()).toContain('EUR')
@@ -182,7 +208,7 @@ describe('History', () => {
     const { posts, lists } = stubApi()
     const wrapper = await mountScreen()
 
-    await wrapper.get(`[data-testid="void-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'void')
     expect(posts()).toHaveLength(0)
     await wrapper.get('[role="dialog"]').trigger('submit')
     await flushPromises()
@@ -198,7 +224,7 @@ describe('History', () => {
     const { posts } = stubApi([500, 201])
     const wrapper = await mountScreen()
 
-    await wrapper.get(`[data-testid="void-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'void')
     await wrapper.get('[role="dialog"]').trigger('submit')
     await flushPromises()
     expect(wrapper.text()).toContain('No se pudo anular')
@@ -212,7 +238,7 @@ describe('History', () => {
     stubApi()
     const wrapper = await mountScreen()
 
-    await wrapper.get(`[data-testid="void-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'void')
     await wrapper.get('[role="dialog"]').trigger('submit')
     await wrapper.get('[role="dialog"]').trigger('keydown', { key: 'Escape' })
 
@@ -269,7 +295,6 @@ describe('History', () => {
     const text = wrapper.text().replace(/\s/g, ' ')
 
     expect(text).toContain('Tu deuda sube $ 2,50')
-    expect(text).toContain('→ Mi Galicia')
     const amounts = wrapper.findAll('.amount')
     expect(amounts.map((amount) => amount.text().replace(/\s/g, ' '))).toEqual([
       '$ 5,00',
@@ -282,7 +307,7 @@ describe('History', () => {
     const { lists } = stubApi([409])
     const wrapper = await mountScreen()
 
-    await wrapper.get(`[data-testid="void-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'void')
     await wrapper.get('[role="dialog"]').trigger('submit')
     await flushPromises()
 
@@ -320,7 +345,7 @@ describe('History editing', () => {
 
   async function openSheet() {
     const wrapper = await mountScreen()
-    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'edit')
     const set = (testId: string, value: string) =>
       wrapper.get(`[data-testid="${testId}"]`).setValue(value)
     const save = async () => {
@@ -342,10 +367,16 @@ describe('History editing', () => {
     const wrapper = await mountScreen()
     await wrapper.get('[data-testid="history-show-voided"]').setValue(true)
 
-    expect(wrapper.findAll('[data-testid^="edit-"]')).toHaveLength(1)
+    const editable: string[] = []
+    for (const number of [1, 2, 3, 4]) {
+      await openRow(wrapper, entry(number).id)
+      if (wrapper.find('[data-testid^="edit-"]').exists()) editable.push(entry(number).id)
+      await wrapper.get('[data-testid="detail-close"]').trigger('click')
+    }
+    expect(editable).toEqual([entry(1).id])
   })
 
-  it('tags an income and corrects it as an income', async () => {
+  it('corrects an income as an income', async () => {
     const pension = {
       id: '00000000-0000-4000-8000-000000000009',
       code: 'P:Pension',
@@ -366,8 +397,7 @@ describe('History editing', () => {
       ],
     })
     const { body } = stubEdit({ listed: [income], known: [...open, pension] })
-    const { wrapper, set, save } = await openSheet()
-    expect(wrapper.text()).toContain('Ingreso')
+    const { set, save } = await openSheet()
     await set('quick-add-amount', '120')
     await save()
 
@@ -422,7 +452,7 @@ describe('History editing', () => {
 
     await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
     await flushPromises()
-    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'edit')
     await set('quick-add-amount', '120')
     await save()
     expect(body(1)).toEqual(body(0))
@@ -507,7 +537,7 @@ describe('History editing', () => {
     await save()
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
 
-    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await openRow(wrapper)
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
@@ -551,12 +581,14 @@ describe('signed in as Daniela', () => {
       ),
     )
     const wrapper = await mountScreen()
+    await openRow(wrapper)
 
     expect(wrapper.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(false)
-    expect(wrapper.text()).toContain('Para corregirlos, ve a Más → Saldos iniciales.')
+    expect(detailText(wrapper)).toContain('Más → Saldos iniciales')
 
     person.value = 'C'
     const asCarlos = await mountScreen()
+    await openRow(asCarlos)
     expect(asCarlos.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(true)
   })
 
@@ -575,7 +607,7 @@ describe('signed in as Daniela', () => {
 })
 
 describe('entries dated before the opening', () => {
-  async function row(
+  async function screen(
     beforeOpening: 'included' | 'forgotten',
     overrides: Parameters<typeof entry>[1] = {},
   ) {
@@ -586,27 +618,23 @@ describe('entries dated before the opening', () => {
         Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [listed])),
       ),
     )
-    return (await mountScreen()).get('li')
+    return mountScreen()
   }
 
   it('only tags an included one, without a debt effect', async () => {
-    const included = await row('included')
+    const included = (await screen('included')).get('li')
 
     expect(included.get('.tag').text()).toBe('Ya incluido')
     expect(included.find('.effect').exists()).toBe(false)
   })
 
-  it('still says who paid whom in an included settlement', async () => {
-    const settlement = await row('included', { kind: 'settlement' })
+  it('says only in the detail that one was forgotten, and keeps its effect', async () => {
+    const forgotten = await screen('forgotten')
 
-    expect(settlement.text()).toMatch(/Pago de (Carlos a Daniela|Daniela a Carlos)\./)
-  })
-
-  it('tags a forgotten one and keeps its effect', async () => {
-    const forgotten = await row('forgotten')
-
-    expect(forgotten.get('.tag').text()).toBe('Olvidado')
-    expect(forgotten.get('.effect').text()).toContain('deuda')
+    expect(forgotten.find('li .tag').exists()).toBe(false)
+    expect(forgotten.get('li .effect').text()).toContain('deuda')
+    await openRow(forgotten)
+    expect(detailText(forgotten)).toContain('Olvidado')
   })
 })
 
@@ -653,7 +681,7 @@ describe('editing an entry dated before the opening', () => {
 
   async function edit() {
     const wrapper = await mountScreen()
-    await wrapper.get(`[data-testid="edit-${entry(1).id}"]`).trigger('click')
+    await act(wrapper, 'edit')
     const set = (testId: string, value: string) =>
       wrapper.get(`[data-testid="${testId}"]`).setValue(value)
     const save = async () => {
@@ -750,11 +778,12 @@ describe('editing an entry dated before the opening', () => {
 
   it('explains why a marked entry cannot be edited without an opening', async () => {
     stubOpening({ openings: [null], listed: [entry(1, { beforeOpening: 'included' })] })
-    const row = (await mountScreen()).get('li')
+    const wrapper = await mountScreen()
+    await openRow(wrapper)
 
-    expect(row.find('[data-testid^="edit-"]').exists()).toBe(false)
-    expect(row.find('[data-testid^="void-"]').exists()).toBe(true)
-    expect(row.text()).toContain('Para editarlo, carga primero los saldos iniciales.')
+    expect(wrapper.find('[data-testid^="edit-"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid^="void-"]').exists()).toBe(true)
+    expect(detailText(wrapper)).toContain('Para editarlo, carga primero los saldos iniciales.')
   })
 
   it('reloads the rows when a refused sheet is closed, as their answers may be old', async () => {

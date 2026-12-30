@@ -111,7 +111,8 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
 
   await page.getByTestId('screen-balances').click()
   await page.getByTestId('open-history').click()
-  await page.getByRole('button', { name: `Anular ${description}` }).click()
+  await page.getByRole('button', { name: description }).click()
+  await page.getByRole('button', { name: 'Anular' }).click()
   await page.getByTestId('void-submit').click()
 
   await expect(page.getByRole('status')).toHaveText('Movimiento anulado')
@@ -133,7 +134,8 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
 
   await page.getByTestId('screen-balances').click()
   await page.getByTestId('open-history').click()
-  await page.getByRole('button', { name: `Editar ${description}` }).click()
+  await page.getByRole('button', { name: description }).click()
+  await page.getByRole('button', { name: 'Editar' }).click()
   await page.getByTestId('quick-add-amount').fill('456')
   await page.getByTestId('quick-add-description').fill(corrected)
   await page.getByTestId('edit-submit').click()
@@ -162,9 +164,10 @@ test('records a shared income and shows it in the history', async ({ page }, tes
   await page.getByTestId('screen-balances').click()
   await page.getByTestId('open-history').click()
   const row = page.getByRole('listitem').filter({ hasText: description })
-  await expect(row).toContainText('Ingreso')
-  await expect(row).toContainText('→ Cuenta común · 50 / 50')
-  await expect(row).not.toContainText('Sin cambio')
+  await expect(row).not.toContainText('deuda')
+  await row.getByRole('button').click()
+  await expect(page.getByRole('dialog')).toContainText('Cuenta común')
+  await expect(page.getByRole('dialog')).toContainText('50 / 50')
 })
 
 test('records a USD purchase and shows it in the history', async ({ page }, testInfo) => {
@@ -186,10 +189,12 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.getByTestId('open-history').click()
   const row = page.getByRole('listitem').filter({ hasText: description })
   await expect(row).toContainText('Compra USD')
-  await expect(row).toContainText('Cuenta común → USD de Carlos · Carlos 100%')
-  await expect(row).toContainText('533,60 por dólar')
   await expect(row).toContainText(/deuda|deberle/)
-  await expect(row.getByRole('button')).toHaveText(['Anular'])
+  await row.getByRole('button').click()
+  const detail = page.getByRole('dialog')
+  await expect(detail).toContainText('USD de Carlos')
+  await expect(detail).toContainText('533,60 por dólar')
+  await expect(detail.getByRole('button', { name: 'Editar' })).toHaveCount(0)
 })
 
 test.describe('with a lost answer', () => {
