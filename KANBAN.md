@@ -15,11 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-123 (S) Official logos as category icons** (owner, 2026-12-31)
-  - A theme "Organismos" in the icon picker with ARBA, ARCA, the Municipio de Ezeiza and Monotributo (both ARCA tiles
-    say "ARCA"), also in the category lists and Movimientos. Images in `apps/web/public/logos`; the repo is public.
-  - Waiting: the owner checks it on the phones after the deploy.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

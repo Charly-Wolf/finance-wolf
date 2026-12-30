@@ -287,3 +287,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-071B** A debt card per currency says who owes, how much and since when, with "Saldar", also from the common account for whoever is owed (checked by the owner on both phones, 2026-12-31)
 - **FW-095** A new expense or income suggests its description from the category or concept (checked by the owner, 2026-12-31)
 - **No card** Eye on the money cards and settings per person; editable category groups and who uses each category (migration `0012`); the add button closes a new movement (checked by the owner on the phones, 2026-12-31)
+- **FW-123** Official logos (ARBA, ARCA, Ezeiza, Monotributo) as category icons, in an "Organismos" theme (checked by the owner on the phone, 2026-12-31)
