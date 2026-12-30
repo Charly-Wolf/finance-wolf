@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+<!-- States: #daniela, #days (choose when a bank check is old), #days-error (it was not saved), #never ("Nunca" chosen), #days-unread (the setting could not be read; tapping the row reads it again). -->
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
   <div class="appbar">
@@ -15,7 +16,8 @@
     <div class="avatar c" data-hide="daniela">C</div><div class="avatar s" data-show="daniela">D</div>
   </div>
   <div class="content">
-    <div class="card"><h2>Cuentas</h2><a class="btn" href="opening.html" style="display:flex;min-height:44px;margin-bottom:8px">Saldos iniciales</a><a class="btn" href="categories.html" style="display:flex;min-height:44px">Categorías</a></div>
+    <div class="card"><h2>Cuentas</h2><a class="btn" href="opening.html" style="display:flex;justify-content:flex-start;min-height:44px;margin-bottom:8px">Saldos iniciales</a><a class="btn" href="categories.html" style="display:flex;justify-content:flex-start;min-height:44px;margin-bottom:8px">Categorías</a>
+      <a class="btn" href="#days" style="display:flex;min-height:44px;justify-content:space-between;text-align:left"><span>Avisar si una verificación es vieja</span><span class="muted" style="white-space:nowrap" data-hide="never days-unread">14 días</span><span class="muted" style="white-space:nowrap" data-show="days-unread">No se pudo leer</span><span class="muted" data-show="never">Nunca</span></a></div>
     <div class="card"><h2>Sesión</h2><a class="btn" href="#" style="display:flex;min-height:44px">Cerrar sesión</a></div>
     <div class="card muted small"><h2>Estado</h2>API: ok · Base de datos: ok</div>
   </div>
@@ -26,6 +28,18 @@
     <a class="tab" href="movements.html"><svg class="i"><use href="#list"/></svg>Movimientos</a>
     <a class="tab bills" href="obligations-soon.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
   </nav>
+  <div class="scrim" data-show="days days-error"></div>
+  <div class="sheet" data-show="days days-error">
+    <div class="grabber"></div>
+    <div class="row between"><span class="bold" style="font-size: 17px">Avisar si una verificación es vieja</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="small muted">Si pasó más tiempo desde que un saldo coincidió con el banco, Saldos te avisa que conviene revisarlo.</div>
+    <div class="field"><label>Avisar después de</label>
+      <div class="options"><a class="option" href="#days">7 días</a><a class="option on" href="#days">14 días</a><a class="option" href="#days">30 días</a><a class="option" href="#days">60 días</a><a class="option" href="#days">Nunca</a></div>
+    </div>
+    <div class="xs muted">Vale para los dos. No cambia los saldos.</div>
+    <div class="banner bad" role="alert" data-show="days-error"><svg class="i"><use href="#alert"/></svg><span>No se pudo guardar. Probá otra vez.</span></div>
+    <a class="btn primary block" href="#never">Guardar</a>
+  </div>
 </div>
 <script src="icons.js"></script>
 <script src="states.js"></script>

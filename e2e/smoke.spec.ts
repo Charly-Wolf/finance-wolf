@@ -187,3 +187,17 @@ test('the back gesture closes a sheet, then returns a screen at a time', async (
   await page.goBack()
   await expect(page.getByTestId('pulse-heading')).toBeAttached()
 })
+
+test('keeps how old a bank check may be', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('open-settings').click()
+  await page.getByTestId('bank-check-age').click()
+  // The radio is invisible and covers its whole option.
+  await page.getByRole('radio', { name: '30 días' }).check()
+  await page.getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.reload()
+  await page.getByTestId('open-settings').click()
+  await expect(page.getByTestId('bank-check-age')).toContainText('30 días')
+})

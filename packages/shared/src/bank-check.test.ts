@@ -46,10 +46,16 @@ describe('bankCheckPart', () => {
 })
 
 describe('isOldBankCheck', () => {
-  it('is old once more than 14 days went by', () => {
-    expect(isOldBankCheck(0)).toBe(false)
-    expect(isOldBankCheck(14)).toBe(false)
-    expect(isOldBankCheck(15)).toBe(true)
+  it('is old once more than the chosen days went by', () => {
+    expect(isOldBankCheck(0, 14)).toBe(false)
+    expect(isOldBankCheck(14, 14)).toBe(false)
+    expect(isOldBankCheck(15, 14)).toBe(true)
+    expect(isOldBankCheck(8, 7)).toBe(true)
+    expect(isOldBankCheck(30, 60)).toBe(false)
+  })
+
+  it('is never old when that was chosen', () => {
+    expect(isOldBankCheck(400, null)).toBe(false)
   })
 })
 

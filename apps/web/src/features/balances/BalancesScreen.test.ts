@@ -83,12 +83,14 @@ function stubApi(
   summary: object = balances,
   openings: ({ id: string; date: string } | null)[] = [null],
   checks: () => Response = () => Response.json([]),
+  bankCheckDays: number | null = 14,
 ) {
   let read = 0
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(summary))
     if (String(url) === '/api/bank-checks' && !init?.method) return Promise.resolve(checks())
+    if (String(url) === '/api/settings') return Promise.resolve(Response.json({ bankCheckDays }))
     if (String(url) === '/api/opening') {
       // Each read takes the next opening; the last one stays.
       const opening = openings[Math.min(read++, openings.length - 1)]
@@ -671,6 +673,52 @@ describe('Balances', () => {
     expect(wrapper.find('[aria-label="Hay una cuenta que no coincidía"]').exists()).toBe(false)
   })
 
+  it.each([
+    [30, '2026-12-25', 'ok'],
+    [7, '2026-12-18', 'muted'],
+    [null, '2027-12-10', 'ok'],
+  ])('with %s days chosen, a match read on %s is %s', async (days, date, tone) => {
+    const matched = { ...check, date: '2026-12-10', bankMinor: 5, appMinor: 5 }
+    const checks = [{ ...matched, accountId: pesos.id, matchedOn: matched.date, part: 'P' }]
+    on(date)
+    stubApi(201, {}, balances, [null], () => Response.json(checks), days)
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bank-row-P"] .status').classes()).toContain(tone)
+  })
+
+  it('keeps the chosen days when a later read of them fails', async () => {
+    const matched = { ...check, date: '2026-12-10', bankMinor: 5, appMinor: 5 }
+    const checks = [{ ...matched, accountId: pesos.id, matchedOn: matched.date, part: 'P' }]
+    on('2027-12-10')
+    const answer = stubApi(201, {}, balances, [null], () => Response.json(checks), null)
+    const wrapper = mountView()
+    await flushPromises()
+    const working = answer.getMockImplementation()!
+    answer.mockImplementation((url, init) =>
+      String(url) === '/api/settings' ? Promise.reject(new Error('offline')) : working(url, init),
+    )
+
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="bank-row-P"] .status').classes()).toContain('ok')
+    wrapper.unmount()
+  })
+
+  it('shows the balances without waiting for the settings', async () => {
+    const answer = stubApi()
+    const working = answer.getMockImplementation()!
+    answer.mockImplementation((url, init) =>
+      String(url) === '/api/settings' ? new Promise<Response>(() => {}) : working(url, init),
+    )
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 1.245.300,50')
+  })
+
   it('shows a failed check on the figures it affects', async () => {
     const failed = { ...check, bankMinor: 0, appMinor: 5, matchedOn: null }
     const flags = async (part: string | null, accountId: string) => {
@@ -806,7 +854,8 @@ describe('Balances', () => {
     }))
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(Response.json({ ...balances, accounts: labelled })),
+      // A new one each time: a body can only be read once.
+      vi.fn(() => Promise.resolve(Response.json({ ...balances, accounts: labelled }))),
     )
     const wrapper = mountView()
     await flushPromises()

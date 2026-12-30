@@ -15,6 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-122 (S) Days until a bank check is old** (built 2026-12-30; to check on both phones after the deploy)
+  - In Ajustes the 14 days of FW-071C can be changed to 7, 30 or 60, or "Nunca" chosen. One setting for both; 14 by default.
+  - It does not block closing phase 1.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -29,9 +33,6 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-122 (S) Days until a bank check is old** (mockup first)
-  - In Ajustes the 14 days of FW-071C can be changed, or "nunca" chosen. One setting shared by both; 14 by default.
-  - It does not block closing phase 1.
 - **FW-121 (M) Daniela's dollars become Carlos's, without buying** (mockup first)
   - Daniela keeps the common pesos and gives Carlos dollars she already had: his go up and hers go down.
   - The rule is agreed with the owner using examples before coding.

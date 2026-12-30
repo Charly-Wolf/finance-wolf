@@ -36,7 +36,20 @@
   },
   "more": {
     "heading": "Ajustes",
-    "ledger": "Cuentas"
+    "ledger": "Cuentas",
+    "bankCheckAge": {
+      "title": "Avisar si una verificación es vieja",
+      "about": "Si pasó más tiempo desde que un saldo coincidió con el banco, Saldos te avisa que conviene revisarlo.",
+      "after": "Avisar después de",
+      "days": "{days} días",
+      "never": "Nunca",
+      "shared": "Vale para los dos. No cambia los saldos.",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "close": "Cerrar",
+      "unread": "No se pudo leer",
+      "saveError": "No se pudo guardar. Probá otra vez."
+    }
   },
   "pulse": {
     "heading": "Resumen",

@@ -2,6 +2,7 @@
 import {
   bankDifference,
   isOldBankCheck,
+  type BankCheckDays,
   todayInBuenosAires,
   type Currency,
   type LastBankCheck,
@@ -20,6 +21,8 @@ const props = defineProps<{
   /** The last check; null when there is none, undefined when it could not be read. */
   check: LastBankCheck | null | undefined
   verifyLabel: string
+  /** How long a match stays good, from the settings. */
+  freshDays: BankCheckDays
 }>()
 const emit = defineEmits<{ verify: [] }>()
 const { t } = useI18n()
@@ -33,7 +36,7 @@ const status = computed(() => {
   const difference = bankDifference(check)
   if (difference === 0) {
     const days = daysUntil(todayInBuenosAires(), check.date)
-    if (isOldBankCheck(days)) {
+    if (isOldBankCheck(days, props.freshDays)) {
       return { icon: 'clock' as const, tone: 'muted', text: t('bankCheck.old', { date, days }) }
     }
     return { icon: 'check' as const, tone: 'ok', text: t('bankCheck.matches', { date }) }

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { AccountOwner, Person } from './ledger'
 import { isOwnCommonAccount } from './person-balances'
 import { isPrivateAccount } from './privacy'
+import type { BankCheckDays } from './settings'
 import { dateOnlySchema } from './transaction-schemas'
 
 type CheckedAccount = { readonly code: string; readonly owner: AccountOwner | null }
@@ -12,11 +13,9 @@ export function bankCheckPart(account: CheckedAccount): AccountOwner | null {
   return isOwnCommonAccount(account) ? account.owner : null
 }
 
-/** Days a match against the bank stays good. */
-const FRESH_DAYS = 14
-
-export function isOldBankCheck(daysAgo: number): boolean {
-  return daysAgo > FRESH_DAYS
+/** `freshDays` is how long a match against the bank stays good, as chosen in the settings. */
+export function isOldBankCheck(daysAgo: number, freshDays: BankCheckDays): boolean {
+  return freshDays !== null && daysAgo > freshDays
 }
 
 /**

@@ -117,6 +117,7 @@ Rules:
   the difference as an ordinary entry that leaves the IOU alone (`differencePreset`): more pesos,
   `P:BankInterest` 50/50; fewer pesos, `Expense:BankFees` 50/50; less in someone's own account,
   `Expense:BankFees(:USD)`, all on its owner. More in an own account is only shown: income is always 50/50 and would change the debt.
+  A match stops showing as good after the days chosen in Ajustes (`isOldBankCheck`, FW-122).
 
 ### 1.3 Obligations and rotation
 
@@ -258,6 +259,7 @@ Notes:
 | `GET /api/rotation?period=YYYY-MM`          | `{ period, responsible }` of the month, null without rotation | FW-063 |
 | `POST /api/obligations/:id/pay`             | txn id, date, amount(s), funding account, shown allocation → txn + resolution | FW-027 |
 | `POST /api/obligations/:id/skip`            | mark not applicable (and `DELETE` to undo)                    | FW-027 |
+| `GET`, `PUT /api/settings`                  | `{ bankCheckDays }`: 7, 14, 30, 60 or null (never); 14 by default. One for both; in `app_meta`, each change in `audit_log` | FW-122 |
 | `GET /api/pulse`                            | 5-second check payload; M2 = obligations, IOU, pool; inbox and invoice fields added in FW-033 and FW-037 | FW-029 |
 | `GET /api/documents?status=inbox`           | inbox list                                                    | FW-033 |
 | `POST /api/documents/:id/file`              | link to instance/txn/property, move R2 key to the convention  | FW-034 |

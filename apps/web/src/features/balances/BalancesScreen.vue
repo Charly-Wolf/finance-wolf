@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  DEFAULT_SETTINGS,
   isBankCheckAccount,
   isOwnCommonAccount,
   type BalancesResponse,
@@ -15,6 +16,7 @@ import { useResume } from '../../composables/useResume'
 import {
   fetchBalances,
   fetchBankChecks,
+  fetchSettings,
   fetchOpening,
   isBeforeCutoff,
   isOpeningRefusal,
@@ -43,6 +45,7 @@ const { me, other, otherName, fromMe } = useViewer()
 const summary = ref<BalancesResponse | null>(null)
 /** Null when the last checks could not be read. */
 const checks = ref<LastBankCheck[] | null>(null)
+const freshDays = ref(DEFAULT_SETTINGS.bankCheckDays)
 const checkingId = ref<string | null>(null)
 /** What opened the sheet, to give the focus back. */
 let opener: HTMLElement | null = null
@@ -129,6 +132,12 @@ function show(read: number, balances: BalancesResponse) {
 const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
   const read = ++reads
   // The balances are shown even when the checks cannot be read.
+  // Not waited for: it only words the bank rows, and a failed read keeps the last known value.
+  void fetchSettings()
+    .then((settings) => {
+      if (isCurrent()) freshDays.value = settings.bankCheckDays
+    })
+    .catch(() => {})
   const [balances, last] = await Promise.all([fetchBalances(), fetchBankChecks().catch(() => null)])
   // Recording a difference loads twice in a row: a slow first answer must not win.
   if (!isCurrent()) return
@@ -395,6 +404,7 @@ onMounted(async () => {
               currency="ARS"
               :check="lastCheck(pesos)"
               :verify-label="checkTitle(pesos)"
+              :fresh-days="freshDays"
               data-testid="bank-row-P"
               @verify="checkingId = pesos.id"
             />
@@ -412,6 +422,7 @@ onMounted(async () => {
             :person="account.owner === 'D' ? 'D' : 'C'"
             :check="lastCheck(account)"
             :verify-label="checkTitle(account)"
+            :fresh-days="freshDays"
             :data-testid="`bank-row-${account.owner}`"
             @verify="checkingId = account.id"
           />
@@ -430,6 +441,7 @@ onMounted(async () => {
             :currency="account.currency"
             :check="lastCheck(account)"
             :verify-label="checkTitle(account)"
+            :fresh-days="freshDays"
             :data-testid="`bank-row-${account.code}`"
             @verify="checkingId = account.id"
           />

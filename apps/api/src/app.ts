@@ -15,6 +15,7 @@ import { movementRoutes } from './movements'
 import { obligationRoutes } from './obligations'
 import { openingRoutes } from './opening'
 import { pulseRoutes } from './pulse'
+import { settingsRoutes } from './settings'
 import { apiHeaders, refuseCrossSiteWrites } from './request-origin'
 import { transactionRoutes } from './transactions'
 
@@ -33,6 +34,7 @@ app.route('/', transactionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', openingRoutes)
 app.route('/', pulseRoutes)
+app.route('/', settingsRoutes)
 
 app.onError((error, c) => {
   if (error instanceof HTTPException) return error.getResponse()

@@ -2,6 +2,8 @@ import {
   balancesResponseSchema,
   bankCheckListSchema,
   bankCheckSchema,
+  settingsSchema,
+  type Settings,
   categoryGroupSchema,
   categoryListSchema,
   incomeConceptListSchema,
@@ -252,6 +254,25 @@ export async function postBankCheck(request: CreateBankCheckRequest): Promise<Ba
   })
   const parsed = bankCheckSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid bank check response')
+  return parsed.data
+}
+
+export async function fetchSettings(): Promise<Settings> {
+  const parsed = settingsSchema.safeParse(await requestJson('/api/settings'))
+  if (!parsed.success) throw new Error('Invalid settings response')
+  return parsed.data
+}
+
+export async function putSettings(settings: Settings): Promise<Settings> {
+  const body = await requestJson('/api/settings', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(settings),
+    // The sheet cannot be closed while it saves.
+    signal: AbortSignal.timeout(20_000),
+  })
+  const parsed = settingsSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid settings response')
   return parsed.data
 }
 

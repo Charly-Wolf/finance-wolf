@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import type { Screen } from '../../components/screen'
 import type { Health } from '../../lib/health'
+import BankCheckAge from './BankCheckAge.vue'
 
 defineProps<{ health: Health | null; unreachable: boolean }>()
 const emit = defineEmits<{ open: [screen: Screen] }>()
@@ -28,6 +29,7 @@ const { t } = useI18n()
       >
         {{ t('categories.heading') }}
       </button>
+      <BankCheckAge class="age" />
     </article>
     <article class="mockup-card session">
       <h2>{{ t('session.heading') }}</h2>
@@ -87,7 +89,8 @@ p {
   cursor: pointer;
 }
 
-.row-action + .row-action {
+.row-action + .row-action,
+.age {
   margin-top: 8px;
 }
 
