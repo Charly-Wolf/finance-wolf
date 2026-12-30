@@ -140,7 +140,16 @@ Not approved. The owner decides if and when an idea becomes a card.
   The AI only proposes and never saves; the app does the sums.
 - Missing entries: compare a bank statement with the app and point out what nobody entered (needs phase 3).
 - Month close signed with both passkeys, so a later change shows (after FW-104).
-- Pay bills from the app: only if an official, safe and free way appears. Bank passwords are never stored.
+- Loading and paying bills (2026-12-30, for the bills phases):
+  - Paying from the app does not look viable: only if an official, safe and free way appears. Bank passwords are
+    never stored.
+  - A browser extension that reads the Coopersive or municipal bills would work only on a computer, not on the
+    phone, and breaks when the page changes.
+  - Possible way on the phone: share the PDF to read amount and due date (FW-033, FW-035); a button to the portal
+    (FW-075) and one to copy the payment code; share the receipt to mark the bill paid, after confirming; reminders
+    (FW-030).
+  - Before designing: talk through each bill by voice (how it arrives, how and from which account it is paid,
+    whether it can go on direct debit, a real PDF and receipt in `docs/private/`) and check what each portal offers.
 - Carlos's accounts in Germany (nice to have): N26 (EUR), Revolut (several currencies) and Trade Republic (EUR,
   with ETFs, shares and other investments). A private area that never reaches Daniela, not even through the API,
   and stays out of the debt and of the balances of the common money. Money sent from there to the common account
