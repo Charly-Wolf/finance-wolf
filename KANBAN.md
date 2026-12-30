@@ -29,10 +29,15 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-071C (S) Notices on the balances** (mockups drawn with FW-071A)
+- **FW-071C (S) Notices on the balances** (mockups drawn with FW-071A; the missing states are shown first)
   - A failed bank check shows on the figures it affects, also on Resumen (A12): pesos affect both, dollars only their owner.
   - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
   - The initial debt has its own row in "Por qué esta deuda" (A10).
+  - "Coincide con el banco" stops being green after 14 days: it says how many days ago it was checked and that it is worth
+    checking again. Its mockup is shown before coding.
+- **FW-122 (S) Days until a bank check is old** (mockup first)
+  - In Ajustes the 14 days of FW-071C can be changed, or "nunca" chosen. One setting shared by both; 14 by default.
+  - It does not block closing phase 1.
 - **FW-121 (M) Daniela's dollars become Carlos's, without buying** (mockup first)
   - Daniela keeps the common pesos and gives Carlos dollars she already had: his go up and hers go down.
   - The rule is agreed with the owner using examples before coding.
@@ -69,6 +74,8 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
   - No loaded bill was already entered as an expense.
   - Pulso puts overdue bills first and shows what is left after the pending bills with a known amount;
     how those bills count for each one is agreed with the owner first.
+  - Ask the owner how many days before its due date a bill becomes "por vencer" (7 today, fixed), and whether that is
+    changed in Ajustes.
 - **FW-030 (M) Real calendar reminders**
   - The feed lists open bills by due date; paid and skipped ones disappear; amounts are not exposed.
 
@@ -129,6 +136,10 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+Rule for any setting: the 50/50, how the debt is calculated and who sees what are never changed from Ajustes.
+
+- Own accounts from Ajustes (2026-12-30): add, rename or hide them. Reviewed after phase 2.
+- A preference of each one (2026-12-30): whether "Lo de Daniela" / "Lo de Carlos" is open or folded on entering.
 - All of Carlos's dollars in one figure, seen only by him (2026-12-30): those in Daniela's accounts plus his Galicia and
   Mercado Pago.
 - Where the dollars are (2026-12-30): how many are in Daniela's Galicia, Deel and Dólar App. Those accounts mix the
@@ -155,6 +166,8 @@ Not approved. The owner decides if and when an idea becomes a card.
   and stays out of the debt and of the balances of the common money. Money sent from there to the common account
   or to her is shared; its rule is agreed first. No bank connection or stored passwords. To define before a card:
   what to see (balances, spending by category, savings), which currencies, and how investments are valued.
+  Also (2026-12-30): PayPal, control of Carlos's own spending, and one global total of Argentina and Germany in a single
+  currency, approximate, at the day's rate. Reviewed after phase 4.
 - Categories in foreign currency (2026-12-30): a per-category setting in Ajustes, like "Por turnos", so that in USD or
   EUR only those are offered (taxes and utilities are paid in pesos; a house repair may not be). Needs a migration;
   an edited entry keeps its category.

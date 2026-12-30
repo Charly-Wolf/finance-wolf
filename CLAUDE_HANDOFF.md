@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `d75e544` (FW-071A and voseo). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `8f7aaab` (debt card only on Saldos). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Deployed up to FW-071A (2026-12-30); migration `0011` applied.
@@ -22,7 +22,7 @@ Snapshot: 2026-12-30, on top of commit `d75e544` (FW-071A and voseo). Trust Git 
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 - **FW-119, FW-120** done, checked by the owner. New categories from the entry: `components/NewCategorySheet.vue`.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
-  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). Next: FW-071C, FW-121, FW-071B.
+  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). Next: FW-071C, FW-122, FW-121, FW-071B.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
