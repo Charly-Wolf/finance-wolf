@@ -35,6 +35,8 @@
 - `docs/mockups/` is the reference for how the app looks. If a card changes the design, update its mockup
   first and show it to the user for approval before coding. If the design changes during the card, update
   the mockup in the same card and tell the user what changed.
+- When a card changes a mockup, remind the user, without being asked, to run `npm run mockups` before committing,
+  and list what changes on each screen and why.
 - Finish with lint, typecheck and tests; for web changes also build and e2e.
 - E2E starts its own Worker on :8788; stop a stale one that you started there.
 - Move a finished card to `docs/archive/kanban-2026.md` as one line.
