@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { categoryGlyphs } from './categoryGlyphs'
 
-defineProps<{
+const logos = ['arba', 'arca', 'ezeiza', 'monotributo'] as const
+
+const props = defineProps<{
   name:
     | 'user'
     | 'users'
@@ -39,11 +42,18 @@ defineProps<{
     | 'search'
     | 'sliders'
     | keyof typeof categoryGlyphs
+    | (typeof logos)[number]
 }>()
+
+// Files in public/: an imported image this small would be inlined as data:, which the CSP blocks.
+const logo = computed(() =>
+  (logos as readonly string[]).includes(props.name) ? `/logos/${props.name}.png` : undefined,
+)
 </script>
 
 <template>
-  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+  <img v-if="logo" class="icon logo-image" :src="logo" alt="" />
+  <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true">
     <template v-if="name === 'home'">
       <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
     </template>
@@ -189,5 +199,10 @@ defineProps<{
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
+}
+
+.logo-image {
+  border: 1px solid #e4e7ec;
+  border-radius: 7px;
 }
 </style>

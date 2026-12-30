@@ -238,7 +238,14 @@ function remove() {
       <p v-if="entry.items.length === 0" class="hint">{{ t('categories.emptyGroup') }}</p>
       <ul v-else>
         <li v-for="item in entry.items" :key="item.id">
-          <span :class="['tile', isIncome ? 'doc' : categoryLook(item.icon).tone]">
+          <span
+            :class="[
+              'tile',
+              isIncome && categoryLook(item.icon).tone !== 'logo'
+                ? 'doc'
+                : categoryLook(item.icon).tone,
+            ]"
+          >
             <AppIcon :name="categoryLook(item.icon).name" />
           </span>
           <span class="name">

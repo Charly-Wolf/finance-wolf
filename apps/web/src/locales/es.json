@@ -725,12 +725,17 @@
       "home": "Casa y jardín",
       "utilities": "Servicios",
       "paperwork": "Impuestos y trámites",
+      "agencies": "Organismos",
       "transport": "Transporte y viajes",
       "health": "Salud",
       "shopping": "Comida y compras",
       "leisure": "Ocio y otros"
     },
     "icons": {
+      "arba": "ARBA",
+      "arca": "ARCA",
+      "ezeiza": "Municipio de Ezeiza",
+      "monotributo": "Monotributo",
       "house": "Casa",
       "mower": "Cortadora de césped",
       "leaf": "Jardín",

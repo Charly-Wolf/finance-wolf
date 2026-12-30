@@ -19,8 +19,8 @@ Snapshot: 2026-12-31, on top of commit `1d5e486`. Trust Git over this file. Keep
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- Nothing in Progress or Review: all phase 1 cards are done (FW-071B, FW-095 and the last requests checked on the phones,
-  2026-12-31). Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
+- In Review: **FW-123** (agency logo icons, `components/AppIcon.vue`), phones pending. The other phase 1 cards are done
+  (2026-12-31). Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,
   `packages/shared/src/debt-change.ts`. Closing phase 1 needs its exit criteria and the owner's confirmation.
 - Phase 1 (2026-12-30): no bank check yet of the common pesos or dollars held there; no close before 2027-01-13.

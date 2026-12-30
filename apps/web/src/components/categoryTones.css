@@ -23,6 +23,15 @@
   color: var(--brand);
 }
 
+.logo {
+  background: #fff;
+}
+
+.logo .icon {
+  width: 36px;
+  height: 36px;
+}
+
 .work {
   background: #eef0f3;
   color: #475467;

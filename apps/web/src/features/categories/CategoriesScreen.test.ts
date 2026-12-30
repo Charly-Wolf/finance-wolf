@@ -221,6 +221,18 @@ describe('CategoriesScreen', () => {
     expect(api.writes()).toMatchObject([{ method: 'POST', body: { icon: 'mower' } }])
   })
 
+  it('offers the logos of the agencies and draws the chosen one', async () => {
+    stubApi([category(2, 'Impuesto', { icon: 'arba' })])
+    const wrapper = await mountScreen()
+    expect(wrapper.find('img[src="/logos/arba.png"]').exists()).toBe(true)
+
+    await click(wrapper, `category-edit-${id(2)}`)
+    expect(wrapper.findAll('legend').map((legend) => legend.text())).toContain('Organismos')
+    expect(wrapper.get<HTMLInputElement>('input[value="arba"]').element.checked).toBe(true)
+    for (const name of ['ARCA', 'Municipio de Ezeiza', 'Monotributo'])
+      expect(wrapper.find(`input[aria-label="${name}"]`).exists()).toBe(true)
+  })
+
   it('changes the icon of one', async () => {
     const api = stubApi([category(2, 'Viajes', { icon: 'plane' })])
     const wrapper = await mountScreen()

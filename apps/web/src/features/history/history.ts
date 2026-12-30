@@ -90,7 +90,8 @@ function lookOf(transaction: ListedTransaction, accounts: Account[]): Look {
   }
   if (kind === 'income') {
     const icon = used.find((account) => account.concept)?.concept?.icon ?? 'wallet'
-    return { name: categoryLook(icon).name, tone: 'doc' }
+    const look = categoryLook(icon)
+    return look.tone === 'logo' ? look : { name: look.name, tone: 'doc' }
   }
   if (kind === 'fx') return { name: 'dollar', tone: 'work' }
   return { name: kind === 'opening' ? 'scale' : 'swap', tone: 'work' }
