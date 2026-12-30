@@ -100,7 +100,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
     const row = wrapper.get('li')
 
-    expect(row.get('.meta').text()).toBe('50 / 50')
+    expect(row.get('.split [role="img"]').attributes('aria-label')).toBe('50 / 50')
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
     expect(row.get('.amount').classes()).not.toContain('in')
     expect(row.find('.tile.work svg').exists()).toBe(true)
@@ -123,7 +123,7 @@ describe('History', () => {
     )
     const wrapper = await mountScreen()
 
-    expect(wrapper.get('li .meta').text()).toBe('Sierra · Gas · 50 / 50')
+    expect(wrapper.get('li .meta').text()).toBe('Sierra · Gas · CD')
   })
 
   it('lists the entries under their day', async () => {
@@ -142,18 +142,14 @@ describe('History', () => {
   })
 
   it.each([
-    ['C', 10_000, 'Mío'],
-    ['D', 10_000, 'Mío'],
-    ['C', 0, 'De Daniela'],
-    ['D', 0, 'De Carlos'],
-  ] as const)('says for whom it was, seen by %s with a share of %i', async (who, own, text) => {
-    person.value = who
-    // `own` is the viewer's share of an expense of 10.000.
-    const other = 10_000 - own
+    ['Carlos', 10_000, ['C'], 'Carlos'],
+    ['Daniela', 0, ['D'], 'Daniela'],
+    ['both', 5_000, ['C', 'D'], '50 / 50'],
+  ])('marks the row with the initial of %s', async (_, carlos, initials, label) => {
     const listed = entry(1, {
       allocations: [
-        { currency: 'ARS', person: 'C', shareMinor: who === 'C' ? own : other },
-        { currency: 'ARS', person: 'D', shareMinor: who === 'D' ? own : other },
+        { currency: 'ARS', person: 'C', shareMinor: carlos },
+        { currency: 'ARS', person: 'D', shareMinor: 10_000 - carlos },
       ],
     })
     vi.stubGlobal(
@@ -163,9 +159,13 @@ describe('History', () => {
       ),
     )
     const wrapper = await mountScreen()
+    const split = wrapper.get('li .split')
 
-    expect(wrapper.get('li .meta').text()).toBe(text)
-    person.value = undefined
+    expect(split.findAll('.initial').map((initial) => initial.text())).toEqual(initials)
+    // What a screen reader says in place of the initials.
+    expect(split.get('[role="img"]').attributes('aria-label')).toBe(label)
+    await openRow(wrapper)
+    expect(wrapper.get('[role="dialog"] .split').text()).toContain(label)
   })
 
   it('shows the whole entry on tapping its row', async () => {

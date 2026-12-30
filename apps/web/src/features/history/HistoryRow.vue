@@ -3,16 +3,15 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import type { HistoryRowModel } from './history'
+import SplitTag from './SplitTag.vue'
 import { useRowWording } from './useRowWording'
 
 const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ open: [event: Event] }>()
 const { t } = useI18n()
-const { purpose, splitName, amount, debtChanges, openingDebt } = useRowWording()
+const { purpose, amount, debtChanges, openingDebt } = useRowWording()
 
-const details = computed(() =>
-  [purpose(props.row), splitName(props.row)].filter(Boolean).join(' · '),
-)
+const what = computed(() => purpose(props.row))
 const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.row)])
 </script>
 
@@ -25,7 +24,11 @@ const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.
         <span v-if="row.beforeOpening" :class="['tag', row.beforeOpening]">
           {{ t(`history.beforeOpeningTag.${row.beforeOpening}`) }}
         </span>
-        <span v-if="details" class="meta">{{ details }}</span>
+        <span v-if="what || row.split" class="meta">
+          <template v-if="what">{{ what }}</template>
+          <template v-if="what && row.split">{{ ' · ' }}</template>
+          <SplitTag :row="row" />
+        </span>
         <span v-if="row.voided" class="pill">{{ t('history.voided') }}</span>
       </span>
       <span class="figures">

@@ -9,13 +9,14 @@ import { accountMessage } from '../../lib/accounts'
 import { fullDate } from '../../lib/dates'
 import { formatMoney, formatRate } from '../../lib/money'
 import type { HistoryRowModel } from './history'
+import SplitTag from './SplitTag.vue'
 import { useRowWording } from './useRowWording'
 
 const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ close: []; edit: []; void: [] }>()
 const { t } = useI18n()
 const { me } = useViewer()
-const { purpose, splitName, amount, debtChanges, openingDebt } = useRowWording()
+const { purpose, amount, debtChanges, openingDebt } = useRowWording()
 
 function names(codes: string[]): string {
   return codes
@@ -29,13 +30,14 @@ function names(codes: string[]): string {
 const lines = computed(() => {
   const { row } = props
   const line = (label: string, value: string | undefined) =>
-    value ? [{ label: t(`history.detail.${label}`), value }] : []
+    value ? [{ label: t(`history.detail.${label}`), value, isSplit: label === 'split' }] : []
   if (row.isOpening) {
     return [
       ...line('date', fullDate(row.date)),
       ...row.balances.map(({ code, minor, currency }) => ({
         label: names([code]),
         value: formatMoney(minor, currency),
+        isSplit: false,
       })),
     ]
   }
@@ -50,7 +52,7 @@ const lines = computed(() => {
     ...line('rate', row.rate && t('history.rate', { rate: formatRate(row.rate) })),
     ...line('type', row.isPayment ? t('history.bill') : undefined),
     ...line(row.concept ? 'concept' : row.category ? 'category' : 'kind', purpose(row)),
-    ...line('split', splitName(row)),
+    ...line('split', row.split),
     ...line(row.sign === 'out' || row.isPurchase ? 'paidFrom' : 'from', from),
     ...line(row.sign === 'in' ? 'receivedIn' : 'to', to),
     ...line(
@@ -82,7 +84,10 @@ const canVoid = computed(() => !props.row.voided && !(props.row.isOpening && me.
     <dl>
       <div v-for="line in lines" :key="`${line.label} ${line.value}`">
         <dt>{{ line.label }}</dt>
-        <dd>{{ line.value }}</dd>
+        <dd>
+          <SplitTag v-if="line.isSplit" :row="row" named />
+          <template v-else>{{ line.value }}</template>
+        </dd>
       </div>
     </dl>
     <p v-if="row.isOpening" class="hint">{{ t('history.openingHint') }}</p>

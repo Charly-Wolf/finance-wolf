@@ -323,9 +323,7 @@
       "conflict": "Ese movimiento ya estaba anulado o corregido. Se actualizó la lista."
     },
     "split": {
-      "shared": "50 / 50",
-      "mine": "Mío",
-      "theirs": "De {name}"
+      "shared": "50 / 50"
     },
     "accounts": {
       "danielaBancoNacion": "USD de Daniela",
