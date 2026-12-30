@@ -381,3 +381,22 @@ test('creates a category, offers it in dollars and deletes it', async ({ page },
   await page.getByTestId('category-delete').click()
   await expect(page.getByRole('button', { name: `Editar ${name}` })).toHaveCount(0)
 })
+
+test('creates a category from a new expense and saves it', async ({ page }, testInfo) => {
+  // All devices share one database, so each needs its own category.
+  const name = `E2E nueva ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-amount').fill('10')
+  await page.getByTestId('quick-add-description').fill(name)
+  await page.getByTestId('quick-add-category').selectOption('new')
+  await page.getByTestId('category-name').fill(name)
+  await page.getByTestId('category-save').click()
+
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByTestId('quick-add-category').locator('option:checked')).toHaveText(name)
+  await expect(page.getByTestId('quick-add-description')).toHaveValue(name)
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByTestId('quick-add-submit')).toBeHidden()
+})

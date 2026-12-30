@@ -938,3 +938,127 @@ describe('MovementForm after a refused save', () => {
     wrapper.unmount()
   })
 })
+
+describe('MovementForm creating a category or concept', () => {
+  const concept = account(20, 'P:Income:pension', {
+    kind: 'income',
+    owner: null,
+    concept: { name: 'Pensión', icon: 'wallet' },
+  })
+  const garden = account(30, 'Expense:garden', {
+    kind: 'expense',
+    owner: null,
+    category: { name: 'Jardín', group: 'other', icon: 'more', turns: false },
+  })
+  const interest = account(31, 'P:Income:interest', {
+    kind: 'income',
+    owner: null,
+    concept: { name: 'Intereses', icon: 'wallet' },
+  })
+  const all = [...accounts, concept]
+
+  function stubApi(post = () => new Response(null, { status: 201 })) {
+    const posted: string[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          posted.push(url)
+          return Promise.resolve(post())
+        }
+        if (url === '/api/accounts') {
+          return Promise.resolve(Response.json([...all, garden, interest]))
+        }
+        return Promise.resolve(Response.json({ period: '2026-12', responsible: 'C' }))
+      }),
+    )
+    return posted
+  }
+
+  function mountNew(kind: 'expense' | 'income') {
+    const wrapper = mount(MovementForm, {
+      props: { accounts: all, kind },
+      global: { plugins: [createI18nInstance()], stubs: { teleport: true } },
+    })
+    const read = () => (wrapper.vm as unknown as { read(): MovementValues | undefined }).read()
+    return { wrapper, read }
+  }
+
+  type Wrapper = ReturnType<typeof mountNew>['wrapper']
+  const select = (wrapper: Wrapper, testId: string) =>
+    wrapper.get<HTMLSelectElement>(`[data-testid="${testId}"]`)
+
+  async function createNamed(wrapper: Wrapper, name: string) {
+    await wrapper.get('[data-testid="category-name"]').setValue(name)
+    await wrapper.get('[role="dialog"]').trigger('submit')
+    await flushPromises()
+  }
+
+  it('creates a category and chooses it, keeping what was typed', async () => {
+    const posted = stubApi()
+    const { wrapper, read } = mountNew('expense')
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Pasto')
+    await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
+
+    await select(wrapper, 'quick-add-category').setValue('new')
+    await createNamed(wrapper, 'Jardín')
+
+    expect(posted).toEqual(['/api/categories'])
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(select(wrapper, 'quick-add-category').element.value).toBe(id(30))
+    expect(read()).toMatchObject({
+      amountMinor: 10_000,
+      description: 'Pasto',
+      fundingAccountId: id(4),
+      categoryAccountId: id(30),
+    })
+  })
+
+  it('creates an income concept and chooses it', async () => {
+    const posted = stubApi()
+    const { wrapper } = mountNew('income')
+
+    await select(wrapper, 'quick-add-concept').setValue('new')
+    await createNamed(wrapper, 'Intereses')
+
+    expect(posted).toEqual(['/api/income-concepts'])
+    expect(select(wrapper, 'quick-add-concept').element.value).toBe(id(31))
+  })
+
+  it('keeps the earlier choice when the sheet is closed', async () => {
+    stubApi()
+    const { wrapper } = mountNew('expense')
+    await select(wrapper, 'quick-add-category').setValue(id(2))
+
+    await select(wrapper, 'quick-add-category').setValue('new')
+    expect(select(wrapper, 'quick-add-category').element.value).toBe(id(2))
+    await wrapper.get('[role="dialog"] .close').trigger('click')
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(select(wrapper, 'quick-add-category').element.value).toBe(id(2))
+  })
+
+  it('stays open and says why when the name is taken', async () => {
+    stubApi(() => Response.json({ error: { code: 'duplicate_name' } }, { status: 409 }))
+    const { wrapper } = mountNew('expense')
+
+    await select(wrapper, 'quick-add-category').setValue('new')
+    await createNamed(wrapper, 'Agua')
+
+    expect(wrapper.get('[role="alert"]').text()).not.toBe('')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+  })
+
+  it('does not offer a new category in euros', async () => {
+    const euros = account(40, 'C:Cash:EUR', { owner: 'C', currency: 'EUR' })
+    stubApi()
+    const wrapper = mount(MovementForm, {
+      props: { accounts: [...all, euros], showEur: true },
+      global: { plugins: [createI18nInstance()] },
+    })
+    await wrapper.findAll('.segmented button')[2]!.trigger('click')
+
+    expect(wrapper.find('option[value="new"]').exists()).toBe(false)
+  })
+})

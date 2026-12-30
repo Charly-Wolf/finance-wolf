@@ -22,8 +22,9 @@ import {
   updateIncomeConcept,
 } from '../../lib/api'
 import { createRetryId } from '../../lib/retryId'
-import CategorySheet from './CategorySheet.vue'
+import { categoryErrorKey } from '../../components/categoryError'
 import { categoryLook } from '../../components/categoryLook'
+import CategorySheet from '../../components/CategorySheet.vue'
 
 const { t } = useI18n()
 const tabs = ['expense', 'income'] as const
@@ -75,14 +76,6 @@ function close() {
   if (!submitting.value) editing.value = undefined
 }
 
-function errorText(cause: unknown): string {
-  const code = cause instanceof RequestError ? cause.code : undefined
-  if (isIncome.value && code === 'duplicate_name') return t('categories.errors.duplicate_concept')
-  if (isIncome.value && code !== 'concept_in_use') return t('categories.errors.unknown_concept')
-  const known = ['duplicate_name', 'category_billed', 'category_in_use', 'concept_in_use']
-  return t(`categories.errors.${code && known.includes(code) ? code : 'unknown'}`)
-}
-
 async function write(request: () => Promise<void>) {
   submitting.value = true
   error.value = ''
@@ -91,7 +84,7 @@ async function write(request: () => Promise<void>) {
     editing.value = undefined
     await load()
   } catch (cause) {
-    error.value = errorText(cause)
+    error.value = t(categoryErrorKey(cause, isIncome.value))
     // The list may be stale: it decides whether the sheet offers delete or archive.
     if (cause instanceof RequestError && cause.status === 409) await load()
   } finally {

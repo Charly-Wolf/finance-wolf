@@ -5,7 +5,7 @@ Snapshot: 2026-12-30, on top of commit `7672fe8` (FW-118). Trust Git over this f
 ## Now
 - Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
 - Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
-- Before phase 2, ask about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
+- Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
   The owner corrects the approximate opening figures first. More money in an own account is only shown; Carlos alone checks Galicia and Mercado Pago.
@@ -18,11 +18,11 @@ Snapshot: 2026-12-30, on top of commit `7672fe8` (FW-118). Trust Git over this f
   (`docs/mockups/states.js`).
 - Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
-- `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`).
-  A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
+- `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
-- **FW-119** (in Review, phone check pending): "¿Para quién es?" answers with names. The owner has more app feedback coming.
-- **FW-118** done: CI runs `checks` and one `e2e` job per Playwright project, side by side (about 2 minutes). Next: FW-071A.
+- **FW-119** (in Review, phone check pending): "¿Para quién es?" answers with names. 
+- **FW-120** (in Review, phone check pending): "+ Nueva categoría…" / "+ Nuevo concepto…" in the entry lists (`components/NewCategorySheet.vue`).
+- **FW-118** done: CI runs `checks` and one `e2e` job per project (about 2 minutes). Next: FW-071A; owner may have more feedback.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

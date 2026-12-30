@@ -66,6 +66,8 @@
     "pay": "Pagar"
   },
   "quickAdd": {
+    "newCategory": "+ Nueva categoría…",
+    "newConcept": "+ Nuevo concepto…",
     "heading": "Nuevo movimiento",
     "kind": {
       "label": "Tipo de movimiento",

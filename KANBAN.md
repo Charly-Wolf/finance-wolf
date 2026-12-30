@@ -15,6 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-120 (M) Create a category or concept from the entry** (feedback, 2026-12-30; mockup first)
+  - The "Categoría" and "Concepto" lists end with a "new" option that opens the Ajustes sheet over the entry; what was
+    typed stays and the new one is chosen.
+  - Built (2026-12-30); phone check pending.
 - **FW-119 (S) "¿Para quién es?" answers with names** (feedback, 2026-12-30)
   - Expense: "Carlos", "Daniela", "Compartido"; dollar purchase: "Mitad cada uno", "Carlos", "Daniela"; own name first.
 

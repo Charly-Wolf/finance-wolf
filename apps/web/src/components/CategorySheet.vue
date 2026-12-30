@@ -8,8 +8,8 @@ import {
 } from '@finance-wolf/shared'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppIcon from '../../components/AppIcon.vue'
-import BottomSheet from '../../components/BottomSheet.vue'
+import AppIcon from './AppIcon.vue'
+import BottomSheet from './BottomSheet.vue'
 import IconPicker from './IconPicker.vue'
 
 // `category` is read once; without it the sheet creates one. An income concept has neither

@@ -16,10 +16,19 @@
     .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
     .chips .chip { min-height: 44px; display: grid; place-items: center; padding: 7px 13px; color: var(--text); }
     .chips .chip.on { background: var(--brand-soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); color: var(--text); }
+    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .picker > * { flex-shrink: 0; }
+    .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .icon-grid .icon-tile { width: 100%; height: 44px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
+    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: #c3c8d1; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+    .icon-grid .on { box-shadow: 0 0 0 2px var(--brand); }
   </style>
 </head>
 <body>
-<!-- States: #errors, #turn (the turn changes the split), #daniela, #fx, #income, #income-usd, #usd, #draw (transfer from the common account), #before, #before-missing, #included, #forgotten, #discard, #discard-unclear, #saved-before. -->
+<!-- States: #errors, #turn (the turn changes the split), #daniela, #fx, #income, #income-usd, #usd, #draw (transfer from the common account), #before, #before-missing, #included, #forgotten, #discard, #discard-unclear, #saved-before,
+     #new-category, #new-concept (opened from the last option of the Categoría or Concepto list). -->
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
@@ -29,39 +38,39 @@
   </div>
 
   <div class="content" style="padding-bottom:230px;gap:10px">
-    <div class="segmented kinds" data-show="base before before-missing included forgotten errors turn daniela discard discard-unclear saved-before fx same-day" style="width:100%;margin:0 auto 10px"><span class="on">Gasto</span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="income income-usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span class="on">Ingreso</span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span class="on">Compra USD</span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="draw" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span class="on">Transferencia</span></div>
+    <div class="segmented kinds" data-show="base before before-missing included forgotten errors turn daniela discard discard-unclear saved-before fx same-day new-category" style="width:100%;margin:0 auto 10px"><span class="on">Gasto</span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="income income-usd new-concept" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span class="on">Ingreso</span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span class="on">Compra USD</span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="draw" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span class="on">Transferencia</span></div>
     <div style="text-align:center">
-      <div role="group" aria-label="Moneda"><div class="segmented" data-show="base before before-missing included forgotten errors turn daniela discard discard-unclear saved-before same-day" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#fx">USD</a></span></div><div class="segmented" data-show="fx" style="width:140px;margin:0 auto 10px"><span><a href="#">ARS</a></span><span class="on">USD</span></div><div class="segmented" data-show="income" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#income-usd">USD</a></span></div><div class="segmented" data-show="income-usd" style="width:140px;margin:0 auto 10px"><span><a href="#income">ARS</a></span><span class="on">USD</span></div></div>
-      <div class="num" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 85.000,00</div><div class="num" data-show="errors" style="font-size:40px;font-weight:700;letter-spacing:-0.03em"><span class="faint">AR$ 0,00</span></div><div class="num" data-show="fx income-usd" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">US$ 100,00</div><div class="num" data-show="income" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 450.000,00</div><div class="num" data-show="draw" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 20.000,00</div>
+      <div role="group" aria-label="Moneda"><div class="segmented" data-show="base before before-missing included forgotten errors turn daniela discard discard-unclear saved-before same-day new-category" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#fx">USD</a></span></div><div class="segmented" data-show="fx" style="width:140px;margin:0 auto 10px"><span><a href="#">ARS</a></span><span class="on">USD</span></div><div class="segmented" data-show="income new-concept" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#income-usd">USD</a></span></div><div class="segmented" data-show="income-usd" style="width:140px;margin:0 auto 10px"><span><a href="#income">ARS</a></span><span class="on">USD</span></div></div>
+      <div class="num" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day new-category" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 85.000,00</div><div class="num" data-show="errors" style="font-size:40px;font-weight:700;letter-spacing:-0.03em"><span class="faint">AR$ 0,00</span></div><div class="num" data-show="fx income-usd" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">US$ 100,00</div><div class="num" data-show="income new-concept" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 450.000,00</div><div class="num" data-show="draw" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 20.000,00</div>
       <div class="err" data-show="errors">Escribe el importe.</div>
     </div>
     <div class="field" data-show="usd"><label>USD comprados</label><div class="input "><span>US$ 100,00</span></div></div>
     <div class="field" data-show="usd"><label>ARS pagados (con impuestos y comisiones)</label><div class="input "><span>AR$ 53.360,00</span></div><span class="xs muted">Cotización: AR$ 533,60 por dólar</span></div>
-    <div class="field" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day"><label>Descripción</label><div class="input focus"><span>Luz Sierra</span></div></div>
+    <div class="field" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day new-category"><label>Descripción</label><div class="input focus"><span>Luz Sierra</span></div></div>
     <div class="field" data-show="fx"><label>Descripción</label><div class="input focus"><span>Arreglo techo</span></div></div>
     <div class="field" data-show="errors"><label>Descripción</label><div class="input invalid"><span></span></div><span class="err">Escribe qué fue.</span></div>
-    <div class="field" data-show="income income-usd"><label>Descripción</label><div class="input focus"><span>Alquiler diciembre</span></div></div>
+    <div class="field" data-show="income income-usd new-concept"><label>Descripción</label><div class="input focus"><span>Alquiler diciembre</span></div></div>
     <div class="field" data-show="usd"><label>Descripción</label><div class="input "><span>Compra USD 27-12-2026</span></div></div>
     <div class="field" data-show="draw"><label>Descripción</label><div class="input "><span>Para gastos del mes</span></div></div>
     <div class="row" style="gap:10px;align-items:flex-start">
       <div class="field grow"><label>Fecha</label><div class="input"><span data-hide="before before-missing included forgotten same-day">27/12/2026</span><span data-show="same-day">28/12/2026</span><span data-show="before before-missing included forgotten">20/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div></div>
-      <div class="field grow" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day"><label>Categoría</label><div class="input "><span>Sierra · Luz</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="field grow" data-show="base before before-missing included forgotten turn daniela discard discard-unclear saved-before same-day new-category"><label>Categoría</label><div class="input "><span>Sierra · Luz</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
       <div class="field grow" data-show="fx"><label>Categoría</label><div class="input "><span>Arreglos</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
       <div class="field grow" data-show="errors"><label>Categoría</label><div class="input invalid"><span>Elegir</span><svg class="i sm faint"><use href="#down"/></svg></div><span class="err">Elige la categoría.</span></div>
-      <div class="field grow" data-show="income income-usd"><label>Concepto</label><div class="input "><span>Alquiler Ezeiza</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="field grow" data-show="income income-usd new-concept"><label>Concepto</label><div class="input "><span>Alquiler Ezeiza</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
     </div>
     <div class="field" data-show="before before-missing included forgotten"><label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label><div class="options"><a class="option" data-hide="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option on" data-show="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option" data-hide="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a><a class="option on" data-show="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a></div><span class="err" data-show="before-missing">Elige una de las dos opciones.</span></div>
     <div class="field" data-show="same-day"><label>Los saldos iniciales son del final del 28 dic 2026. ¿Ya estaba incluido en esos saldos?</label><div class="options"><a class="option" data-hide="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option on" data-show="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option" data-hide="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a><a class="option on" data-show="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a></div></div>
-    <div class="field" data-hide="daniela" data-show="base before before-missing included forgotten errors discard discard-unclear saved-before fx same-day"><label>¿Para quién es?</label><div class="options three"><div class="option">Carlos<span class="xs">100%</span></div><div class="option">Daniela<span class="xs">100%</span></div><div class="option on">Compartido<span class="xs">50 / 50</span></div></div></div>
+    <div class="field" data-hide="daniela" data-show="base before before-missing included forgotten errors discard discard-unclear saved-before fx same-day new-category"><label>¿Para quién es?</label><div class="options three"><div class="option">Carlos<span class="xs">100%</span></div><div class="option">Daniela<span class="xs">100%</span></div><div class="option on">Compartido<span class="xs">50 / 50</span></div></div></div>
     <div class="field" data-show="turn"><label>¿Para quién es?</label><div class="options three"><div class="option on">Carlos<span class="xs">100%</span></div><div class="option">Daniela<span class="xs">100%</span></div><div class="option">Compartido<span class="xs">50 / 50</span></div></div></div>
     <div class="field" data-show="daniela"><label>¿Para quién es?</label><div class="options three"><div class="option">Daniela<span class="xs">100%</span></div><div class="option">Carlos<span class="xs">100%</span></div><div class="option on">Compartido<span class="xs">50 / 50</span></div></div></div>
     <div class="field" data-show="draw"><label>¿Para quién es?</label><div class="options three"><div class="option on">Para mí<span class="xs">Carlos</span></div><div class="option">Para Daniela<span class="xs">Daniela</span></div></div></div>
     <div class="field" data-show="usd"><label>¿Para quién son?</label><div class="options three"><div class="option on">Mitad cada uno<span class="xs">US$ 50,00 cada uno</span></div><div class="option">Carlos<span class="xs">100%</span></div><div class="option">Daniela<span class="xs">100%</span></div></div><span class="xs muted">Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.</span></div>
-    <div class="field" data-hide="daniela" data-show="base before before-missing included forgotten errors discard discard-unclear saved-before same-day"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
+    <div class="field" data-hide="daniela" data-show="base before before-missing included forgotten errors discard discard-unclear saved-before same-day new-category"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
     <div class="field" data-show="turn"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
     <div class="field" data-show="daniela"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Galicia de Carlos</span><span class="chip">Mercado Pago de Carlos</span><span class="chip on">Cuenta común</span><span class="chip">Mi Galicia</span></div></div>
     <div class="field" data-show="fx"><label>¿Con los dólares de quién?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
-    <div class="field" data-show="income"><label>¿Dónde entró?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
+    <div class="field" data-show="income new-concept"><label>¿Dónde entró?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
     <div class="field" data-show="income-usd"><label>¿Quién recibió los dólares?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
     <div class="field" data-show="draw"><label>¿A qué cuenta?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div><span class="xs muted">Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.</span></div>
     <div class="field" data-show="turn"><label>Turno</label><div class="input "><span><span class="carlos bold">Carlos</span></span><svg class="i sm faint"><use href="#down"/></svg></div><span class="xs muted">Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.</span></div>
@@ -69,11 +78,11 @@
 
   <div class="savebar">
     <div class="banner warn" data-show="saved-before"><svg class="i "><use href="#alert"/></svg><span>El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guárdalo.</span></div>
-    <div class="effect" data-show="base forgotten discard discard-unclear saved-before daniela"><svg class="i "><use href="#scale"/></svg><div>Compartido y pagado con la cuenta común: la deuda no cambia.</div></div>
+    <div class="effect" data-show="base forgotten discard discard-unclear saved-before daniela new-category"><svg class="i "><use href="#scale"/></svg><div>Compartido y pagado con la cuenta común: la deuda no cambia.</div></div>
     <div class="effect" data-show="turn"><svg class="i "><use href="#scale"/></svg><div>Tuyo y pagado con tu cuenta: la deuda no cambia.</div></div>
     <div class="effect" data-show="included"><svg class="i "><use href="#scale"/></svg><div>Queda anotado. No cambia los saldos ni la deuda.</div></div>
     <div class="effect" data-show="fx"><svg class="i "><use href="#scale"/></svg><div>Compartido y pagado con tus dólares: la deuda de Daniela sube US$&nbsp;50,00.</div></div>
-    <div class="effect" data-show="income"><svg class="i "><use href="#scale"/></svg><div>Ingreso de los dos, a la cuenta común: la deuda no cambia.</div></div>
+    <div class="effect" data-show="income new-concept"><svg class="i "><use href="#scale"/></svg><div>Ingreso de los dos, a la cuenta común: la deuda no cambia.</div></div>
     <div class="effect" data-show="income-usd"><svg class="i "><use href="#scale"/></svg><div>Ingreso de los dos, en tus dólares: tu deuda con Daniela sube US$&nbsp;50,00.</div></div>
     <div class="effect" data-show="usd"><svg class="i "><use href="#scale"/></svg><div>US$ 50,00 para cada uno: la deuda no cambia.</div></div>
     <div class="effect" data-show="draw"><svg class="i "><use href="#scale"/></svg><div>Transferencia a ti desde la cuenta común: la deuda de Daniela baja AR$&nbsp;10.000,00.</div></div>
@@ -96,6 +105,167 @@
       <div class="small muted" data-show="discard-unclear">No sabemos si se guardó. Míralo en Movimientos antes de cargarlo otra vez.</div>
       <a class="btn primary block" href="#">Seguir cargando</a>
       <a class="btn block" style="border-top: 1px solid var(--line)" href="pulse.html">Descartar</a>
+    </div>
+  </div>
+
+  <div data-show="new-category">
+    <div class="scrim"></div>
+    <div class="sheet" style="z-index: 10">
+      <div class="grabber"></div>
+      <div class="row between"><b class="mid">Nueva categoría</b><a class="btn" href="#">Cerrar</a></div>
+      <div class="field"><label>Nombre</label><div class="input focus"><span></span></div></div>
+      <div class="field"><label>Grupo</label><div class="input"><span>Otros</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
+      <div class="field">
+        <div class="switch-row"><span>Se paga por turnos</span><span class="switch" role="switch" aria-checked="false"></span></div>
+        <div class="xs muted">Si sale de una cuenta propia, paga todo quien tiene el turno del mes.</div>
+      </div>
+      <div class="field">
+        <label>Ícono</label>
+        <div class="picker">
+          <div class="xs muted bold">Casa y jardín</div>
+          <div class="icon-grid">
+            <span class="icon-tile work" title="Casa"><svg class="i"><use href="#house"/></svg></span>
+            <span class="icon-tile doc" title="Cortadora"><svg class="i"><use href="#mower"/></svg></span>
+            <span class="icon-tile doc" title="Jardín"><svg class="i"><use href="#leaf"/></svg></span>
+            <span class="icon-tile work" title="Arreglos"><svg class="i"><use href="#wrench"/></svg></span>
+            <span class="icon-tile work" title="Obra"><svg class="i"><use href="#hammer"/></svg></span>
+            <span class="icon-tile city" title="Pintura"><svg class="i"><use href="#paint"/></svg></span>
+            <span class="icon-tile city" title="Muebles"><svg class="i"><use href="#sofa"/></svg></span>
+            <span class="icon-tile work" title="Llaves"><svg class="i"><use href="#key"/></svg></span>
+          </div>
+          <div class="xs muted bold">Servicios</div>
+          <div class="icon-grid">
+            <span class="icon-tile water" title="Agua"><svg class="i"><use href="#drop"/></svg></span>
+            <span class="icon-tile elec" title="Luz"><svg class="i"><use href="#zap"/></svg></span>
+            <span class="icon-tile tax" title="Gas"><svg class="i"><use href="#flame"/></svg></span>
+            <span class="icon-tile water" title="Internet"><svg class="i"><use href="#wifi"/></svg></span>
+            <span class="icon-tile city" title="Teléfono"><svg class="i"><use href="#phone"/></svg></span>
+            <span class="icon-tile city" title="Televisión"><svg class="i"><use href="#tv"/></svg></span>
+            <span class="icon-tile work" title="Residuos"><svg class="i"><use href="#trash"/></svg></span>
+          </div>
+          <div class="xs muted bold">Impuestos y trámites</div>
+          <div class="icon-grid">
+            <span class="icon-tile city" title="Municipio"><svg class="i"><use href="#building"/></svg></span>
+            <span class="icon-tile tax" title="Impuesto"><svg class="i"><use href="#landmark"/></svg></span>
+            <span class="icon-tile doc" title="Documento"><svg class="i"><use href="#file"/></svg></span>
+            <span class="icon-tile work" title="Maletín"><svg class="i"><use href="#briefcase"/></svg></span>
+            <span class="icon-tile tax" title="Boleta"><svg class="i"><use href="#receipt"/></svg></span>
+            <span class="icon-tile water" title="Seguro"><svg class="i"><use href="#shield"/></svg></span>
+          </div>
+          <div class="xs muted bold">Transporte y viajes</div>
+          <div class="icon-grid">
+            <span class="icon-tile work" title="Avión"><svg class="i"><use href="#plane"/></svg></span>
+            <span class="icon-tile water" title="Auto"><svg class="i"><use href="#car"/></svg></span>
+            <span class="icon-tile elec" title="Colectivo"><svg class="i"><use href="#bus"/></svg></span>
+            <span class="icon-tile tax" title="Combustible"><svg class="i"><use href="#fuel"/></svg></span>
+            <span class="icon-tile doc" title="Bicicleta"><svg class="i"><use href="#bike"/></svg></span>
+          </div>
+          <div class="xs muted bold">Salud</div>
+          <div class="icon-grid">
+            <span class="icon-tile tax" title="Salud"><svg class="i"><use href="#heart"/></svg></span>
+            <span class="icon-tile water" title="Remedios"><svg class="i"><use href="#pill"/></svg></span>
+            <span class="icon-tile tax" title="Médico"><svg class="i"><use href="#cross"/></svg></span>
+          </div>
+          <div class="xs muted bold">Comida y compras</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Supermercado"><svg class="i"><use href="#cart"/></svg></span>
+            <span class="icon-tile elec" title="Restaurante"><svg class="i"><use href="#utensils"/></svg></span>
+            <span class="icon-tile elec" title="Café"><svg class="i"><use href="#coffee"/></svg></span>
+            <span class="icon-tile city" title="Ropa"><svg class="i"><use href="#shirt"/></svg></span>
+            <span class="icon-tile city" title="Compras"><svg class="i"><use href="#bag"/></svg></span>
+          </div>
+          <div class="xs muted bold">Ocio y otros</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Destacado"><svg class="i"><use href="#sparkle"/></svg></span>
+            <span class="icon-tile tax" title="Regalo"><svg class="i"><use href="#gift"/></svg></span>
+            <span class="icon-tile city" title="Música"><svg class="i"><use href="#music"/></svg></span>
+            <span class="icon-tile elec" title="Mascotas"><svg class="i"><use href="#paw"/></svg></span>
+            <span class="icon-tile water" title="Libros"><svg class="i"><use href="#book"/></svg></span>
+            <span class="icon-tile work" title="Deporte"><svg class="i"><use href="#dumbbell"/></svg></span>
+            <span class="icon-tile work" title="Billetera"><svg class="i"><use href="#wallet"/></svg></span>
+            <span class="icon-tile work on" title="Otros"><svg class="i"><use href="#more"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <a class="btn primary block" href="#">Guardar</a>
+    </div>
+  </div>
+
+  <div data-show="new-concept">
+    <div class="scrim"></div>
+    <div class="sheet" style="z-index: 10">
+      <div class="grabber"></div>
+      <div class="row between"><b class="mid">Nuevo concepto</b><a class="btn" href="#">Cerrar</a></div>
+      <div class="field"><label>Nombre</label><div class="input focus"><span></span></div></div>
+      <div class="field">
+        <label>Ícono</label>
+        <div class="picker">
+          <div class="xs muted bold">Casa y jardín</div>
+          <div class="icon-grid">
+            <span class="icon-tile work" title="Casa"><svg class="i"><use href="#house"/></svg></span>
+            <span class="icon-tile doc" title="Cortadora"><svg class="i"><use href="#mower"/></svg></span>
+            <span class="icon-tile doc" title="Jardín"><svg class="i"><use href="#leaf"/></svg></span>
+            <span class="icon-tile work" title="Arreglos"><svg class="i"><use href="#wrench"/></svg></span>
+            <span class="icon-tile work" title="Obra"><svg class="i"><use href="#hammer"/></svg></span>
+            <span class="icon-tile city" title="Pintura"><svg class="i"><use href="#paint"/></svg></span>
+            <span class="icon-tile city" title="Muebles"><svg class="i"><use href="#sofa"/></svg></span>
+            <span class="icon-tile work" title="Llaves"><svg class="i"><use href="#key"/></svg></span>
+          </div>
+          <div class="xs muted bold">Servicios</div>
+          <div class="icon-grid">
+            <span class="icon-tile water" title="Agua"><svg class="i"><use href="#drop"/></svg></span>
+            <span class="icon-tile elec" title="Luz"><svg class="i"><use href="#zap"/></svg></span>
+            <span class="icon-tile tax" title="Gas"><svg class="i"><use href="#flame"/></svg></span>
+            <span class="icon-tile water" title="Internet"><svg class="i"><use href="#wifi"/></svg></span>
+            <span class="icon-tile city" title="Teléfono"><svg class="i"><use href="#phone"/></svg></span>
+            <span class="icon-tile city" title="Televisión"><svg class="i"><use href="#tv"/></svg></span>
+            <span class="icon-tile work" title="Residuos"><svg class="i"><use href="#trash"/></svg></span>
+          </div>
+          <div class="xs muted bold">Impuestos y trámites</div>
+          <div class="icon-grid">
+            <span class="icon-tile city" title="Municipio"><svg class="i"><use href="#building"/></svg></span>
+            <span class="icon-tile tax" title="Impuesto"><svg class="i"><use href="#landmark"/></svg></span>
+            <span class="icon-tile doc" title="Documento"><svg class="i"><use href="#file"/></svg></span>
+            <span class="icon-tile work" title="Maletín"><svg class="i"><use href="#briefcase"/></svg></span>
+            <span class="icon-tile tax" title="Boleta"><svg class="i"><use href="#receipt"/></svg></span>
+            <span class="icon-tile water" title="Seguro"><svg class="i"><use href="#shield"/></svg></span>
+          </div>
+          <div class="xs muted bold">Transporte y viajes</div>
+          <div class="icon-grid">
+            <span class="icon-tile work" title="Avión"><svg class="i"><use href="#plane"/></svg></span>
+            <span class="icon-tile water" title="Auto"><svg class="i"><use href="#car"/></svg></span>
+            <span class="icon-tile elec" title="Colectivo"><svg class="i"><use href="#bus"/></svg></span>
+            <span class="icon-tile tax" title="Combustible"><svg class="i"><use href="#fuel"/></svg></span>
+            <span class="icon-tile doc" title="Bicicleta"><svg class="i"><use href="#bike"/></svg></span>
+          </div>
+          <div class="xs muted bold">Salud</div>
+          <div class="icon-grid">
+            <span class="icon-tile tax" title="Salud"><svg class="i"><use href="#heart"/></svg></span>
+            <span class="icon-tile water" title="Remedios"><svg class="i"><use href="#pill"/></svg></span>
+            <span class="icon-tile tax" title="Médico"><svg class="i"><use href="#cross"/></svg></span>
+          </div>
+          <div class="xs muted bold">Comida y compras</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Supermercado"><svg class="i"><use href="#cart"/></svg></span>
+            <span class="icon-tile elec" title="Restaurante"><svg class="i"><use href="#utensils"/></svg></span>
+            <span class="icon-tile elec" title="Café"><svg class="i"><use href="#coffee"/></svg></span>
+            <span class="icon-tile city" title="Ropa"><svg class="i"><use href="#shirt"/></svg></span>
+            <span class="icon-tile city" title="Compras"><svg class="i"><use href="#bag"/></svg></span>
+          </div>
+          <div class="xs muted bold">Ocio y otros</div>
+          <div class="icon-grid">
+            <span class="icon-tile doc" title="Destacado"><svg class="i"><use href="#sparkle"/></svg></span>
+            <span class="icon-tile tax" title="Regalo"><svg class="i"><use href="#gift"/></svg></span>
+            <span class="icon-tile city" title="Música"><svg class="i"><use href="#music"/></svg></span>
+            <span class="icon-tile elec" title="Mascotas"><svg class="i"><use href="#paw"/></svg></span>
+            <span class="icon-tile water" title="Libros"><svg class="i"><use href="#book"/></svg></span>
+            <span class="icon-tile work" title="Deporte"><svg class="i"><use href="#dumbbell"/></svg></span>
+            <span class="icon-tile work on" title="Billetera"><svg class="i"><use href="#wallet"/></svg></span>
+            <span class="icon-tile work" title="Otros"><svg class="i"><use href="#more"/></svg></span>
+          </div>
+        </div>
+      </div>
+      <a class="btn primary block" href="#">Guardar</a>
     </div>
   </div>
 </div>

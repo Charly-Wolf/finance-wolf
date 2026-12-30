@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import AppIcon from '../../components/AppIcon.vue'
-import { categoryLook, iconThemes } from '../../components/categoryLook'
+import AppIcon from './AppIcon.vue'
+import { categoryLook, iconThemes } from './categoryLook'
 
 const selected = defineModel<string>({ required: true })
 const { t } = useI18n()
@@ -38,7 +38,7 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped src="../../components/categoryTones.css"></style>
+<style scoped src="./categoryTones.css"></style>
 <style scoped>
 .picker {
   display: flex;

@@ -3,6 +3,7 @@ import { useToday } from '../composables/useToday'
 import {
   PERSON_NAMES,
   categoryGroups,
+  type CategoryGroup,
   isCommonForeignAccount,
   isOwnCommonAccount,
   rotationBearer,
@@ -28,6 +29,7 @@ import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
 import AmountInput from './AmountInput.vue'
 import FieldError from './FieldError.vue'
+import NewCategorySheet from './NewCategorySheet.vue'
 
 // `initial` is read once: mount the form again to edit another movement. A new movement is of
 // the `kind` given ('draw' takes money from the common account). An edited one has no kind: an
@@ -116,10 +118,17 @@ const { answer, openingDate } = before
 const incomeAccountId = ref(received?.incomeAccountId ?? '')
 
 const isIncome = computed(() => preset.value === 'shared-income')
+/** The accounts read after creating a category here, until the parent gives others. */
+const reread = ref<Account[]>()
+const allAccounts = computed(() => reread.value ?? props.accounts)
+watch(
+  () => props.accounts,
+  () => (reread.value = undefined),
+)
 /** The currencies the common account holds: money is only taken from those. */
 const poolCurrencies = computed(() =>
   currencies.filter((code) =>
-    props.accounts.some(
+    allAccounts.value.some(
       (account) =>
         !account.archived &&
         account.kind === 'asset' &&
@@ -154,7 +163,7 @@ const isPoolTransfer = computed(
   () => preset.value === 'pool-to-me' || preset.value === 'pool-to-her',
 )
 const eligibleAccounts = computed(() =>
-  props.accounts.filter(
+  allAccounts.value.filter(
     (account) =>
       !account.archived &&
       account.currency === activeCurrency.value &&
@@ -252,7 +261,7 @@ function defaultConceptId() {
 
 /** The same category in the active currency, or else none: it is never chosen for the user. */
 function defaultCategoryId() {
-  const current = props.accounts.find((account) => account.id === categoryAccountId.value)
+  const current = allAccounts.value.find((account) => account.id === categoryAccountId.value)
   const wanted = current?.category ?? chosenCategory
   const twin = categoryAccounts.value.find(
     (account) =>
@@ -297,7 +306,7 @@ function keepValid() {
 }
 
 function isArchived(id: string | undefined): boolean {
-  return props.accounts.some((account) => account.id === id && account.archived)
+  return allAccounts.value.some((account) => account.id === id && account.archived)
 }
 
 /** A field on screen is blank because the account the entry used there is archived. */
@@ -323,7 +332,7 @@ let chosenCategory: Account['category']
 
 watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previous]) => {
   if (initial) return keepValid()
-  const concept = props.accounts.find((account) => account.id === incomeAccountId.value)?.concept
+  const concept = allAccounts.value.find((account) => account.id === incomeAccountId.value)?.concept
   chosenConcept = concept?.name ?? chosenConcept
   const kindOf = (value: QuickAddPreset) =>
     value === 'shared-income' ? 'income' : value.startsWith('pool-') ? 'draw' : 'expense'
@@ -335,7 +344,7 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
     incomeAccountId.value = defaultConceptId()
   } else if (nextCurrency !== previousCurrency) {
     // A category is one account per currency, so the choice carries over.
-    const current = props.accounts.find((account) => account.id === categoryAccountId.value)
+    const current = allAccounts.value.find((account) => account.id === categoryAccountId.value)
     // Kept while passing through a currency without categories.
     chosenCategory = current?.category ?? chosenCategory
     selectDefaults()
@@ -515,7 +524,7 @@ const effectLabel = computed(() => {
   const amountMinor = parseAmountMinor(amount.value)
   if (amountMinor === undefined) return undefined
   const chosen = selection()
-  let accounts: Parameters<typeof presetIouDelta>[1] = props.accounts
+  let accounts: Parameters<typeof presetIouDelta>[1] = allAccounts.value
   // Which category it is never changes the debt: a stand-in answers until one is chosen.
   if ('categoryAccountId' in chosen && !chosen.categoryAccountId) {
     chosen.categoryAccountId = 'no-category'
@@ -605,6 +614,38 @@ function invalid(field: Field) {
 function invalidGroup(field: Field) {
   if (!errors.value[field]) return {}
   return { 'data-invalid': true, 'aria-describedby': `movement-${field}-error`, tabindex: -1 }
+}
+
+/** The last option of a list, instead of an account. */
+const NEW = 'new'
+const appShell = () => root.value?.closest('.phone-shell') ?? 'body'
+const creating = ref<'category' | 'concept'>()
+
+/** Picking "new" opens its sheet and leaves the earlier choice in the list. */
+function pick(event: Event, kind: 'category' | 'concept') {
+  const list = event.target as HTMLSelectElement
+  const chosen = kind === 'category' ? categoryAccountId : incomeAccountId
+  if (list.value !== NEW) {
+    chosen.value = list.value
+    return
+  }
+  list.value = chosen.value
+  creating.value = kind
+}
+
+function chooseCreated(accounts: Account[], values: { name: string; group?: CategoryGroup }) {
+  reread.value = accounts
+  if (creating.value === 'concept') {
+    const found = incomeAccounts.value.find((account) => account.concept?.name === values.name)
+    if (found) incomeAccountId.value = found.id
+  } else {
+    const found = categoryAccounts.value.find(
+      (account) =>
+        account.category?.group === values.group && account.category?.name === values.name,
+    )
+    if (found) categoryAccountId.value = found.id
+  }
+  creating.value = undefined
 }
 
 /** The values as typed, or undefined while something is missing or invalid. */
@@ -715,10 +756,11 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         <label>
           <span>{{ t('quickAdd.category') }}</span>
           <select
-            v-model="categoryAccountId"
+            :value="categoryAccountId"
             data-testid="quick-add-category"
             required
             v-bind="invalid('category')"
+            @change="pick($event, 'category')"
           >
             <option value="" disabled>{{ t('quickAdd.select') }}</option>
             <optgroup
@@ -733,6 +775,9 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
             <option v-for="account in uncategorised" :key="account.id" :value="account.id">
               {{ accountLabel(account) }}
             </option>
+            <option v-if="activeCurrency !== 'EUR'" :value="NEW">
+              {{ t('quickAdd.newCategory') }}
+            </option>
           </select>
         </label>
         <FieldError id="movement-category-error" :message="errors.category" />
@@ -741,15 +786,17 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         <label>
           <span>{{ t('quickAdd.concept') }}</span>
           <select
-            v-model="incomeAccountId"
+            :value="incomeAccountId"
             data-testid="quick-add-concept"
             required
             v-bind="invalid('concept')"
+            @change="pick($event, 'concept')"
           >
             <option value="" disabled>{{ t('quickAdd.select') }}</option>
             <option v-for="account in incomeAccounts" :key="account.id" :value="account.id">
               {{ incomeLabel(account) }}
             </option>
+            <option :value="NEW">{{ t('quickAdd.newConcept') }}</option>
           </select>
         </label>
         <FieldError id="movement-concept-error" :message="errors.concept" />
@@ -848,6 +895,14 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
     <IouEffect v-if="effect && !effectOutside" icon="scale" data-testid="quick-add-effect">
       {{ effect }}
     </IouEffect>
+    <!-- Outside this form's own form: they cannot be nested. -->
+    <Teleport v-if="creating" :to="appShell()">
+      <NewCategorySheet
+        :income="creating === 'concept'"
+        @close="creating = undefined"
+        @created="chooseCreated"
+      />
+    </Teleport>
   </div>
 </template>
 
