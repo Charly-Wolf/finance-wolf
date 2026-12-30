@@ -15,9 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-115** Small fixes from the audit (2026-12-30): check on the phone the back gesture, closing a correction
-  with changes and the figures after coming back to the app.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

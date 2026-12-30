@@ -11,7 +11,7 @@ Snapshot: 2026-12-30, on top of commit `7f2f2b6` (FW-100). Trust Git over this f
   The owner corrects the approximate opening figures first. More money in an own account is only shown; Carlos alone checks Galicia and Mercado Pago.
 - FW-102 (web security): `apps/api/src/{request-origin,log-error}.ts`, `apps/web/public/_headers`. Access cookie `Lax` and
   HttpOnly, sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
-- **FW-115** (in Review): back closes the top sheet, then returns a screen (`composables/useBackStack.ts`, one history
+- **FW-115** (done, checked on Android): back closes the top sheet, then returns a screen (`composables/useBackStack.ts`, one history
   entry per level; every `BottomSheet` joins it). `useResume` + `useLoad().refresh` read again on return.
 - **FW-082** done: forms are `novalidate` and name each missing field (`components/FieldError.vue`), so they check the date
   range too; a new entry's debt line and "Guardar" sit above the navigation. Mockup states: `page.html#name`

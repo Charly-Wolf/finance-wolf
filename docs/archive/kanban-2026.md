@@ -277,3 +277,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-100** All movements with filters, search and "Ver más" (checked by the owner, 2026-12-30)
 - **FW-117** Find, compare and switch viewer in the mockup gallery (checked by the owner, 2026-12-30)
 - **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (checked by the owner, 2026-12-30)
+- **FW-115** Audit fixes: back closes sheets and screens, a changed correction asks before closing, loading and retry, figures read again on return (checked on Android, 2026-12-30)
