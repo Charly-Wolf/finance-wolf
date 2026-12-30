@@ -32,6 +32,8 @@ screen updates it in the same card. `A..` below are findings of that audit.
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
   - The debt line of the entry form uses the icons of its mockup; today it always shows the same one (FW-114).
   - A row shows what, when, amount and debt effect (only if there is one, FW-110); tapping it opens the detail with Editar and Anular.
+  - Decided 2026-12-30: next to the date, in grey, the category or income concept; "Ya incluido" stays on the row and
+    "Olvidado" only in the detail; money taken from the common account is its own kind, "Retiro".
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
   - No category is chosen in advance, and "Guardar" is always visible above the navigation.
@@ -55,14 +57,19 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - "Anular" on the opening says that every balance depends on it (A18); "contraasiento" is reworded (A25).
   - An entry dated the day of the opening is not called "anterior" (A40).
 - **FW-071A (M) Show how each balance is made** (mockup first)
+  - Name of the common money: "Cuenta común" (decided 2026-12-30).
   - Saldos starts with the total common money (shown since FW-111), then each one's part; the parts add up to it.
   - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
   - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
-  - Colours have a meaning (was FW-072): blue and purple only identify Carlos and Daniela, other amounts use the
-    text colour except the green income of FW-093, and the wording still says it without colour. Daniela's avatar is purple (A29).
+  - Colours have a meaning (was FW-072): blue and purple only identify Carlos and Daniela; green is in the viewer's
+    favour and red against, on the debt and its changes, as today (owner, 2026-12-30); green income (FW-093); other
+    amounts use the text colour, and the wording still says it without colour. Daniela's avatar is purple (A29).
   - Dollars do not look shared (A11); a failed bank check shows on the figures it affects, also on Resumen (A12).
   - The initial debt has its own row (A10), and the common money has one name everywhere, chosen by the owner (A26).
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
+  - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
+    iniciales" from the opening); Daniela's account is "Pesos de Daniela" ("Mis pesos" for her); settling from the common
+    account is a choice inside the "Saldar" sheet.
   - One card says who owes, how much and since when, per currency, with "Saldar".
   - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
   - The debt can also be settled from the common account; the form explains that it goes down by half of what is

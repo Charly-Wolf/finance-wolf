@@ -1,14 +1,13 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `1f45003` (FW-084). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `f8a0a3b` (FW-114). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
 - Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
-- Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
+- Before phase 2, ask about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
-- FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed.
-- FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
+- FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
   The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
   Mercado Pago are checked too, by Carlos only.
 - FW-102 (web security layer): origin check and API headers: `apps/api/src/request-origin.ts`;
@@ -16,7 +15,8 @@ Snapshot: 2026-12-30, on top of commit `1f45003` (FW-084). Trust Git over this f
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - FW-084 (audit) is done: `docs/ui-audit.md`. FW-114 is done: `lib/entrySaver.ts` finds out whether a save without an answer
   was stored; the payment, Nuevo movimiento and the bank difference use it. The unclear ID is in memory: a reload loses it.
-  Next: **FW-082**, after the mockups of FW-071A, FW-071B and FW-082 are approved together.
+  Next: **FW-082**. The mockups of FW-071A, FW-071B and FW-082 are approved (2026-12-30) and ahead of the app until each
+  card is coded. Their states are `page.html#name` (`docs/mockups/states.js`, listed in `index.html`).
 - `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
   Its installer adds a browser bridge (`NativeMessagingHosts/style.impeccable.browser.json`): remove it.
 

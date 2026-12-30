@@ -6,36 +6,6 @@
   <title>Saldos — Finance Wolf mockup</title>
   <link rel="stylesheet" href="styles.css" />
   <style>
-    /* The settlement sheet: #settle (date after the opening), and a date on or before it with
-       #before (unanswered), #included and #forgotten. */
-    .scrim, .sheet, .before, .effect { display: none !important; }
-    #settle:target ~ .phone :is(.scrim, .sheet.pay, .effect.open),
-    #before:target ~ .phone :is(.scrim, .sheet.pay, .before),
-    #included:target ~ .phone :is(.scrim, .sheet.pay, .before, .effect.included),
-    #forgotten:target ~ .phone :is(.scrim, .sheet.pay, .before, .effect.forgotten) { display: flex !important; }
-    #settle:target ~ .phone .date.old, #before:target ~ .phone .date.new,
-    #included:target ~ .phone .date.new, #forgotten:target ~ .phone .date.new { display: none; }
-    /* Save stays disabled while the question has no answer. */
-    #before:target ~ .phone .sheet .btn.primary { opacity: 0.5; cursor: not-allowed; }
-    #included:target ~ .phone .option.yes, #forgotten:target ~ .phone .option.no { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
-    /* The debt was gone after a save without an answer: #nothing.
-       A payment just saved: #saved. Its answer was lost and nobody can tell yet: #unclear. An
-       earlier try was saved and the changed one was not sent: #earlier. */
-    #saved-notice, #earlier-notice, #nothing-notice, .unclear-error { display: none; }
-    .banner.bad { background: var(--bad-soft); color: #a31d26; }
-    #saved:target ~ .phone #saved-notice, #earlier:target ~ .phone #earlier-notice,
-    #nothing:target ~ .phone #nothing-notice { display: flex !important; }
-    #unclear:target ~ .phone :is(.scrim, .sheet.pay, .effect.open, .unclear-error) { display: flex !important; }
-    #unclear:target ~ .phone .date.old { display: none; }
-    .sheet { max-height: 92%; overflow-y: auto; }
-    /* The bank check: #check (enter the figure), #match, #diff (less in the bank, can be
-       recorded), #more (more dollars: only shown) and #record (the filled movement). */
-    #check:target ~ .phone :is(.scrim, .sheet.check-enter),
-    #match:target ~ .phone :is(.scrim, .sheet.check-match),
-    #diff:target ~ .phone :is(.scrim, .sheet.check-diff),
-    #more:target ~ .phone :is(.scrim, .sheet.check-more),
-    #record:target ~ .phone :is(.scrim, .sheet.check-record) { display: flex !important; }
-    .sheet .btn.block:not(.primary) { border-top: 1px solid var(--line); }
     .bankrow { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .bankrow > div { min-width: 0; }
     .bankrow .btn { flex: none; min-height: 40px; }
@@ -44,26 +14,14 @@
   </style>
 </head>
 <body class="area-money">
-<span id="settle"></span>
-<span id="before"></span>
-<span id="included"></span>
-<span id="forgotten"></span>
-<span id="saved"></span>
-<span id="unclear"></span>
-<span id="earlier"></span>
-<span id="nothing"></span>
-<span id="check"></span>
-<span id="match"></span>
-<span id="diff"></span>
-<span id="more"></span>
-<span id="record"></span>
+<!-- States: #daniela, #two (a debt in each currency), #none, #over (debt larger than the part), the Saldar sheet (#settle, #pool, #limit, #before, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and the bank check (#check, #match, #diff, #more, #record). -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
     <div class="appbar">
       <div class="area-icon"><svg class="i"><use href="#wallet"/></svg></div>
       <div class="titles"><h1>Cuentas</h1><div class="sub">Entre Carlos y Daniela</div></div>
-      <div class="avatar c">C</div>
+      <div class="avatar c" data-hide="daniela">C</div><div class="avatar s" data-show="daniela">D</div>
     </div>
   </div>
   <div class="content">
@@ -71,128 +29,126 @@
       <a href="balances.html" class="on" aria-current="page">Saldos</a>
       <a href="movements.html">Movimientos</a>
     </div>
-    <div class="effect" id="saved-notice" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
-    <div class="banner warn" id="earlier-notice" role="status"><svg class="i"><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez.</span></div>
-    <div class="banner warn" id="nothing-notice" role="status"><svg class="i"><use href="#alert"/></svg><span>Ya no queda deuda. Mira en Movimientos si este pago se guardó.</span></div>
+    <div class="effect" data-show="saved" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
+    <div class="banner warn" data-show="earlier" role="status"><svg class="i "><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez.</span></div>
+    <div class="banner warn" data-show="nothing" role="status"><svg class="i "><use href="#alert"/></svg><span>Ya no queda deuda. Mira en Movimientos si este pago se guardó.</span></div>
+    <div class="banner warn" data-show="over" role="status"><svg class="i "><use href="#alert"/></svg><span>La deuda es mayor que la parte de Daniela: tu saldo es más de lo que hay en el banco.</span></div>
     <div class="common">
-      <div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Total en común</div>
+      <div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Total en la cuenta común</div>
       <div class="totals num">
         <div><span>Pesos</span><b>$ 1.245.300,50</b></div>
-        <div><span>Dólares</span><b>US$ 3.500</b></div>
+        <div><span>Dólares <svg class="i warnmark" role="img" aria-label="Los dólares de Carlos no coincidían con el banco"><use href="#alert"/></svg></span><b>US$ 3.500,00</b></div>
       </div>
+      <div class="common-split">Carlos US$ 2.000,00 · Daniela US$ 1.500,00</div>
     </div>
-
-    <div class="card block">
+    <div class="card" data-hide="daniela over two none">
       <h2>Tu saldo</h2>
-      <div class="totals num carlos">
-        <div><span class="xs muted">Pesos</span><b>$ 670.970,25</b></div>
-        <div><span class="xs muted">Dólares</span><b>US$ 2.000</b></div>
-      </div>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num carlos">$ 670.970,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num carlos">US$ 2.000,00</b></div><div class="sum"><span>Tus dólares</span><span class="num">US$ 2.000,00</span></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
     </div>
-
-    <div class="card">
+    <div class="card" data-hide="daniela over two none">
       <h2>Saldo de Daniela</h2>
-      <div class="totals num dani">
-        <div><span class="xs muted">Pesos</span><b>$ 574.330,25</b></div>
-        <div><span class="xs muted">Dólares</span><b>US$ 1.500</b></div>
-      </div>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num dani">$ 574.330,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num dani">US$ 1.500,00</b></div><div class="sum"><span>Sus dólares</span><span class="num">US$ 1.500,00</span></div></div>
     </div>
-
-    <div class="card">
-      <h2>Deuda entre ustedes</h2>
-      <div class="row between"><span class="small ok">Daniela te debe</span><span class="mid num ok">$ 48.320,00</span></div>
-      <div class="xs muted" style="margin-top: 4px">USD 0 · al día. Ya está incluida en los saldos.</div>
-      <a class="btn primary block" style="margin-top: 12px" href="#settle"><svg class="i"><use href="#swap"/></svg>Registrar pago entre nosotros</a>
+    <div class="card" data-show="daniela">
+      <h2>Tu saldo</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num dani">$ 574.330,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>− Lo que le debes a Carlos</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num dani">US$ 1.500,00</b></div><div class="sum"><span>Tus dólares</span><span class="num">US$ 1.500,00</span></div></div>
     </div>
-
-    <div class="card" style="padding-bottom: 12px">
-      <h2>Por qué este saldo <a class="btn ghost xs" href="movements.html" style="text-transform: none; min-height: 32px">Ver todos</a></h2>
-      <div class="list">
-        <div class="item">
-          <div class="icon-tile work" style="width: 36px; height: 36px"><svg class="i sm"><use href="#plane"/></svg></div>
-          <div class="grow"><div class="title" style="font-size: 14px">Vuelo Daniela</div><div class="meta">20 dic · Cuenta común</div></div>
-          <span class="num bold ok small effectcol">+ $ 60.000,00</span>
-        </div>
-        <div class="item">
-          <div class="icon-tile city" style="width: 36px; height: 36px"><svg class="i sm"><use href="#dollar"/></svg></div>
-          <div class="grow"><div class="title" style="font-size: 14px">USD 100 para Carlos</div><div class="meta">5 dic · Cuenta común → USD de Carlos</div></div>
-          <span class="num bold bad small effectcol">− $ 26.680,00</span>
-        </div>
-        <div class="item">
-          <div class="grow small">Movimientos anteriores</div>
-          <span class="num bold ok small effectcol">+ $ 15.000,00</span>
-        </div>
-      </div>
+    <div class="card" data-show="daniela">
+      <h2>Saldo de Carlos</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num carlos">$ 670.970,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>+ Lo que le debes</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num carlos">US$ 2.000,00</b></div><div class="sum"><span>Sus dólares</span><span class="num">US$ 2.000,00</span></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
+    </div>
+    <div class="card" data-show="two">
+      <h2>Tu saldo</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num carlos">$ 670.970,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num carlos">US$ 1.950,00</b></div><div class="sum"><span>Tus dólares</span><span class="num">US$ 2.000,00</span></div><div class="sum"><span>− Lo que le debes a Daniela</span><span class="num">US$ 50,00</span></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
+    </div>
+    <div class="card" data-show="two">
+      <h2>Saldo de Daniela</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num dani">$ 574.330,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">$ 48.320,00</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num dani">US$ 1.550,00</b></div><div class="sum"><span>Sus dólares</span><span class="num">US$ 1.500,00</span></div><div class="sum"><span>+ Lo que le debes</span><span class="num">US$ 50,00</span></div></div>
+    </div>
+    <div class="card" data-show="none">
+      <h2>Tu saldo</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num carlos">$ 622.650,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num carlos">US$ 2.000,00</b></div><div class="sum"><span>Tus dólares</span><span class="num">US$ 2.000,00</span></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
+    </div>
+    <div class="card" data-show="none">
+      <h2>Saldo de Daniela</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num dani">$ 622.650,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num dani">US$ 1.500,00</b></div><div class="sum"><span>Sus dólares</span><span class="num">US$ 1.500,00</span></div></div>
+    </div>
+    <div class="card" data-show="over">
+      <h2>Tu saldo</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num carlos">$ 1.282.300,50</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">$ 659.650,25</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num carlos">US$ 2.000,00</b></div><div class="sum"><span>Tus dólares</span><span class="num">US$ 2.000,00</span></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
+    </div>
+    <div class="card" data-show="over">
+      <h2>Saldo de Daniela</h2>
+      <div class="part"><div class="head"><span class="small muted">Pesos</span><b class="num dani">− $ 37.000,00</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">$ 659.650,25</span></div></div>
+      <div class="part"><div class="head"><span class="small muted">Dólares</span><b class="num dani">US$ 1.500,00</b></div><div class="sum"><span>Sus dólares</span><span class="num">US$ 1.500,00</span></div></div>
+    </div>
+    <div class="card" data-hide="daniela over none">
+      <h2>Deuda en pesos</h2>
+      <div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div>
+    </div>
+    <div class="card" data-show="daniela">
+      <h2>Deuda en pesos</h2>
+      <div class="owed"><div><div class="small bad">Le debes a Carlos</div><div class="mid num bad">$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div>
+    </div>
+    <div class="card" data-show="over">
+      <h2>Deuda en pesos</h2>
+      <div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">$ 659.650,25</div><div class="xs muted">Desde el 12 dic · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div>
+    </div>
+    <div class="card" data-show="two">
+      <h2>Deuda en dólares</h2>
+      <div class="owed"><div><div class="small bad">Le debes a Daniela</div><div class="mid num bad">US$ 50,00</div><div class="xs muted">Desde el 20 dic · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div>
+    </div>
+    <div class="card" data-show="none"><h2>Deuda entre ustedes</h2><div class="mid">Están al día</div></div>
+    <div class="card" data-hide="daniela none over" style="padding-bottom:12px">
+      <h2>Por qué esta deuda <a class="btn ghost xs" href="movements.html" style="text-transform:none;min-height:32px">Ver todos</a></h2>
+      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol ok">+ $ 9.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol ok">+ $ 75.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol bad">− $ 26.680,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol bad">− $ 20.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol ok">+ $ 11.000,00</span></div>
+</div>
       <div class="row between total"><span class="bold small ok">Daniela te debe</span><span class="bold num ok">$ 48.320,00</span></div>
     </div>
-
-    <div class="card">
-      <h2>Dinero mezclado <span class="xs" style="text-transform: none; letter-spacing: 0">BNA + Deel + Dolar App + Galicia (Daniela)</span></h2>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">ARS en BNA (50 / 50)</div>
-          <div class="bold num">$ 1.245.300,50</div>
-          <div class="status xs ok"><svg class="i"><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div>
-        </div>
-        <a class="btn" href="#match" aria-label="Verificar pesos">Verificar</a>
-      </div>
-      <div class="divider"></div>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">USD de Carlos</div>
-          <div class="bold num carlos">USD 800</div>
-          <div class="status xs warn"><svg class="i"><use href="#alert"/></svg><span>No coincidía el 29/12/2026: faltaban USD&nbsp;20<br />Coincidió por última vez el 20/11/2026</span></div>
-        </div>
-        <a class="btn" href="#check" aria-label="Verificar USD de Carlos">Verificar</a>
-      </div>
-      <div class="divider"></div>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">USD de Daniela</div>
-          <div class="bold num dani">USD 300</div>
-          <div class="status xs muted"><svg class="i"><use href="#clock"/></svg><span>Sin verificar todavía</span></div>
-        </div>
-        <a class="btn" href="#more" aria-label="Verificar USD de Daniela">Verificar</a>
-      </div>
+    <div class="card" data-show="daniela" style="padding-bottom:12px">
+      <h2>Por qué esta deuda <a class="btn ghost xs" href="movements.html" style="text-transform:none;min-height:32px">Ver todos</a></h2>
+      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol bad">− $ 9.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− $ 75.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol ok">+ $ 26.680,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol ok">+ $ 20.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol bad">− $ 11.000,00</span></div>
+</div>
+      <div class="row between total"><span class="bold small bad">Le debes a Carlos</span><span class="bold num bad">$ 48.320,00</span></div>
     </div>
-
     <div class="card">
-      <h2>Mis cuentas <span class="xs" style="text-transform: none; letter-spacing: 0">fuera de tu saldo</span></h2>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">Galicia ARS</div>
-          <div class="bold num">$ 210.450,00</div>
-          <div class="status xs ok"><svg class="i"><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div>
-        </div>
-        <a class="btn" href="#check" aria-label="Verificar Galicia ARS">Verificar</a>
-      </div>
+      <h2>Cuenta común <span class="xs" style="text-transform:none;letter-spacing:0">BNA + Deel + Dolar App + Galicia (Daniela)</span></h2>
+      <div class="bankrow"><div><div class="small muted">Pesos (50 / 50)</div><div class="bold num ">$ 1.245.300,50</div><div class="status xs ok"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div></div><a class="btn" href="#match" aria-label="Verificar Pesos (50 / 50)">Verificar</a></div>
       <div class="divider"></div>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">Galicia USD</div>
-          <div class="bold num">USD 1.200</div>
-          <div class="status xs muted"><svg class="i"><use href="#clock"/></svg><span>Sin verificar todavía</span></div>
-        </div>
-        <a class="btn" href="#check" aria-label="Verificar Galicia USD">Verificar</a>
-      </div>
+      <div class="bankrow"><div><div class="small muted">USD de Carlos</div><div class="bold num carlos">US$ 2.000,00</div><div class="status xs warn"><svg class="i "><use href="#alert"/></svg><span>No coincidía el 29/12/2026: faltaban US$ 20,00<br />Coincidió por última vez el 20/11/2026</span></div></div><a class="btn" href="#check" aria-label="Verificar USD de Carlos">Verificar</a></div>
       <div class="divider"></div>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">Mercado Pago</div>
-          <div class="bold num">$ 35.200,00</div>
-          <div class="status xs muted"><svg class="i"><use href="#clock"/></svg><span>Sin verificar todavía</span></div>
-        </div>
-        <a class="btn" href="#check" aria-label="Verificar Mercado Pago">Verificar</a>
-      </div>
+      <div class="bankrow"><div><div class="small muted">USD de Daniela</div><div class="bold num dani">US$ 1.500,00</div><div class="status xs muted"><svg class="i "><use href="#clock"/></svg><span>Sin verificar todavía</span></div></div><a class="btn" href="#more" aria-label="Verificar USD de Daniela">Verificar</a></div>
+    </div>
+    <div class="card" data-hide="daniela">
+      <h2>Mis cuentas <span class="xs" style="text-transform:none;letter-spacing:0">fuera de tu saldo</span></h2>
+      <div class="bankrow"><div><div class="small muted">Galicia ARS</div><div class="bold num ">$ 210.450,00</div><div class="status xs ok"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div></div><a class="btn" href="#check" aria-label="Verificar Galicia ARS">Verificar</a></div>
       <div class="divider"></div>
-      <div class="bankrow">
-        <div>
-          <div class="small muted">Mercado Pago USD</div>
-          <div class="bold num">USD 0</div>
-          <div class="status xs muted"><svg class="i"><use href="#clock"/></svg><span>Sin verificar todavía</span></div>
-        </div>
-        <a class="btn" href="#check" aria-label="Verificar Mercado Pago USD">Verificar</a>
-      </div>
+      <div class="bankrow"><div><div class="small muted">Galicia USD</div><div class="bold num ">US$ 1.200,00</div><div class="status xs muted"><svg class="i "><use href="#clock"/></svg><span>Sin verificar todavía</span></div></div><a class="btn" href="#check" aria-label="Verificar Galicia USD">Verificar</a></div>
+      <div class="divider"></div>
+      <div class="bankrow"><div><div class="small muted">Mercado Pago</div><div class="bold num ">$ 35.200,00</div><div class="status xs muted"><svg class="i "><use href="#clock"/></svg><span>Sin verificar todavía</span></div></div><a class="btn" href="#check" aria-label="Verificar Mercado Pago">Verificar</a></div>
+      <div class="divider"></div>
+      <div class="bankrow"><div><div class="small muted">Mercado Pago USD</div><div class="bold num ">US$ 0,00</div><div class="status xs muted"><svg class="i "><use href="#clock"/></svg><span>Sin verificar todavía</span></div></div><a class="btn" href="#check" aria-label="Verificar Mercado Pago USD">Verificar</a></div>
+    </div>
+    <div class="card" data-show="daniela">
+      <h2>Cuentas de Carlos <span class="xs" style="text-transform:none;letter-spacing:0">fuera de su saldo</span></h2>
+      <div class="kv"><span>Galicia de Carlos</span><span class="num bold">$ 210.450,00</span></div>
     </div>
   </div>
 
@@ -203,52 +159,44 @@
     <a class="tab bills" href="obligations-soon.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
     <span class="tab"><svg class="i"><use href="#more"/></svg>Más</span>
   </nav>
-  <div class="scrim"></div>
-  <div class="sheet pay">
-    <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Registrar pago entre nosotros</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
-    <div class="small muted">Daniela pagó a Carlos.</div>
-    <div class="field">
-      <label>Importe</label>
-      <div class="input"><span class="num bold" style="font-size: 22px">40.000,00</span></div>
+  <div class="scrim" data-show="settle before included forgotten unclear limit pool check match diff more record"></div>
+  <div class="sheet" data-show="settle before included forgotten unclear limit pool">
+    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:17px">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
+    <div class="small muted">Daniela te debe $ 48.320,00.</div>
+    <div class="field"><label>¿De dónde sale la plata?</label>
+      <div class="options"><a class="option" data-hide="settle before included forgotten unclear limit" href="#settle">Paga Daniela<span class="xs">de su cuenta a la tuya</span></a><a class="option on" data-show="settle before included forgotten unclear limit" href="#settle">Paga Daniela<span class="xs">de su cuenta a la tuya</span></a><a class="option" data-hide="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a><a class="option on" data-show="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a></div>
     </div>
-    <div class="field">
-      <label>Fecha</label>
-      <a class="input" href="#before"><span class="date new">29/12/2026</span><span class="date old">20/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></a>
+    <div class="field"><label data-hide="pool">Importe en pesos</label><label data-show="pool">Cuánto sale de la cuenta común, en pesos</label>
+      <a class="input" data-hide="limit" href="#limit"><span class="num bold" style="font-size:22px">$ 40.000,00</span></a>
+      <div class="input invalid" data-show="limit"><span class="num bold" style="font-size:22px">$ 60.000,00</span></div>
+      <span class="err" data-show="limit">Como mucho $ 48.320,00, que es la deuda.</span>
+      <span class="xs muted" data-show="pool">Como mucho $ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era tuya.</span>
     </div>
-    <div class="field before">
-      <label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label>
-      <div class="options">
-        <a class="option yes" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a>
-        <a class="option no" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a>
-      </div>
+    <div class="field"><label>Fecha</label><a class="input" href="#before"><span data-hide="before included forgotten">29/12/2026</span><span data-show="before included forgotten">20/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></a></div>
+    <div class="field" data-show="before included forgotten"><label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label>
+      <div class="options"><a class="option" data-hide="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option on" data-show="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option" data-hide="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a><a class="option on" data-show="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a></div>
     </div>
-    <div class="field">
-      <label>Cuenta de Carlos</label>
-      <div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div>
-    </div>
-    <div class="field">
-      <label>Cuenta de Daniela</label>
-      <div class="options"><div class="option on">Cuenta por conciliar de Daniela</div></div>
-    </div>
-    <div class="effect open"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
-    <div class="effect forgotten"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
-    <div class="effect included"><svg class="i"><use href="#scale"/></svg><span>Queda anotado. No cambia los saldos ni la deuda.</span></div>
-    <div class="banner bad unclear-error" role="alert"><svg class="i"><use href="#alert"/></svg><span>No sabemos si se guardó. Guarda otra vez: no se duplica.</span></div>
-    <a class="btn primary block" href="#saved">Guardar pago</a>
+    <div class="field"><label>Llega a tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div></div>
+    <div class="field" data-hide="pool"><label>Sale de la cuenta de Daniela</label><div class="options"><div class="option">Pesos de Daniela</div></div></div>
+    <div class="effect" data-show="settle unclear forgotten"><svg class="i "><use href="#scale"/></svg><span>La deuda baja $&nbsp;40.000,00. Daniela te queda debiendo $ 8.320,00.</span></div>
+    <div class="effect" data-show="pool"><svg class="i "><use href="#scale"/></svg><span>La deuda baja $&nbsp;20.000,00. Daniela te queda debiendo $ 28.320,00.</span></div>
+    <div class="effect" data-show="included"><svg class="i "><use href="#scale"/></svg><span>Queda anotado. No cambia los saldos ni la deuda.</span></div>
+    <div class="banner bad" role="alert" data-show="unclear"><svg class="i "><use href="#alert"/></svg><span>No sabemos si se guardó. Guarda otra vez: no se duplica.</span></div>
+    <a class="btn primary block" data-hide="before limit" href="#saved">Guardar pago</a>
+    <span class="btn primary block" data-show="before limit" style="opacity:.5">Guardar pago</span>
   </div>
-  <div class="sheet check-enter">
+  <div class="sheet" data-show="check">
     <div class="grabber"></div>
     <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
-    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">USD 800</span></div>
+    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 2.000,00</span></div>
     <div class="field">
       <label>Lo que muestra el banco (USD)</label>
-      <div class="input focus"><span class="num bold" style="font-size: 22px">780,00</span></div>
+      <div class="input focus"><span class="num bold" style="font-size: 22px">1.980,00</span></div>
     </div>
     <div class="xs muted">Guardar anota la verificación. No cambia los saldos.</div>
     <a class="btn primary block" href="#diff">Guardar</a>
   </div>
-  <div class="sheet check-match">
+  <div class="sheet" data-show="match">
     <div class="grabber"></div>
     <div class="row between"><span class="bold" style="font-size: 17px">Verificar pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="row between"><span class="small muted">Según la app</span><span class="bold num">$ 1.245.300,50</span></div>
@@ -256,24 +204,24 @@
     <div class="banner brand"><svg class="i"><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026.</span></div>
     <a class="btn primary block" href="#">Listo</a>
   </div>
-  <div class="sheet check-diff">
+  <div class="sheet" data-show="diff">
     <div class="grabber"></div>
     <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
-    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">USD 800</span></div>
-    <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">USD 780</span></div>
-    <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay USD 20 menos. No se cambió nada.</span></div>
+    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 2.000,00</span></div>
+    <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">US$ 1.980,00</span></div>
+    <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay US$ 20,00 menos. No se cambió nada.</span></div>
     <a class="btn primary block" href="#record">Registrar la diferencia</a>
     <a class="btn block" href="#">Cerrar</a>
   </div>
-  <div class="sheet check-more">
+  <div class="sheet" data-show="more">
     <div class="grabber"></div>
     <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Daniela</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
-    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">USD 300</span></div>
-    <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">USD 305</span></div>
-    <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay USD 5 más. No se cambió nada. Revisa si falta anotar un movimiento.</span></div>
+    <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 1.500,00</span></div>
+    <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">US$ 1.505,00</span></div>
+    <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay US$ 5,00 más. No se cambió nada. Revisa si falta anotar un movimiento.</span></div>
     <a class="btn block" href="#">Cerrar</a>
   </div>
-  <div class="sheet check-record">
+  <div class="sheet" data-show="record">
     <div class="grabber"></div>
     <div class="row between"><span class="bold" style="font-size: 17px">Registrar la diferencia</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="field"><label>Monto (USD)</label><div class="input"><span class="num bold" style="font-size: 22px">20,00</span></div></div>
@@ -282,10 +230,11 @@
     <div class="field"><label>Para quién</label><div class="input">Míos</div></div>
     <div class="field"><label>Pagado desde</label><div class="input">Mis dólares</div></div>
     <div class="field"><label>Fecha</label><div class="input"><span>30/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div></div>
-    <div class="effect" style="display: flex !important"><svg class="i"><use href="#scale"/></svg><span>No cambia la deuda</span></div>
+    <div class="effect"><svg class="i"><use href="#scale"/></svg><span>No cambia la deuda</span></div>
     <a class="btn primary block" href="#">Guardar</a>
   </div>
 </div>
 <script src="icons.js"></script>
+<script src="states.js"></script>
 </body>
 </html>
