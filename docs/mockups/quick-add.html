@@ -10,7 +10,8 @@
     .segmented > span { font-size: 12.5px; white-space: nowrap; }
     .appbar.entry { justify-content: flex-start; gap: 6px; }
     .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
-    .chips .chip { padding: 7px 11px; }
+    .chips .chip { min-height: 44px; display: grid; place-items: center; padding: 7px 13px; color: var(--text); }
+    .chips .chip.on { background: var(--brand-soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); color: var(--text); }
   </style>
 </head>
 <body>
@@ -53,10 +54,10 @@
     <div class="field" data-show="usd"><label>¿Para quién son?</label><div class="options three"><div class="option on">Mitad cada uno<span class="xs">US$ 50,00 cada uno</span></div><div class="option">Míos<span class="xs">Carlos 100%</span></div><div class="option">De Daniela<span class="xs">Daniela 100%</span></div></div><span class="xs muted">Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.</span></div>
     <div class="field" data-show="base before included forgotten errors discard discard-unclear saved-before"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
     <div class="field" data-show="turn"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
-    <div class="field" data-show="daniela"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Pesos de Carlos</span></div></div>
-    <div class="field" data-show="fx"><label>¿Con los dólares de quién?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
+    <div class="field" data-show="daniela"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Galicia de Carlos</span><span class="chip">Mercado Pago de Carlos</span><span class="chip on">Cuenta común</span><span class="chip">Mis pesos</span></div></div>
+    <div class="field" data-show="fx"><label>¿Con los dólares de quién?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
     <div class="field" data-show="income"><label>¿Dónde entró?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
-    <div class="field" data-show="income-usd"><label>¿Quién recibió los dólares?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
+    <div class="field" data-show="income-usd"><label>¿Quién recibió los dólares?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
     <div class="field" data-show="draw"><label>¿A qué cuenta?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div><span class="xs muted">La plata sale de la cuenta común.</span></div>
     <div class="field" data-show="turn"><label>Turno</label><div class="input "><span><span class="carlos bold">Carlos</span></span><svg class="i sm faint"><use href="#down"/></svg></div><span class="xs muted">Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.</span></div>
   </div>

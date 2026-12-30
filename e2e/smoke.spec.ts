@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
+
+/** No category is chosen in advance: takes the first one offered. */
+async function chooseCategory(page: Page) {
+  const select = page.getByTestId('quick-add-category')
+  const first = await select.locator('optgroup option').first().getAttribute('value')
+  await select.selectOption(first!)
+}
 
 test('shows system health in Spanish only', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('locale', 'en'))
@@ -19,6 +26,7 @@ test('adds a shared expense from the quick-add form', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('12.34')
   await page.getByTestId('quick-add-description').fill('E2E shared expense')
+  await chooseCategory(page)
   await page.getByTestId('quick-add-date').fill('2026-12-28')
   await page.getByTestId('quick-add-submit').click()
 
@@ -32,6 +40,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await page.getByTestId('preset-hers').click()
   await page.getByTestId('quick-add-amount').fill('10')
   await page.getByTestId('quick-add-description').fill('E2E Daniela expense paid by Carlos')
+  await chooseCategory(page)
   await page.getByTestId('quick-add-date').fill('2026-12-28')
   await page.getByRole('radio', { name: 'Mi Galicia' }).check()
   await page.getByTestId('quick-add-submit').click()

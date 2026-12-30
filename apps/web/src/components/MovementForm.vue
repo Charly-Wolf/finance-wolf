@@ -141,12 +141,25 @@ const incomeAccounts = computed(() =>
     .filter((account) => account.kind === 'income' && account.code.startsWith('P:'))
     .sort((a, b) => incomeLabel(a).localeCompare(incomeLabel(b), 'es')),
 )
-// Each one's dollars come first, the viewer's before the other's.
+/** The accounts an entry being edited used: they stay on offer. */
+const usedIds = [
+  expense?.fundingAccountId,
+  received?.receivingAccountId,
+  transfer?.poolAccountId,
+  transfer?.recipientAccountId,
+]
+const isPlaceholder = (account: Account) => accountKey(account.code) === 'carlosUnreconciled'
+// Each one's dollars come first, the viewer's before the other's; then Carlos, common, Daniela.
 const fundingAccounts = computed(() => {
-  const rank = (account: Account) =>
-    !isOwnCommonAccount(account) ? 2 : account.owner === me.value ? 0 : 1
-  return eligibleAccounts.value
-    .filter((account) => account.kind === 'asset')
+  const rank = (account: Account) => {
+    if (isOwnCommonAccount(account)) return account.owner === me.value ? 0 : 1
+    return { C: 2, P: 3, D: 4 }[account.owner ?? 'D']
+  }
+  const assets = eligibleAccounts.value.filter((account) => account.kind === 'asset')
+  // Carlos's placeholder is offered only where Carlos has nothing else, as with euros.
+  const hasOwn = assets.some((account) => account.owner === 'C' && !isPlaceholder(account))
+  return assets
+    .filter((account) => !isPlaceholder(account) || !hasOwn || usedIds.includes(account.id))
     .sort((a, b) => rank(a) - rank(b))
 })
 const isForeign = computed(() => activeCurrency.value !== 'ARS')
@@ -159,32 +172,20 @@ const recipientAccounts = computed(() =>
   ),
 )
 
-function preferredFundingOwner(): 'C' | 'D' | 'P' {
-  if (preset.value === 'mine') return 'C'
-  if (preset.value === 'hers') return 'D'
-  return 'P'
-}
-
-/** Set once the user picks the account, so picking a split does not move it. */
-let fundingChosen = false
-
 function selectDefaults() {
-  fundingChosen = false
-  categoryAccountId.value = categoryAccounts.value[0]?.id ?? ''
-  fundingAccountId.value =
-    fundingAccounts.value.find((account) => account.owner === preferredFundingOwner())?.id ??
-    fundingAccounts.value[0]?.id ??
-    ''
+  categoryAccountId.value = defaultCategoryId()
+  fundingAccountId.value = defaultAssetId()
   poolAccountId.value = poolAccounts.value[0]?.id ?? ''
   recipientAccountId.value = recipientAccounts.value[0]?.id ?? ''
-  receivingAccountId.value = defaultReceivingId()
+  receivingAccountId.value = defaultAssetId()
   incomeAccountId.value = defaultConceptId()
 }
 
-function defaultReceivingId() {
-  // Without a pool account, the first one is the viewer's dollars.
-  const pool = fundingAccounts.value.find((account) => account.owner === 'P')
-  return (pool ?? fundingAccounts.value[0])?.id ?? ''
+/** The pool, or else the viewer's own: who it was for never says who paid. */
+function defaultAssetId() {
+  const find = (owner: Account['owner']) =>
+    fundingAccounts.value.find((account) => account.owner === owner)
+  return (find('P') ?? find(me.value) ?? fundingAccounts.value[0])?.id ?? ''
 }
 
 /** A concept is one account per currency, so the choice carries over by name. */
@@ -199,7 +200,7 @@ function defaultConceptId() {
   return (rent ?? incomeAccounts.value[0])?.id ?? ''
 }
 
-/** The same category in the active currency, or else the first one. */
+/** The same category in the active currency, or else none: it is never chosen for the user. */
 function defaultCategoryId() {
   const current = props.accounts.find((account) => account.id === categoryAccountId.value)
   const wanted = current?.category ?? chosenCategory
@@ -207,7 +208,7 @@ function defaultCategoryId() {
     (account) =>
       wanted && account.category?.group === wanted.group && account.category?.name === wanted.name,
   )
-  return (twin ?? categoryAccounts.value[0])?.id ?? ''
+  return twin?.id ?? ''
 }
 
 /** Switching the kind must not undo a choice: only what is blank or no longer fits gets a default. */
@@ -216,14 +217,14 @@ function fillMissing() {
     if (!options.some((account) => account.id === selected.value)) selected.value = fallback()
   }
   if (isIncome.value) {
-    fill(receivingAccountId, fundingAccounts.value, defaultReceivingId)
+    fill(receivingAccountId, fundingAccounts.value, defaultAssetId)
     fill(incomeAccountId, incomeAccounts.value, defaultConceptId)
   } else if (isPoolTransfer.value) {
     fill(poolAccountId, poolAccounts.value, () => poolAccounts.value[0]?.id ?? '')
     fill(recipientAccountId, recipientAccounts.value, () => recipientAccounts.value[0]?.id ?? '')
   } else {
     fill(categoryAccountId, categoryAccounts.value, defaultCategoryId)
-    fill(fundingAccountId, fundingAccounts.value, defaultReceivingId)
+    fill(fundingAccountId, fundingAccounts.value, defaultAssetId)
   }
 }
 
@@ -281,7 +282,7 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
   if (kindChanged) return fillMissing()
   if (nextCurrency !== previousCurrency && isIncome.value) {
     // Only the income side: what was chosen for an expense stays.
-    receivingAccountId.value = defaultReceivingId()
+    receivingAccountId.value = defaultAssetId()
     incomeAccountId.value = defaultConceptId()
   } else if (nextCurrency !== previousCurrency) {
     // A category is one account per currency, so the choice carries over.
@@ -289,13 +290,6 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
     // Kept while passing through a currency without categories.
     chosenCategory = current?.category ?? chosenCategory
     selectDefaults()
-    const twin = categoryAccounts.value.find(
-      (account) =>
-        chosenCategory &&
-        account.category?.group === chosenCategory?.group &&
-        account.category?.name === chosenCategory?.name,
-    )
-    if (twin) categoryAccountId.value = twin.id
   }
 })
 // Accounts may arrive after the form is shown.
@@ -386,24 +380,12 @@ function applySuggestion() {
 
 watch([isByTurns, suggestion], applySuggestion, { immediate: true })
 
-/** A split picked by hand stands, and leaves the chosen accounts alone. */
+/** A split picked by hand stands. It never changes the chosen accounts. */
 function choosePreset(next: QuickAddPreset) {
   splitChosen = true
   beforeSuggestion = undefined
   preset.value = next
-  if (initial) return
-  if (isPoolTransfer.value) return fillMissing()
-  const preferred = fundingAccounts.value.find(
-    (account) => account.owner === preferredFundingOwner(),
-  )
-  // With no account to prefer, an untouched choice goes back to the default.
-  if (!fundingChosen) fundingAccountId.value = preferred?.id ?? defaultReceivingId()
-  fillMissing()
-}
-
-function chooseFunding(next: string) {
-  fundingChosen = true
-  fundingAccountId.value = next
+  if (!initial) fillMissing()
 }
 
 function accountLabel(account: Account): string {
@@ -413,12 +395,19 @@ function accountLabel(account: Account): string {
       ? t('quickAdd.myDollars')
       : t('quickAdd.theirDollars', { name: otherName.value })
   }
-  if (account.code.startsWith('D:') && key !== 'danielaBancoNacion') {
-    return t('quickAdd.accounts.daniela')
+  // The unreconciled accounts are each one's money outside a named bank.
+  const hers = key === 'danielaUnreconciled'
+  const placeholder = key === 'carlosUnreconciled'
+  // Offered only because the entry being edited used it: it is not where Carlos pays from.
+  const hasOwn = fundingAccounts.value.some((other) => other.owner === 'C' && !isPlaceholder(other))
+  if (placeholder && hasOwn) return t('quickAdd.accounts.unreconciled')
+  if (hers || placeholder) {
+    const own = me.value === (hers ? 'D' : 'C')
+    const kind = own ? 'mine' : 'theirs'
+    return t(`quickAdd.cash.${kind}.${account.currency}`, { name: otherName.value })
   }
-  // Quick add has no name for Carlos's unreconciled account.
   const message = accountMessage('quickAdd', account.code, me.value)
-  return message && key !== 'carlosUnreconciled' ? t(message) : account.code
+  return message ? t(message) : account.code
 }
 
 function incomeLabel(account: Account): string {
@@ -455,10 +444,15 @@ function selection() {
 const effectLabel = computed(() => {
   const amountMinor = parseAmountMinor(amount.value)
   if (amountMinor === undefined) return undefined
-  const delta = presetIouDelta(
-    { ...selection(), amountMinor, currency: activeCurrency.value },
-    props.accounts,
-  )
+  const chosen = selection()
+  let accounts: Parameters<typeof presetIouDelta>[1] = props.accounts
+  // Which category it is never changes the debt: a stand-in answers until one is chosen.
+  if ('categoryAccountId' in chosen && !chosen.categoryAccountId) {
+    chosen.categoryAccountId = 'no-category'
+    const standIn = { id: 'no-category', kind: 'expense' as const, owner: null }
+    accounts = [...accounts, { ...standIn, currency: activeCurrency.value }]
+  }
+  const delta = presetIouDelta({ ...chosen, amountMinor, currency: activeCurrency.value }, accounts)
   if (delta === undefined) return undefined
   if (delta === 0) return t('quickAdd.effect.none')
   const currency = activeCurrency.value
@@ -500,7 +494,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
 
 <template>
   <div class="movement">
-    <div class="segmented" role="group" aria-label="currency">
+    <div class="segmented" role="group" :aria-label="t('quickAdd.currency')">
       <button
         v-for="code in offeredCurrencies"
         :key="code"
@@ -567,12 +561,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
           </option>
         </select>
       </label>
-    </div>
-
-    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
-
-    <template v-if="isIncome">
-      <label class="field">
+      <label v-if="isIncome" class="field">
         <span>{{ t('quickAdd.concept') }}</span>
         <select v-model="incomeAccountId" data-testid="quick-add-concept" required>
           <option value="" disabled>{{ t('quickAdd.select') }}</option>
@@ -581,11 +570,17 @@ defineExpose({ read, unanswered, askAgain: before.reset })
           </option>
         </select>
       </label>
+    </div>
+
+    <BeforeOpeningQuestion v-if="openingDate" v-model="answer" :opening-date="openingDate" />
+
+    <template v-if="isIncome">
       <AccountTiles
         v-model="receivingAccountId"
         name="quick-add-receiving"
         :legend="t(isForeign ? 'quickAdd.receivingDollars' : 'quickAdd.receiving')"
         :options="tiles(fundingAccounts)"
+        chips
       />
       <p class="note">{{ t('quickAdd.incomeSplit') }}</p>
     </template>
@@ -608,18 +603,14 @@ defineExpose({ read, unanswered, askAgain: before.reset })
       </div>
     </fieldset>
 
-    <template v-if="isByTurns">
-      <TurnSelect v-model="turn" testid="quick-add-turn" />
-      <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
-    </template>
-
     <AccountTiles
       v-if="!isPoolTransfer && !isIncome"
       :model-value="fundingAccountId"
       name="quick-add-funding"
       :legend="t(activeCurrency === 'USD' ? 'quickAdd.fundingDollars' : 'quickAdd.funding')"
       :options="tiles(fundingAccounts)"
-      @update:model-value="chooseFunding"
+      chips
+      @update:model-value="fundingAccountId = $event"
     />
     <template v-else-if="isPoolTransfer">
       <AccountTiles
@@ -627,13 +618,20 @@ defineExpose({ read, unanswered, askAgain: before.reset })
         name="quick-add-pool"
         :legend="t('quickAdd.poolAccount')"
         :options="tiles(poolAccounts)"
+        chips
       />
       <AccountTiles
         v-model="recipientAccountId"
         name="quick-add-recipient"
         :legend="t('quickAdd.recipientAccount')"
         :options="tiles(recipientAccounts)"
+        chips
       />
+    </template>
+
+    <template v-if="isByTurns">
+      <TurnSelect v-model="turn" testid="quick-add-turn" />
+      <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
     </template>
 
     <p v-if="needsAccount" class="hint">{{ t('history.archivedHint') }}</p>

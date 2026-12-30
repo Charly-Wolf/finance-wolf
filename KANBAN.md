@@ -13,7 +13,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-- **FW-082** (card below, Part B): commit 2 of 5 ready, short rows and the detail sheet (A19, A41).
+- **FW-082** (card below, Part B): commit 3 of 5 ready, form order, no preset category, payer never moved, chips
+  and names (A04, A21). Ideas for the owner to hear again when this card closes: see "Ideas".
 
 ## Review
 
@@ -44,7 +45,8 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
   - No category is chosen in advance, and "Guardar" is always visible above the navigation.
-  - No internal account code is shown (`C:Unreconciled:ARS`), Carlos's placeholder account is not offered, and
+  - No internal account code is shown (`C:Unreconciled:ARS`), Carlos's placeholder account is not offered (except
+    for euros, where Carlos has no other one), and
     the currency group has a Spanish label (was FW-073). The colour rules of FW-071A apply.
   - Choosing "for whom" never changes who paid, and the debt line stays in view (A04). When the turn changes the split, the
     form says so (A20).
@@ -164,6 +166,10 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+- **Remind the owner when FW-082 closes** (2026-12-30):
+  - A faster CI, for example tests in parallel: today about 3 minutes before a deploy of a few seconds.
+  - Mockups are hard to find from `docs/mockups/index.html`, also the one just changed; and could a changed
+    mockup be shown next to the current one, to see the difference (or is that not advisable)?
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.

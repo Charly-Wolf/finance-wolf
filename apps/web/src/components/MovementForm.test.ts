@@ -233,9 +233,9 @@ describe('MovementForm recording an income', () => {
     await pickCurrency(wrapper, 'EUR')
     await wrapper.setProps({ income: true })
 
-    const codes = wrapper.findAll('[aria-label="currency"] button').map((button) => button.text())
+    const codes = wrapper.findAll('[aria-label="Moneda"] button').map((button) => button.text())
     expect(codes).toEqual(['ARS', 'USD'])
-    expect(wrapper.get('[aria-label="currency"] [aria-pressed="true"]').text()).toBe('ARS')
+    expect(wrapper.get('[aria-label="Moneda"] [aria-pressed="true"]').text()).toBe('ARS')
   })
 
   it('goes back to the expense preset that was chosen', async () => {
@@ -311,11 +311,12 @@ describe("MovementForm with Daniela's dollars", () => {
       .findAll('button')
       .find((button) => button.text() === 'USD')!
       .trigger('click')
-    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
-
     const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
     // The pool holds no dollars, so there is no "Cuenta común" and no fund to take from.
-    expect(tiles.map((tile) => tile.text())).toEqual(['Dólares de Daniela', 'Daniela'])
+    expect(tiles.map((tile) => tile.text())).toEqual([
+      'Dólares de Daniela',
+      'Otros dólares de Daniela',
+    ])
     expect(tiles.find((tile) => tile.find('input:checked').exists())?.text()).toBe(
       'Dólares de Daniela',
     )
@@ -343,10 +344,8 @@ describe("MovementForm with Daniela's dollars", () => {
     expect(tiles.map((tile) => tile.text())).toEqual(['Mis dólares', 'Dólares de Daniela'])
     expect(tiles[0]!.find('input:checked').exists()).toBe(true)
 
-    // Trying "De Daniela" must not leave her dollars paying a shared expense.
+    // Saying for whom it was never changes who paid.
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
-    expect((tiles[1]!.find('input').element as HTMLInputElement).checked).toBe(true)
-    await wrapper.get('[data-testid="preset-shared"]').trigger('click')
     expect((tiles[0]!.find('input').element as HTMLInputElement).checked).toBe(true)
   })
 })
@@ -379,6 +378,8 @@ describe('MovementForm for a Sierra expense', () => {
       await wrapper.get('[data-testid="quick-add-category"]').setValue(id(number))
       await flushPromises()
     }
+    // No category is chosen in advance.
+    await category(1)
     const tap = async (preset: string) => {
       await wrapper.get(`[data-testid="preset-${preset}"]`).trigger('click')
       await flushPromises()
@@ -608,7 +609,7 @@ describe('signed in as Daniela', () => {
 
 describe('MovementForm currencies', () => {
   const offered = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
-    wrapper.findAll('[aria-label="currency"] button').map((button) => button.text())
+    wrapper.findAll('[aria-label="Moneda"] button').map((button) => button.text())
 
   it('leaves euros out while there are none', () => {
     const { wrapper } = mountForm({ initial: undefined })
@@ -645,5 +646,122 @@ describe('date', () => {
 
     expect(max()).toBe('2026-12-30')
     wrapper.unmount()
+  })
+})
+
+describe('MovementForm for a new expense', () => {
+  const household = account(8, 'C:Personal:Other', {
+    kind: 'expense',
+    owner: null,
+    category: { name: 'Otros', group: 'other', icon: 'more', turns: false },
+  })
+  const all = [
+    ...accounts,
+    household,
+    account(9, 'C:Unreconciled:ARS', { owner: 'C' }),
+    account(10, 'C:Unreconciled:EUR', { owner: 'C', currency: 'EUR' }),
+    account(11, 'D:Unreconciled:EUR', { owner: 'D', currency: 'EUR' }),
+  ]
+  const chips = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
+    wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
+  const names = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
+    chips(wrapper).map((chip) => chip.text())
+  const checked = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
+    chips(wrapper)
+      .find((chip) => chip.find('input:checked').exists())
+      ?.text()
+
+  afterEach(() => {
+    person.value = undefined
+  })
+
+  it('chooses no category in advance', async () => {
+    const { wrapper, read } = mountForm({ accounts: all, initial: undefined })
+    const category = wrapper.get('[data-testid="quick-add-category"]')
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
+
+    expect((category.element as HTMLSelectElement).value).toBe('')
+    expect(read()).toBeUndefined()
+    await category.setValue(id(8))
+    expect(read()).toMatchObject({ categoryAccountId: id(8) })
+  })
+
+  it('says what happens to the debt before a category is chosen', async () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
+
+    const effect = wrapper.get('[data-testid="quick-add-effect"]').text().replace(/\s/g, ' ')
+    expect(effect).toContain('La deuda de Daniela sube AR$ 100,00')
+  })
+
+  it('keeps who paid whoever it was for', async () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    expect(checked(wrapper)).toBe('Cuenta común')
+    await wrapper.get('[data-testid="preset-mine"]').trigger('click')
+    expect(checked(wrapper)).toBe('Cuenta común')
+  })
+
+  it('asks for the amount, what it was, for whom and then who paid', () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+    const html = wrapper.html()
+    const order = [
+      'quick-add-amount',
+      'quick-add-description',
+      'quick-add-category',
+      'preset-shared',
+      'quick-add-funding',
+    ].map((mark) => html.indexOf(mark))
+
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it("offers no placeholder account of Carlos's", () => {
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+
+    expect(names(wrapper)).toEqual([
+      'Mi Galicia',
+      'Mi Mercado Pago',
+      'Cuenta común',
+      'Pesos de Daniela',
+    ])
+  })
+
+  it('names the accounts as Daniela reads them', () => {
+    person.value = 'D'
+    const { wrapper } = mountForm({ accounts: all, initial: undefined })
+
+    expect(names(wrapper)).toEqual([
+      'Galicia de Carlos',
+      'Mercado Pago de Carlos',
+      'Cuenta común',
+      'Mis pesos',
+    ])
+  })
+
+  it('offers the placeholder where it is the only account, preselecting the own one', async () => {
+    person.value = 'D'
+    const { wrapper } = mountForm({ accounts: all, initial: undefined, showEur: true })
+    await wrapper
+      .findAll('button')
+      .find((button) => button.text() === 'EUR')!
+      .trigger('click')
+
+    expect(names(wrapper)).toEqual(['Euros de Carlos', 'Mis euros'])
+    expect(checked(wrapper)).toBe('Mis euros')
+  })
+
+  it('keeps the placeholder on an entry that used it', () => {
+    const { wrapper, read } = mountForm({
+      accounts: all,
+      initial: { ...initial, fundingAccountId: id(9) },
+    })
+
+    expect(checked(wrapper)).toBe('Sin conciliar')
+    expect(read()).toMatchObject({ fundingAccountId: id(9) })
   })
 })

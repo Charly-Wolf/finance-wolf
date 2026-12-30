@@ -104,7 +104,7 @@
     "forWhom": "¿Para quién es?",
     "funding": "¿Quién pagó / desde dónde?",
     "fundingDollars": "¿Con los dólares de quién?",
-    "select": "Seleccionar",
+    "select": "Elegir",
     "myDollars": "Mis dólares",
     "theirDollars": "Dólares de {name}",
     "poolAccount": "Desde el fondo común",
@@ -133,11 +133,24 @@
       "galicia": "Mi Galicia",
       "mercadoPago": "Mi Mercado Pago",
       "shared": "Cuenta común",
-      "daniela": "Daniela",
-      "bancoNacion": "USD de Carlos"
+      "bancoNacion": "USD de Carlos",
+      "unreconciled": "Sin conciliar"
     },
     "effect": {
       "none": "No cambia la deuda entre ustedes."
+    },
+    "currency": "Moneda",
+    "cash": {
+      "mine": {
+        "ARS": "Mis pesos",
+        "USD": "Mis otros dólares",
+        "EUR": "Mis euros"
+      },
+      "theirs": {
+        "ARS": "Pesos de {name}",
+        "USD": "Otros dólares de {name}",
+        "EUR": "Euros de {name}"
+      }
     }
   },
   "balances": {

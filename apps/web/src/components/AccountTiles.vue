@@ -1,5 +1,7 @@
 <script setup lang="ts">
 defineProps<{
+  /** Small round choices that wrap, instead of two columns. */
+  chips?: boolean | undefined
   legend: string
   name: string
   options: { id: string; label: string; detail?: string | undefined }[]
@@ -8,7 +10,7 @@ const selected = defineModel<string>({ required: true })
 </script>
 
 <template>
-  <fieldset>
+  <fieldset :class="{ chips }">
     <legend>{{ legend }}</legend>
     <label v-for="option in options" :key="option.id" class="option">
       <input v-model="selected" type="radio" :name="name" :value="option.id" />
@@ -78,5 +80,15 @@ legend {
 .option:has(input:focus-visible) {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
+}
+
+fieldset.chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chips .option {
+  border-radius: 999px;
+  padding: 7px 13px;
 }
 </style>

@@ -71,6 +71,12 @@ function mountForm() {
   return mount(QuickAddScreen, { global: { plugins: [createI18nInstance()] } })
 }
 
+/** No category is chosen in advance: picks the one of the fixtures. */
+async function chooseCategory(wrapper: ReturnType<typeof mountForm>) {
+  const select = wrapper.find('[data-testid="quick-add-category"]')
+  if (select.exists()) await select.setValue(accounts[0].id)
+}
+
 afterEach(() => {
   forgetKeptSavers()
   vi.useRealTimers()
@@ -122,7 +128,7 @@ describe('QuickAddScreen', () => {
     const wrapper = mountForm()
     await flushPromises()
 
-    expect(wrapper.get('[aria-label="currency"]').text()).toContain('EUR')
+    expect(wrapper.get('[aria-label="Moneda"]').text()).toContain('EUR')
   })
 
   it('submits a shared expense with integer minor units', async () => {
@@ -132,6 +138,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('85000.25')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Arreglo techo Sierra')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
@@ -157,6 +164,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Transferencia')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
     await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
@@ -186,6 +194,7 @@ describe('QuickAddScreen', () => {
     await wrapper.get('[data-testid="kind-income"]').trigger('click')
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('450000')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Alquiler diciembre')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
 
@@ -207,6 +216,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-11-30')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
@@ -241,6 +251,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
@@ -258,6 +269,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Old entry')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
 
@@ -281,6 +293,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('10')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Reintento')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
@@ -346,6 +359,7 @@ describe('QuickAddScreen', () => {
         for (const [testid, value] of Object.entries(changes)) {
           await wrapper.get(`[data-testid="${testid}"]`).setValue(value)
         }
+        await chooseCategory(wrapper)
         await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
         await flushPromises()
       }
@@ -389,6 +403,7 @@ describe('QuickAddScreen', () => {
       state.offline = false
       await wrapper.get('[data-testid="quick-add-amount"]').setValue('11')
       await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+      await chooseCategory(wrapper)
       const save = async () => {
         await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
         await flushPromises()
@@ -432,6 +447,7 @@ describe('QuickAddScreen', () => {
     const effect = () => wrapper.find('[data-testid="quick-add-effect"]')
 
     expect(effect().exists()).toBe(false)
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     expect(effect().text()).toContain('No cambia la deuda')
 
@@ -449,6 +465,7 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await chooseCategory(wrapper)
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
@@ -476,10 +493,9 @@ describe('QuickAddScreen', () => {
       'Mi Galicia',
       'Mi Mercado Pago',
       'USD de Carlos',
-      'C:Unreconciled:ARS',
       'Cuenta común',
-      'Daniela',
-      'Daniela',
+      'Pesos de Daniela',
+      'D:Other:ARS',
       'X:Unknown:ARS',
     ])
   })
@@ -599,6 +615,7 @@ describe('QuickAddScreen buying dollars', () => {
     await wrapper.get('[data-testid="kind-expense"]').trigger('click')
     await set('quick-add-amount', '10')
     await set('quick-add-description', 'Compra')
+    await chooseCategory(wrapper)
     await submit()
     await wrapper.get('[data-testid="kind-usd"]').trigger('click')
     await submit()
@@ -656,6 +673,7 @@ describe('a movement dated on or before the opening', () => {
     await flushPromises()
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Gas')
+    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue(date)
     const submit = async () => {
       await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')

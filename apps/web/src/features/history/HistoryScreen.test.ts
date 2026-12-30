@@ -265,7 +265,7 @@ describe('History', () => {
     await act(wrapper, 'edit')
     await flushPromises()
 
-    expect(wrapper.get('[aria-label="currency"]').text()).toContain('EUR')
+    expect(wrapper.get('[aria-label="Moneda"]').text()).toContain('EUR')
   })
 
   it('voids after confirmation, dated as the original, and reloads', async () => {

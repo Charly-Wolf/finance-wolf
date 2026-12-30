@@ -14,6 +14,13 @@ async function openObligations(page: Page) {
   await page.getByTestId('screen-obligations').click()
 }
 
+/** No category is chosen in advance: takes the first one offered. */
+async function chooseCategory(page: Page) {
+  const select = page.getByTestId('quick-add-category')
+  const first = await select.locator('optgroup option').first().getAttribute('value')
+  await select.selectOption(first!)
+}
+
 test('pays an obligation from the pool and keeps the list visible', async ({ page }, testInfo) => {
   test.skip(!BILLS_ENABLED, 'Facturas is not available yet')
   const id = instanceId(testInfo.project.name, 'pay')
@@ -68,7 +75,7 @@ test('suggests the split of a Sierra bill from the paying account', async ({ pag
 test('suggests the split of a Sierra expense in quick add', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
-  const currencies = page.getByRole('group', { name: 'currency' }).getByRole('button')
+  const currencies = page.getByRole('group', { name: 'Moneda' }).getByRole('button')
   await expect(currencies).toHaveText(['ARS', 'USD'])
   await page.getByTestId('quick-add-category').selectOption('00000000-0000-4000-8000-000000000026')
   await expect(page.getByTestId('quick-add-turn')).toHaveValue('C')
@@ -106,6 +113,7 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('123')
   await page.getByTestId('quick-add-description').fill(description)
+  await chooseCategory(page)
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
@@ -128,6 +136,7 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('123')
   await page.getByTestId('quick-add-description').fill(description)
+  await chooseCategory(page)
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
@@ -291,6 +300,7 @@ test('loads the opening balances and corrects them', async ({ page }, testInfo) 
     await page.getByTestId('screen-quick-add').click()
     await page.getByTestId('quick-add-amount').fill('100')
     await page.getByTestId('quick-add-description').fill(`E2E ${answer} ${testInfo.retry}`)
+    await chooseCategory(page)
     await page.getByTestId('quick-add-date').fill(earlier)
     await page.getByTestId('preset-mine').click()
     await page.getByRole('radio', { name: 'Mi Mercado Pago' }).check()

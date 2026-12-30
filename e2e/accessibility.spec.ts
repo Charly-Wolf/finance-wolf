@@ -15,6 +15,13 @@ async function expectNoViolations(page: Page) {
   ).toEqual([])
 }
 
+/** No category is chosen in advance: takes the first one offered. */
+async function chooseCategory(page: Page) {
+  const select = page.getByTestId('quick-add-category')
+  const first = await select.locator('optgroup option').first().getAttribute('value')
+  await select.selectOption(first!)
+}
+
 // Some tests fake API answers. On WebKit a service worker that controls the page takes the requests
 // past `page.route`, so the fake is used or not depending on how fast the worker starts.
 test.use({ serviceWorkers: 'block' })
@@ -129,6 +136,7 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
   await page.getByTestId('preset-hers').click()
   await page.getByTestId('quick-add-amount').fill('10000')
   await page.getByTestId('quick-add-description').fill('E2E debt for accessibility')
+  await chooseCategory(page)
   await page.getByRole('radio', { name: 'Mi Galicia' }).check()
   await expectNoViolations(page)
   await page.getByTestId('quick-add-submit').click()
@@ -154,6 +162,7 @@ test('History and the void sheet have no accessibility violations', async ({ pag
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('1')
   await page.getByTestId('quick-add-description').fill(description)
+  await chooseCategory(page)
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 

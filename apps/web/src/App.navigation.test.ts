@@ -153,6 +153,9 @@ describe('leaving a new movement', () => {
     await type('quick-add-amount', '10')
     await type('quick-add-description', 'Compra')
     await type('quick-add-date', '2020-03-05')
+    // No category is chosen in advance.
+    const category = find('quick-add-category')
+    await category.setValue(category.findAll('option')[1]!.attributes('value'))
 
     await find('quick-add-submit').trigger('submit')
     await flushPromises()
