@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-31, on top of commit `fca9119`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-31, on top of commit `d72d305`. Trust Git over this file. Keep it under 50 lines.
 ## Now
 - Migration `0012` (category groups) applied locally and in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
@@ -19,8 +19,8 @@ Snapshot: 2026-12-31, on top of commit `fca9119`. Trust Git over this file. Keep
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- In Review: **FW-124** (opening animation `apps/web/src/splash.css` + `index.html`, new icon; `npm run icons` also
-  builds the cut icons from `public/icon-full.svg`), **pending: check on both phones**.
+- Nothing in Review: **FW-124** checked on both phones (opening animation `apps/web/src/splash.css` + `index.html`, new icon; `npm run icons` also
+  builds the cut icons from `public/icon-full.svg`).
 - **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,
   `packages/shared/src/debt-change.ts`. Closing phase 1 needs its exit criteria and the owner's confirmation.
