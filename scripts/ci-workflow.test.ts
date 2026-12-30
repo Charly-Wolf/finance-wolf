@@ -30,27 +30,14 @@ describe('CI workflow', () => {
     }
   })
 
-  it('runs every Playwright project in full', () => {
+  it('runs every Playwright project, each in its own job', () => {
     const config = readFileSync(new URL('../playwright.config.ts', import.meta.url), 'utf8')
     const projects = [...config.matchAll(/\{ name: '([^']+)', use:/g)].map((match) => match[1])
-    const entry = /- project: (\S+)\n\s+browser: \S+\n\s+shard: (\d+)\/(\d+)/g
-    const jobs = [...beforeDeploy.matchAll(entry)].map(([, project, part, parts]) => ({
-      project,
-      part: Number(part),
-      parts: Number(parts),
-    }))
+    const matrix = [...beforeDeploy.matchAll(/- project: (\S+)/g)].map((match) => match[1])
 
     expect(projects.length).toBeGreaterThan(0)
-    expect([...new Set(jobs.map(({ project }) => project))]).toEqual(projects)
-    // Every part of a split project runs, or some of its tests never would.
-    for (const project of projects) {
-      const own = jobs.filter((job) => job.project === project)
-      expect(own.map(({ part }) => part)).toEqual(own.map((_, index) => index + 1))
-      expect(own.every(({ parts }) => parts === own.length)).toBe(true)
-    }
-    expect(beforeDeploy).toContain(
-      'npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}',
-    )
+    expect(matrix).toEqual(projects)
+    expect(beforeDeploy).toMatch(/npm run test:e2e -- --project=\$\{\{ matrix\.project \}\}$/m)
   })
 
   it('deploys only when chosen', () => {

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `263fdec` (FW-071C). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `a1c3090`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
@@ -20,7 +20,7 @@ Snapshot: 2026-12-30, on top of commit `263fdec` (FW-071C). Trust Git over this 
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
-  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). FW-071C (in Review, check on the phones): failed bank checks
+  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; the 14 days are `FRESH_DAYS` in
   `packages/shared/src/bank-check.ts`. Next: FW-122, FW-121, FW-071B.
 

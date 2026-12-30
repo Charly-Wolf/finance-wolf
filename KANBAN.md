@@ -15,13 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-071C (S) Notices on the balances** (built 2026-12-30; to check on both phones after the deploy)
-  - A failed bank check shows on the figures it affects, also on Resumen (A12): pesos affect both, dollars only their owner.
-  - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
-  - The initial debt has its own row in "Por qué esta deuda" (A10).
-  - "Coincide con el banco" stops being green after 14 days: it says how many days ago it was checked and that it is worth
-    checking again.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
