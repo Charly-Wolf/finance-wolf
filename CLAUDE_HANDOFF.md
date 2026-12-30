@@ -21,8 +21,8 @@ Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration).
 - **FW-071B** in Review (no migration): `features/balances/DebtCard.vue`, `debtSince` in `packages/shared/src/debt-change.ts`
-  (`iou[].since` in `/api/balances`), a `settlement` may leave the common account. Next: check it on both phones, then
-  close phase 1 with the owner.
+  (`iou[].since` in `/api/balances`), a `settlement` may leave the common account. Check it on both phones, then
+  close phase 1. Money cards have an eye (`composables/useHiddenCard.ts`). Next: per-person settings (mockup first).
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

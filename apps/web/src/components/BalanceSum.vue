@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useViewer } from '../composables/useViewer'
-import { formatMoney } from '../lib/money'
+import { formatMoney, maskedMoney } from '../lib/money'
 import type { PersonPart } from '../lib/personAmounts'
 
-const props = defineProps<{ part: PersonPart }>()
+const props = defineProps<{ part: PersonPart; hidden?: boolean }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
 
@@ -34,7 +34,9 @@ const lines = computed(() => {
   <dl v-if="lines.length" class="sum">
     <div v-for="line in lines" :key="line.key">
       <dt>{{ line.text }}</dt>
-      <dd>{{ formatMoney(line.minor, part.currency) }}</dd>
+      <dd>
+        {{ hidden ? maskedMoney(part.currency) : formatMoney(line.minor, part.currency) }}
+      </dd>
     </div>
   </dl>
 </template>

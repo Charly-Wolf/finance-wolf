@@ -192,6 +192,8 @@ test('the back gesture closes a sheet, then returns a screen at a time', async (
 test('keeps how old a bank check may be', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('open-settings').click()
+  // Until the stored value is read, a tap reads again instead of opening the sheet.
+  await expect(page.getByTestId('bank-check-age')).toContainText(/días|Nunca/)
   await page.getByTestId('bank-check-age').click()
   // The radio is invisible and covers its whole option.
   await page.getByRole('radio', { name: '30 días' }).check()

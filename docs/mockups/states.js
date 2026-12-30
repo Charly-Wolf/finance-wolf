@@ -15,6 +15,11 @@ function applyState() {
     const hide = el.dataset.hide?.split(' ')
     el.hidden = (show && !matches(show)) || (hide ? matches(hide) : false)
   }
+  // A card is blurred in the state of data-veil, or in every state but that of data-unveil.
+  for (const el of document.querySelectorAll('[data-veil], [data-unveil]')) {
+    const { veil, unveil } = el.dataset
+    el.classList.toggle('veiled', veil ? state === veil : state !== unveil)
+  }
   // data-open="a": a fold that starts open in that state.
   for (const el of document.querySelectorAll('[data-open]')) {
     el.open = el.dataset.open.split(' ').includes(state)

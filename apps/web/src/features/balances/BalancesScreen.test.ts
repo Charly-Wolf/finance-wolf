@@ -108,6 +108,9 @@ function mountView() {
   return mount(BalancesScreen, { global: { plugins: [createI18nInstance()] } })
 }
 
+// The dollar card starts hidden; these tests read its figures.
+beforeEach(() => localStorage.setItem('hide-dollars', '0'))
+
 afterEach(() => {
   forgetKeptSavers()
   vi.useRealTimers()

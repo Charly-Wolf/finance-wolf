@@ -181,6 +181,10 @@
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
     "common": "Pesos en la cuenta común (BNA)",
     "myPart": "Tu parte",
+    "hideDollars": "Ocultar la tarjeta de dólares",
+    "showDollars": "Mostrar la tarjeta de dólares",
+    "hidePesos": "Ocultar la tarjeta de pesos",
+    "showPesos": "Mostrar la tarjeta de pesos",
     "own": {
       "USD": "Tus dólares",
       "EUR": "Tus euros"

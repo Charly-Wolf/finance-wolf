@@ -36,6 +36,11 @@ export function formatMoney(minor: number, currency: Currency): string {
   return formatMoneyMinor(minor, currency, 'es-AR')
 }
 
+/** The currency as `formatMoney` writes it, with dots where the figure goes. */
+export function maskedMoney(currency: Currency): string {
+  return formatMoney(0, currency).replace(/[\d.,]+/, '••••')
+}
+
 /** Pesos per dollar, from a stored decimal string, keeping every decimal it has. */
 export function formatRate(rate: string): string {
   const [whole = '0', fraction = ''] = rate.split('.')

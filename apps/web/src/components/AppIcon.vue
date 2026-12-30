@@ -3,6 +3,8 @@ import { categoryGlyphs } from './categoryGlyphs'
 
 defineProps<{
   name:
+    | 'eye'
+    | 'eyeOff'
     | 'home'
     | 'list'
     | 'plus'
@@ -147,6 +149,14 @@ defineProps<{
       <circle cx="16" cy="7" r="2" />
       <circle cx="8" cy="17" r="2" />
     </template>
+    <template v-else-if="name === 'eye'">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </template>
+    <path
+      v-else-if="name === 'eyeOff'"
+      d="M10.7 5.1A11 11 0 0 1 12 5c6.5 0 10 7 10 7a14 14 0 0 1-2.2 3M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7c2 0 3.7-.6 5.1-1.5M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"
+    />
     <template v-else-if="name === 'close'">
       <path d="M18 6 6 18M6 6l12 12" />
     </template>

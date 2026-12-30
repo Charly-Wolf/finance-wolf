@@ -64,6 +64,9 @@ const pulse = {
 // A screen left mounted would answer to the events of the next test.
 enableAutoUnmount(afterEach)
 
+// The dollar card starts hidden; these tests read its figures.
+beforeEach(() => localStorage.setItem('hide-dollars', '0'))
+
 afterEach(() => {
   flags.bills = true
   vi.unstubAllGlobals()
