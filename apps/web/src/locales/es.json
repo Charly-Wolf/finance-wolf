@@ -85,15 +85,12 @@
       "halfEach": "{amount} para cada uno. El saldo entre ustedes no cambia.",
       "halfUneven": "{amount} para Carlos y {other} para Daniela. El saldo entre ustedes no cambia.",
       "owners": {
-        "half": "Mitad cada uno",
-        "carlos": "Míos",
-        "daniela": "De Daniela",
-        "otherCarlos": "De Carlos"
+        "half": "Mitad cada uno"
       },
       "ownerDetails": {
         "half": "50 / 50",
-        "carlos": "Carlos 100%",
-        "daniela": "Daniela 100%"
+        "carlos": "100%",
+        "daniela": "100%"
       },
       "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.",
       "missingAccount": "Falta una cuenta para registrar esta compra."
@@ -121,18 +118,15 @@
     "saveError": "No se pudo guardar el movimiento",
     "loadError": "No se pudieron cargar las cuentas",
     "presets": {
-      "mine": "Mío",
-      "hers": "De Daniela",
       "shared": "Compartido",
       "pool-to-me": "Fondo a Carlos",
       "pool-to-her": "Fondo a Daniela",
-      "carlos": "De Carlos",
       "forMe": "Para mí",
       "forThem": "Para {name}"
     },
     "presetDetails": {
-      "mine": "Carlos 100%",
-      "hers": "Daniela 100%",
+      "mine": "100%",
+      "hers": "100%",
       "shared": "50 / 50",
       "pool-to-me": "desde el fondo",
       "pool-to-her": "desde el fondo"

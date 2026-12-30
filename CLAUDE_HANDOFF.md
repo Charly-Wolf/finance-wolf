@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `9ae680c` (FW-118). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `7672fe8` (FW-118). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
@@ -21,6 +21,7 @@ Snapshot: 2026-12-30, on top of commit `9ae680c` (FW-118). Trust Git over this f
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`).
   A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
+- **FW-119** (in Review, phone check pending): "¿Para quién es?" answers with names. The owner has more app feedback coming.
 - **FW-118** done: CI runs `checks` and one `e2e` job per Playwright project, side by side (about 2 minutes). Next: FW-071A.
 
 ## Production
@@ -31,9 +32,8 @@ Snapshot: 2026-12-30, on top of commit `9ae680c` (FW-118). Trust Git over this f
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
 - Categories, income concepts: `apps/api/src/{categories,income-concepts}.ts`
-- Entries before the opening, corrections: `packages/shared/src/{before-opening,opening-figures}.ts`, `apps/api/src/opening.ts`
-- Bills: `obligations.ts` in `packages/shared/src` and `apps/api/src`
-- Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`. Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`
+- Before the opening, corrections: `packages/shared/src/{before-opening,opening-figures}.ts`, `apps/api/src/opening.ts`
+- Bills: `obligations.ts` in `packages/shared/src` and `apps/api/src`. Auth: `apps/api/src/auth.ts`; the signed-in member is `c.get('member').person`. Schema: `apps/api/src/db/schema.ts`; triggers exist only in `apps/api/drizzle/*.sql`
 - Web screens and the back gesture: `composables/useNavigation.ts` (no router). Parent scoped styles reach a child's root element.
 - Entry form: `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`. Unanswered saves: `lib/entrySaver.ts` (a reload loses the unclear ID). Web: `apps/web/src/features/`; `composables/useViewer.ts` words everything from the viewer's side
 ## Watch out

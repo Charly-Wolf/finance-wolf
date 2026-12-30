@@ -698,14 +698,15 @@ describe('signed in as Daniela', () => {
   afterEach(() => {
     person.value = undefined
   })
-  it('calls her own split Mío, first, and names the other one', () => {
+  it('names each one, herself first', () => {
     const { wrapper } = mountForm({ initial: undefined })
     const presets = wrapper.findAll('[data-testid^="preset-"]')
 
-    expect(presets[0]?.attributes('data-testid')).toBe('preset-hers')
-    expect(presets[0]?.text()).toContain('Mío')
-    expect(presets[0]?.text()).toContain('Daniela 100%')
-    expect(wrapper.get('[data-testid="preset-mine"]').text()).toContain('De Carlos')
+    expect(presets.map((preset) => preset.text())).toEqual([
+      'Daniela100%',
+      'Carlos100%',
+      'Compartido50 / 50',
+    ])
   })
 })
 

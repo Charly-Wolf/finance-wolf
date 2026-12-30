@@ -208,8 +208,8 @@ describe('signed in as Daniela', () => {
       'usd-owner-daniela',
       'usd-owner-carlos',
     ])
-    expect(owners[1]?.text()).toContain('Míos')
-    expect(owners[2]?.text()).toContain('De Carlos')
+    expect(owners[1]?.text()).toBe('Daniela100%')
+    expect(owners[2]?.text()).toBe('Carlos100%')
   })
 })
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useToday } from '../composables/useToday'
 import {
+  PERSON_NAMES,
   categoryGroups,
   isCommonForeignAccount,
   isOwnCommonAccount,
@@ -73,8 +74,8 @@ function presetLabel(option: QuickAddPreset): string {
     if (isOwnDraw(option)) return t('quickAdd.presets.forMe')
     return t('quickAdd.presets.forThem', { name: otherName.value })
   }
-  if (me.value === 'D' && option === 'hers') return t('quickAdd.presets.mine')
-  if (me.value === 'D' && option === 'mine') return t('quickAdd.presets.carlos')
+  if (option === 'mine') return PERSON_NAMES.C
+  if (option === 'hers') return PERSON_NAMES.D
   return t(`quickAdd.presets.${option}`)
 }
 

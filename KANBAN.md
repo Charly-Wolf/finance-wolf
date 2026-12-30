@@ -15,6 +15,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-119 (S) "¿Para quién es?" answers with names** (feedback, 2026-12-30)
+  - Expense: "Carlos", "Daniela", "Compartido"; dollar purchase: "Mitad cada uno", "Carlos", "Daniela"; own name first.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

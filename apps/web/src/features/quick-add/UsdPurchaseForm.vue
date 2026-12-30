@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useToday } from '../../composables/useToday'
 import {
+  PERSON_NAMES,
   deriveFxRate,
   splitPoolAmount,
   type IouDeltas,
@@ -47,10 +48,8 @@ function ownerDetail(option: UsdOwner): string {
 }
 
 function ownerLabel(option: UsdOwner): string {
-  // "Míos" is written under `carlos`.
-  if (me.value === 'D' && option === 'daniela') return t('quickAdd.usd.owners.carlos')
-  if (me.value === 'D' && option === 'carlos') return t('quickAdd.usd.owners.otherCarlos')
-  return t(`quickAdd.usd.owners.${option}`)
+  if (option === 'half') return t('quickAdd.usd.owners.half')
+  return PERSON_NAMES[option === 'carlos' ? 'C' : 'D']
 }
 const usdCodes = {
   carlos: 'C:BancoNacion:USD:Carlos',
