@@ -40,7 +40,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # One job for each Playwright project: they run side by side, each with its own D1.
+  # One job for each Playwright project, two for the iPhone because WebKit is slower here. They run
+  # side by side, each with its own D1.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -50,10 +51,16 @@ jobs:
         include:
           - project: desktop
             browser: chromium
+            shard: 1/1
           - project: android
             browser: chromium
+            shard: 1/1
           - project: iphone
             browser: webkit
+            shard: 1/2
+          - project: iphone
+            browser: webkit
+            shard: 2/2
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -61,15 +68,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # It downloads system packages and has hung before: fail soon.
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # It downloads system packages and has hung before (it takes about 20 s): after 90 s it starts
+      # again, once. A cut apt-get may leave its lock or a half-installed package behind.
+      - name: Install the browser
+        run: |
+          timeout -k 5 90 npx playwright install --with-deps ${{ matrix.browser }} || {
+            echo '::warning::The browser install failed or hung: trying again'
+            sudo pkill apt-get || true
+            sudo dpkg --configure -a || true
+            npx playwright install --with-deps ${{ matrix.browser }}
+          }
         timeout-minutes: 5
       # Its web server builds the web app first.
-      - run: npm run test:e2e -- --project=${{ matrix.project }}
+      - run: npm run test:e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report-${{ matrix.project }}-${{ strategy.job-index }}
           path: |
             playwright-report
             test-results

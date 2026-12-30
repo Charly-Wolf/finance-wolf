@@ -25,7 +25,8 @@ filtered, so `./ship --deploy` works after such a push. If a new file is ever re
 `paths-ignore` in `ci.yml` (`scripts/ci-workflow.test.ts` pins the list).
 
 The workflow (`.github/workflows/ci.yml`) runs the checks first, side by side: one job for lint, typecheck and
-tests, and one e2e job for each Playwright project (desktop, Android, iPhone), which builds the web app.
+tests, and one e2e job for each Playwright project (desktop, Android and iPhone, which is split in two because it is
+the slowest), which builds the web app. If installing the browser hangs, it is tried once more after 90 seconds.
 Only if all of them pass does the `deploy` job build the web app, apply pending migrations to the cloud D1 and run
 `wrangler deploy`.
 
