@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `f2a0c5f`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `0bc4d30`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
@@ -22,7 +22,7 @@ Snapshot: 2026-12-30, on top of commit `f2a0c5f`. Trust Git over this file. Keep
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
-  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration). Next: FW-121, FW-071B.
+  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration). Next: FW-071B (FW-121 is now an idea).
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

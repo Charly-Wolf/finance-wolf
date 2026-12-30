@@ -121,7 +121,7 @@ describe('OpeningScreen', () => {
     expect(wrapper.text()).not.toContain('Mi Mercado Pago')
     expect(wrapper.text()).toContain('Mis USD en cuentas de Daniela')
     expect(wrapper.text()).not.toContain('Mis USD en cuentas de Daniela · USD')
-    expect(wrapper.text()).toContain('Galicia (Daniela), Deel, Dólar App, etc.')
+    expect(wrapper.text()).toContain('Galicia (Daniela), Deel, ARQ, etc.')
     expect(wrapper.text()).not.toContain('Si no sabes la cifra')
     expect(wrapper.text()).toContain('USD de Daniela')
     expect(wrapper.text()).not.toContain('Banco Nación')
@@ -358,7 +358,7 @@ describe('signed in as Daniela', () => {
     expect(wrapper.text()).toContain('Cuentas de Carlos')
     expect(wrapper.text()).toContain('Galicia de Carlos')
     expect(wrapper.text()).toContain('USD de Daniela')
-    expect(wrapper.text()).toContain('En mis cuentas: Galicia, Deel, Dólar App, etc.')
+    expect(wrapper.text()).toContain('En mis cuentas: Galicia, Deel, ARQ, etc.')
     expect(wrapper.get('[data-testid="opening-owes-ARS"]').text()).toContain('Le debo a Carlos')
 
     await review(wrapper)

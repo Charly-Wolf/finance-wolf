@@ -187,7 +187,7 @@
     },
     "whereDollars": {
       "C": "En las cuentas de Daniela, sin contar tu Galicia ni tu Mercado Pago",
-      "D": "En Galicia, Deel, Dólar App, etc., sin contar los de Carlos"
+      "D": "En Galicia, Deel, ARQ, etc., sin contar los de Carlos"
     },
     "theirs": "Lo de {name}",
     "theirPesos": "Su parte en AR$",
@@ -603,9 +603,9 @@
     "commonPesos": "Pesos de la cuenta común",
     "dollarsHeading": "Dólares de {name}",
     "dollarsDetail": {
-      "C": "Galicia (Daniela), Deel, Dólar App, etc.",
-      "D": "Galicia, Deel, Dólar App, etc.",
-      "inMine": "En mis cuentas: Galicia, Deel, Dólar App, etc."
+      "C": "Galicia (Daniela), Deel, ARQ, etc.",
+      "D": "Galicia, Deel, ARQ, etc.",
+      "inMine": "En mis cuentas: Galicia, Deel, ARQ, etc."
     },
     "notLoaded": "Sin cargar",
     "belowZero": "Con los movimientos olvidados quedó por debajo de cero. Escribí el saldo real.",

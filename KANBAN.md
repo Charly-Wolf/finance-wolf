@@ -29,11 +29,6 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-121 (M) Daniela's dollars become Carlos's, without buying** (mockup first)
-  - Daniela keeps the common pesos and gives Carlos dollars she already had: his go up and hers go down.
-  - The rule is agreed with the owner using examples before coding.
-  - Until then: a purchase for Carlos with his half of the pesos, a "Transferencia" for Daniela with the other half, and the
-    difference recorded when checking Daniela's dollars.
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
     iniciales" from the opening); Daniela's account is "Galicia de Daniela" ("Mi Galicia" for her); settling from the common
@@ -129,11 +124,16 @@ Not approved. The owner decides if and when an idea becomes a card.
 
 Rule for any setting: the 50/50, how the debt is calculated and who sees what are never changed from Ajustes.
 
+- Daniela's dollars become Carlos's, without buying (was FW-121, moved here 2026-12-30). Until then: a purchase for
+  Carlos with his half of the pesos, a "Transferencia" for Daniela with the other half, and the difference recorded when
+  checking Daniela's dollars. Rule agreed 2026-12-30, if it comes back: the price in pesos is entered, twice that goes
+  from the common account to Daniela's own pesos, and the debt does not change; only from Daniela to Carlos, never more
+  than she has, corrected by voiding. The dollar purchase screen stays as it is.
 - Own accounts from Ajustes (2026-12-30): add, rename or hide them. Reviewed after phase 2.
 - A preference of each one (2026-12-30): whether "Lo de Daniela" / "Lo de Carlos" is open or folded on entering.
 - All of Carlos's dollars in one figure, seen only by him (2026-12-30): those in Daniela's accounts plus his Galicia and
   Mercado Pago.
-- Where the dollars are (2026-12-30): how many are in Daniela's Galicia, Deel and Dólar App. Those accounts mix the
+- Where the dollars are (2026-12-30): how many are in Daniela's Galicia, Deel and ARQ. Those accounts mix the
   dollars of both, so it says where they are, not whose; they add up to Carlos's plus Daniela's. After phase 1.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.
