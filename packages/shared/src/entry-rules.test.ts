@@ -73,6 +73,12 @@ describe('presetProblem', () => {
     expect(check(purchase, '1400')).toBeUndefined()
   })
 
+  it('accepts a settlement from the pool to either of them', () => {
+    for (const toAccountId of ['carlos', 'daniela']) {
+      expect(check({ ...settlement, fromAccountId: 'pool', toAccountId })).toBeUndefined()
+    }
+  })
+
   it.each([0, -100])('refuses an amount of %i', (amountMinor) => {
     for (const input of [expense, income, toMe, settlement]) {
       expect(check({ ...input, amountMinor })).toBe('Amounts must be greater than zero')
@@ -97,7 +103,7 @@ describe('presetProblem', () => {
     ['income from money', { ...income, incomeAccountId: 'carlos' }],
     ['a transfer not from the pool', { ...toMe, poolAccountId: 'daniela' }],
     ['a transfer to the other person', { ...toMe, recipientAccountId: 'daniela' }],
-    ['a settlement from the pool', { ...settlement, fromAccountId: 'pool' }],
+    ['a settlement into the pool', { ...settlement, toAccountId: 'pool' }],
     ['a settlement with oneself', { ...settlement, toAccountId: 'carlos' }],
     ['dollars paid from own pesos', { ...purchase, poolArsAccountId: 'carlos' }],
     ['dollars to the wrong person', { ...purchase, carlosUsdAccountId: 'danielaUsd' }],

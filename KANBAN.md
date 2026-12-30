@@ -15,6 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-071B (M) Debt card that leads to zero** (to check on both phones after the deploy)
+  - One card per currency says who owes, how much and since when, with "Saldar"; with no debt, "Están al día".
+  - "Since when" (agreed 2026-12-30): the date of the entry that took the debt out of zero or to the other side;
+    since the opening otherwise, and never a date before it. Voided entries do not count.
+  - "Saldar" can take pesos from the common account, only for whoever is owed: up to twice the debt, which
+    goes down by half (D28). Only the viewer's own account is chosen beforehand.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -29,18 +36,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-071B (M) Debt card that leads to zero** (mockup first)
-  - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
-    iniciales" from the opening); Daniela's account is "Galicia de Daniela" ("Mi Galicia" for her); settling from the common
-    account is a choice inside the "Saldar" sheet.
-  - One card says who owes, how much and since when, per currency, with "Saldar".
-  - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
-  - The debt can also be settled from the common account; the form explains that it goes down by half of what is
-    taken out, and what is left (D28).
-  - Daniela's `Unreconciled` account gets a clear name: it is her only own account in pesos.
-  - The payment sheet says the currency (A07), does not choose the other one's account (A08) and names the limit when the
-    amount is over the debt (A09). No debt has one wording (A33). The debt
-    card is only on Saldos: the owner took it off Resumen on 2026-12-30, which settles A13.
+All its cards are built; FW-071B is in Review.
 
 ## Phase 2: Sierra bills
 

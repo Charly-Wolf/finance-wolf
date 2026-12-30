@@ -3,6 +3,7 @@ import {
   beforeOpeningNow,
   calculateIouDeltas,
   calculatePersonBalances,
+  debtSince,
   isPrivateAccount,
   type BalancesResponse,
   type BeforeOpening,
@@ -31,6 +32,9 @@ type AssetPostingRow = {
   txnId: string
   beforeOpening: BeforeOpening | null
   openingId: string | null
+  date: string
+  txnKind: string
+  reversedById: string | null
   accountId: string
   currency: Currency
   accountCurrency: Currency
@@ -47,6 +51,11 @@ type AllocationRow = {
 }
 
 type TransactionState = {
+  id: string
+  date: string
+  kind: string
+  reversedById: string | null
+  beforeOpening: BeforeOpening | null
   postings: LedgerPosting[]
   allocations: LedgerTransaction['allocations'][number][]
 }
@@ -71,13 +80,16 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
     ),
     db.prepare(
       `SELECT p.txn_id AS txnId, t.before_opening AS beforeOpening,
-              t.opening_id AS openingId, p.account_id AS accountId, p.currency,
+              t.opening_id AS openingId, t.date, t.kind AS txnKind, r.id AS reversedById,
+              p.account_id AS accountId, p.currency,
               a.currency AS accountCurrency,
               p.amount_minor AS amountMinor, a.kind, a.owner
        FROM posting p
        JOIN txn t ON t.id = p.txn_id
        JOIN account a ON a.id = p.account_id
-       WHERE t.finalized = 1`,
+       LEFT JOIN txn r ON r.reverses_id = t.id AND r.finalized = 1
+       WHERE t.finalized = 1
+       ORDER BY t.date DESC, t.created_at DESC, t.id DESC`,
     ),
     db.prepare(
       `SELECT al.txn_id AS txnId, al.currency, al.person, al.share_minor AS shareMinor
@@ -121,7 +133,16 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
       })
     }
 
-    const transaction = transactions.get(posting.txnId) ?? { postings: [], allocations: [] }
+    const transaction = transactions.get(posting.txnId) ?? {
+      id: posting.txnId,
+      date: posting.date,
+      kind: posting.txnKind,
+      reversedById: posting.reversedById,
+      // Included entries were left out above.
+      beforeOpening: null,
+      postings: [],
+      allocations: [],
+    }
     transaction.postings.push({
       accountId: posting.accountId,
       amountMinor: posting.amountMinor,
@@ -163,10 +184,17 @@ export async function loadBalances(db: D1Database): Promise<BalancesResponse> {
     }
   }
 
-  const iou = currencies.map((currency) => ({
-    currency,
-    minor: iouByCurrency.get(currency) ?? 0,
-  }))
+  const newestFirst = [...transactions.values()]
+  const openingDate = newestFirst.find(({ id }) => id === liveOpeningId)?.date ?? null
+  const since = debtSince(
+    newestFirst,
+    (entry) => calculateIouDeltas(entry, ledgerAccounts),
+    openingDate,
+  )
+  const iou = currencies.map((currency) => {
+    const minor = iouByCurrency.get(currency) ?? 0
+    return { currency, minor, ...(minor === 0 ? {} : { since: since[currency] }) }
+  })
 
   return balancesResponseSchema.parse({
     provisional: reconciliation?.value !== 'true' && liveOpeningId === null,

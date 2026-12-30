@@ -52,6 +52,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByTestId('balance-hers')).toContainText('Lo de Daniela')
   await page.getByTestId('balance-settle-ARS').click()
   await page.getByTestId('settlement-date').fill('2026-12-28')
+  await page.getByRole('radio', { name: 'Galicia de Daniela' }).check()
   await page.getByTestId('settlement-submit').click()
 
   await expect(page.getByText('Pago registrado')).toBeVisible()

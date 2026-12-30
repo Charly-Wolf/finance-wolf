@@ -527,3 +527,33 @@ describe('the live opening for the forms', () => {
     expect((await read({ ...testBindings, ENVIRONMENT: 'production' })).status).toBe(401)
   })
 })
+
+describe('how long the debt has been there, and settling it from the pool', () => {
+  const since = async () => (await balances()).iou.find(({ currency }) => currency === 'ARS')?.since
+  const fromPool = async (amountMinor: number, date: string) => ({
+    id: crypto.randomUUID(),
+    date,
+    description: 'Settlement',
+    preset: 'settlement',
+    amountMinor,
+    currency: 'ARS',
+    fromAccountId: await accountId('P:BancoNacion:ARS'),
+    toAccountId: await accountId('C:Galicia:ARS'),
+  })
+
+  it('says null since the opening, then the day the debt came back', async () => {
+    await created(await openingBody())
+    expect(await since()).toBeNull()
+
+    const paid = await created(await fromPool(600, '2026-07-02'))
+    const settled = await balances()
+    expect(minorOf(settled.iou, 'ARS')).toBe(0)
+    expect(settled.iou.find(({ currency }) => currency === 'ARS')).not.toHaveProperty('since')
+
+    await created(await expenseBody('2026-07-05'))
+    expect(await since()).toBe('2026-07-05')
+
+    expect((await voidEntry(paid.id, paid.date)).status).toBe(201)
+    expect(await since()).toBeNull()
+  })
+})

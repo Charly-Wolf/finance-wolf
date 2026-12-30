@@ -22,7 +22,6 @@ import {
   isOpeningRefusal,
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
-import { debtHeadingKey } from '../../lib/debtHeading'
 import { failedChecks } from '../../lib/failedChecks'
 import { commonPesos, debtsOverPart, personParts } from '../../lib/personAmounts'
 import { keptEntrySaver } from '../../lib/entrySaver'
@@ -35,13 +34,14 @@ import OtherPart from '../../components/OtherPart.vue'
 import OwnDollars from '../../components/OwnDollars.vue'
 import BankCheckSheet from './BankCheckSheet.vue'
 import BankRow from './BankRow.vue'
+import DebtCard from './DebtCard.vue'
 import type { CheckedAccount } from './bankCheck'
 import SettlementForm from './SettlementForm.vue'
 import WhyBalance from './WhyBalance.vue'
 
 const emit = defineEmits<{ open: [screen: 'history'] }>()
 const { t } = useI18n()
-const { me, other, otherName, fromMe } = useViewer()
+const { me, other, otherName } = useViewer()
 const summary = ref<BalancesResponse | null>(null)
 /** Null when the last checks could not be read. */
 const checks = ref<LastBankCheck[] | null>(null)
@@ -70,10 +70,11 @@ const selectedIou = computed(
   () =>
     summary.value?.iou.find((balance) => balance.currency === selectedCurrency.value)?.minor ?? 0,
 )
-const mainBalance = computed(() => summary.value?.iou.find((b) => b.currency === 'ARS'))
-const otherDebts = computed(
-  () => summary.value?.iou.filter((b) => b.currency !== 'ARS' && b.minor !== 0) ?? [],
-)
+// One card for each currency with debt, pesos first; without any, one saying so.
+const debts = computed(() => {
+  const owed = summary.value?.iou.filter((balance) => balance.minor !== 0) ?? []
+  return owed.length ? owed : [{ currency: 'ARS' as const, minor: 0 }]
+})
 const common = computed(() => commonPesos(summary.value?.people ?? []))
 const mine = computed(() => personParts(summary.value?.people ?? [], me.value))
 const hers = computed(() => personParts(summary.value?.people ?? [], other.value))
@@ -113,13 +114,6 @@ const selectedAccounts = computed(
   () =>
     summary.value?.accounts.filter((account) => account.currency === selectedCurrency.value) ?? [],
 )
-function iouText(minor: number): string {
-  const name = otherName.value
-  if (fromMe(minor) > 0) return t('balances.owesMe', { name })
-  if (fromMe(minor) < 0) return t('balances.iOwe', { name })
-  return t('balances.settled')
-}
-
 // The balances are read from two places: an older answer never replaces a newer one.
 let reads = 0
 let shown = 0
@@ -259,7 +253,11 @@ async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description
       buildSettlementRequest({
         ...input,
         id,
-        description: t('balances.settlementDescription'),
+        description: t(
+          input.poolAccountId
+            ? 'balances.poolSettlementDescription'
+            : 'balances.settlementDescription',
+        ),
       }),
     )
     if (outcome === 'unknown') {
@@ -349,45 +347,14 @@ onMounted(async () => {
         <OtherPart :parts="hers" :failed="failed" detail />
       </article>
 
-      <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
-        <h2>{{ t(debtHeadingKey(summary.iou)) }}</h2>
-        <div class="debt">
-          <span
-            :class="{ up: fromMe(mainBalance.minor) > 0, down: fromMe(mainBalance.minor) < 0 }"
-            data-testid="balance-main-sentence"
-            >{{ iouText(mainBalance.minor) }}</span
-          >
-          <strong :class="{ negative: fromMe(mainBalance.minor) < 0 }">
-            {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
-          </strong>
-        </div>
-        <small>{{ t('balances.debtIncluded') }}</small>
-        <small>{{ t('balances.debtNote') }}</small>
-        <div v-for="balance in otherDebts" :key="balance.currency" class="other">
-          <span :class="fromMe(balance.minor) > 0 ? 'up' : 'down'">
-            {{ iouText(balance.minor) }}
-            <b>{{ money(Math.abs(balance.minor), balance.currency) }}</b>
-          </span>
-          <button
-            type="button"
-            :aria-label="`${t('balances.recordPayment')} (${balance.currency})`"
-            :data-testid="`balance-settle-${balance.currency}`"
-            @click="openSettlement(balance.currency, $event)"
-          >
-            {{ t('balances.settle') }}
-          </button>
-        </div>
-        <button
-          v-if="mainBalance.minor !== 0"
-          type="button"
-          class="primary"
-          :data-testid="`balance-settle-${mainBalance.currency}`"
-          @click="openSettlement(mainBalance.currency, $event)"
-        >
-          <AppIcon name="swap" />
-          {{ t('balances.recordPayment') }}
-        </button>
-      </article>
+      <DebtCard
+        v-for="(debt, index) in debts"
+        :key="debt.currency"
+        :debt="debt"
+        :first="index === 0"
+        :data-testid="index === 0 ? 'balance-main' : `balance-debt-${debt.currency}`"
+        @settle="openSettlement(debt.currency, $event)"
+      />
 
       <WhyBalance :iou="summary.iou" @history="emit('open', 'history')" />
 
@@ -548,71 +515,6 @@ onMounted(async () => {
   margin-bottom: 12px;
 }
 
-.main-balance {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.debt {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--text);
-}
-
-.debt strong {
-  color: var(--ok);
-  font-size: 20px;
-  overflow-wrap: anywhere;
-}
-
-.debt strong.negative {
-  color: var(--bad);
-}
-
-.main-balance small {
-  display: block;
-  margin-top: 4px;
-  color: var(--muted);
-  font-size: 11.5px;
-}
-
-.main-balance > button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 12px;
-  border-radius: 14px;
-  padding: 14px;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.other {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border-top: 1px solid var(--line);
-  margin-top: 10px;
-  padding-top: 10px;
-  text-align: left;
-}
-
-.other b {
-  display: block;
-  color: var(--text);
-  font-size: 15px;
-}
-
-.other button {
-  min-height: 40px;
-}
-
 .card h2 {
   display: flex;
   flex-wrap: wrap;
@@ -643,13 +545,5 @@ onMounted(async () => {
 
 .balance-row:last-child {
   border-bottom: 0;
-}
-
-.up {
-  color: var(--ok);
-}
-
-.down {
-  color: var(--bad);
 }
 </style>

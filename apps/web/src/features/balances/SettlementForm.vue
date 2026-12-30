@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { useToday } from '../../composables/useToday'
-import type { BalancesResponse, Currency, LiveOpening } from '@finance-wolf/shared'
-import { computed, nextTick, ref } from 'vue'
+import {
+  PERSON_NAMES,
+  type BalancesResponse,
+  type Currency,
+  type LiveOpening,
+  type Person,
+} from '@finance-wolf/shared'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { focusFirstInvalid } from '../../lib/focusFirstInvalid'
 import AccountTiles from '../../components/AccountTiles.vue'
@@ -9,11 +15,13 @@ import AppIcon from '../../components/AppIcon.vue'
 import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import IouEffect from '../../components/IouEffect.vue'
+import FieldError from '../../components/FieldError.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
+import { accountKey } from '../../lib/accounts'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../../lib/money'
-import { buildSettlementRequest, settlementDirection, type SettlementInput } from './balances'
+import type { SettlementInput } from './balances'
 import { accountLabel } from './labels'
 import AmountInput from '../../components/AmountInput.vue'
 
@@ -43,14 +51,81 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { me, otherName, fromMe } = useViewer()
 
-const carlosAccounts = computed(() => props.accounts.filter((account) => account.owner === 'C'))
-const danielaAccounts = computed(() => props.accounts.filter((account) => account.owner === 'D'))
-
 const { today, refreshToday } = useToday()
 const settlementDate = ref(today.value)
-const settlementAmount = ref(minorToAmountInput(Math.abs(props.iouMinor)))
-const carlosAccountId = ref(carlosAccounts.value[0]?.id ?? '')
-const danielaAccountId = ref(danielaAccounts.value[0]?.id ?? '')
+// Positive debt means Daniela owes Carlos, so Carlos is the one paid.
+const creditor = computed<Person>(() => (props.iouMinor > 0 ? 'C' : 'D'))
+const debtor = computed<Person>(() => (creditor.value === 'C' ? 'D' : 'C'))
+const debt = computed(() => Math.abs(props.iouMinor))
+// The common account only holds pesos.
+const poolAccount = computed(() =>
+  props.accounts.find((account) => account.owner === 'P' && account.currency === 'ARS'),
+)
+const source = ref<'person' | 'pool'>('person')
+const fromPool = computed(() => source.value === 'pool')
+/** From the pool only half pays the debt, so twice as much can leave it (D28). */
+const limit = computed(() => (fromPool.value ? debt.value * 2 : debt.value))
+
+const settlementAmount = ref(minorToAmountInput(debt.value))
+watch(source, () => (settlementAmount.value = minorToAmountInput(limit.value)))
+const amountMinor = computed(() => parseAmountMinor(settlementAmount.value))
+const over = computed(() => (amountMinor.value ?? 0) > limit.value)
+
+// Carlos's placeholder is offered only where Carlos has nothing else, as with euros.
+function ownedBy(owner: Person) {
+  const all = props.accounts.filter((account) => account.owner === owner)
+  const named = all.filter((account) => accountKey(account.code) !== 'carlosUnreconciled')
+  return named.length ? named : all
+}
+// Only the viewer's own account is chosen beforehand.
+const firstOwn = (owner: Person) => (owner === me.value ? (ownedBy(owner)[0]?.id ?? '') : '')
+const chosen = reactive<Record<Person, string>>({ C: firstOwn('C'), D: firstOwn('D') })
+/** The one paid first, then the one who pays; the common account needs no choice. */
+const sides = computed(() => (fromPool.value ? [creditor.value] : [creditor.value, debtor.value]))
+const missing = (owner: Person) => tried.value && !chosen[owner]
+
+function legend(owner: Person): string {
+  const side = owner === creditor.value ? 'to' : 'from'
+  return owner === me.value
+    ? t(`balances.${side}Mine`)
+    : t(`balances.${side}Theirs`, { name: PERSON_NAMES[owner] })
+}
+
+const sources = computed(() => {
+  const paysMe = debtor.value !== me.value
+  return [
+    {
+      id: 'person',
+      label: paysMe ? t('balances.theyPay', { name: otherName.value }) : t('balances.iPay'),
+      detail: t(paysMe ? 'balances.theyPayHow' : 'balances.iPayHow'),
+    },
+    {
+      id: 'pool',
+      label: t('balances.fromPool'),
+      detail:
+        creditor.value === me.value
+          ? t('balances.forMe')
+          : t('balances.forThem', { name: otherName.value }),
+    },
+  ]
+})
+
+const debtSentence = computed(() =>
+  t(fromMe(props.iouMinor) > 0 ? 'balances.owesMeAmount' : 'balances.iOweAmount', {
+    name: otherName.value,
+    amount: formatMoney(debt.value, props.currency),
+  }),
+)
+
+const limitText = computed(() => {
+  const amount = formatMoney(limit.value, props.currency)
+  if (over.value) return t(fromPool.value ? 'balances.overPool' : 'balances.overDebt', { amount })
+  if (!fromPool.value) return undefined
+  return creditor.value === me.value
+    ? t('balances.poolHintMine', { amount })
+    : t('balances.poolHintTheirs', { amount, name: PERSON_NAMES[creditor.value] })
+})
+
 const invalid = ref(false)
 /** Saving was tried: the opening question says if it has no answer. */
 const tried = ref(false)
@@ -83,65 +158,63 @@ function tiles(accounts: BalancesResponse['accounts']) {
   }))
 }
 
-const effectLabel = computed(() => {
-  const amountMinor = parseAmountMinor(settlementAmount.value)
-  if (!amountMinor || amountMinor > Math.abs(props.iouMinor)) return undefined
-  const request = buildSettlementRequest({
-    id: '',
-    date: '',
-    description: '',
-    amountMinor,
+function request() {
+  return {
+    amountMinor: amountMinor.value ?? 0,
     currency: props.currency,
     iouMinor: props.iouMinor,
-    carlosAccountId: carlosAccountId.value,
-    danielaAccountId: danielaAccountId.value,
-  })
-  if (request.preset !== 'settlement') return undefined
+    carlosAccountId: chosen.C,
+    danielaAccountId: chosen.D,
+    ...(fromPool.value ? { poolAccountId: poolAccount.value?.id } : {}),
+  }
+}
+
+const effectLabel = computed(() => {
+  if (!amountMinor.value || over.value) return undefined
+  // The accounts may still be unchosen: who holds each one is enough to know the effect.
+  const pays = fromPool.value ? poolAccount.value : ownedBy(debtor.value)[0]
+  const paid = ownedBy(creditor.value)[0]
+  if (!pays || !paid) return undefined
   const delta = presetIouDelta(
-    request,
+    {
+      preset: 'settlement',
+      amountMinor: amountMinor.value,
+      currency: props.currency,
+      fromAccountId: pays.id,
+      toAccountId: paid.id,
+    },
     props.accounts.map((account) => ({ ...account, kind: 'asset' as const })),
   )
   if (delta === undefined) return undefined
   const left = props.iouMinor + delta
   if (left === 0) return t('balances.after.settled')
-  return t(`balances.after.${fromMe(left) > 0 ? 'owesMe' : 'iOwe'}`, {
+  const down = t('balances.after.down', {
+    amount: formatMoney(Math.abs(delta), props.currency),
+  })
+  const rest = t(`balances.after.${fromMe(left) > 0 ? 'owesMe' : 'iOwe'}`, {
     name: otherName.value,
     amount: formatMoney(Math.abs(left), props.currency),
   })
+  return `${down} ${rest}`
 })
 
 function submit() {
+  tried.value = true
   const mark = before.mark.value
-  if (!mark) {
-    tried.value = true
+  invalid.value = !amountMinor.value || !settlementDate.value
+  if (!mark || invalid.value || over.value || sides.value.some((owner) => !chosen[owner])) {
     void nextTick(() => focusFirstInvalid(root.value))
     return
   }
-  const amountMinor = parseAmountMinor(settlementAmount.value)
-  invalid.value =
-    !amountMinor ||
-    !settlementDate.value ||
-    !carlosAccountId.value ||
-    !danielaAccountId.value ||
-    amountMinor > Math.abs(props.iouMinor)
-  if (invalid.value || !amountMinor) return
 
-  emit('submit', {
-    ...mark,
-    amountMinor,
-    currency: props.currency,
-    date: settlementDate.value,
-    carlosAccountId: carlosAccountId.value,
-    danielaAccountId: danielaAccountId.value,
-    iouMinor: props.iouMinor,
-  })
+  emit('submit', { ...mark, ...request(), date: settlementDate.value })
 }
 </script>
 
 <template>
   <BottomSheet labelledby="settle-title" :busy="submitting" @close="emit('close')" @submit="submit">
     <div class="heading">
-      <h3 id="settle-title">{{ t('balances.settlementHeading') }}</h3>
+      <h3 id="settle-title">{{ t(`balances.settlementHeadings.${currency}`) }}</h3>
       <button
         type="button"
         class="close"
@@ -152,50 +225,68 @@ function submit() {
         <AppIcon name="close" />
       </button>
     </div>
-    <p class="hint">
-      {{
-        t(
-          settlementDirection(iouMinor) === 'd-to-c'
-            ? 'balances.danielaPaysCarlos'
-            : 'balances.carlosPaysDaniela',
-        )
-      }}
-    </p>
-    <label class="field">
-      <span>{{ t('balances.amount') }}</span>
-      <AmountInput v-model="settlementAmount" class="amount" required />
-    </label>
-    <label class="field">
-      <span>{{ t('balances.date') }}</span>
-      <input
-        v-model="settlementDate"
-        data-testid="settlement-date"
-        type="date"
-        :max="today"
-        required
-        @focus="refreshToday"
+    <div ref="root" class="fields">
+      <p class="hint">{{ debtSentence }}</p>
+      <AccountTiles
+        v-if="poolAccount"
+        v-model="source"
+        name="settlement-source"
+        :legend="t('balances.source')"
+        :options="sources"
       />
-    </label>
-    <div v-if="openingDate" ref="root">
+      <label class="field">
+        <span>{{
+          fromPool ? t(`balances.poolAmount.${currency}`) : t(`balances.amountIn.${currency}`)
+        }}</span>
+        <AmountInput
+          v-model="settlementAmount"
+          class="amount"
+          required
+          :aria-invalid="over"
+          :data-invalid="over ? '' : undefined"
+          aria-describedby="settlement-limit"
+        />
+      </label>
+      <p v-if="limitText" id="settlement-limit" :class="over ? 'field-error' : 'hint'">
+        {{ limitText }}
+      </p>
+      <label class="field">
+        <span>{{ t('balances.date') }}</span>
+        <input
+          v-model="settlementDate"
+          data-testid="settlement-date"
+          type="date"
+          :max="today"
+          required
+          @focus="refreshToday"
+        />
+      </label>
       <BeforeOpeningQuestion
+        v-if="openingDate"
         v-model="answer"
         :opening-date="openingDate"
         :date="settlementDate"
         :missing="tried"
       />
+      <div
+        v-for="owner in sides"
+        :key="owner"
+        tabindex="-1"
+        :data-invalid="missing(owner) ? '' : undefined"
+        :aria-describedby="missing(owner) ? `settlement-${owner}-error` : undefined"
+      >
+        <AccountTiles
+          v-model="chosen[owner]"
+          :name="`settlement-${owner}`"
+          :legend="legend(owner)"
+          :options="tiles(ownedBy(owner))"
+        />
+        <FieldError
+          :id="`settlement-${owner}-error`"
+          :message="missing(owner) ? t('balances.chooseAccount') : undefined"
+        />
+      </div>
     </div>
-    <AccountTiles
-      v-model="carlosAccountId"
-      name="settlement-carlos"
-      :legend="t('balances.carlosAccount')"
-      :options="tiles(carlosAccounts)"
-    />
-    <AccountTiles
-      v-model="danielaAccountId"
-      name="settlement-daniela"
-      :legend="t('balances.danielaAccount')"
-      :options="tiles(danielaAccounts)"
-    />
     <IouEffect
       v-if="answer === 'included' && openingDate"
       icon="scale"
@@ -209,7 +300,7 @@ function submit() {
     <p v-if="invalid || failed || unclear || shownRefusal" class="banner error" role="alert">
       {{ t(errorKey) }}
     </p>
-    <button class="primary submit" data-testid="settlement-submit" :disabled="submitting">
+    <button class="primary submit" data-testid="settlement-submit" :disabled="submitting || over">
       {{ submitting ? t('balances.saving') : t('balances.save') }}
     </button>
   </BottomSheet>
@@ -242,6 +333,13 @@ function submit() {
 .hint,
 .banner {
   margin: 0;
+}
+
+/* The sheet spaces its own children; these sit one level down. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .hint {

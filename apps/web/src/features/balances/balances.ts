@@ -12,6 +12,8 @@ export type SettlementInput = OpeningAnswer & {
   iouMinor: number
   carlosAccountId: string
   danielaAccountId: string
+  /** Set when the common account pays instead of the one who owes. */
+  poolAccountId?: string | undefined
 }
 
 export function settlementDirection(iouMinor: number): SettlementDirection {
@@ -32,7 +34,9 @@ export function buildSettlementRequest(input: SettlementInput): PresetTransactio
     preset: 'settlement',
     amountMinor: input.amountMinor,
     currency: input.currency,
-    fromAccountId: direction === 'd-to-c' ? input.danielaAccountId : input.carlosAccountId,
+    fromAccountId:
+      input.poolAccountId ??
+      (direction === 'd-to-c' ? input.danielaAccountId : input.carlosAccountId),
     toAccountId: direction === 'd-to-c' ? input.carlosAccountId : input.danielaAccountId,
   }
 }

@@ -152,6 +152,35 @@ describe('Balances', () => {
     expect(wrapper.text().includes('Dólares compartidos')).toBe(listed)
   })
 
+  it.each([
+    ['2026-12-12', 'Desde el 12 dic'],
+    [null, 'Desde los saldos iniciales'],
+  ])('says how long the debt has been there (%s)', async (since, text) => {
+    stubApi(201, {}, { ...balances, iou: [{ currency: 'ARS', minor: 100, since }] })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="balance-main"]').text()).toContain(text)
+  })
+
+  it('has a card for each currency with debt', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="balance-main"]').text()).toContain('Deuda en AR$')
+    expect(wrapper.get('[data-testid="balance-debt-EUR"]').text()).toContain('Le debés a Daniela')
+  })
+
+  it('says they are even when nobody owes anything', async () => {
+    stubApi(201, {}, { ...balances, iou: [{ currency: 'ARS', minor: 0 }] })
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="balance-main"]').text()).toContain('Están al día')
+    expect(wrapper.find('[data-testid="balance-settle-ARS"]').exists()).toBe(false)
+  })
+
   it('records a settlement from Daniela to Carlos with the displayed IOU', async () => {
     const fetchMock = stubApi()
     const wrapper = mountView()
@@ -159,6 +188,7 @@ describe('Balances', () => {
 
     await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
     await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-28')
+    await wrapper.get('input[name="settlement-D"]').setValue()
     await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
     await flushPromises()
 
@@ -181,6 +211,7 @@ describe('Balances', () => {
     await flushPromises()
 
     await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+    await wrapper.get('input[name="settlement-D"]').setValue()
     await wrapper.get('[data-testid="settlement-submit"]').trigger('submit')
     await flushPromises()
 
@@ -198,6 +229,7 @@ describe('Balances', () => {
     await flushPromises()
     await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
     await flushPromises()
+    await wrapper.get('input[name="settlement-D"]').setValue()
     await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-20')
     return { wrapper, fetchMock }
   }
@@ -263,7 +295,7 @@ describe('Balances', () => {
     summary.iou = [{ currency: 'ARS', minor: -100 }]
     await submitSheet(wrapper)
 
-    expect(wrapper.get('[role="dialog"]').text()).toContain('Carlos pagó a Daniela')
+    expect(wrapper.get('[role="dialog"]').text()).toContain('Le debés a Daniela')
   })
 
   it('closes the sheet when nothing is owed after a refusal', async () => {
@@ -361,6 +393,7 @@ describe('Balances', () => {
     await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
     await flushPromises()
     await wrapper.get('[role="dialog"] input.amount').setValue(amount)
+    await wrapper.get('input[name="settlement-D"]').setValue()
     await submitSheet(wrapper)
   }
 

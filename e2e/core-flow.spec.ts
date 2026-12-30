@@ -239,6 +239,7 @@ test.describe('with a lost answer', () => {
       await page.getByTestId('balance-settle-ARS').click()
       // One centavo, so the debt other tests settle does not run out.
       await page.getByRole('dialog').getByLabel('Importe').fill('0,01')
+      await page.getByRole('radio', { name: 'Galicia de Daniela' }).check()
       await page.getByTestId('settlement-submit').click()
     }
 

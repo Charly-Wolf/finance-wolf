@@ -17,7 +17,7 @@
   </style>
 </head>
 <body class="area-money">
-<!-- States: #daniela, #open (what is folded, unfolded), #two (a debt in each currency), #none, #over (debt larger than the part), #pesos (the common pesos did not match), #stale (a match older than the chosen days, 14 by default), the Saldar sheet (#settle, #pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and #loading, #load-error, the bank check (#check, #match, #diff, #more, #record). -->
+<!-- States: #daniela, #open (what is folded, unfolded), #two (a debt in each currency), #none, #over (debt larger than the part), #pesos (the common pesos did not match), #stale (a match older than the chosen days, 14 by default), the Saldar sheet (#settle, #pool, #owes, #owes-pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and #loading, #load-error, the bank check (#check, #match, #diff, #more, #record). -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -144,32 +144,62 @@
     <a class="tab" href="movements.html"><svg class="i"><use href="#list"/></svg>Movimientos</a>
     <a class="tab bills" href="obligations-soon.html"><svg class="i"><use href="#file"/></svg>Facturas</a>
   </nav>
-  <div class="scrim" data-show="settle before before-missing included forgotten unclear limit pool check match diff more record"></div>
+  <div class="scrim" data-show="settle before before-missing included forgotten unclear limit pool owes owes-pool check match diff more record"></div>
   <div class="sheet" data-show="settle before before-missing included forgotten unclear limit pool">
     <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:17px">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
-    <div class="small muted">Daniela te debe AR$ 48.320,00.</div>
+    <div class="small muted"><span data-hide="daniela">Daniela te debe AR$ 48.320,00.</span><span data-show="daniela">Le debés a Carlos AR$ 48.320,00.</span></div>
     <div class="field"><label>¿De dónde sale la plata?</label>
-      <div class="options"><a class="option" data-hide="settle before before-missing included forgotten unclear limit" href="#settle">Paga Daniela<span class="xs">de su cuenta a la tuya</span></a><a class="option on" data-show="settle before before-missing included forgotten unclear limit" href="#settle">Paga Daniela<span class="xs">de su cuenta a la tuya</span></a><a class="option" data-hide="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a><a class="option on" data-show="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a></div>
+      <div class="options"><a class="option" data-hide="settle before before-missing included forgotten unclear limit" href="#settle"><span data-hide="daniela">Paga Daniela</span><span data-show="daniela">Pagás vos</span><span class="xs"><span data-hide="daniela">de su cuenta a la tuya</span><span data-show="daniela">de tu cuenta a la suya</span></span></a><a class="option on" data-show="settle before before-missing included forgotten unclear limit" href="#settle"><span data-hide="daniela">Paga Daniela</span><span data-show="daniela">Pagás vos</span><span class="xs"><span data-hide="daniela">de su cuenta a la tuya</span><span data-show="daniela">de tu cuenta a la suya</span></span></a><a class="option" data-hide="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a><a class="option on" data-show="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a></div>
     </div>
     <div class="field"><label data-hide="pool">Importe en pesos</label><label data-show="pool">Cuánto sale de la cuenta común, en pesos</label>
       <a class="input" data-hide="limit" href="#limit"><span class="num bold" style="font-size:22px">AR$ 40.000,00</span></a>
       <div class="input invalid" data-show="limit"><span class="num bold" style="font-size:22px">AR$ 60.000,00</span></div>
       <span class="err" data-show="limit">Como mucho AR$ 48.320,00, que es la deuda.</span>
-      <span class="xs muted" data-show="pool">Como mucho AR$ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era tuya.</span>
+      <span class="xs muted" data-show="pool">Como mucho AR$ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era <span data-hide="daniela">tuya</span><span data-show="daniela">de Carlos</span>.</span>
     </div>
     <div class="field"><label>Fecha</label><a class="input" href="#before"><span data-hide="before before-missing included forgotten">29/12/2026</span><span data-show="before before-missing included forgotten">20/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></a></div>
     <div class="field" data-show="before before-missing included forgotten"><label>Esta fecha es anterior a los saldos iniciales (28 dic 2026). ¿Ya estaba incluido en esos saldos?</label>
       <div class="options"><a class="option" data-hide="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option on" data-show="included" href="#included">Ya estaba incluido<span class="xs">No cambia los saldos</span></a><a class="option" data-hide="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a><a class="option on" data-show="forgotten" href="#forgotten">Me lo había olvidado<span class="xs">Cambia los saldos</span></a></div>
       <span class="err" data-show="before-missing">Elegí una de las dos opciones.</span>
     </div>
-    <div class="field"><label>Llega a tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div></div>
-    <div class="field" data-hide="pool"><label>Sale de la cuenta de Daniela</label><div class="options"><div class="option">Galicia de Daniela</div></div></div>
-    <div class="effect" data-show="settle unclear forgotten"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;40.000,00. Daniela te queda debiendo AR$ 8.320,00.</span></div>
-    <div class="effect" data-show="pool"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;20.000,00. Daniela te queda debiendo AR$ 28.320,00.</span></div>
+    <div data-hide="daniela" style="display:contents">
+      <div class="field"><label>Llega a tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div></div>
+      <div class="field" data-hide="pool"><label>Sale de la cuenta de Daniela</label><div class="options"><div class="option">Galicia de Daniela</div></div></div>
+    </div>
+    <div data-show="daniela" style="display:contents">
+      <div class="field" data-hide="pool"><label>Llega a la cuenta de Carlos</label><div class="options"><div class="option">Galicia de Carlos</div><div class="option">Mercado Pago de Carlos</div></div></div>
+      <div class="field" data-show="pool"><label>Llega a la cuenta de Carlos</label><div class="options"><div class="option">Galicia de Carlos</div><div class="option">Mercado Pago de Carlos</div></div></div>
+      <div class="field" data-hide="pool"><label>Sale de tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div></div></div>
+    </div>
+    <div class="effect" data-show="settle unclear forgotten"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;40.000,00. <span data-hide="daniela">Daniela te queda debiendo AR$ 8.320,00.</span><span data-show="daniela">Le quedás debiendo AR$ 8.320,00 a Carlos.</span></span></div>
+    <div class="effect" data-show="pool"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;20.000,00. <span data-hide="daniela">Daniela te queda debiendo AR$ 28.320,00.</span><span data-show="daniela">Le quedás debiendo AR$ 28.320,00 a Carlos.</span></span></div>
     <div class="effect" data-show="included"><svg class="i "><use href="#scale"/></svg><span>Queda anotado. No cambia los saldos ni la deuda.</span></div>
     <div class="banner bad" role="alert" data-show="unclear"><svg class="i "><use href="#alert"/></svg><span>No sabemos si se guardó. Guardá otra vez: no se duplica.</span></div>
     <a class="btn primary block" data-hide="limit" href="#saved">Guardar pago</a>
     <span class="btn primary block" data-show="limit" style="opacity:.5">Guardar pago</span>
+  </div>
+  <div class="sheet" data-show="owes owes-pool">
+    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:17px">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
+    <div class="small muted"><span data-hide="daniela">Le debés a Daniela AR$ 48.320,00.</span><span data-show="daniela">Carlos te debe AR$ 48.320,00.</span></div>
+    <div class="field"><label>¿De dónde sale la plata?</label>
+      <div class="options"><a class="option on" data-show="owes" href="#owes"><span data-hide="daniela">Pagás vos</span><span data-show="daniela">Paga Carlos</span><span class="xs"><span data-hide="daniela">de tu cuenta a la suya</span><span data-show="daniela">de su cuenta a la tuya</span></span></a><a class="option" data-hide="owes" href="#owes"><span data-hide="daniela">Pagás vos</span><span data-show="daniela">Paga Carlos</span><span class="xs"><span data-hide="daniela">de tu cuenta a la suya</span><span data-show="daniela">de su cuenta a la tuya</span></span></a><a class="option on" data-show="owes-pool" href="#owes-pool">De la cuenta común<span class="xs"><span data-hide="daniela">para Daniela</span><span data-show="daniela">para vos</span></span></a><a class="option" data-hide="owes-pool" href="#owes-pool">De la cuenta común<span class="xs"><span data-hide="daniela">para Daniela</span><span data-show="daniela">para vos</span></span></a></div>
+    </div>
+    <div class="field"><label data-show="owes">Importe en pesos</label><label data-show="owes-pool">Cuánto sale de la cuenta común, en pesos</label>
+      <div class="input"><span class="num bold" style="font-size:22px">AR$ 40.000,00</span></div>
+      <span class="xs muted" data-show="owes-pool">Como mucho AR$ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era <span data-hide="daniela">de Daniela</span><span data-show="daniela">tuya</span>.</span>
+    </div>
+    <div class="field"><label>Fecha</label><div class="input"><span>29/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div></div>
+    <div data-hide="daniela" style="display:contents">
+      <div class="field"><label>Llega a la cuenta de Daniela</label><div class="options"><div class="option">Galicia de Daniela</div></div></div>
+      <div class="field" data-hide="owes-pool"><label>Sale de tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div><div class="option">Mi Mercado Pago</div></div></div>
+    </div>
+    <div data-show="daniela" style="display:contents">
+      <div class="field"><label>Llega a tu cuenta</label><div class="options"><div class="option on">Mi Galicia</div></div></div>
+      <div class="field" data-hide="owes-pool"><label>Sale de la cuenta de Carlos</label><div class="options"><div class="option">Galicia de Carlos</div><div class="option">Mercado Pago de Carlos</div></div></div>
+    </div>
+    <div class="effect" data-show="owes"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;40.000,00. <span data-hide="daniela">Le quedás debiendo AR$ 8.320,00 a Daniela.</span><span data-show="daniela">Carlos te queda debiendo AR$ 8.320,00.</span></span></div>
+    <div class="effect" data-show="owes-pool"><svg class="i "><use href="#scale"/></svg><span>La deuda baja AR$&nbsp;20.000,00. <span data-hide="daniela">Le quedás debiendo AR$ 28.320,00 a Daniela.</span><span data-show="daniela">Carlos te queda debiendo AR$ 28.320,00.</span></span></div>
+    <div class="btn primary block">Guardar pago</div>
   </div>
   <div class="sheet" data-show="check">
     <div class="grabber"></div>

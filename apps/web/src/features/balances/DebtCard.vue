@@ -1,0 +1,128 @@
+<script setup lang="ts">
+import type { BalancesResponse } from '@finance-wolf/shared'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useViewer } from '../../composables/useViewer'
+import { shortDate } from '../../lib/dates'
+import { formatMoney } from '../../lib/money'
+
+const props = defineProps<{
+  debt: BalancesResponse['iou'][number]
+  /** The first card carries what is said once about all of them. */
+  first: boolean
+}>()
+const emit = defineEmits<{ settle: [event: Event] }>()
+const { t } = useI18n()
+const { otherName, fromMe } = useViewer()
+
+const mine = computed(() => fromMe(props.debt.minor))
+const sentence = computed(() =>
+  t(mine.value > 0 ? 'balances.owesMe' : 'balances.iOwe', { name: otherName.value }),
+)
+const since = computed(() =>
+  props.debt.since
+    ? t('balances.since', { date: shortDate(props.debt.since) })
+    : t('balances.sinceOpening'),
+)
+</script>
+
+<template>
+  <article class="card">
+    <h2>{{ t(`balances.debtHeadings.${debt.currency}`) }}</h2>
+    <div v-if="debt.minor !== 0" class="owed">
+      <div>
+        <div
+          :class="['sentence', mine > 0 ? 'up' : 'down']"
+          :data-testid="first ? 'balance-main-sentence' : undefined"
+        >
+          {{ sentence }}
+        </div>
+        <strong :class="{ negative: mine < 0 }">
+          {{ formatMoney(Math.abs(debt.minor), debt.currency) }}
+        </strong>
+        <small>{{ since }}</small>
+      </div>
+      <button
+        type="button"
+        class="primary"
+        :aria-label="`${t('balances.settle')} (${debt.currency})`"
+        :data-testid="`balance-settle-${debt.currency}`"
+        @click="emit('settle', $event)"
+      >
+        {{ t('balances.settle') }}
+      </button>
+    </div>
+    <p v-else class="even">{{ t('balances.settled') }}</p>
+    <small v-if="first">{{ t('balances.debtNote') }}</small>
+  </article>
+</template>
+
+<style scoped src="./balances.css"></style>
+
+<style scoped>
+.card {
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.owed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sentence {
+  font-size: 13px;
+}
+
+strong {
+  display: block;
+  color: var(--ok);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+strong.negative,
+.down {
+  color: var(--bad);
+}
+
+.up {
+  color: var(--ok);
+}
+
+small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+button {
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.even {
+  margin: 0;
+  font-size: 17px;
+}
+</style>

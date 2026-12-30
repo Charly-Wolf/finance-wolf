@@ -1,5 +1,6 @@
 import type { BeforeOpening } from './before-opening'
 import { addSafe, type IouDeltas, type Person } from './ledger'
+import type { Currency } from './money'
 
 /** What a change does to the debt there was. */
 export type DebtChange =
@@ -32,17 +33,11 @@ type TimelineEntry = {
 
 const noDebt: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
 
-/**
- * The debt there was before each entry that counts, and the debt now.
- * `entries` come newest first, as the API lists them.
- */
-export function debtTimeline<T extends TimelineEntry>(
-  entries: readonly T[],
-  deltaOf: (entry: T) => IouDeltas | undefined,
-): { before: Map<string, IouDeltas>; total: IouDeltas } {
+/** The entries that move the debt, in the order they move it. `entries` come newest first. */
+function countedOldestFirst<T extends TimelineEntry>(entries: readonly T[]): T[] {
   // The opening states where the debt starts, also for entries dated before it.
   const opening = (entry: T) => Number(entry.kind === 'opening')
-  const counted = entries
+  return entries
     .filter(
       (entry) =>
         entry.kind !== 'reversal' &&
@@ -51,6 +46,17 @@ export function debtTimeline<T extends TimelineEntry>(
     )
     .reverse()
     .sort((a, b) => opening(b) - opening(a) || a.date.localeCompare(b.date))
+}
+
+/**
+ * The debt there was before each entry that counts, and the debt now.
+ * `entries` come newest first, as the API lists them.
+ */
+export function debtTimeline<T extends TimelineEntry>(
+  entries: readonly T[],
+  deltaOf: (entry: T) => IouDeltas | undefined,
+): { before: Map<string, IouDeltas>; total: IouDeltas } {
+  const counted = countedOldestFirst(entries)
 
   const before = new Map<string, IouDeltas>()
   let total = noDebt
@@ -64,4 +70,32 @@ export function debtTimeline<T extends TimelineEntry>(
     }
   }
   return { before, total }
+}
+
+/**
+ * The day the debt of each currency last left zero or changed side; null when it has been there
+ * since the opening, or there is none. Never a day before the opening.
+ */
+export function debtSince<T extends TimelineEntry>(
+  entries: readonly T[],
+  deltaOf: (entry: T) => IouDeltas | undefined,
+  openingDate: string | null,
+): Record<Currency, string | null> {
+  const since: Record<Currency, string | null> = { ARS: null, USD: null, EUR: null }
+  const total: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
+  for (const entry of countedOldestFirst(entries)) {
+    const delta = deltaOf(entry) ?? noDebt
+    for (const currency of ['ARS', 'USD', 'EUR'] as const) {
+      const before = total[currency]
+      const after = addSafe(before, delta[currency], 'IOU')
+      total[currency] = after
+      if (after === 0) since[currency] = null
+      else if (Math.sign(after) !== Math.sign(before)) {
+        const fromOpening =
+          entry.kind === 'opening' || (openingDate !== null && entry.date < openingDate)
+        since[currency] = fromOpening ? null : entry.date
+      }
+    }
+  }
+  return since
 }

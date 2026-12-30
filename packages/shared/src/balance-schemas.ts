@@ -27,7 +27,14 @@ const personBalanceSchema = currencyBalanceSchema.extend({
 
 export const balancesResponseSchema = z.object({
   provisional: z.boolean(),
-  iou: z.array(currencyBalanceSchema),
+  iou: z.array(
+    currencyBalanceSchema.extend({
+      /**
+       * The day the debt left zero or changed side, or null since the opening. Absent without debt.
+       */
+      since: z.string().nullable().optional(),
+    }),
+  ),
   pool: z.array(currencyBalanceSchema),
   accounts: z.array(accountBalanceSchema),
   people: z.array(personBalanceSchema),

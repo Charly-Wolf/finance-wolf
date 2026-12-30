@@ -230,10 +230,7 @@
       "theirs": "{debt} es mayor que la parte de {name}: tu saldo es más de lo que hay en el banco.",
       "mine": "{debt} es mayor que tu parte: el saldo de {name} es más de lo que hay en el banco."
     },
-    "debtHeading": "Deuda entre ustedes",
-    "debtHeadingPesos": "Deuda en AR$ entre ustedes",
     "debtNote": "Según el Excel viejo · falta cargar los saldos correctos",
-    "debtIncluded": "Ya está incluida en los saldos.",
     "ownDollars": {
       "C": "USD de Carlos",
       "D": "USD de Daniela"
@@ -244,17 +241,11 @@
     "loadError": "No se pudieron cargar los saldos",
     "owesMe": "{name} te debe",
     "iOwe": "Le debés a {name}",
-    "settled": "Saldo en cero",
-    "recordPayment": "Registrar pago entre nosotros",
-    "settlementHeading": "Registrar pago entre nosotros",
-    "danielaPaysCarlos": "Daniela pagó a Carlos.",
-    "carlosPaysDaniela": "Carlos pagó a Daniela.",
-    "amount": "Importe",
+    "settled": "Están al día",
     "date": "Fecha",
-    "carlosAccount": "Cuenta de Carlos",
-    "danielaAccount": "Cuenta de Daniela",
     "nothingLeft": "Ya no queda deuda. Mirá en Movimientos si este pago se guardó.",
     "settlementDescription": "Pago entre Carlos y Daniela",
+    "poolSettlementDescription": "Pago de deuda desde la cuenta común",
     "save": "Guardar pago",
     "saving": "Guardando…",
     "saved": "Pago registrado",
@@ -277,8 +268,9 @@
     "close": "Cerrar",
     "after": {
       "settled": "Con este pago quedan al día.",
-      "owesMe": "Después de este pago, {name} te debe {amount}.",
-      "iOwe": "Después de este pago, le debés {amount} a {name}."
+      "down": "La deuda baja {amount}.",
+      "owesMe": "{name} te queda debiendo {amount}.",
+      "iOwe": "Le quedás debiendo {amount} a {name}."
     },
     "settle": "Saldar",
     "why": {
@@ -293,7 +285,48 @@
       "galicia": "Galicia {currency}",
       "mercadoPago": "Mercado Pago",
       "mercadoPagoForeign": "Mercado Pago {currency}"
-    }
+    },
+    "owesMeAmount": "{name} te debe {amount}.",
+    "iOweAmount": "Le debés a {name} {amount}.",
+    "debtHeadings": {
+      "ARS": "Deuda en AR$ entre ustedes",
+      "USD": "Deuda en US$ entre ustedes",
+      "EUR": "Deuda en € entre ustedes"
+    },
+    "since": "Desde el {date} · ya incluida en los saldos",
+    "sinceOpening": "Desde los saldos iniciales · ya incluida en los saldos",
+    "settlementHeadings": {
+      "ARS": "Saldar deuda en pesos",
+      "USD": "Saldar deuda en dólares",
+      "EUR": "Saldar deuda en euros"
+    },
+    "source": "¿De dónde sale la plata?",
+    "theyPay": "Paga {name}",
+    "theyPayHow": "de su cuenta a la tuya",
+    "iPay": "Pagás vos",
+    "iPayHow": "de tu cuenta a la suya",
+    "fromPool": "De la cuenta común",
+    "forMe": "para vos",
+    "forThem": "para {name}",
+    "amountIn": {
+      "ARS": "Importe en pesos",
+      "USD": "Importe en dólares",
+      "EUR": "Importe en euros"
+    },
+    "poolAmount": {
+      "ARS": "Cuánto sale de la cuenta común, en pesos",
+      "USD": "Cuánto sale de la cuenta común, en dólares",
+      "EUR": "Cuánto sale de la cuenta común, en euros"
+    },
+    "overDebt": "Como mucho {amount}, que es la deuda.",
+    "overPool": "Como mucho {amount}, el doble de la deuda.",
+    "poolHintMine": "Como mucho {amount}. La deuda baja la mitad de lo que sale, porque la otra mitad ya era tuya.",
+    "poolHintTheirs": "Como mucho {amount}. La deuda baja la mitad de lo que sale, porque la otra mitad ya era de {name}.",
+    "toMine": "Llega a tu cuenta",
+    "toTheirs": "Llega a la cuenta de {name}",
+    "fromMine": "Sale de tu cuenta",
+    "fromTheirs": "Sale de la cuenta de {name}",
+    "chooseAccount": "Elegí una cuenta."
   },
   "turn": {
     "label": "Turno",
@@ -461,7 +494,7 @@
       "opening": "Saldos iniciales"
     },
     "opening": {
-      "none": "Sin deuda",
+      "none": "Están al día",
       "mine": "Le debés {amount} a {name}",
       "theirs": "{name} te debe {amount}"
     },

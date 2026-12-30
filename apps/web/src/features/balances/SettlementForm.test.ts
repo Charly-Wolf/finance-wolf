@@ -29,9 +29,91 @@ function mountForm(failed = false) {
   })
 }
 
+/** The other one's account is never chosen beforehand. */
+const chooseOther = (wrapper: ReturnType<typeof mountForm>, account = 1) =>
+  wrapper.get(`input[value="${accounts[account]?.id}"]`).setValue()
+
+const poolAccount = {
+  id: '00000000-0000-4000-8000-000000000301',
+  code: 'P:BancoNacion:ARS',
+  owner: 'P' as const,
+  currency: 'ARS' as const,
+  minor: 100_000,
+}
+
+describe('settling from the common account', () => {
+  async function mountPool() {
+    const wrapper = mountForm()
+    await wrapper.setProps({ accounts: [...accounts, poolAccount] })
+    await wrapper.get('input[value="pool"]').setValue()
+    return wrapper
+  }
+
+  it('takes out twice the debt, into the account of whoever is owed', async () => {
+    const wrapper = await mountPool()
+    await chooseOther(wrapper)
+    await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-28')
+
+    expect(wrapper.get('[data-testid="settlement-effect"]').text()).toContain('quedan al día')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.emitted('submit')?.[0]?.[0]).toMatchObject({
+      amountMinor: 10_000,
+      poolAccountId: poolAccount.id,
+    })
+  })
+
+  it('says the debt goes down by half, and names the limit', async () => {
+    const wrapper = await mountPool()
+    const text = () => wrapper.text().replace(/\s+/g, ' ')
+    await wrapper.get('input.amount').setValue('40')
+
+    expect(text()).toContain('Como mucho AR$ 100,00.')
+    expect(text()).toContain('La deuda baja AR$ 20,00.')
+
+    await wrapper.get('input.amount').setValue('100.01')
+    expect(text()).toContain('Como mucho AR$ 100,00, el doble de la deuda.')
+    expect(wrapper.get('[data-testid="settlement-submit"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('is offered only in pesos: the common account holds no dollars', async () => {
+    const wrapper = mountForm()
+    await wrapper.setProps({
+      currency: 'USD',
+      accounts: [{ ...poolAccount, code: 'P:BancoNacion:USD:Shared', currency: 'USD' }],
+    })
+
+    expect(wrapper.find('input[value="pool"]').exists()).toBe(false)
+  })
+
+  it('is not offered without a common account in that currency', () => {
+    expect(mountForm().find('input[value="pool"]').exists()).toBe(false)
+  })
+})
+
 describe('SettlementForm', () => {
+  it.each([
+    [true, 1],
+    [false, 2],
+  ])("offers Carlos's unreconciled account only without another one (%s)", async (other, count) => {
+    const unreconciled = { ...accounts[0]!, id: 'u', code: 'C:Unreconciled:ARS' }
+    const wrapper = mountForm()
+    const own = other ? [accounts[0]!] : [{ ...unreconciled, id: 'v' }]
+    await wrapper.setProps({ accounts: [...own, unreconciled, accounts[1]!] })
+
+    expect(wrapper.findAll('input[name="settlement-C"]')).toHaveLength(count)
+  })
+
+  it('asks for the account of the other one', async () => {
+    const wrapper = mountForm()
+    await wrapper.get('form').trigger('submit')
+
+    expect(wrapper.emitted('submit')).toBeUndefined()
+    expect(wrapper.get('.field-error').text()).toBe('Elegí una cuenta.')
+  })
+
   it('emits the settlement without calling the API', async () => {
     const wrapper = mountForm()
+    await chooseOther(wrapper)
     await wrapper.get('[data-testid="settlement-date"]').setValue('2026-12-28')
     await wrapper.get('form').trigger('submit')
 
@@ -47,15 +129,17 @@ describe('SettlementForm', () => {
 
   it('shows the balance left after the payment', async () => {
     const wrapper = mountForm()
+    await chooseOther(wrapper)
     const effect = () => wrapper.find('[data-testid="settlement-effect"]')
 
     expect(effect().text()).toContain('quedan al día')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('20')
-    expect(effect().text().replace(/\s/g, ' ')).toContain('le debés AR$ 30,00 a Daniela')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('Le quedás debiendo AR$ 30,00 a Daniela')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('50.01')
     expect(effect().exists()).toBe(false)
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('Como mucho AR$ 50,00, que es la deuda.')
   })
 
   it('shows an error instead of emitting more than is owed', async () => {
@@ -64,7 +148,7 @@ describe('SettlementForm', () => {
     await wrapper.get('form').trigger('submit')
 
     expect(wrapper.emitted('submit')).toBeUndefined()
-    expect(wrapper.find('.error').exists()).toBe(true)
+    expect(wrapper.find('.field-error').exists()).toBe(true)
   })
 
   it('shows the failure reported by the screen and can be closed', async () => {
@@ -75,7 +159,7 @@ describe('SettlementForm', () => {
     expect(wrapper.emitted('close')).toHaveLength(1)
   })
 
-  it("preselects Daniela's bank account in dollars and names it", () => {
+  it("does not preselect Daniela's account for Carlos", () => {
     const usd = (number: number, code: string, owner: 'C' | 'D') => ({
       id: `00000000-0000-4000-8000-00000000030${number}`,
       code,
@@ -102,7 +186,7 @@ describe('SettlementForm', () => {
       .findAll('label')
       .filter((label) => label.find('input[type="radio"]:checked').exists())
       .map((label) => label.text())
-    expect(checked).toContain('USD de Daniela')
+    expect(checked).toEqual(['USD de Carlos'])
   })
 })
 
@@ -139,6 +223,7 @@ describe('a date on or before the opening', () => {
 
   it('says an included payment changes nothing and sends the answer', async () => {
     const wrapper = await mountDated('2026-12-28')
+    await chooseOther(wrapper)
     await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
 
     expect(wrapper.get(effect).text()).toContain('No cambia los saldos ni la deuda')
@@ -149,6 +234,7 @@ describe('a date on or before the opening', () => {
 
   it('shows what is left after a forgotten payment and names the opening', async () => {
     const wrapper = await mountDated('2026-12-20')
+    await chooseOther(wrapper)
     await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
 
     expect(wrapper.get(effect).text()).toContain('quedan al día')
@@ -181,7 +267,7 @@ describe('signed in as Daniela', () => {
     await wrapper.get('input.amount').setValue('20')
 
     const effect = wrapper.get('[data-testid="settlement-effect"]').text().replace(/\s+/g, ' ')
-    expect(effect).toMatch(/Carlos te debe AR\$ 30,00/)
+    expect(effect).toMatch(/Carlos te queda debiendo AR\$ 30,00/)
     expect(wrapper.text()).toContain('Galicia de Carlos')
   })
 })

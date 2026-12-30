@@ -1,9 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `0bc4d30`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
+- Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
@@ -12,17 +12,17 @@ Snapshot: 2026-12-30, on top of commit `0bc4d30`. Trust Git over this file. Keep
   HttpOnly, sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
 - **FW-115** (done, checked on Android): back closes the top sheet, then returns a screen (`composables/useBackStack.ts`, one history
   entry per level; every `BottomSheet` joins it). `useResume` + `useLoad().refresh` read again on return.
-- **FW-082** done: forms are `novalidate` and name each missing field (`components/FieldError.vue`), so they check the date
-  range too; a new entry's debt line and "Guardar" sit above the navigation. Mockup states: `page.html#name`
-  (`docs/mockups/states.js`).
-- Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
+- Forms are `novalidate` (`components/FieldError.vue`). Mockup states: `page.html#name`. Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
 - `npm run mockups` screenshots every figure (both views) and shows "Actual / Nuevo" only where it looks different (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
-- `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
+- `/impeccable` (ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
-  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration). Next: FW-071B (FW-121 is now an idea).
+  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration).
+- **FW-071B** in Review (no migration): `features/balances/DebtCard.vue`, `debtSince` in `packages/shared/src/debt-change.ts`
+  (`iou[].since` in `/api/balances`), a `settlement` may leave the common account. Next: check it on both phones, then
+  close phase 1 with the owner.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
@@ -45,5 +45,5 @@ Snapshot: 2026-12-30, on top of commit `0bc4d30`. Trust Git over this file. Keep
 - Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
 - Whatever returns entries passes them through `apps/api/src/privacy.ts`. The import scripts are archived; never run
   them on the real workbook.
-- Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
+- Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela.
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.

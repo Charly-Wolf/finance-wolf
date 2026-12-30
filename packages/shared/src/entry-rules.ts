@@ -48,8 +48,13 @@ function accountsMatch(
         owner(input.recipientAccountId) === (input.preset === 'pool-to-me' ? 'C' : 'D')
       )
     case 'settlement': {
-      const pair = [owner(input.fromAccountId), owner(input.toAccountId)]
-      return pair.includes('C') && pair.includes('D')
+      const from = owner(input.fromAccountId)
+      const to = owner(input.toAccountId)
+      // From the pool only half of it pays: the other half was already the receiver's (D28).
+      return (
+        (to === 'C' && from !== 'C' && from !== undefined) ||
+        (to === 'D' && from !== 'D' && from !== undefined)
+      )
     }
     case 'usd-half':
     case 'usd-carlos':
