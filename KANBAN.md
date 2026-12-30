@@ -13,14 +13,18 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-## Review
+- **FW-071A (M) Show how each balance is made** (mockup first; several commits, asked by the owner)
+  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row. Mockups drawn, waiting for approval.
+  - The green card shows the total pesos of the common account, big, and "Tu parte" small under it. On Saldos "Tu parte"
+    opens its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
+  - "Tus dólares" is one figure, the viewer's; Carlos also reads that they are in Daniela's accounts.
+  - "Lo de Carlos" / "Lo de Daniela" is folded: the other one's part of the pesos and their dollars.
+  - On Saldos the bank check rows are folded under "Verificar con el banco".
+  - Euros only when there are any, next to each one's dollars.
+  - One name, "cuenta común" (A26). Blue and purple only identify Carlos and Daniela, whose avatar is purple (A29); green
+    is in the viewer's favour and red against, on the debt and its changes.
 
-- **FW-120 (M) Create a category or concept from the entry** (feedback, 2026-12-30; mockup first)
-  - The "Categoría" and "Concepto" lists end with a "new" option that opens the Ajustes sheet over the entry; what was
-    typed stays and the new one is chosen.
-  - Built (2026-12-30); phone check pending.
-- **FW-119 (S) "¿Para quién es?" answers with names** (feedback, 2026-12-30)
-  - Expense: "Carlos", "Daniela", "Compartido"; dollar purchase: "Mitad cada uno", "Carlos", "Daniela"; own name first.
+## Review
 
 ## Phase 1: Cuentas (current), in order
 
@@ -36,18 +40,15 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-071A (M) Show how each balance is made** (mockup first)
-  - Name of the common money: "Cuenta común" (decided 2026-12-30).
-  - Saldos starts with the total common money (shown since FW-111), then each one's part; the parts add up to it.
-  - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
+- **FW-071C (S) Notices on the balances** (mockups drawn with FW-071A)
+  - A failed bank check shows on the figures it affects, also on Resumen (A12): pesos affect both, dollars only their owner.
   - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
-  - Colours have a meaning (was FW-072): blue and purple only identify Carlos and Daniela; green is in the viewer's
-    favour and red against, on the debt and its changes, as today (owner, 2026-12-30); green income (FW-093); other
-    amounts use the text colour, and the wording still says it without colour. Daniela's avatar is purple (A29).
-  - Dollars do not look shared (A11); a failed bank check shows on the figures it affects, also on Resumen (A12).
-  - Small card (owner, 2026-12-30), on Resumen and Saldos: the green card shows only the pesos of the common account;
-    dollars go per person; the other one's figures are in a more compact row.
-  - The initial debt has its own row (A10), and the common money has one name everywhere, chosen by the owner (A26).
+  - The initial debt has its own row in "Por qué esta deuda" (A10).
+- **FW-121 (M) Daniela's dollars become Carlos's, without buying** (mockup first)
+  - Daniela keeps the common pesos and gives Carlos dollars she already had: his go up and hers go down.
+  - The rule is agreed with the owner using examples before coding.
+  - Until then: a purchase for Carlos with his half of the pesos, "Fondo a Daniela" with the other half, and the
+    difference recorded when checking Daniela's dollars.
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
     iniciales" from the opening); Daniela's account is "Galicia de Daniela" ("Mi Galicia" for her); settling from the common
@@ -138,6 +139,8 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+- Where the dollars are (2026-12-30): how many are in Daniela's Galicia, Deel and Dólar App. Those accounts mix the
+  dollars of both, so it says where they are, not whose; they add up to Carlos's plus Daniela's. After phase 1.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.
 - The debt also shown in official dollars, for information only, if a free and reliable rate source exists.

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `7672fe8` (FW-118). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `1028ad6` (FW-120). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
@@ -20,9 +20,9 @@ Snapshot: 2026-12-30, on top of commit `7672fe8` (FW-118). Trust Git over this f
   filters and place last until a reload (`features/history/movementMemory.ts`).
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
-- **FW-119** (in Review, phone check pending): "¿Para quién es?" answers with names. 
-- **FW-120** (in Review, phone check pending): "+ Nueva categoría…" / "+ Nuevo concepto…" in the entry lists (`components/NewCategorySheet.vue`).
-- **FW-118** done: CI runs `checks` and one `e2e` job per project (about 2 minutes). Next: FW-071A; owner may have more feedback.
+- **FW-119, FW-120** done, checked by the owner. New categories from the entry: `components/NewCategorySheet.vue`.
+- **FW-071A** in progress: mockups of Resumen and Saldos redrawn with Daniela's feedback, **waiting for approval**. Then two
+  commits: shared + API (each balance brings its half and own dollars), then web. Next: FW-071C, FW-121, FW-071B.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

@@ -19,17 +19,24 @@
   <div class="content">
     <div class="area-title area-money"><span class="area-icon"><svg class="i sm"><use href="#wallet"/></svg></span>Cuentas</div>
     <div class="card block area-money">
-    <div class="common">
-      <div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Total en la cuenta común</div>
-      <div class="totals num">
-        <div><span>Pesos</span><b>AR$ 1.245.300,50</b></div>
-        <div><span>Dólares <svg class="i warnmark" role="img" aria-label="Los dólares de Carlos no coincidían con el banco"><use href="#alert"/></svg></span><b>US$ 3.500,00</b></div>
+      <div data-hide="daniela none">
+        <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común</div><div class="common-total num">AR$ 1.245.300,50</div><div class="mypart line"><span>Tu parte</span><b class="num">AR$ 670.970,25</b></div></div>
+        <div class="small muted">Tus dólares</div><div class="big num carlos">US$ 2.000,00</div><div class="xs muted">Están en las cuentas de Daniela</div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div>
+        <div class="divider"></div>
+        <details class="theirs" data-open="open"><summary><span>Lo de Daniela</span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Su parte de los pesos</span><b class="num dani">AR$ 574.330,25</b></div></div><div class="part"><div class="head"><span class="small muted">Dólares de Daniela</span><b class="num dani">US$ 1.500,00</b></div></div></details>
       </div>
-      <div class="common-split">Carlos US$ 2.000,00 · Daniela US$ 1.500,00</div>
-    </div>
-      <div data-hide="daniela none"><div class="small muted">Tu saldo</div><div class="totals num carlos"><div><span class="xs muted">Pesos</span><b>AR$ 670.970,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 2.000,00</b></div></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div><div data-show="daniela"><div class="small muted">Tu saldo</div><div class="totals num dani"><div><span class="xs muted">Pesos</span><b>AR$ 574.330,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 1.500,00</b></div></div></div><div data-show="none"><div class="small muted">Tu saldo</div><div class="totals num carlos"><div><span class="xs muted">Pesos</span><b>AR$ 622.650,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 2.000,00</b></div></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
-      <div class="divider"></div>
-      <div data-hide="daniela none"><div class="small muted">Saldo de Daniela</div><div class="totals num dani"><div><span class="xs muted">Pesos</span><b>AR$ 574.330,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 1.500,00</b></div></div></div><div data-show="daniela"><div class="small muted">Saldo de Carlos</div><div class="totals num carlos"><div><span class="xs muted">Pesos</span><b>AR$ 670.970,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 2.000,00</b></div></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div><div data-show="none"><div class="small muted">Saldo de Daniela</div><div class="totals num dani"><div><span class="xs muted">Pesos</span><b>AR$ 622.650,25</b></div><div><span class="xs muted">Dólares</span><b>US$ 1.500,00</b></div></div></div>
+      <div data-show="daniela">
+        <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común</div><div class="common-total num">AR$ 1.245.300,50</div><div class="mypart line"><span>Tu parte</span><b class="num">AR$ 574.330,25</b></div></div>
+        <div class="small muted">Tus dólares</div><div class="big num dani">US$ 1.500,00</div>
+        <div class="divider"></div>
+        <details class="theirs" data-open="open"><summary><span>Lo de Carlos</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Su parte de los pesos</span><b class="num carlos">AR$ 670.970,25</b></div></div><div class="part"><div class="head"><span class="small muted">Dólares de Carlos que tienes en tus cuentas</span><b class="num carlos">US$ 2.000,00</b></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div></details>
+      </div>
+      <div data-show="none">
+        <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común</div><div class="common-total num">AR$ 1.245.300,50</div><div class="mypart line"><span>Tu parte</span><b class="num">AR$ 622.650,25</b></div></div>
+        <div class="small muted">Tus dólares</div><div class="big num carlos">US$ 2.000,00</div><div class="xs muted">Están en las cuentas de Daniela</div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div>
+        <div class="divider"></div>
+        <details class="theirs" data-open="open"><summary><span>Lo de Daniela</span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Su parte de los pesos</span><b class="num dani">AR$ 622.650,25</b></div></div><div class="part"><div class="head"><span class="small muted">Dólares de Daniela</span><b class="num dani">US$ 1.500,00</b></div></div></details>
+      </div>
       <div class="linkrow">
         <a class="btn" href="balances.html"><svg class="i sm"><use href="#scale"/></svg>Saldos</a>
         <a class="btn" href="movements.html"><svg class="i sm"><use href="#swap"/></svg>Movimientos</a>

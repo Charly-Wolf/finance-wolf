@@ -43,7 +43,8 @@ FW-096, FW-087.
 **Part A, figures to trust, in order:** FW-069, FW-101, FW-105, FW-074, FW-039, FW-097, FW-109, FW-110, FW-111, FW-083, FW-102.
 The two weeks without Excel start when part A is deployed.
 
-**Part B, easy to understand, in order:** FW-084 (done), FW-114, FW-082, FW-117, FW-100, FW-115, FW-071A, FW-071B.
+**Part B, easy to understand, in order:** FW-084 (done), FW-114, FW-082, FW-117, FW-100, FW-115, FW-119, FW-120, FW-071A,
+FW-071C, FW-121, FW-071B.
 FW-072 and FW-073 are now part of these cards.
 
 **Out:** due dates, receipts, Carlos's apartment, the old Excel history.

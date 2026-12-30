@@ -15,6 +15,10 @@ function applyState() {
     const hide = el.dataset.hide?.split(' ')
     el.hidden = (show && !matches(show)) || (hide ? matches(hide) : false)
   }
+  // data-open="a": a fold that starts open in that state.
+  for (const el of document.querySelectorAll('[data-open]')) {
+    el.open = el.dataset.open.split(' ').includes(state)
+  }
 }
 addEventListener('hashchange', applyState)
 document.addEventListener('click', (event) => {

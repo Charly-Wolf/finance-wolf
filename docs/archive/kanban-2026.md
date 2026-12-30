@@ -279,3 +279,5 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (checked by the owner, 2026-12-30)
 - **FW-115** Audit fixes: back closes sheets and screens, a changed correction asks before closing, loading and retry, figures read again on return (checked on Android, 2026-12-30)
 - **FW-118** Faster CI: checks and each e2e project run side by side, about 2 minutes instead of 3–4 (CI run on `9ae680c`, 2026-12-30)
+- **FW-119** "¿Para quién es?" answers with names (checked by the owner, 2026-12-30)
+- **FW-120** Create a category or concept from the entry (checked by the owner, 2026-12-30)

@@ -295,10 +295,24 @@ a { text-decoration: none; color: inherit; }
 /* The common money: the one filled surface, so it does not read as a third person. */
 .common { background: linear-gradient(135deg, #0d7a69, #095a4e); color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 20px rgb(13 122 105 / 24%); }
 .common-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-.common .totals span { color: rgb(255 255 255 / 92%); font-size: 11.5px; }
-.common .totals b { font-size: 26px; }
-.common .totals { flex-direction: column; gap: 2px; margin-top: 0; }
-.common .totals > div { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 12px; }
+.common-total { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+.mypart { margin-top: 10px; border-top: 1px solid rgb(255 255 255 / 25%); font-size: 13px; }
+.mypart summary, .mypart.line { display: flex; align-items: center; gap: 8px; }
+.mypart.line { padding-top: 10px; }
+.mypart b { margin-left: auto; font-size: 15px; white-space: nowrap; }
+.common .sum { color: rgb(255 255 255 / 92%); }
+.big { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+
+/* What is folded: a whole row to tap. */
+summary { min-height: 44px; list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+.chev { width: 16px; height: 16px; flex: none; transform: rotate(90deg); }
+details[open] > summary .chev { transform: rotate(-90deg); }
+.theirs summary { display: flex; align-items: center; gap: 8px; margin: -6px 0; font-size: 14px; font-weight: 600; }
+.theirs summary .chev { margin-left: auto; color: var(--muted); }
+.theirs[open] summary { margin-bottom: 6px; }
+.theirs .part .head b { font-size: 17px; }
+.warnmark { width: 15px; height: 15px; color: var(--warn); }
 
 /* States (states.js). */
 [hidden] { display: none !important; }
@@ -311,8 +325,6 @@ a { text-decoration: none; color: inherit; }
 .sum span:last-child { white-space: nowrap; }
 .flag { display: flex; gap: 5px; align-items: center; font-size: 11.5px; font-weight: 600; color: #8a4207; margin-top: 4px; }
 .flag .i { width: 13px; height: 13px; }
-.common .flag { color: #fff; }
-.common-split { font-size: 11.5px; color: rgb(255 255 255 / 92%); text-align: right; margin-top: 2px; }
 
 /* Debt card. */
 .owed { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -339,7 +351,6 @@ a.item { color: inherit; }
 .segmented a { white-space: nowrap; }
 .debtline .ok { color: var(--ok); }
 .debtline .bad { color: var(--bad); }
-.common .warnmark { width: 14px; height: 14px; vertical-align: -2px; color: #ffd48a; }
 
 /* The avatar opens Ajustes; the menu lines say there is more behind it. */
 .avatarmenu { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: 99px; background: var(--card); box-shadow: var(--shadow); }
