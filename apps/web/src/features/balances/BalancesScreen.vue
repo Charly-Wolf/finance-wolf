@@ -37,7 +37,6 @@ import BankRow from './BankRow.vue'
 import DebtCard from './DebtCard.vue'
 import type { CheckedAccount } from './bankCheck'
 import SettlementForm from './SettlementForm.vue'
-import WhyBalance from './WhyBalance.vue'
 
 const emit = defineEmits<{ open: [screen: 'history'] }>()
 const { t } = useI18n()
@@ -354,9 +353,8 @@ onMounted(async () => {
         :first="index === 0"
         :data-testid="index === 0 ? 'balance-main' : `balance-debt-${debt.currency}`"
         @settle="openSettlement(debt.currency, $event)"
+        @history="emit('open', 'history')"
       />
-
-      <WhyBalance :iou="summary.iou" @history="emit('open', 'history')" />
 
       <article class="card" data-testid="balance-common">
         <FoldSection

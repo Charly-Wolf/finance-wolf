@@ -7,7 +7,8 @@ import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import { useLoad } from '../../composables/useLoad'
 import { useResume } from '../../composables/useResume'
-import { fetchSettings, putSettings } from '../../lib/api'
+import { saveSettings } from '../../composables/useSettings'
+import { fetchSettings } from '../../lib/api'
 
 const { t } = useI18n()
 const days = ref<BankCheckDays>()
@@ -70,7 +71,8 @@ async function save() {
   saving.value = true
   saveFailed.value = false
   try {
-    days.value = (await putSettings({ bankCheckDays: value })).bankCheckDays
+    await saveSettings({ bankCheckDays: value })
+    days.value = value
     saves += 1
     hide()
   } catch {
@@ -83,9 +85,14 @@ async function save() {
 
 <template>
   <div>
-    <button ref="row" type="button" class="age-row" data-testid="bank-check-age" @click="start">
-      <span>{{ t('more.bankCheckAge.title') }}</span>
+    <button ref="row" type="button" class="row" data-testid="bank-check-age" @click="start">
+      <span class="ic"><AppIcon name="clock" /></span>
+      <span class="txt">
+        <b>{{ t('more.bankCheckAge.row') }}</b>
+        <small>{{ t('more.bankCheckAge.rowAbout') }}</small>
+      </span>
       <span class="value">{{ shown }}</span>
+      <AppIcon name="chevron" class="chevron" />
     </button>
     <BottomSheet
       v-if="open"
@@ -112,7 +119,7 @@ async function save() {
         :legend="t('more.bankCheckAge.after')"
         :options="options"
       />
-      <p class="hint">{{ t('more.bankCheckAge.shared') }}</p>
+      <p class="hint">{{ t('more.bankCheckAge.personal') }}</p>
       <p v-if="saveFailed" class="error" role="alert">{{ t('more.bankCheckAge.saveError') }}</p>
       <button class="primary" :disabled="saving">
         {{ t(saving ? 'more.bankCheckAge.saving' : 'more.bankCheckAge.save') }}
@@ -120,6 +127,8 @@ async function save() {
     </BottomSheet>
   </div>
 </template>
+
+<style scoped src="./rows.css"></style>
 
 <style scoped>
 h3,
@@ -131,26 +140,9 @@ h3 {
   font-size: 17px;
 }
 
-.age-row {
-  display: flex;
-  width: 100%;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 9px 13px;
-  color: var(--text);
-  font: inherit;
-  font-weight: 650;
-  text-align: left;
-  cursor: pointer;
-}
-
 .value {
   color: var(--muted);
+  font-size: 13px;
   white-space: nowrap;
 }
 

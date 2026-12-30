@@ -113,13 +113,11 @@ onMounted(load)
 </template>
 
 <style scoped>
+/* A part of its debt card, under a rule. */
 .card {
-  margin-bottom: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--card);
-  padding: 16px 16px 12px;
-  box-shadow: var(--shadow);
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
 }
 
 h2 {

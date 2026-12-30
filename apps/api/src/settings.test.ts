@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { app } from './app'
 
 const carlosEmail = 'carlos@example.test'
@@ -38,26 +38,43 @@ async function audited(): Promise<{ actor: string; data: string }[]> {
   return results
 }
 
+const defaults = { bankCheckDays: 14, hideDollars: true, hidePesos: false }
+
 describe('settings', () => {
-  it('starts with 14 days', async () => {
-    expect(await read()).toEqual({ bankCheckDays: 14 })
+  // The tests of a file share the database.
+  beforeEach(async () => {
+    await env.DB.prepare(
+      "DELETE FROM app_meta WHERE key LIKE 'settings:%' OR key = 'bank_check_days'",
+    ).run()
   })
 
-  it('is one setting for both, and records who changed it', async () => {
-    const response = await save({ bankCheckDays: 30 }, danielaEmail)
+  it('starts with 14 days, the dollars hidden and the pesos in sight', async () => {
+    expect(await read()).toEqual(defaults)
+  })
+
+  it('keeps each one’s own, and records who changed what', async () => {
+    const response = await save({ hidePesos: true }, danielaEmail)
 
     expect(response.status).toBe(200)
-    expect(await response.json()).toEqual({ bankCheckDays: 30 })
-    expect(await read(carlosEmail)).toEqual({ bankCheckDays: 30 })
+    expect(await response.json()).toEqual({ ...defaults, hidePesos: true })
+    expect(await read(carlosEmail)).toEqual(defaults)
     expect(await audited()).toContainEqual({
       actor: danielaEmail,
-      data: JSON.stringify({ bankCheckDays: 30 }),
+      data: JSON.stringify({ hidePesos: true }),
     })
   })
 
-  it('can be set to never', async () => {
-    expect((await save({ bankCheckDays: null })).status).toBe(200)
-    expect(await read()).toEqual({ bankCheckDays: null })
+  it('changes only what is sent', async () => {
+    await save({ bankCheckDays: null })
+    await save({ hideDollars: false })
+
+    expect(await read()).toEqual({ ...defaults, bankCheckDays: null, hideDollars: false })
+  })
+
+  it('keeps both of two saves made at once', async () => {
+    await Promise.all([save({ hidePesos: true }), save({ bankCheckDays: 60 })])
+
+    expect(await read()).toEqual({ ...defaults, hidePesos: true, bankCheckDays: 60 })
   })
 
   it('refuses other values and writes from another site', async () => {
@@ -69,14 +86,23 @@ describe('settings', () => {
       'sec-fetch-site': 'cross-site',
     })
     expect(foreign.status).toBe(403)
-    expect(await read()).toEqual({ bankCheckDays: 7 })
+    expect(await read()).toEqual({ ...defaults, bankCheckDays: 7 })
   })
 
-  it('falls back to 14 days when the stored value is not one of the choices', async () => {
+  it('starts both from the days that were shared before', async () => {
     await env.DB.prepare(
-      "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('bank_check_days', '')",
+      "INSERT OR REPLACE INTO app_meta (key, value) VALUES ('bank_check_days', '30')",
     ).run()
 
-    expect(await read()).toEqual({ bankCheckDays: 14 })
+    expect(await read(carlosEmail)).toEqual({ ...defaults, bankCheckDays: 30 })
+    expect(await read(danielaEmail)).toEqual({ ...defaults, bankCheckDays: 30 })
+  })
+
+  it('falls back to the defaults when what is stored cannot be read', async () => {
+    await env.DB.prepare(
+      "INSERT INTO app_meta (key, value) VALUES ('bank_check_days', ''), ('settings:C:hidePesos', 'x')",
+    ).run()
+
+    expect(await read()).toEqual(defaults)
   })
 })

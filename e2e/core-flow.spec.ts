@@ -236,6 +236,8 @@ test.describe('with a lost answer', () => {
       else await route.continue()
     })
     const pay = async () => {
+      const fold = page.getByTestId('balance-main').locator('details')
+      if ((await fold.getAttribute('open')) === null) await fold.locator('summary').click()
       await page.getByTestId('balance-settle-ARS').click()
       // One centavo, so the debt other tests settle does not run out.
       await page.getByRole('dialog').getByLabel('Importe').fill('0,01')

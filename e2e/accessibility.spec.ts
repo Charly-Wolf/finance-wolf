@@ -132,6 +132,7 @@ test('Balances has no accessibility violations', async ({ page }) => {
   })
   await page.getByTestId('screen-balances').click()
   await expect(page.locator('.balances[aria-busy="false"]')).toBeVisible()
+  await page.getByTestId('balance-main').locator('summary').click()
   await expect(page.getByTestId('why-ARS')).toBeVisible()
   // What is folded is checked too.
   for (const fold of await page.locator('.balances summary').all()) await fold.click()
@@ -175,9 +176,10 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
   // The sentence takes the colour of its amount, which only a real browser can tell.
   const amountColour = await page
     .getByTestId('balance-main')
-    .locator('strong')
+    .locator('.owed strong')
     .evaluate((element) => getComputedStyle(element).color)
   await expect(page.getByTestId('balance-main-sentence')).toHaveCSS('color', amountColour)
+  await page.getByTestId('balance-main').locator('summary').click()
   await page.getByTestId('balance-settle-ARS').click()
   await expect(page.getByTestId('settlement-submit')).toBeVisible()
   await expectNoViolations(page)
@@ -223,7 +225,7 @@ test('Pulse links to the movements of Cuentas', async ({ page }) => {
 
 test('More has no accessibility violations', async ({ page }) => {
   await page.getByTestId('open-settings').click()
-  await expect(page.getByText('API: ok')).toBeVisible()
+  await expect(page.getByText('Todo funciona')).toBeVisible()
   await expectNoViolations(page)
 })
 

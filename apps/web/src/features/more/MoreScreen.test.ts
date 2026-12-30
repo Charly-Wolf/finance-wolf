@@ -12,8 +12,7 @@ describe('MoreScreen', () => {
     const wrapper = mountMore({ health: { status: 'ok', db: 'ok' }, unreachable: false })
 
     expect(wrapper.get('[data-testid="logout"]').attributes('href')).toBe('/cdn-cgi/access/logout')
-    expect(wrapper.text()).toContain('API: ok')
-    expect(wrapper.text()).toContain('Base de datos: ok')
+    expect(wrapper.text()).toContain('Todo funciona')
   })
 
   it('opens the opening balances screen', async () => {

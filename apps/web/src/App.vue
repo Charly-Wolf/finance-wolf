@@ -18,7 +18,10 @@ import PulseScreen from './features/pulse/PulseScreen.vue'
 import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
 import { currentPeriod, monthLabel } from './lib/dates'
 import { BILLS_ENABLED } from './lib/features'
+import { resetCardEyes } from './composables/useHiddenCard'
 import { useNavigation } from './composables/useNavigation'
+import { useResume } from './composables/useResume'
+import { loadSettings } from './composables/useSettings'
 import { checkSession, person, session } from './composables/useSession'
 import type { Screen } from './components/screen'
 
@@ -68,7 +71,6 @@ const subtitle = computed(() => {
     const name = person.value && PERSON_NAMES[person.value]
     return t('app.pulseSubtitle', { name, day })
   }
-  if (screen.value === 'more') return t('app.settingsSubtitle')
   if (screen.value === 'opening') return t('opening.subtitle')
   if (screen.value === 'categories') return t('categories.subtitle')
   return ''
@@ -76,12 +78,20 @@ const subtitle = computed(() => {
 
 watch(session, async (state) => {
   if (state !== 'signed-in') return
+  void loadSettings()
   try {
     health.value = await fetchHealth()
     unreachable.value = false
   } catch {
     unreachable.value = true
   }
+})
+
+// Coming back is opening the app again: the cards are as the settings say.
+useResume(() => {
+  if (session.value !== 'signed-in') return
+  resetCardEyes()
+  void loadSettings()
 })
 
 onMounted(checkSession)
@@ -94,7 +104,7 @@ onMounted(checkSession)
         :title="title"
         :subtitle="subtitle"
         :area="area"
-        :person="session === 'signed-in' ? person : undefined"
+        :person="session === 'signed-in' && screen !== 'more' ? person : undefined"
         :close-label="
           session === 'signed-in' && screen === 'quick-add' ? t('entry.close') : undefined
         "

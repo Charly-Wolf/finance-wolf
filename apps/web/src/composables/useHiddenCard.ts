@@ -1,30 +1,47 @@
-import { readonly, ref, type Ref } from 'vue'
+import { computed, ref } from 'vue'
 
-// The dollars are hidden until asked for; the pesos are not.
-const cards = { dollars: true, pesos: false }
-// One for the whole app: an eye on Saldos also counts on Resumen.
-const state: Record<keyof typeof cards, Ref<boolean>> = {
-  dollars: ref(cards.dollars),
-  pesos: ref(cards.pesos),
+export type MoneyCard = 'dollars' | 'pesos'
+
+// Until the setting is read: the dollars hidden, the pesos in sight.
+const fallback: Record<MoneyCard, boolean> = { dollars: true, pesos: false }
+/** Whether each card starts hidden, from the settings. */
+const preference = { dollars: ref(fallback.dollars), pesos: ref(fallback.pesos) }
+/** What the eye said last, one for the whole app; null while the setting decides. */
+const eye = { dollars: ref<boolean | null>(null), pesos: ref<boolean | null>(null) }
+
+// The phone keeps the last setting, so a card does not flash before it is read.
+function remembered(card: MoneyCard): boolean {
+  try {
+    const stored = localStorage.getItem(`hide-setting-${card}`)
+    return stored === null ? fallback[card] : stored === '1'
+  } catch {
+    return preference[card].value
+  }
+}
+
+/** The setting was read or changed. A change overrules what the eye said. */
+export function setCardPreference(card: MoneyCard, hidden: boolean) {
+  if (hidden !== preference[card].value) eye[card].value = null
+  preference[card].value = hidden
+  try {
+    localStorage.setItem(`hide-setting-${card}`, hidden ? '1' : '0')
+  } catch {
+    // Read again the next time.
+  }
+}
+
+/** Back to how the app is opened. */
+export function resetCardEyes() {
+  eye.dollars.value = null
+  eye.pesos.value = null
 }
 
 /** Whether a card is hidden from whoever looks at this phone. */
-export function useHiddenCard(card: keyof typeof cards) {
-  const key = `hide-${card}`
-  const hidden = state[card]
-  try {
-    const stored = localStorage.getItem(key)
-    hidden.value = stored === null ? cards[card] : stored === '1'
-  } catch {
-    // The phone stores nothing: the last choice stands until the app is closed.
-  }
+export function useHiddenCard(card: MoneyCard) {
+  preference[card].value = remembered(card)
+  const hidden = computed(() => eye[card].value ?? preference[card].value)
   function toggle() {
-    hidden.value = !hidden.value
-    try {
-      localStorage.setItem(key, hidden.value ? '1' : '0')
-    } catch {
-      // As above.
-    }
+    eye[card].value = !hidden.value
   }
-  return { hidden: readonly(hidden), toggle }
+  return { hidden, toggle }
 }

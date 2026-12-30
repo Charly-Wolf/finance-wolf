@@ -3,18 +3,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import BankCheckAge from './BankCheckAge.vue'
 
+const settings = { bankCheckDays: 14, hideDollars: true, hidePesos: false }
+
 function stubApi(stored: number | null, saveStatus = 200, readStatus = 200) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     void url
     if (init?.method === 'PUT') {
       return Promise.resolve(
-        new Response(String(init.body), {
-          status: saveStatus,
-          headers: { 'content-type': 'application/json' },
-        }),
+        new Response(
+          JSON.stringify({ ...settings, ...(JSON.parse(String(init.body)) as object) }),
+          {
+            status: saveStatus,
+            headers: { 'content-type': 'application/json' },
+          },
+        ),
       )
     }
-    return Promise.resolve(Response.json({ bankCheckDays: stored }, { status: readStatus }))
+    return Promise.resolve(
+      Response.json({ ...settings, bankCheckDays: stored }, { status: readStatus }),
+    )
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -81,7 +88,7 @@ describe('BankCheckAge', () => {
     document.dispatchEvent(new Event('visibilitychange'))
 
     await choose(wrapper, '30')
-    answer(Response.json({ bankCheckDays: 14 }))
+    answer(Response.json({ ...settings, bankCheckDays: 14 }))
     await flushPromises()
 
     expect(row(wrapper).text()).toContain('30 días')

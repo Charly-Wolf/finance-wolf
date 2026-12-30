@@ -3,6 +3,9 @@ import { categoryGlyphs } from './categoryGlyphs'
 
 defineProps<{
   name:
+    | 'user'
+    | 'users'
+    | 'logout'
     | 'eye'
     | 'eyeOff'
     | 'home'
@@ -149,6 +152,18 @@ defineProps<{
       <circle cx="16" cy="7" r="2" />
       <circle cx="8" cy="17" r="2" />
     </template>
+    <template v-else-if="name === 'user'">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </template>
+    <template v-else-if="name === 'users'">
+      <circle cx="9" cy="8" r="4" />
+      <path d="M2 21a7 7 0 0 1 14 0M16 4.1a4 4 0 0 1 0 7.8M18.5 14.5A7 7 0 0 1 22 21" />
+    </template>
+    <path
+      v-else-if="name === 'logout'"
+      d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+    />
     <template v-else-if="name === 'eye'">
       <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
       <circle cx="12" cy="12" r="3" />

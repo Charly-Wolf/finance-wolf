@@ -90,7 +90,8 @@ function stubApi(
     void init
     if (String(url) === '/api/balances') return Promise.resolve(Response.json(summary))
     if (String(url) === '/api/bank-checks' && !init?.method) return Promise.resolve(checks())
-    if (String(url) === '/api/settings') return Promise.resolve(Response.json({ bankCheckDays }))
+    if (String(url) === '/api/settings')
+      return Promise.resolve(Response.json({ bankCheckDays, hideDollars: false, hidePesos: false }))
     if (String(url) === '/api/opening') {
       // Each read takes the next opening; the last one stays.
       const opening = openings[Math.min(read++, openings.length - 1)]
@@ -109,7 +110,7 @@ function mountView() {
 }
 
 // The dollar card starts hidden; these tests read its figures.
-beforeEach(() => localStorage.setItem('hide-dollars', '0'))
+beforeEach(() => localStorage.setItem('hide-setting-dollars', '0'))
 
 afterEach(() => {
   forgetKeptSavers()
@@ -164,6 +165,18 @@ describe('Balances', () => {
     await flushPromises()
 
     expect(wrapper.get('[data-testid="balance-main"]').text()).toContain(text)
+  })
+
+  it('keeps the debt folded until it is tapped', async () => {
+    stubApi()
+    const wrapper = mountView()
+    await flushPromises()
+    const fold = wrapper.get('[data-testid="balance-main"] details')
+
+    expect(fold.attributes('open')).toBeUndefined()
+    expect(fold.get('summary').text()).toBe('Deuda en AR$ entre ustedes')
+    expect(fold.text()).toContain('Saldar')
+    expect(fold.text()).toContain('Por qué esta deuda')
   })
 
   it('has a card for each currency with debt', async () => {

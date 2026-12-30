@@ -323,7 +323,10 @@ details[open] > summary .chev { transform: rotate(-90deg); }
 .theirs summary { display: flex; align-items: center; gap: 8px; margin: -6px 0; font-size: 14px; font-weight: 600; }
 .theirs summary .chev { margin-left: auto; color: var(--muted); }
 .theirs[open] summary { margin-bottom: 6px; }
-.theirs .part .head b { font-size: 17px; }
+.theirs .part .head.kept > * { color: var(--bad); }
+.why { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.why h2 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.part .head b { font-size: 17px; }
 .warnmark { width: 15px; height: 15px; color: var(--warn); }
 
 /* States (states.js). */

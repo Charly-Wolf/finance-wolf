@@ -4,6 +4,7 @@ import {
   bankCheckSchema,
   settingsSchema,
   type Settings,
+  type SettingsPatch,
   categoryGroupSchema,
   categoryListSchema,
   incomeConceptListSchema,
@@ -263,11 +264,11 @@ export async function fetchSettings(): Promise<Settings> {
   return parsed.data
 }
 
-export async function putSettings(settings: Settings): Promise<Settings> {
+export async function putSettings(change: SettingsPatch): Promise<Settings> {
   const body = await requestJson('/api/settings', {
     method: 'PUT',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(settings),
+    body: JSON.stringify(change),
     // The sheet cannot be closed while it saves.
     signal: AbortSignal.timeout(20_000),
   })

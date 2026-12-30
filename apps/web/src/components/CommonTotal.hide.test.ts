@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { resetCardEyes } from '../composables/useHiddenCard'
 import { createI18nInstance } from '../i18n'
 import CommonTotal from './CommonTotal.vue'
 
@@ -10,7 +11,10 @@ const mountCard = () =>
     global: { plugins: [createI18nInstance()] },
   })
 
-afterEach(() => localStorage.clear())
+afterEach(() => {
+  localStorage.clear()
+  resetCardEyes()
+})
 
 describe('hiding the common pesos', () => {
   it('shows them until the eye is tapped, then blurs the whole card without figures', async () => {

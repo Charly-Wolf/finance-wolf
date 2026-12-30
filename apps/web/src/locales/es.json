@@ -5,10 +5,10 @@
   },
   "title": "Finance Wolf",
   "health": {
-    "heading": "Estado del sistema",
     "api": "API: {status}",
     "db": "Base de datos: {status}",
-    "unreachable": "No se pudo contactar la API"
+    "unreachable": "No se pudo contactar la API",
+    "allGood": "Todo funciona · API y base de datos conectadas"
   },
   "session": {
     "heading": "Sesión",
@@ -21,8 +21,7 @@
     "retry": "Reintentar"
   },
   "app": {
-    "pulseSubtitle": "Hola {name} · hoy {day}",
-    "settingsSubtitle": "Preferencias y estado"
+    "pulseSubtitle": "Hola {name} · hoy {day}"
   },
   "navigation": {
     "label": "Navegación principal",
@@ -36,20 +35,40 @@
   },
   "more": {
     "heading": "Ajustes",
-    "ledger": "Cuentas",
     "bankCheckAge": {
       "title": "Avisar si una verificación es vieja",
       "about": "Si pasó más tiempo desde que un saldo coincidió con el banco, Saldos te avisa que conviene revisarlo.",
       "after": "Avisar después de",
       "days": "{days} días",
       "never": "Nunca",
-      "shared": "Vale para los dos. No cambia los saldos.",
       "save": "Guardar",
       "saving": "Guardando…",
       "close": "Cerrar",
       "unread": "No se pudo leer",
-      "saveError": "No se pudo guardar. Probá otra vez."
-    }
+      "saveError": "No se pudo guardar. Probá otra vez.",
+      "row": "Aviso de verificación vieja",
+      "rowAbout": "Cuándo conviene revisar un saldo",
+      "personal": "Solo para vos. No cambia los saldos."
+    },
+    "unread": "No se pudieron leer tus ajustes",
+    "retry": "Reintentar",
+    "signedIn": "Sesión iniciada en este teléfono",
+    "mine": {
+      "title": "Solo para vos",
+      "about": "{name} no ve estos cambios. Te siguen en cualquier teléfono."
+    },
+    "shared": {
+      "title": "Compartido",
+      "about": "Lo que cambies acá cambia para los dos."
+    },
+    "hide": {
+      "dollars": "Ocultar dólares al abrir",
+      "pesos": "Ocultar pesos al abrir",
+      "how": "La tarjeta aparece borrosa hasta tocar el ojo"
+    },
+    "openingAbout": "El punto de partida de las cuentas",
+    "categoriesAbout": "Para clasificar gastos e ingresos",
+    "saveError": "No se pudo guardar. Probá otra vez."
   },
   "pulse": {
     "heading": "Resumen",

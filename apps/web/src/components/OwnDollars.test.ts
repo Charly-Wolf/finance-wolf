@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { resetCardEyes } from '../composables/useHiddenCard'
 import { createI18nInstance } from '../i18n'
 import OwnDollars from './OwnDollars.vue'
 
@@ -18,6 +19,7 @@ const eye = '[data-testid="hide-dollars"]'
 
 afterEach(() => {
   localStorage.clear()
+  resetCardEyes()
   vi.restoreAllMocks()
 })
 
@@ -35,16 +37,15 @@ describe('hiding the own dollars', () => {
     expect(wrapper.get(eye).attributes('aria-label')).toBe('Mostrar la tarjeta de dólares')
   })
 
-  it('shows the amounts when asked, and remembers it on this phone', async () => {
+  it('shows the amounts when asked, everywhere, until the app is opened again', async () => {
     const first = mountCard()
     await first.get(eye).trigger('click')
     expect(first.text()).toContain('1.950,00')
     expect(first.find('.veiled').exists()).toBe(false)
+    expect(mountCard().text()).toContain('1.950,00')
 
-    const second = mountCard()
+    resetCardEyes()
 
-    expect(second.text()).toContain('1.950,00')
-    await second.get(eye).trigger('click')
     expect(mountCard().text()).not.toContain('1.950,00')
   })
 

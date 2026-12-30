@@ -19,10 +19,11 @@ Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
-  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`, `app_meta`; no migration).
+  match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
 - **FW-071B** in Review (no migration): `features/balances/DebtCard.vue`, `debtSince` in `packages/shared/src/debt-change.ts`
   (`iou[].since` in `/api/balances`), a `settlement` may leave the common account. Check it on both phones, then
-  close phase 1. Money cards have an eye (`composables/useHiddenCard.ts`). Next: per-person settings (mockup first).
+  close phase 1. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
+  `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
@@ -41,8 +42,7 @@ Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep
 - The content policy blocks inline scripts, `style=""` attributes, `data:`/`blob:` and other hosts; `e2e/security.spec.ts` checks it.
 - `drizzle-kit` may rebuild `account` and drop its trigger; write such migrations by hand.
 - A new migration must keep `e2e/seed.sql` valid. E2E uses its own D1 and the port 8788.
-- A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`).
-- Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
+- A category used by a bill cannot be archived or deleted. User picker: `/api/dev` (`docs/deploy.md`). Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
 - Whatever returns entries passes them through `apps/api/src/privacy.ts`. The import scripts are archived; never run
   them on the real workbook.
 - Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela.

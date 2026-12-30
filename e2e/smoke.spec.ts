@@ -13,9 +13,7 @@ test('shows system health in Spanish only', async ({ page }) => {
   await page.goto('/')
 
   await page.getByTestId('open-settings').click()
-  await expect(page.getByText('Estado del sistema')).toBeVisible()
-  await expect(page.getByText('API: ok')).toBeVisible()
-  await expect(page.getByText('Base de datos: ok')).toBeVisible()
+  await expect(page.getByText('Todo funciona')).toBeVisible()
 
   await expect(page.getByText('Idioma')).toHaveCount(0)
 })
@@ -50,6 +48,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Saldos', level: 1 })).toBeVisible()
   await expect(page.getByTestId('balance-mine')).toContainText('Tus dólares')
   await expect(page.getByTestId('balance-hers')).toContainText('Lo de Daniela')
+  await page.getByTestId('balance-main').locator('summary').click()
   await page.getByTestId('balance-settle-ARS').click()
   await page.getByTestId('settlement-date').fill('2026-12-28')
   await page.getByRole('radio', { name: 'Galicia de Daniela' }).check()
@@ -83,6 +82,7 @@ test('explains the balance and leads to the movements', async ({ page }) => {
   await page.goto('/')
 
   await page.getByTestId('screen-balances').click()
+  await page.getByTestId('balance-main').locator('summary').click()
   await expect(page.getByTestId('why-ARS')).toContainText('Daniela te debe')
   await page.getByTestId('why-history').click()
 

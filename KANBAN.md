@@ -15,8 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **Eye on the money cards and settings per person** (no card, owner's request 2026-12-30; check on both phones)
+  - The dollar card starts hidden and the peso card in sight; each one chooses in Ajustes, apart from the other.
+  - The days for an old bank check are per person too. Ajustes separates "Solo para vos" from "Compartido".
+
 - **FW-071B (M) Debt card that leads to zero** (to check on both phones after the deploy)
   - One card per currency says who owes, how much and since when, with "Saldar"; with no debt, "Están al día".
+  - A debt card starts folded; unfolded it also holds "Por qué esta deuda" (owner, 2026-12-30).
   - "Since when" (agreed 2026-12-30): the date of the entry that took the debt out of zero or to the other side;
     since the opening otherwise, and never a date before it. Voided entries do not count.
   - "Saldar" can take pesos from the common account, only for whoever is owed: up to twice the debt, which

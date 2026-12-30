@@ -2,19 +2,23 @@
 import type { BalancesResponse } from '@finance-wolf/shared'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import FoldSection from '../../components/FoldSection.vue'
 import { useViewer } from '../../composables/useViewer'
 import { shortDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
+import WhyBalance from './WhyBalance.vue'
 
 const props = defineProps<{
   debt: BalancesResponse['iou'][number]
   /** The first card carries what is said once about all of them. */
   first: boolean
 }>()
-const emit = defineEmits<{ settle: [event: Event] }>()
+const emit = defineEmits<{ settle: [event: Event]; history: [] }>()
 const { t } = useI18n()
 const { otherName, fromMe } = useViewer()
 
+// The same list until the debt changes, so the reasons are not read again on every render.
+const reasons = computed(() => [props.debt])
 const mine = computed(() => fromMe(props.debt.minor))
 const sentence = computed(() =>
   t(mine.value > 0 ? 'balances.owesMe' : 'balances.iOwe', { name: otherName.value }),
@@ -28,32 +32,39 @@ const since = computed(() =>
 
 <template>
   <article class="card">
-    <h2>{{ t(`balances.debtHeadings.${debt.currency}`) }}</h2>
-    <div v-if="debt.minor !== 0" class="owed">
-      <div>
-        <div
-          :class="['sentence', mine > 0 ? 'up' : 'down']"
-          :data-testid="first ? 'balance-main-sentence' : undefined"
-        >
-          {{ sentence }}
+    <!-- Folded until asked for; with nothing owed there is nothing to unfold. -->
+    <FoldSection v-if="debt.minor !== 0" :title="t(`balances.debtHeadings.${debt.currency}`)">
+      <div class="owed">
+        <div>
+          <div
+            :class="['sentence', mine > 0 ? 'up' : 'down']"
+            :data-testid="first ? 'balance-main-sentence' : undefined"
+          >
+            {{ sentence }}
+          </div>
+          <strong :class="{ negative: mine < 0 }">
+            {{ formatMoney(Math.abs(debt.minor), debt.currency) }}
+          </strong>
+          <small>{{ since }}</small>
         </div>
-        <strong :class="{ negative: mine < 0 }">
-          {{ formatMoney(Math.abs(debt.minor), debt.currency) }}
-        </strong>
-        <small>{{ since }}</small>
+        <button
+          type="button"
+          class="primary"
+          :aria-label="`${t('balances.settle')} (${debt.currency})`"
+          :data-testid="`balance-settle-${debt.currency}`"
+          @click="emit('settle', $event)"
+        >
+          {{ t('balances.settle') }}
+        </button>
       </div>
-      <button
-        type="button"
-        class="primary"
-        :aria-label="`${t('balances.settle')} (${debt.currency})`"
-        :data-testid="`balance-settle-${debt.currency}`"
-        @click="emit('settle', $event)"
-      >
-        {{ t('balances.settle') }}
-      </button>
-    </div>
-    <p v-else class="even">{{ t('balances.settled') }}</p>
-    <small v-if="first">{{ t('balances.debtNote') }}</small>
+      <small v-if="first">{{ t('balances.debtNote') }}</small>
+      <WhyBalance :iou="reasons" @history="emit('history')" />
+    </FoldSection>
+    <template v-else>
+      <h2>{{ t(`balances.debtHeadings.${debt.currency}`) }}</h2>
+      <p class="even">{{ t('balances.settled') }}</p>
+      <small v-if="first">{{ t('balances.debtNote') }}</small>
+    </template>
   </article>
 </template>
 

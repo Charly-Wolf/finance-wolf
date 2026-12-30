@@ -37,9 +37,7 @@ describe('App', () => {
     expect(wrapper.get('[data-testid="screen-quick-add"]').classes()).toContain('quick-add-fab')
 
     await wrapper.get('[data-testid="open-settings"]').trigger('click')
-    expect(wrapper.text()).toContain('Estado del sistema')
-    expect(wrapper.text()).toContain('API: ok')
-    expect(wrapper.text()).toContain('Base de datos: ok')
+    expect(wrapper.text()).toContain('Todo funciona')
   })
 
   it('stays in Spanish, without a language switcher, when English was stored before', async () => {
@@ -50,7 +48,6 @@ describe('App', () => {
     await flushPromises()
     await wrapper.get('[data-testid="open-settings"]').trigger('click')
 
-    expect(wrapper.text()).toContain('Estado del sistema')
     expect(wrapper.text()).not.toContain('Idioma')
     expect(wrapper.find('[data-testid^="locale-"]').exists()).toBe(false)
   })

@@ -65,7 +65,7 @@ const pulse = {
 enableAutoUnmount(afterEach)
 
 // The dollar card starts hidden; these tests read its figures.
-beforeEach(() => localStorage.setItem('hide-dollars', '0'))
+beforeEach(() => localStorage.setItem('hide-setting-dollars', '0'))
 
 afterEach(() => {
   flags.bills = true

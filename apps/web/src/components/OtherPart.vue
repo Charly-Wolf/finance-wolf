@@ -41,7 +41,8 @@ function label({ currency }: PersonPart): string {
       :key="part.currency"
       :class="['part', `person-${other.toLowerCase()}`]"
     >
-      <p>
+      <!-- Daniela holds these: they are in her accounts and are not hers. -->
+      <p :class="{ kept: other === 'C' && part.currency === 'USD' }">
         <span>{{ label(part) }}</span>
         <strong>{{ formatMoney(part.minor, part.currency) }}</strong>
       </p>
@@ -84,5 +85,10 @@ strong {
 
 .person-d strong {
   color: var(--dani);
+}
+
+.kept,
+.kept strong {
+  color: var(--bad);
 }
 </style>
