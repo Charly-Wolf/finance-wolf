@@ -20,7 +20,7 @@ const { t } = useI18n()
 const eurInUse = useEurInUse()
 const accounts = ref<Account[]>([])
 const opening = ref<LiveOpening | null>(null)
-const kinds = ['expense', 'income', 'usd'] as const
+const kinds = ['expense', 'income', 'usd', 'draw'] as const
 const kind = ref<(typeof kinds)[number]>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
@@ -213,7 +213,7 @@ defineExpose({
           v-else
           ref="form"
           :accounts="accounts"
-          :income="kind === 'income'"
+          :kind="kind"
           :show-eur="eurInUse"
           :opening="opening"
           :debt="debt"
@@ -253,29 +253,46 @@ defineExpose({
 
 .kind {
   display: flex;
-  width: 320px;
-  max-width: 100%;
-  align-self: center;
   padding: 3px;
   border-radius: 12px;
   background: #e9ebef;
 }
 
 .kind button {
-  flex: 1;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 7px 4px;
   border: 0;
   border-radius: 9px;
   background: transparent;
-  padding: 7px 0;
   color: #4b5563;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A short rule between neighbours; the chosen one is set apart by its own white. */
+.kind button + button::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 8px);
+  left: -1px;
+  width: 2px;
+  height: 16px;
+  border-radius: 1px;
+  background: #aab1bd;
 }
 
 .kind button.selected {
   background: var(--card);
   color: var(--text);
   box-shadow: var(--shadow);
+}
+
+.kind button.selected::before,
+.kind button.selected + button::before {
+  display: none;
 }
 
 button {

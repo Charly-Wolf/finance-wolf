@@ -4,7 +4,7 @@ import type { TurnChoice } from '../lib/turn'
 
 // Blank while the month's turn is not known.
 const turn = defineModel<TurnChoice>({ required: true })
-defineProps<{ testid: string }>()
+defineProps<{ testid: string; hint?: string | undefined }>()
 const { t } = useI18n()
 const options = ['C', 'D', 'none'] as const
 </script>
@@ -18,7 +18,7 @@ const options = ['C', 'D', 'none'] as const
         {{ t(`turn.${option}`) }}
       </option>
     </select>
-    <small>{{ t('turn.hint') }}</small>
+    <small>{{ hint ?? t('turn.hint') }}</small>
   </label>
 </template>
 

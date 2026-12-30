@@ -31,6 +31,10 @@ const ownershipNames: readonly AccountKey[] = ['galicia', 'mercadoPago', 'bancoN
 export function accountMessage(screen: string, code: string, viewer: Person): string | undefined {
   const key = accountKey(code)
   if (!key) return undefined
+  // Her own pesos are in her Galicia; her other currencies are not in a named bank.
+  if (key === 'danielaUnreconciled' && code.endsWith(':ARS')) {
+    return `danielaPesos.${viewer === 'D' ? 'mine' : 'theirs'}`
+  }
   const theirs = viewer === 'D' && ownershipNames.includes(key)
   return theirs ? `viewerAccounts.${key}` : `${screen}.accounts.${key}`
 }

@@ -7,7 +7,11 @@
   <link rel="stylesheet" href="styles.css" />
   <style>
     .segmented a { display: block; }
+    .segmented.kinds a { color: inherit; }
     .segmented > span { font-size: 12.5px; white-space: nowrap; }
+    .segmented.kinds > span { position: relative; flex: 1 1 auto; padding: 10px 4px; }
+    .segmented.kinds > span + span::before { content: ''; position: absolute; top: calc(50% - 8px); left: -1px; width: 2px; height: 16px; border-radius: 1px; background: #aab1bd; }
+    .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
     .appbar.entry { justify-content: flex-start; gap: 6px; }
     .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
     .chips .chip { min-height: 44px; display: grid; place-items: center; padding: 7px 13px; color: var(--text); }
@@ -15,7 +19,7 @@
   </style>
 </head>
 <body>
-<!-- States: #errors, #turn (the turn changes the split), #daniela, #fx, #income, #income-usd, #usd, #draw (money taken from the common account), #before, #included, #forgotten, #discard, #discard-unclear, #saved-before. -->
+<!-- States: #errors, #turn (the turn changes the split), #daniela, #fx, #income, #income-usd, #usd, #draw (transfer from the common account), #before, #included, #forgotten, #discard, #discard-unclear, #saved-before. -->
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
@@ -25,7 +29,7 @@
   </div>
 
   <div class="content" style="padding-bottom:230px;gap:10px">
-    <div class="segmented" data-show="base before included forgotten errors turn daniela discard discard-unclear saved-before fx" style="width:100%;margin:0 auto 10px"><span class="on">Gasto</span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Retiro</a></span></div><div class="segmented" data-show="income income-usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span class="on">Ingreso</span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Retiro</a></span></div><div class="segmented" data-show="usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span class="on">Compra USD</span><span><a href="#draw">Retiro</a></span></div><div class="segmented" data-show="draw" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span class="on">Retiro</span></div>
+    <div class="segmented kinds" data-show="base before included forgotten errors turn daniela discard discard-unclear saved-before fx" style="width:100%;margin:0 auto 10px"><span class="on">Gasto</span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="income income-usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span class="on">Ingreso</span><span><a href="#usd">Compra USD</a></span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="usd" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span class="on">Compra USD</span><span><a href="#draw">Transferencia</a></span></div><div class="segmented kinds" data-show="draw" style="width:100%;margin:0 auto 10px"><span><a href="#">Gasto</a></span><span><a href="#income">Ingreso</a></span><span><a href="#usd">Compra USD</a></span><span class="on">Transferencia</span></div>
     <div style="text-align:center">
       <div role="group" aria-label="Moneda"><div class="segmented" data-show="base before included forgotten errors turn daniela discard discard-unclear saved-before" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#fx">USD</a></span></div><div class="segmented" data-show="fx" style="width:140px;margin:0 auto 10px"><span><a href="#">ARS</a></span><span class="on">USD</span></div><div class="segmented" data-show="income" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span><a href="#income-usd">USD</a></span></div><div class="segmented" data-show="income-usd" style="width:140px;margin:0 auto 10px"><span><a href="#income">ARS</a></span><span class="on">USD</span></div></div>
       <div class="num" data-show="base before included forgotten turn daniela discard discard-unclear saved-before" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 85.000,00</div><div class="num" data-show="errors" style="font-size:40px;font-weight:700;letter-spacing:-0.03em"><span class="faint">AR$ 0,00</span></div><div class="num" data-show="fx income-usd" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">US$ 100,00</div><div class="num" data-show="income" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 450.000,00</div><div class="num" data-show="draw" style="font-size:40px;font-weight:700;letter-spacing:-0.03em">AR$ 20.000,00</div>
@@ -52,13 +56,13 @@
     <div class="field" data-show="daniela"><label>¿Para quién es?</label><div class="options three"><div class="option">Mío<span class="xs">Daniela 100%</span></div><div class="option">De Carlos<span class="xs">Carlos 100%</span></div><div class="option on">Compartido<span class="xs">50 / 50</span></div></div></div>
     <div class="field" data-show="draw"><label>¿Para quién es?</label><div class="options three"><div class="option on">Para mí<span class="xs">Carlos</span></div><div class="option">Para Daniela<span class="xs">Daniela</span></div></div></div>
     <div class="field" data-show="usd"><label>¿Para quién son?</label><div class="options three"><div class="option on">Mitad cada uno<span class="xs">US$ 50,00 cada uno</span></div><div class="option">Míos<span class="xs">Carlos 100%</span></div><div class="option">De Daniela<span class="xs">Daniela 100%</span></div></div><span class="xs muted">Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.</span></div>
-    <div class="field" data-show="base before included forgotten errors discard discard-unclear saved-before"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
-    <div class="field" data-show="turn"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
-    <div class="field" data-show="daniela"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Galicia de Carlos</span><span class="chip">Mercado Pago de Carlos</span><span class="chip on">Cuenta común</span><span class="chip">Mis pesos</span></div></div>
+    <div class="field" data-show="base before included forgotten errors discard discard-unclear saved-before"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
+    <div class="field" data-show="turn"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
+    <div class="field" data-show="daniela"><label>¿Quién pagó / desde dónde?</label><div class="chips"><span class="chip">Galicia de Carlos</span><span class="chip">Mercado Pago de Carlos</span><span class="chip on">Cuenta común</span><span class="chip">Mi Galicia</span></div></div>
     <div class="field" data-show="fx"><label>¿Con los dólares de quién?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
-    <div class="field" data-show="income"><label>¿Dónde entró?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Pesos de Daniela</span></div></div>
+    <div class="field" data-show="income"><label>¿Dónde entró?</label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span><span class="chip">Galicia de Daniela</span></div></div>
     <div class="field" data-show="income-usd"><label>¿Quién recibió los dólares?</label><div class="chips"><span class="chip on">Mis dólares</span><span class="chip">Dólares de Daniela</span><span class="chip">Otros dólares de Daniela</span><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div></div>
-    <div class="field" data-show="draw"><label>¿A qué cuenta?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div><span class="xs muted">La plata sale de la cuenta común.</span></div>
+    <div class="field" data-show="draw"><label>¿A qué cuenta?</label><div class="chips"><span class="chip on">Mi Galicia</span><span class="chip">Mi Mercado Pago</span></div><span class="xs muted">Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.</span></div>
     <div class="field" data-show="turn"><label>Turno</label><div class="input "><span><span class="carlos bold">Carlos</span></span><svg class="i sm faint"><use href="#down"/></svg></div><span class="xs muted">Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.</span></div>
   </div>
 
@@ -71,7 +75,7 @@
     <div class="effect" data-show="income"><svg class="i "><use href="#scale"/></svg><div>Ingreso de los dos, a la cuenta común: la deuda no cambia.</div></div>
     <div class="effect" data-show="income-usd"><svg class="i "><use href="#scale"/></svg><div>Ingreso de los dos, en tus dólares: tu deuda con Daniela sube US$&nbsp;50,00.</div></div>
     <div class="effect" data-show="usd"><svg class="i "><use href="#scale"/></svg><div>US$ 50,00 para cada uno: la deuda no cambia.</div></div>
-    <div class="effect" data-show="draw"><svg class="i "><use href="#scale"/></svg><div>Retiro tuyo de la cuenta común: la deuda de Daniela baja AR$&nbsp;10.000,00.</div></div>
+    <div class="effect" data-show="draw"><svg class="i "><use href="#scale"/></svg><div>Transferencia a ti desde la cuenta común: la deuda de Daniela baja AR$&nbsp;10.000,00.</div></div>
     <a class="btn primary block" data-hide="before" href="movements.html#saved">Guardar movimiento</a>
     <span class="btn primary block" data-show="before" style="opacity:.5">Guardar movimiento</span>
   </div>

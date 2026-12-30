@@ -164,8 +164,9 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Transferencia')
-    await chooseCategory(wrapper)
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-12-28')
+    await wrapper.get('[data-testid="kind-draw"]').trigger('click')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Transferencia')
     await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
     await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
     await flushPromises()
@@ -494,7 +495,7 @@ describe('QuickAddScreen', () => {
       'Mi Mercado Pago',
       'USD de Carlos',
       'Cuenta común',
-      'Pesos de Daniela',
+      'Galicia de Daniela',
       'D:Other:ARS',
       'X:Unknown:ARS',
     ])
@@ -547,7 +548,7 @@ describe('QuickAddScreen buying dollars', () => {
     stubUsdApi()
     const { wrapper } = await openDollars()
 
-    expect(wrapper.get('[data-testid="kind-usd"]').text()).toBe('Compra de USD')
+    expect(wrapper.get('[data-testid="kind-usd"]').text()).toBe('Compra USD')
   })
 
   it.each([

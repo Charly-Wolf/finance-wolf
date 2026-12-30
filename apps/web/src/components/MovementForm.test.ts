@@ -142,7 +142,7 @@ describe('MovementForm recording an income', () => {
 
   async function mountIncome() {
     const form = mountForm({ accounts: withIncome, initial: undefined })
-    await form.wrapper.setProps({ income: true })
+    await form.wrapper.setProps({ kind: 'income' })
     await form.wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Alquiler')
     return form
@@ -183,7 +183,7 @@ describe('MovementForm recording an income', () => {
 
   it("records a dollar income into the viewer's dollars, keeping the concept", async () => {
     const { wrapper, read } = mountForm({ accounts: inDollars, initial: undefined })
-    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ kind: 'income' })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1,01')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
     await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
@@ -215,15 +215,15 @@ describe('MovementForm recording an income', () => {
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
     await flushPromises()
 
-    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ kind: 'income' })
     await pickCurrency(wrapper, 'USD')
     await pickCurrency(wrapper, 'ARS')
-    await wrapper.setProps({ income: false })
+    await wrapper.setProps({ kind: 'expense' })
     expect(read()).toMatchObject({ categoryAccountId: id(2), fundingAccountId: id(4) })
 
-    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ kind: 'income' })
     await pickCurrency(wrapper, 'USD')
-    await wrapper.setProps({ income: false })
+    await wrapper.setProps({ kind: 'expense' })
     await flushPromises()
     expect(read()).toMatchObject({ currency: 'USD', categoryAccountId: id(13) })
   })
@@ -231,7 +231,7 @@ describe('MovementForm recording an income', () => {
   it('offers no euros for an income', async () => {
     const { wrapper } = mountForm({ accounts: inDollars, initial: undefined, showEur: true })
     await pickCurrency(wrapper, 'EUR')
-    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ kind: 'income' })
 
     const codes = wrapper.findAll('[aria-label="Moneda"] button').map((button) => button.text())
     expect(codes).toEqual(['ARS', 'USD'])
@@ -241,15 +241,15 @@ describe('MovementForm recording an income', () => {
   it('goes back to the expense preset that was chosen', async () => {
     const { wrapper } = mountForm({ accounts: withIncome, initial: undefined })
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
-    await wrapper.setProps({ income: true })
-    await wrapper.setProps({ income: false })
+    await wrapper.setProps({ kind: 'income' })
+    await wrapper.setProps({ kind: 'expense' })
 
     expect(wrapper.get('[data-testid="preset-hers"]').attributes('aria-pressed')).toBe('true')
   })
 
   it('keeps what was chosen on each side when the kind is toggled', async () => {
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
-    const income = (value: boolean) => wrapper.setProps({ income: value })
+    const income = (value: boolean) => wrapper.setProps({ kind: value ? 'income' : 'expense' })
     const pick = (accountId: string) =>
       wrapper.get(`input[type="radio"][value="${accountId}"]`).setValue()
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
@@ -259,6 +259,7 @@ describe('MovementForm recording an income', () => {
     await flushPromises()
 
     await income(true)
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('y')
     await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
     await pick(id(4))
 
@@ -271,7 +272,7 @@ describe('MovementForm recording an income', () => {
   it('preselects the pool for an income whoever paid the last expense', async () => {
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: undefined })
     await wrapper.get('[data-testid="preset-mine"]').trigger('click')
-    await wrapper.setProps({ income: true })
+    await wrapper.setProps({ kind: 'income' })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
 
@@ -290,7 +291,7 @@ describe('MovementForm recording an income', () => {
     }
     const { wrapper, read } = mountForm({ accounts: withIncome, initial: values })
 
-    await wrapper.setProps({ income: false })
+    await wrapper.setProps({ kind: 'expense' })
     expect(read()).toEqual(values)
   })
 })
@@ -406,15 +407,74 @@ describe('MovementForm for a Sierra expense', () => {
 
   it('changes or drops the turn for this movement', async () => {
     stubTurn('C')
-    const { wrapper, read, payFrom, tap, turn } = await mountNew()
+    const { wrapper, read, payFrom, turn } = await mountNew()
     await payFrom(4)
     expect(read()).toMatchObject({ preset: 'mine' })
 
     await turn('D')
     expect(read()).toMatchObject({ preset: 'hers' })
-    await tap('mine')
     await turn('none')
     expect(read()).toMatchObject({ preset: 'shared' })
+    // Picked by hand, the turn can still be put back.
+    await turn('C')
+    expect(read()).toMatchObject({ preset: 'mine' })
+    wrapper.unmount()
+  })
+
+  it('shows the turn only while it changes the split, and says how', async () => {
+    stubTurn('C')
+    const { wrapper, payFrom, tap } = await mountNew()
+    const turn = () => wrapper.find('[data-testid="quick-add-turn"]').exists()
+
+    // From the common account it stays in halves.
+    expect(turn()).toBe(false)
+    await payFrom(6)
+    expect(turn()).toBe(true)
+    expect(wrapper.text()).toContain('Es tu turno: queda todo tuyo en vez de 50 / 50.')
+    await payFrom(5)
+    expect(wrapper.text()).toContain(
+      'Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.',
+    )
+
+    // A split picked by hand leaves the turn nothing to change.
+    await tap('shared')
+    expect(turn()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('still suggests by turn after a choice made in a withdrawal', async () => {
+    stubTurn('C')
+    const { wrapper, read, payFrom, tap } = await mountNew()
+    await wrapper.setProps({ kind: 'draw' })
+    await tap('pool-to-her')
+    await wrapper.setProps({ kind: 'expense' })
+    await flushPromises()
+
+    await payFrom(5)
+    expect(read()).toMatchObject({ preset: 'mine' })
+    wrapper.unmount()
+  })
+
+  it('shows the turn while saving waits for it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    )
+    const { wrapper, read, payFrom } = await mountNew()
+    await payFrom(5)
+
+    expect(read()).toBeUndefined()
+    expect(wrapper.find('[data-testid="quick-add-turn"]').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('says when the other one has the turn', async () => {
+    stubTurn('D')
+    const { wrapper, payFrom } = await mountNew()
+    await payFrom(5)
+    expect(wrapper.text()).toContain(
+      'Es el turno de Daniela: queda todo de Daniela en vez de 50 / 50.',
+    )
     wrapper.unmount()
   })
 
@@ -589,6 +649,44 @@ describe('MovementForm categories', () => {
   })
 })
 
+describe('MovementForm taking money from the common account', () => {
+  async function mountDraw() {
+    const form = mountForm({ initial: undefined })
+    await form.wrapper.setProps({ kind: 'draw' })
+    await form.wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Para el mes')
+    return form
+  }
+
+  it('asks only for whom and into which account', async () => {
+    const { wrapper, read } = await mountDraw()
+
+    expect(wrapper.find('[data-testid="quick-add-category"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="preset-shared"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="preset-pool-to-me"]').text()).toBe('Para míCarlos')
+    expect(wrapper.get('[data-testid="preset-pool-to-her"]').text()).toBe('Para DanielaDaniela')
+    expect(wrapper.text()).toContain('¿A qué cuenta?')
+    expect(wrapper.text()).toContain(
+      'Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.',
+    )
+    expect(read()).toMatchObject({ preset: 'pool-to-me', poolAccountId: id(3) })
+
+    await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
+    expect(read()).toMatchObject({ preset: 'pool-to-her', recipientAccountId: id(6) })
+  })
+
+  it('keeps each kind its own description', async () => {
+    const { wrapper } = await mountDraw()
+    const description = () =>
+      (wrapper.get('[data-testid="quick-add-description"]').element as HTMLInputElement).value
+
+    await wrapper.setProps({ kind: 'expense' })
+    expect(description()).toBe('')
+    await wrapper.setProps({ kind: 'draw' })
+    expect(description()).toBe('Para el mes')
+  })
+})
+
 describe('signed in as Daniela', () => {
   beforeEach(() => {
     person.value = 'D'
@@ -727,7 +825,7 @@ describe('MovementForm for a new expense', () => {
       'Mi Galicia',
       'Mi Mercado Pago',
       'Cuenta común',
-      'Pesos de Daniela',
+      'Galicia de Daniela',
     ])
   })
 
@@ -739,7 +837,7 @@ describe('MovementForm for a new expense', () => {
       'Galicia de Carlos',
       'Mercado Pago de Carlos',
       'Cuenta común',
-      'Mis pesos',
+      'Mi Galicia',
     ])
   })
 

@@ -41,7 +41,7 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - Decided 2026-12-30: rows are grouped under their day; in grey, the category or income concept and for whom
     as their initial in a circle like the avatars (both when shared 50 / 50); pesos are written "AR$" everywhere and Movimientos puts a small round flag after each
     "AR$" and "US$" amount (owner, 2026-12-30); "Incluido en saldo inicial" and, in amber, "No
-    incluido en saldo inicial" (owner, 2026-12-30) show on the row and in the detail; money taken from the common account is its own kind, "Retiro".
+    incluido en saldo inicial" (owner, 2026-12-30) show on the row and in the detail; money taken from the common account is its own kind, "Transferencia" (renamed from "Retiro", owner, 2026-12-30).
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
   - No category is chosen in advance, and "Guardar" is always visible above the navigation.
@@ -78,7 +78,7 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - The initial debt has its own row (A10), and the common money has one name everywhere, chosen by the owner (A26).
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
-    iniciales" from the opening); Daniela's account is "Pesos de Daniela" ("Mis pesos" for her); settling from the common
+    iniciales" from the opening); Daniela's account is "Galicia de Daniela" ("Mi Galicia" for her); settling from the common
     account is a choice inside the "Saldar" sheet.
   - One card says who owes, how much and since when, per currency, with "Saldar".
   - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.

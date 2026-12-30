@@ -1,4 +1,8 @@
 {
+  "danielaPesos": {
+    "mine": "Mi Galicia",
+    "theirs": "Galicia de Daniela"
+  },
   "title": "Finance Wolf",
   "health": {
     "heading": "Estado del sistema",
@@ -67,7 +71,8 @@
       "label": "Tipo de movimiento",
       "expense": "Gasto",
       "income": "Ingreso",
-      "usd": "Compra de USD"
+      "usd": "Compra USD",
+      "draw": "Transferencia"
     },
     "usd": {
       "ars": "ARS pagados (con impuestos y comisiones)",
@@ -96,6 +101,8 @@
     "concept": "Concepto",
     "receiving": "¿Dónde entró?",
     "receivingDollars": "¿Quién recibió los dólares?",
+    "drawAccount": "¿A qué cuenta?",
+    "drawSource": "Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.",
     "incomeSplit": "Se reparte 50 / 50.",
     "amount": "Importe",
     "description": "Descripción",
@@ -119,7 +126,9 @@
       "shared": "Compartido",
       "pool-to-me": "Fondo a Carlos",
       "pool-to-her": "Fondo a Daniela",
-      "carlos": "De Carlos"
+      "carlos": "De Carlos",
+      "forMe": "Para mí",
+      "forThem": "Para {name}"
     },
     "presetDetails": {
       "mine": "Carlos 100%",
@@ -231,6 +240,9 @@
     "none": "Sin turno",
     "unknown": "Seleccionar",
     "hint": "Se puede cambiar o elegir «Sin turno».",
+    "mine": "Es tu turno: queda todo tuyo en vez de 50 / 50.",
+    "minePaid": "Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.",
+    "theirs": "Es el turno de {name}: queda todo de {name} en vez de 50 / 50.",
     "paidBy": "Es el turno de {turn} y pagó {payer}.",
     "loadError": "No se pudo leer el turno: elegilo o revisá el reparto."
   },
@@ -366,7 +378,7 @@
     "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
     "rate": "{rate} por dólar",
     "purchase": "Compra USD",
-    "withdrawal": "Retiro",
+    "withdrawal": "Transferencia",
     "bill": "Factura",
     "openingHint": "Se corrigen en Ajustes → Saldos iniciales.",
     "detail": {

@@ -26,12 +26,13 @@ import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
 import AmountInput from './AmountInput.vue'
 
-// `initial` is read once: mount the form again to edit another movement. A new movement is an
-// expense or an income as `income` says; an edited one keeps its kind.
+// `initial` is read once: mount the form again to edit another movement. A new movement is of
+// the `kind` given ('draw' takes money from the common account). An edited one has no kind: an
+// expense can still become a withdrawal and back.
 const props = defineProps<{
   accounts: Account[]
   initial?: MovementValues | undefined
-  income?: boolean
+  kind?: 'expense' | 'income' | 'draw' | undefined
   showEur?: boolean
   /** Given, an earlier date asks whether the opening had the movement. */
   opening?: LiveOpening | null | undefined
@@ -43,14 +44,31 @@ const { t } = useI18n()
 const { me, otherName } = useViewer()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 // `mine` is stored as Carlos's and `hers` as Daniela's: the viewer's own goes first.
-const presets = computed<QuickAddPreset[]>(() => [
-  ...(me.value === 'C' ? (['mine', 'hers'] as const) : (['hers', 'mine'] as const)),
-  'shared',
+const draws = computed<QuickAddPreset[]>(() =>
+  me.value === 'C' ? ['pool-to-me', 'pool-to-her'] : ['pool-to-her', 'pool-to-me'],
+)
+const presets = computed<QuickAddPreset[]>(() => {
+  if (props.kind === 'draw') return draws.value
+  const splits: QuickAddPreset[] = [
+    ...(me.value === 'C' ? (['mine', 'hers'] as const) : (['hers', 'mine'] as const)),
+    'shared',
+  ]
   // There is a fund to take from only where the pool holds money.
-  ...(poolAccounts.value.length ? (['pool-to-me', 'pool-to-her'] as const) : []),
-])
+  return initial && poolAccounts.value.length ? [...splits, ...draws.value] : splits
+})
+/** Taking money, "for whom" names a person, the viewer as "me". */
+const isOwnDraw = (option: QuickAddPreset) => option === draws.value[0]
+
+function presetDetail(option: QuickAddPreset): string {
+  if (props.kind !== 'draw') return t(`quickAdd.presetDetails.${option}`)
+  return t(`turn.${option === 'pool-to-me' ? 'C' : 'D'}`)
+}
 
 function presetLabel(option: QuickAddPreset): string {
+  if (props.kind === 'draw') {
+    if (isOwnDraw(option)) return t('quickAdd.presets.forMe')
+    return t('quickAdd.presets.forThem', { name: otherName.value })
+  }
   if (me.value === 'D' && option === 'hers') return t('quickAdd.presets.mine')
   if (me.value === 'D' && option === 'mine') return t('quickAdd.presets.carlos')
   return t(`quickAdd.presets.${option}`)
@@ -62,9 +80,21 @@ const expense = initial && 'fundingAccountId' in initial ? initial : undefined
 const received = initial && 'receivingAccountId' in initial ? initial : undefined
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
-const preset = ref<QuickAddPreset>(initial?.preset ?? (props.income ? 'shared-income' : 'shared'))
+const presetOfKind: Record<NonNullable<typeof props.kind>, QuickAddPreset> = {
+  expense: 'shared',
+  income: 'shared-income',
+  draw: draws.value[0]!,
+}
+const preset = ref<QuickAddPreset>(initial?.preset ?? presetOfKind[props.kind ?? 'expense'])
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
-const description = ref(initial?.description ?? '')
+// What it was is written for one kind: switching does not carry it over.
+const descriptions = ref({ expense: initial?.description ?? '', income: '', draw: '' })
+const description = computed({
+  get: () => descriptions.value[props.kind ?? 'expense'],
+  set: (next) => {
+    descriptions.value[props.kind ?? 'expense'] = next
+  },
+})
 const { today, refreshToday } = useToday()
 const date = ref(initial?.date ?? today.value)
 const fundingAccountId = ref(expense?.fundingAccountId ?? '')
@@ -81,24 +111,39 @@ const { answer, openingDate } = before
 const incomeAccountId = ref(received?.incomeAccountId ?? '')
 
 const isIncome = computed(() => preset.value === 'shared-income')
-// Income is in pesos or dollars; euros picked for an expense are kept for later.
-const activeCurrency = computed<Currency>(() =>
-  isIncome.value && currency.value === 'EUR' ? 'ARS' : currency.value,
-)
-const offeredCurrencies = computed(() =>
-  currencies.filter(
-    (code) => code !== 'EUR' || (!isIncome.value && (props.showEur || initial?.currency === 'EUR')),
+/** The currencies the common account holds: money is only taken from those. */
+const poolCurrencies = computed(() =>
+  currencies.filter((code) =>
+    props.accounts.some(
+      (account) =>
+        !account.archived &&
+        account.kind === 'asset' &&
+        account.owner === 'P' &&
+        account.currency === code &&
+        !isCommonForeignAccount(account),
+    ),
   ),
 )
-let expensePreset: QuickAddPreset = 'shared'
+// Income is in pesos or dollars; a currency picked for another kind is kept for later.
+const activeCurrency = computed<Currency>(() => {
+  if (props.kind === 'draw' && !poolCurrencies.value.includes(currency.value)) return 'ARS'
+  return isIncome.value && currency.value === 'EUR' ? 'ARS' : currency.value
+})
+const offeredCurrencies = computed(() => {
+  if (props.kind === 'draw') return poolCurrencies.value
+  const euros = !isIncome.value && (props.showEur || initial?.currency === 'EUR')
+  return currencies.filter((code) => code !== 'EUR' || euros)
+})
 
-function setIncome(next: boolean) {
-  if (next === isIncome.value) return
-  if (next) expensePreset = preset.value
-  preset.value = next ? 'shared-income' : expensePreset
+if (!initial) {
+  watch(
+    () => props.kind ?? 'expense',
+    (next, previous) => {
+      presetOfKind[previous] = preset.value
+      preset.value = presetOfKind[next]
+    },
+  )
 }
-
-if (!initial) watch(() => props.income, setIncome)
 
 const isPoolTransfer = computed(
   () => preset.value === 'pool-to-me' || preset.value === 'pool-to-her',
@@ -275,10 +320,9 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
   if (initial) return keepValid()
   const concept = props.accounts.find((account) => account.id === incomeAccountId.value)?.concept
   chosenConcept = concept?.name ?? chosenConcept
-  if (nextCurrency !== previousCurrency && isPoolTransfer.value && !poolAccounts.value.length) {
-    preset.value = 'shared'
-  }
-  const kindChanged = (next === 'shared-income') !== (previous === 'shared-income')
+  const kindOf = (value: QuickAddPreset) =>
+    value === 'shared-income' ? 'income' : value.startsWith('pool-') ? 'draw' : 'expense'
+  const kindChanged = kindOf(next) !== kindOf(previous)
   if (kindChanged) return fillMissing()
   if (nextCurrency !== previousCurrency && isIncome.value) {
     // Only the income side: what was chosen for an expense stays.
@@ -315,7 +359,7 @@ const turn = computed<TurnChoice>({
   get: () => pickedTurn.value || monthTurn.value || '',
   set: (next) => {
     pickedTurn.value = next
-    splitChosen = false
+    splitChosen.value = false
     applySuggestion()
   },
 })
@@ -363,11 +407,11 @@ const suggestion = computed<QuickAddPreset | undefined>(() => {
   return bearer === 'C' ? 'mine' : 'hers'
 })
 
-let splitChosen = false
+const splitChosen = ref(false)
 let beforeSuggestion: QuickAddPreset | undefined
 
 function applySuggestion() {
-  if (splitChosen || initial || isIncome.value || isPoolTransfer.value) return
+  if (splitChosen.value || initial || isIncome.value || isPoolTransfer.value) return
   if (suggestion.value) {
     beforeSuggestion ??= preset.value
     preset.value = suggestion.value
@@ -380,10 +424,31 @@ function applySuggestion() {
 
 watch([isByTurns, suggestion], applySuggestion, { immediate: true })
 
+/** The turn is on screen only while it changes the split, or to undo what was picked in it. */
+const showTurn = computed(() => {
+  if (!isByTurns.value) return false
+  if (turnFailed.value) return true
+  if (splitChosen.value) return false
+  // Saving waits for the turn, so it is on screen to be picked.
+  if (!turn.value && !suggestion.value) return true
+  return !!pickedTurn.value || suggestion.value === 'mine' || suggestion.value === 'hers'
+})
+const turnHint = computed(() => {
+  const bearer = suggestion.value
+  if (splitChosen.value || (bearer !== 'mine' && bearer !== 'hers')) return undefined
+  const person = bearer === 'mine' ? 'C' : 'D'
+  if (person !== me.value) return t('turn.theirs', { name: otherName.value })
+  const payer = fundingAccounts.value.find((account) => account.id === fundingAccountId.value)
+  return t(payer?.owner === me.value ? 'turn.minePaid' : 'turn.mine')
+})
+
 /** A split picked by hand stands. It never changes the chosen accounts. */
 function choosePreset(next: QuickAddPreset) {
-  splitChosen = true
-  beforeSuggestion = undefined
+  // For whom money is taken says nothing about how an expense is split.
+  if (!next.startsWith('pool-')) {
+    splitChosen.value = true
+    beforeSuggestion = undefined
+  }
   preset.value = next
   if (!initial) fillMissing()
 }
@@ -401,7 +466,7 @@ function accountLabel(account: Account): string {
   // Offered only because the entry being edited used it: it is not where Carlos pays from.
   const hasOwn = fundingAccounts.value.some((other) => other.owner === 'C' && !isPlaceholder(other))
   if (placeholder && hasOwn) return t('quickAdd.accounts.unreconciled')
-  if (hers || placeholder) {
+  if ((hers && account.currency !== 'ARS') || placeholder) {
     const own = me.value === (hers ? 'D' : 'C')
     const kind = own ? 'mine' : 'theirs'
     return t(`quickAdd.cash.${kind}.${account.currency}`, { name: otherName.value })
@@ -470,7 +535,7 @@ function read(): MovementValues | undefined {
   }
   if (amountMinor === undefined || !common.date || !common.description) return undefined
   // Saving before the turn arrives would keep a split the account does not call for.
-  const waiting = isByTurns.value && !splitChosen && !turn.value && !turnFailed.value
+  const waiting = isByTurns.value && !splitChosen.value && !turn.value && !turnFailed.value
   if (waiting && !suggestion.value) return undefined
 
   const chosen = selection()
@@ -483,7 +548,7 @@ function read(): MovementValues | undefined {
 
 // Only what was typed: a date or an account picked alone is quick to pick again.
 watch(
-  () => !!(amount.value || description.value.trim()),
+  () => !!amount.value || Object.values(descriptions.value).some((text) => text.trim()),
   (dirty) => emit('dirty', dirty),
 )
 
@@ -494,7 +559,12 @@ defineExpose({ read, unanswered, askAgain: before.reset })
 
 <template>
   <div class="movement">
-    <div class="segmented" role="group" :aria-label="t('quickAdd.currency')">
+    <div
+      v-if="offeredCurrencies.length > 1"
+      class="segmented"
+      role="group"
+      :aria-label="t('quickAdd.currency')"
+    >
       <button
         v-for="code in offeredCurrencies"
         :key="code"
@@ -598,7 +668,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
           @click="choosePreset(option)"
         >
           <strong>{{ presetLabel(option) }}</strong>
-          <small>{{ t(`quickAdd.presetDetails.${option}`) }}</small>
+          <small>{{ presetDetail(option) }}</small>
         </button>
       </div>
     </fieldset>
@@ -614,6 +684,7 @@ defineExpose({ read, unanswered, askAgain: before.reset })
     />
     <template v-else-if="isPoolTransfer">
       <AccountTiles
+        v-if="kind !== 'draw' || poolAccounts.length > 1"
         v-model="poolAccountId"
         name="quick-add-pool"
         :legend="t('quickAdd.poolAccount')"
@@ -623,14 +694,15 @@ defineExpose({ read, unanswered, askAgain: before.reset })
       <AccountTiles
         v-model="recipientAccountId"
         name="quick-add-recipient"
-        :legend="t('quickAdd.recipientAccount')"
+        :legend="t(kind === 'draw' ? 'quickAdd.drawAccount' : 'quickAdd.recipientAccount')"
         :options="tiles(recipientAccounts)"
         chips
       />
+      <p v-if="kind === 'draw'" class="note">{{ t('quickAdd.drawSource') }}</p>
     </template>
 
-    <template v-if="isByTurns">
-      <TurnSelect v-model="turn" testid="quick-add-turn" />
+    <template v-if="showTurn">
+      <TurnSelect v-model="turn" testid="quick-add-turn" :hint="turnHint" />
       <p v-if="turnFailed && !pickedTurn" class="hint">{{ t('turn.loadError') }}</p>
     </template>
 

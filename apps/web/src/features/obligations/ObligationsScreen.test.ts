@@ -350,7 +350,7 @@ describe('ObligationsScreen', () => {
       'USD de Carlos',
       'Cuenta por conciliar de Carlos',
       'Cuenta común',
-      'Cuenta por conciliar de Daniela',
+      'Galicia de Daniela',
       'D:Other:ARS',
       'X:Unknown:ARS',
     ])

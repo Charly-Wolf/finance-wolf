@@ -123,7 +123,7 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('Daniela te debe')
     expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 48.320,00')
     expect(wrapper.text().replace(/\s/g, ' ')).toContain('AR$ 1.245.300,50')
-    expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
+    expect(wrapper.text()).toContain('Galicia de Daniela')
   })
 
   it('shows ARS as the main balance and the other currencies compactly', async () => {
@@ -596,7 +596,7 @@ describe('Balances', () => {
     expect(outside.map((row) => row.text())).toEqual(['Galicia ARS', 'Mercado Pago USD'])
     // Her money outside the common account is not listed as one of mine.
     expect(wrapper.get('[data-testid="balance-outside-hers"]').text()).toContain(
-      'Cuenta por conciliar de Daniela',
+      'Galicia de Daniela',
     )
   })
 
@@ -724,10 +724,7 @@ describe('Balances', () => {
       'X:Unknown:ARS',
     ])
     const theirs = wrapper.findAll('[data-testid="balance-outside-hers"] .balance-row span')
-    expect(theirs.map((row) => row.text())).toEqual([
-      'Cuenta por conciliar de Daniela',
-      'D:Other:ARS',
-    ])
+    expect(theirs.map((row) => row.text())).toEqual(['Galicia de Daniela', 'D:Other:ARS'])
   })
 })
 
@@ -754,8 +751,8 @@ describe('signed in as Daniela', () => {
     expect(text('balance-main')).toContain('Debes a Carlos')
     expect(wrapper.get('[data-testid="balance-main"] strong').classes()).toContain('negative')
     expect(wrapper.get('[data-testid="balance-main-sentence"]').classes()).toContain('down')
-    expect(text('balance-outside')).toContain('Cuenta por conciliar de Daniela')
-    expect(text('balance-outside')).not.toContain('Galicia')
+    expect(text('balance-outside')).toContain('Mi Galicia')
+    expect(text('balance-outside')).not.toContain('Galicia de Carlos')
     expect(text('balance-outside-hers')).toContain('Cuentas de Carlos')
     expect(text('balance-outside-hers')).toContain('Galicia de Carlos')
   })
@@ -770,6 +767,6 @@ describe('signed in as Daniela', () => {
 
     expect(wrapper.find('[data-testid="balance-outside-hers"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Galicia de Carlos')
-    expect(wrapper.text()).toContain('Cuenta por conciliar de Daniela')
+    expect(wrapper.text()).toContain('Mi Galicia')
   })
 })

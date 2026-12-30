@@ -78,10 +78,12 @@ test('suggests the split of a Sierra expense in quick add', async ({ page }) => 
   const currencies = page.getByRole('group', { name: 'Moneda' }).getByRole('button')
   await expect(currencies).toHaveText(['ARS', 'USD'])
   await page.getByTestId('quick-add-category').selectOption('00000000-0000-4000-8000-000000000026')
-  await expect(page.getByTestId('quick-add-turn')).toHaveValue('C')
+  // From the common account the turn changes nothing, so it is not asked.
   await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('quick-add-turn')).toBeHidden()
 
   await page.getByRole('radio', { name: /Mi Galicia/ }).check()
+  await expect(page.getByTestId('quick-add-turn')).toHaveValue('C')
   await expect(page.getByTestId('preset-mine')).toHaveAttribute('aria-pressed', 'true')
   await page.getByTestId('quick-add-turn').selectOption('D')
   await expect(page.getByTestId('preset-hers')).toHaveAttribute('aria-pressed', 'true')
@@ -102,6 +104,7 @@ test('asks for the turn once a category is paid by turns', async ({ page }, test
 
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-category').selectOption({ label: name })
+  await page.getByRole('radio', { name: /Mi Galicia/ }).check()
   await expect(page.getByTestId('quick-add-turn')).toBeVisible()
 })
 

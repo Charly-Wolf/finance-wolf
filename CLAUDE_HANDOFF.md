@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `c63f6d2` (FW-116). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `df3ada2` (FW-082, part 3). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
@@ -16,8 +16,9 @@ Snapshot: 2026-12-30, on top of commit `c63f6d2` (FW-116). Trust Git over this f
 - FW-116 (in Review): bottom bar has Movimientos; Ajustes (`features/more`) opens from the avatar in `AppBar.vue`.
 - **FW-082** in progress, in 5 commits; the owner approved the plan (2026-12-30). 1 done: a change says what it does to
   the debt (`shared/debt-change.ts`, `lib/debtWording.ts`; Movimientos reads every entry). 2 done: short rows,
-  `features/history/DetailSheet.vue`. 3 done: form order, no preset category, payer never moved, chips and names. Left:
-  4 "Retiro" and turn; 5 errors per field, fixed bar, scale icon, close the card, **then remind the owner of the two
+  `features/history/DetailSheet.vue`. 3 done: form order, no preset category, payer never moved, chips and names. 4 done:
+  "Transferencia" tab (was "Retiro"), turn only while it changes the split, her pesos named "Galicia de Daniela" (the
+  owner assumes, for now, that they are all there). The edit sheet keeps the five splits. Left: 5 errors per field, fixed bar, scale icon, close the card, **then remind the owner of the two
   ideas** (`KANBAN.md`, "Ideas"). Ingreso keeps rent preselected. Carlos's placeholder is offered only for euros (no other
   account there) and on an entry that used it ("Sin conciliar"). Mockup states: `page.html#name` (`docs/mockups/states.js`).
 - `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
@@ -45,5 +46,4 @@ Snapshot: 2026-12-30, on top of commit `c63f6d2` (FW-116). Trust Git over this f
 - Generating bills fails without a `rotation` row. Never read `apps/api/.wrangler/prod-copy` (real data).
 - Whatever returns entries must pass them through `apps/api/src/privacy.ts`.
 - The import scripts are archived; do not run them on the real workbook. Accepted gaps: `docs/technical-plan.md` §8. No browser test signs in as Daniela (API and component tests do).
-## Manual operations
 Check CI with the anonymous GitHub API (`gh` holds the work account). Secrets by name: `MEMBERS`, `CALENDAR_TOKEN`; GitHub: `CLOUDFLARE_DEPLOY_TOKEN`. Deploy: `docs/deploy.md`. Backup: `./backup`, `docs/backup.md`.
