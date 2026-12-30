@@ -21,6 +21,12 @@ export function shiftPeriod(period: string, offset: number): string {
   return `${shiftedYear.toString().padStart(4, '0')}-${shiftedMonth.toString().padStart(2, '0')}`
 }
 
+/** A day inside a month already named: "28 de diciembre". */
+export function dayLabel(date: string): string {
+  const [month = ''] = monthLabel(date.slice(0, 7)).split(' ')
+  return `${Number(date.slice(8))} de ${month.toLocaleLowerCase('es-AR')}`
+}
+
 export function monthLabel(period: string): string {
   const label = new Intl.DateTimeFormat('es-AR', {
     timeZone: 'UTC',

@@ -100,7 +100,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
     const row = wrapper.get('li')
 
-    expect(row.get('.meta').text()).toBe('27 dic')
+    expect(row.get('.meta').text()).toBe('50 / 50')
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
     expect(row.get('.amount').classes()).not.toContain('in')
     expect(row.find('.tile.work svg').exists()).toBe(true)
@@ -123,7 +123,49 @@ describe('History', () => {
     )
     const wrapper = await mountScreen()
 
-    expect(wrapper.get('li .meta').text()).toBe('27 dic · Sierra · Gas')
+    expect(wrapper.get('li .meta').text()).toBe('Sierra · Gas · 50 / 50')
+  })
+
+  it('lists the entries under their day', async () => {
+    const listed = [entry(1), entry(2), entry(3, { date: '2026-12-05' })]
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : listed)),
+      ),
+    )
+    const wrapper = await mountScreen()
+    const days = wrapper.findAll('.day')
+
+    expect(days.map((day) => day.get('h3').text())).toEqual(['27 de diciembre', '5 de diciembre'])
+    expect(days.map((day) => day.findAll('li').length)).toEqual([2, 1])
+  })
+
+  it.each([
+    ['C', 10_000, 'Mío'],
+    ['D', 10_000, 'Mío'],
+    ['C', 0, 'De Daniela'],
+    ['D', 0, 'De Carlos'],
+  ] as const)('says for whom it was, seen by %s with a share of %i', async (who, own, text) => {
+    person.value = who
+    // `own` is the viewer's share of an expense of 10.000.
+    const other = 10_000 - own
+    const listed = entry(1, {
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: who === 'C' ? own : other },
+        { currency: 'ARS', person: 'D', shareMinor: who === 'D' ? own : other },
+      ],
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [listed])),
+      ),
+    )
+    const wrapper = await mountScreen()
+
+    expect(wrapper.get('li .meta').text()).toBe(text)
+    person.value = undefined
   })
 
   it('shows the whole entry on tapping its row', async () => {
@@ -194,7 +236,7 @@ describe('History', () => {
     const row = wrapper.get('li')
 
     // No total: it would add up money of different owners.
-    expect(row.text().replace(/\s/g, ' ')).toBe('Saldo inicial27 dicDaniela te debe $ 50,00')
+    expect(row.text().replace(/\s/g, ' ')).toBe('Saldo inicialDaniela te debe $ 50,00')
     await openRow(wrapper)
     expect(detailText(wrapper)).toContain('Cuenta común$ 100,00')
     expect(detailText(wrapper)).toContain('Mi Galicia$ 3,00')

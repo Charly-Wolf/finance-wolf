@@ -15,7 +15,7 @@ const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ close: []; edit: []; void: [] }>()
 const { t } = useI18n()
 const { me } = useViewer()
-const { purpose, amount, debtChanges, openingDebt } = useRowWording()
+const { purpose, splitName, amount, debtChanges, openingDebt } = useRowWording()
 
 function names(codes: string[]): string {
   return codes
@@ -50,7 +50,7 @@ const lines = computed(() => {
     ...line('rate', row.rate && t('history.rate', { rate: formatRate(row.rate) })),
     ...line('type', row.isPayment ? t('history.bill') : undefined),
     ...line(row.concept ? 'concept' : row.category ? 'category' : 'kind', purpose(row)),
-    ...line('split', row.split && t(`history.split.${row.split}`)),
+    ...line('split', splitName(row)),
     ...line(row.sign === 'out' || row.isPurchase ? 'paidFrom' : 'from', from),
     ...line(row.sign === 'in' ? 'receivedIn' : 'to', to),
     ...line(

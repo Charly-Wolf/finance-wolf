@@ -20,6 +20,16 @@ export function useRowWording() {
     return row.isWithdrawal ? t('history.withdrawal') : undefined
   }
 
+  /** For whom it was, in the words of the form: what is the viewer's is "Mío". */
+  function splitName(row: HistoryRowModel): string | undefined {
+    const { split } = row
+    if (!split) return undefined
+    if (split === 'shared') return t('history.split.shared')
+    return (split === 'carlos') === (me.value === 'C')
+      ? t('history.split.mine')
+      : t('history.split.theirs', { name: otherName.value })
+  }
+
   function figures(row: HistoryRowModel): string[] {
     const sign = row.sign ? { in: '+\u00a0', out: '−\u00a0' }[row.sign] : ''
     return row.amounts.map(({ minor, currency }) => `${sign}${formatMoney(minor, currency)}`)
@@ -52,5 +62,5 @@ export function useRowWording() {
     }))
   }
 
-  return { purpose, amount, debtChanges, openingDebt }
+  return { purpose, splitName, amount, debtChanges, openingDebt }
 }

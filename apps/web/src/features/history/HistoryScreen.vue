@@ -14,7 +14,7 @@ import {
   reverseTransaction,
   type Account,
 } from '../../lib/api'
-import { currentPeriod, monthLabel, shiftPeriod } from '../../lib/dates'
+import { currentPeriod, dayLabel, monthLabel, shiftPeriod } from '../../lib/dates'
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import DetailSheet from './DetailSheet.vue'
@@ -80,6 +80,13 @@ const monthRows = computed(() =>
   loaded.value?.period === period.value ? loaded.value.rows : undefined,
 )
 const rows = computed(() => monthRows.value?.filter((row) => showVoided.value || !row.voided))
+
+/** The rows under their day; they arrive newest first. */
+const days = computed(() => {
+  const byDate = new Map<string, HistoryRowModel[]>()
+  for (const row of rows.value ?? []) byDate.set(row.date, [...(byDate.get(row.date) ?? []), row])
+  return [...byDate].map(([date, listed]) => ({ date, rows: listed }))
+})
 
 watch(period, () => {
   notice.value = null
@@ -256,9 +263,19 @@ async function submitEdit(values: MovementValues) {
       <button type="button" @click="load">{{ t('history.retry') }}</button>
     </div>
     <template v-else-if="rows">
-      <ul v-if="rows.length" class="card">
-        <HistoryRow v-for="row in rows" :key="row.id" :row="row" @open="openDetail(row, $event)" />
-      </ul>
+      <template v-if="rows.length">
+        <section v-for="day in days" :key="day.date" class="day">
+          <h3>{{ dayLabel(day.date) }}</h3>
+          <ul class="card">
+            <HistoryRow
+              v-for="row in day.rows"
+              :key="row.id"
+              :row="row"
+              @open="openDetail(row, $event)"
+            />
+          </ul>
+        </section>
+      </template>
       <p v-else class="empty">
         {{ t(monthRows?.length ? 'history.allVoided' : 'history.empty') }}
       </p>
@@ -324,6 +341,15 @@ button {
 h2 {
   margin: 0;
   font-size: 16px;
+}
+
+h3 {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .toggle {

@@ -324,8 +324,8 @@
     },
     "split": {
       "shared": "50 / 50",
-      "carlos": "Carlos 100%",
-      "daniela": "Daniela 100%"
+      "mine": "Mío",
+      "theirs": "De {name}"
     },
     "accounts": {
       "danielaBancoNacion": "USD de Daniela",

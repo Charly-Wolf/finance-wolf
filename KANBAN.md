@@ -34,7 +34,8 @@ screen updates it in the same card. `A..` below are findings of that audit.
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
   - The debt line of the entry form uses the icons of its mockup; today it always shows the same one (FW-114).
   - A row shows what, when, amount and debt effect (only if there is one, FW-110); tapping it opens the detail with Editar and Anular.
-  - Decided 2026-12-30: next to the date, in grey, the category or income concept; "Incluido en saldo inicial" and, in amber, "No
+  - Decided 2026-12-30: rows are grouped under their day; in grey, the category or income concept and for whom
+    ("Mío", "De Daniela", "50 / 50"); "Incluido en saldo inicial" and, in amber, "No
     incluido en saldo inicial" (owner, 2026-12-30) show on the row and in the detail; money taken from the common account is its own kind, "Retiro".
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
   - Everything that can be recorded, edited or voided today still can.
