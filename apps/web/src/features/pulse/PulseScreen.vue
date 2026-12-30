@@ -70,7 +70,7 @@ useResume(() => {
             data-testid="pulse-open-balances"
             @click="emit('open', 'balances')"
           >
-            <AppIcon name="scale" />{{ t('balances.heading') }}
+            <AppIcon name="wallet" />{{ t('balances.heading') }}
           </button>
           <button
             type="button"
@@ -78,7 +78,7 @@ useResume(() => {
             data-testid="pulse-open-history"
             @click="emit('open', 'history')"
           >
-            <AppIcon name="swap" />{{ t('history.heading') }}
+            <AppIcon name="list" />{{ t('history.heading') }}
           </button>
         </div>
       </article>
