@@ -13,6 +13,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+- **FW-082** (card below, Part B): commit 1 of 5 ready, the debt effect wording (A05).
+
 ## Review
 
 ## Phase 1: Cuentas (current), in order

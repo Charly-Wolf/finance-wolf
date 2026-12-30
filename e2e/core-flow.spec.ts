@@ -178,7 +178,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.getByTestId('usd-description').fill(description)
   await page.getByTestId('usd-owner-carlos').click()
   await expect(page.getByTestId('usd-rate')).toContainText('533,60 por dólar')
-  await expect(page.getByTestId('usd-effect')).toContainText('Carlos le debe')
+  await expect(page.getByTestId('usd-effect')).toContainText(/deuda|deberle/)
   await page.getByTestId('quick-add-submit').click()
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
@@ -188,7 +188,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await expect(row).toContainText('Compra USD')
   await expect(row).toContainText('Cuenta común → USD de Carlos · Carlos 100%')
   await expect(row).toContainText('533,60 por dólar')
-  await expect(row).toContainText('Carlos debe')
+  await expect(row).toContainText(/deuda|deberle/)
   await expect(row.getByRole('button')).toHaveText(['Anular'])
 })
 

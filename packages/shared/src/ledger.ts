@@ -100,7 +100,7 @@ export type TransactionPresetInput =
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 const people: Person[] = ['C', 'D']
 
-function addSafe(total: number, amount: number, label: string): number {
+export function addSafe(total: number, amount: number, label: string): number {
   const result = total + amount
   if (!Number.isSafeInteger(result)) {
     throw new Error(`${label} exceeds the safe integer range`)

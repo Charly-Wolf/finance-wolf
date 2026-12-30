@@ -1,8 +1,10 @@
 import {
+  debtTimeline,
   isCommonForeignAccount,
   presetFromTransaction,
   splitPoolAmount,
   type Currency,
+  type IouDeltas,
   type ListedTransaction,
   type LiveOpening,
 } from '@finance-wolf/shared'
@@ -46,6 +48,10 @@ export type HistoryRowModel = {
   split: 'shared' | 'carlos' | 'daniela' | undefined
   /** Change in what Daniela owes Carlos; undefined when it cannot be derived. */
   effects: Money[] | undefined
+  /** The debt there was on its date, before it; undefined when it does not count. */
+  debtBefore: IouDeltas | undefined
+  /** The debt now without it, which a correction starts from. */
+  debtWithout: IouDeltas
   /** Values to prefill the form; undefined when the entry can only be voided. */
   editable: MovementValues | undefined
   /** It could be edited, but it is marked as earlier than an opening and none is live. */
@@ -125,7 +131,7 @@ function toRow(
   transaction: ListedTransaction,
   accounts: Account[],
   opening: LiveOpening | null | undefined,
-): HistoryRowModel {
+): Omit<HistoryRowModel, 'debtBefore' | 'debtWithout'> {
   const amounts = new Map<Currency, number>()
   const from = new Set<string>()
   const to = new Set<string>()
@@ -186,12 +192,24 @@ function toRow(
 
 /** Entries as listed; reversals are shown through the entry they void. */
 export function historyRows(
+  /** Every entry, newest first: the debt on a date comes from all before it. */
   transactions: ListedTransaction[],
   accounts: Account[],
   /** Null when none is live; left out when it could not be read. */
   opening?: LiveOpening | null,
 ): HistoryRowModel[] {
+  const deltaOf = (transaction: ListedTransaction) => transactionIouDeltas(transaction, accounts)
+  const { before, total } = debtTimeline(transactions, deltaOf)
   return transactions
     .filter((transaction) => transaction.kind !== 'reversal')
-    .map((transaction) => toRow(transaction, accounts, opening))
+    .map((transaction) => {
+      const debtBefore = before.get(transaction.id)
+      const delta = debtBefore && deltaOf(transaction)
+      const without = (currency: Currency) => total[currency] - (delta?.[currency] ?? 0)
+      return {
+        ...toRow(transaction, accounts, opening),
+        debtBefore,
+        debtWithout: { ARS: without('ARS'), USD: without('USD'), EUR: without('EUR') },
+      }
+    })
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LiveOpening } from '@finance-wolf/shared'
+import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
@@ -14,6 +14,8 @@ import type { OpeningRefusal } from './history'
 defineProps<{
   initial: MovementValues
   accounts: Account[]
+  /** The debt without this entry. */
+  debt: IouDeltas
   submitting: boolean
   failed: boolean
   opening?: LiveOpening | null | undefined
@@ -55,6 +57,7 @@ defineExpose({
       ref="form"
       :accounts="accounts"
       :initial="initial"
+      :debt="debt"
       :show-eur="eurInUse"
       :opening="opening"
     />

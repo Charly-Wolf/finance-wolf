@@ -135,9 +135,7 @@
       "bancoNacion": "USD de Carlos"
     },
     "effect": {
-      "none": "No cambia la deuda entre ustedes.",
-      "danielaOwes": "Con este movimiento, Daniela le debe {amount} más a Carlos.",
-      "carlosOwes": "Con este movimiento, Carlos le debe {amount} más a Daniela."
+      "none": "No cambia la deuda entre ustedes."
     }
   },
   "balances": {
@@ -331,10 +329,6 @@
       "carlos": "Carlos 100%",
       "daniela": "Daniela 100%"
     },
-    "effect": {
-      "danielaOwes": "Daniela debe {amount} más",
-      "carlosOwes": "Carlos debe {amount} más"
-    },
     "accounts": {
       "danielaBancoNacion": "USD de Daniela",
       "galicia": "Mi Galicia",
@@ -373,6 +367,19 @@
       "none": "Sin deuda",
       "danielaOwes": "Daniela debe {amount}",
       "carlosOwes": "Carlos debe {amount}"
+    }
+  },
+  "debt": {
+    "up": { "mine": "Tu deuda sube {amount}", "theirs": "La deuda de {name} sube {amount}" },
+    "down": { "mine": "Tu deuda baja {amount}", "theirs": "La deuda de {name} baja {amount}" },
+    "flipped": {
+      "mine": "Pasas a deberle {amount} a {name}",
+      "theirs": "{name} pasa a deberte {amount}"
+    },
+    "settled": {
+      "ARS": "Quedan al día en pesos",
+      "USD": "Quedan al día en dólares",
+      "EUR": "Quedan al día en euros"
     }
   },
   "areas": {

@@ -6,6 +6,7 @@ import {
   isOwnCommonAccount,
   rotationBearer,
   type Currency,
+  type IouDeltas,
   type LiveOpening,
 } from '@finance-wolf/shared'
 import { computed, ref, watch, type Ref } from 'vue'
@@ -14,8 +15,9 @@ import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
 import { accountKey, accountMessage } from '../lib/accounts'
 import { fetchRotationTurn, type Account } from '../lib/api'
+import { debtPhrase } from '../lib/debtWording'
 import { presetIouDelta } from '../lib/iouEffect'
-import { formatMoney, minorToAmountInput, parseAmountMinor } from '../lib/money'
+import { minorToAmountInput, parseAmountMinor } from '../lib/money'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
@@ -33,6 +35,8 @@ const props = defineProps<{
   showEur?: boolean
   /** Given, an earlier date asks whether the opening had the movement. */
   opening?: LiveOpening | null | undefined
+  /** The debt the movement changes; without it a change is not worded. */
+  debt?: IouDeltas | undefined
 }>()
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
@@ -457,9 +461,9 @@ const effectLabel = computed(() => {
   )
   if (delta === undefined) return undefined
   if (delta === 0) return t('quickAdd.effect.none')
-  return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
-    amount: formatMoney(Math.abs(delta), activeCurrency.value),
-  })
+  const currency = activeCurrency.value
+  const before = props.debt?.[currency]
+  return before === undefined ? undefined : debtPhrase(t, me.value, before, delta, currency)?.text
 })
 
 /** The values as typed, or undefined while something is missing or invalid. */

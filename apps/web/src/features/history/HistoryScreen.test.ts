@@ -16,7 +16,7 @@ function stubApi(reverseStatuses: number[] = [201]) {
     }
     return Promise.resolve(
       Response.json(
-        path.includes('from=2026-12-01')
+        path === '/api/transactions'
           ? [entry(1), entry(2, { description: 'Old taxi', reversedById: entry(3).id })]
           : [],
       ),
@@ -25,7 +25,9 @@ function stubApi(reverseStatuses: number[] = [201]) {
   vi.stubGlobal('fetch', fetchMock)
   const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')
   const lists = () =>
-    fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes('?from='))
+    fetchMock.mock.calls
+      .map(([url]) => String(url))
+      .filter((url) => url.startsWith('/api/transactions') && !url.includes('/reverse'))
   return { posts, lists }
 }
 
@@ -50,14 +52,14 @@ describe('History', () => {
     const { lists } = stubApi()
     const wrapper = await mountScreen()
 
-    expect(lists()).toEqual(['/api/transactions?from=2026-12-01&to=2026-12-31'])
+    expect(lists()).toEqual(['/api/transactions'])
     expect(wrapper.text()).toContain('Diciembre de 2026')
     expect(wrapper.text()).toContain('Entry 1')
     expect(wrapper.text()).toContain('Mi Galicia')
 
     await wrapper.get('[data-testid="history-previous"]').trigger('click')
     await flushPromises()
-    expect(lists().at(-1)).toBe('/api/transactions?from=2026-11-01&to=2026-11-30')
+    expect(lists()).toHaveLength(2)
     expect(wrapper.text()).toContain('No hay movimientos en este mes.')
 
     await wrapper.get('[data-testid="history-next"]').trigger('click')
@@ -73,7 +75,7 @@ describe('History', () => {
     })
     await flushPromises()
 
-    expect(lists()).toEqual(['/api/transactions?from=2026-11-01&to=2026-11-30'])
+    expect(lists()).toEqual(['/api/transactions'])
     expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado')
 
     await wrapper.get('[data-testid="history-next"]').trigger('click')
@@ -89,7 +91,9 @@ describe('History', () => {
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('− $ 100,00')
     expect(row.get('.amount').classes()).not.toContain('in')
     expect(row.find('.tile.work svg').exists()).toBe(true)
-    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00 más')
+    expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain(
+      'La deuda de Daniela sube $ 50,00',
+    )
     expect(row.find('.tag').exists()).toBe(false)
   })
 
@@ -147,7 +151,7 @@ describe('History', () => {
     expect(row.get('.meta').text()).toBe('27 dic · Cuenta común')
     // Carlos owns half the pool (5000) and is owed 5000 more, with no "más".
     expect(row.get('.figures').text().replace(/\s/g, ' ')).toContain('Daniela debe $ 50,00')
-    expect(row.get('.figures').text()).not.toContain('más')
+    expect(row.get('.figures').text()).not.toContain('sube')
     expect(row.find('[data-testid^="edit-"]').exists()).toBe(false)
     expect(row.find('[data-testid^="void-"]').exists()).toBe(true)
   })
@@ -264,7 +268,7 @@ describe('History', () => {
     const wrapper = await mountScreen()
     const text = wrapper.text().replace(/\s/g, ' ')
 
-    expect(text).toContain('Pago de Daniela a Carlos.')
+    expect(text).toContain('Tu deuda sube $ 2,50')
     expect(text).toContain('→ Mi Galicia')
     const amounts = wrapper.findAll('.amount')
     expect(amounts.map((amount) => amount.text().replace(/\s/g, ' '))).toEqual([
@@ -310,7 +314,7 @@ describe('History editing', () => {
         reversalId: string
         transaction: { id: string }
       }
-    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('?from='))
+    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url) === '/api/transactions')
     return { posts, body, lists }
   }
 
@@ -602,7 +606,7 @@ describe('entries dated before the opening', () => {
     const forgotten = await row('forgotten')
 
     expect(forgotten.get('.tag').text()).toBe('Olvidado')
-    expect(forgotten.get('.effect').text()).toContain('debe')
+    expect(forgotten.get('.effect').text()).toContain('deuda')
   })
 })
 
@@ -643,7 +647,7 @@ describe('editing an entry dated before the opening', () => {
             (JSON.parse(String(init?.body)) as { transaction: Record<string, unknown> })
               .transaction,
         )
-    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url).includes('?from='))
+    const lists = () => fetchMock.mock.calls.filter(([url]) => String(url) === '/api/transactions')
     return { posted, lists }
   }
 

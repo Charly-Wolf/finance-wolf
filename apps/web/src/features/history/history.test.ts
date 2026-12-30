@@ -27,6 +27,8 @@ describe('history rows', () => {
         to: [],
         split: 'shared',
         effects: [{ currency: 'ARS', minor: 5_000 }],
+        debtBefore: { ARS: 0, USD: 0, EUR: 0 },
+        debtWithout: { ARS: 0, USD: 0, EUR: 0 },
         editable: {
           preset: 'shared',
           amountMinor: 10_000,

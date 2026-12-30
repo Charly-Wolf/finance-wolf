@@ -48,7 +48,7 @@ function mountForm(
   props: { initial?: MovementValues | undefined; accounts?: Account[]; showEur?: boolean } = {},
 ) {
   const wrapper = mount(MovementForm, {
-    props: { accounts, initial, ...props },
+    props: { accounts, initial, debt: { ARS: 0, USD: 0, EUR: 0 }, ...props },
     global: { plugins: [createI18nInstance()] },
   })
   const read = () => (wrapper.vm as unknown as { read(): MovementValues | undefined }).read()
@@ -172,7 +172,7 @@ describe('MovementForm recording an income', () => {
 
     expect(effect()).toContain('No cambia la deuda')
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
-    expect(effect()).toContain('Carlos le debe $ 50,00 más')
+    expect(effect()).toContain('Tu deuda sube $ 50,00')
   })
 
   const pickCurrency = (wrapper: ReturnType<typeof mountForm>['wrapper'], code: string) =>

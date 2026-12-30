@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import type { LiveOpening } from '@finance-wolf/shared'
+import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
-import { fetchAccounts, fetchOpening, isOpeningRefusal, type Account } from '../../lib/api'
+import {
+  fetchAccounts,
+  fetchBalances,
+  fetchOpening,
+  isOpeningRefusal,
+  type Account,
+} from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { keptEntrySaver } from '../../lib/entrySaver'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
@@ -18,6 +24,8 @@ const kinds = ['expense', 'income', 'usd'] as const
 const kind = ref<(typeof kinds)[number]>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
+/** Undefined until read, or when it cannot be: the forms then leave a change unworded. */
+const debt = ref<IouDeltas>()
 const loadingAccounts = ref(true)
 const submitting = ref(false)
 const loadFailed = ref(false)
@@ -51,12 +59,23 @@ async function settleInherited() {
   for (const saver of inherited) {
     if (!(await saver.settle())) continue
     inherited.delete(saver)
+    void loadDebt()
     // What is being saved meanwhile has its own answer.
     if (!submitting.value) formError.value ??= 'errors.savedBefore'
   }
 }
 
 onBeforeUnmount(() => told.forEach((saver) => saver.reset()))
+
+async function loadDebt() {
+  try {
+    const now: IouDeltas = { ARS: 0, USD: 0, EUR: 0 }
+    for (const { currency, minor } of (await fetchBalances()).iou) now[currency] = minor
+    debt.value = now
+  } catch {
+    debt.value = undefined
+  }
+}
 
 /** False when it cannot be read: the API still refuses an unanswered earlier date. */
 async function loadOpening(): Promise<boolean> {
@@ -70,6 +89,7 @@ async function loadOpening(): Promise<boolean> {
 
 onMounted(async () => {
   void loadOpening()
+  void loadDebt()
   void settleInherited()
   try {
     accounts.value = await fetchAccounts()
@@ -147,6 +167,8 @@ async function submit() {
       formError.value = current.form.unanswered ? 'beforeOpening.answer' : 'errors.beforeCutoff'
     }
   } finally {
+    // Whatever the answer, it may be stored: the next change starts from the debt as it is now.
+    void loadDebt()
     submitting.value = false
   }
 }
@@ -184,6 +206,7 @@ defineExpose({
           ref="usdForm"
           :accounts="accounts"
           :opening="opening"
+          :debt="debt"
           @dirty="usdDirty = $event"
         />
         <MovementForm
@@ -193,6 +216,7 @@ defineExpose({
           :income="kind === 'income'"
           :show-eur="eurInUse"
           :opening="opening"
+          :debt="debt"
           @dirty="movementDirty = $event"
         />
       </KeepAlive>

@@ -14,7 +14,7 @@ import {
   reverseTransaction,
   type Account,
 } from '../../lib/api'
-import { currentPeriod, monthBounds, monthLabel, shiftPeriod } from '../../lib/dates'
+import { currentPeriod, monthLabel, shiftPeriod } from '../../lib/dates'
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import EditSheet from './EditSheet.vue'
@@ -51,16 +51,18 @@ const status = ref<HTMLElement | null>(null)
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
   const requested = period.value
-  const { from, to } = monthBounds(requested)
   const [transactions, accounts, live] = await Promise.all([
-    fetchTransactions(from, to),
+    fetchTransactions(),
     fetchAccounts(),
     readOpening(),
   ])
   // A slow answer must not replace a newer one.
   if (!isCurrent()) return
   opening.value = live
-  loaded.value = { period: requested, rows: historyRows(transactions, accounts, live), accounts }
+  const rows = historyRows(transactions, accounts, live).filter((row) =>
+    row.date.startsWith(requested),
+  )
+  loaded.value = { period: requested, rows, accounts }
 })
 
 /** The list is still worth showing without it: the API refuses what needs an answer. */
@@ -265,6 +267,7 @@ async function submitEdit(values: MovementValues) {
       v-if="editing?.editable && loaded"
       ref="editSheet"
       :initial="editing.editable"
+      :debt="editing.debtWithout"
       :accounts="loaded.accounts"
       :submitting="submitting"
       :failed="failed"

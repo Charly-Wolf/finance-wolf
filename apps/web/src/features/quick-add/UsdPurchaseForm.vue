@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { useToday } from '../../composables/useToday'
-import { deriveFxRate, splitPoolAmount, type LiveOpening } from '@finance-wolf/shared'
+import {
+  deriveFxRate,
+  splitPoolAmount,
+  type IouDeltas,
+  type LiveOpening,
+} from '@finance-wolf/shared'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
@@ -9,11 +14,16 @@ import AmountInput from '../../components/AmountInput.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
 import type { Account } from '../../lib/api'
+import { debtPhrase } from '../../lib/debtWording'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, formatRate, parseAmountMinor } from '../../lib/money'
 import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
 
-const props = defineProps<{ accounts: Account[]; opening?: LiveOpening | null }>()
+const props = defineProps<{
+  accounts: Account[]
+  opening?: LiveOpening | null
+  debt?: IouDeltas | undefined
+}>()
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
 const { me } = useViewer()
@@ -121,9 +131,8 @@ const effectLabel = computed(() => {
   if (delta === undefined) return undefined
   if (purchase.value.owner === 'half') return halfLabel(purchase.value.usdMinor)
   if (delta === 0) return t('quickAdd.effect.none')
-  return t(`quickAdd.effect.${delta > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
-    amount: formatMoney(Math.abs(delta), 'ARS'),
-  })
+  const before = props.debt?.ARS
+  return before === undefined ? undefined : debtPhrase(t, me.value, before, delta, 'ARS')?.text
 })
 
 /** The values as typed, or undefined while something is missing or invalid. */

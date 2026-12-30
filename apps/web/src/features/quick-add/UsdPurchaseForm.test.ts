@@ -8,7 +8,7 @@ import { usdAccounts } from '../../lib/usdFixtures'
 
 function mountForm(accounts: Account[] = usdAccounts) {
   const wrapper = mount(UsdPurchaseForm, {
-    props: { accounts },
+    props: { accounts, debt: { ARS: 0, USD: 0, EUR: 0 } },
     global: { plugins: [createI18nInstance()] },
   })
   const set = (testId: string, value: string) =>
@@ -118,10 +118,10 @@ describe('UsdPurchaseForm', () => {
     )
 
     await choose('carlos')
-    expect(text('usd-effect')).toContain('Carlos le debe $ 26.680,00 más a Daniela')
+    expect(text('usd-effect')).toContain('Tu deuda sube $ 26.680,00')
 
     await choose('daniela')
-    expect(text('usd-effect')).toContain('Daniela le debe $ 26.680,00 más a Carlos')
+    expect(text('usd-effect')).toContain('La deuda de Daniela sube $ 26.680,00')
   })
 
   it('says on the button how many dollars each one gets', async () => {

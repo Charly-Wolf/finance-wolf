@@ -420,7 +420,13 @@ describe('QuickAddScreen', () => {
   })
 
   it('shows how the movement changes the debt once the amount is valid', async () => {
-    stubApi()
+    const api = stubApi()
+    const answer = api.getMockImplementation()!
+    api.mockImplementation((url, init) =>
+      String(url) === '/api/balances'
+        ? Promise.resolve(Response.json(euroDebt))
+        : answer(url, init),
+    )
     const wrapper = mountForm()
     await flushPromises()
     const effect = () => wrapper.find('[data-testid="quick-add-effect"]')
@@ -431,7 +437,22 @@ describe('QuickAddScreen', () => {
 
     await wrapper.get('[data-testid="preset-hers"]').trigger('click')
     await wrapper.get('input[type="radio"][value="' + accounts[2].id + '"]').setValue()
-    expect(effect().text().replace(/\s/g, ' ')).toContain('Daniela le debe $ 100,00 más')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('La deuda de Daniela sube $ 100,00')
+  })
+
+  it('reads the debt again after a save, so the next change is worded against it', async () => {
+    const api = stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    const reads = () => api.mock.calls.filter(([url]) => String(url) === '/api/balances').length
+    const atStart = reads()
+
+    await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
+    await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(reads()).toBe(atStart + 1)
   })
 
   it('labels each funding account', async () => {

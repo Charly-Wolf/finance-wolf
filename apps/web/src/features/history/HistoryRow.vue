@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import { useViewer } from '../../composables/useViewer'
 import { accountMessage } from '../../lib/accounts'
+import { debtPhrase } from '../../lib/debtWording'
 import { shortDate } from '../../lib/dates'
 import { formatMoney, formatRate } from '../../lib/money'
 import type { HistoryRowModel } from './history'
@@ -54,25 +55,29 @@ const details = computed(() =>
 const canVoid = computed(() => !(props.row.isOpening && me.value === 'D'))
 // A row only speaks when the debt changes.
 const effects = computed(() => {
-  // The opening's figures already have it: its tag says so. A settlement still says who paid whom.
-  const included = props.row.beforeOpening === 'included' && !props.row.isSettlement
-  if (included || !props.row.effects) return []
-  // A settlement pays a debt off, and the opening states one: neither is "one more debt".
-  const wording = props.row.isSettlement
-    ? 'history.settlement'
-    : props.row.isOpening
-      ? 'history.opening'
-      : 'history.effect'
+  const { row } = props
   // The opening states where the debt starts, also when there is none.
-  if (props.row.isOpening && props.row.effects.length === 0) {
-    return [{ text: t('history.opening.none'), tone: 'same' }]
+  if (row.isOpening) {
+    if (row.beforeOpening === 'included' || !row.effects) return []
+    if (row.effects.length === 0) return [{ text: t('history.opening.none'), tone: 'same' }]
+    return row.effects.map(({ minor, currency }) => ({
+      text: t(`history.opening.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
+        amount: formatMoney(Math.abs(minor), currency),
+      }),
+      tone: fromMe(minor) > 0 ? 'up' : 'down',
+    }))
   }
-  return props.row.effects.map(({ minor, currency }) => ({
-    text: t(`${wording}.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`, {
-      amount: formatMoney(Math.abs(minor), currency),
-    }),
-    tone: fromMe(minor) > 0 ? 'up' : 'down',
-  }))
+  return (row.effects ?? []).flatMap(({ minor, currency }) => {
+    if (!row.debtBefore) return []
+    return debtPhrase(t, me.value, row.debtBefore[currency], minor, currency) ?? []
+  })
+})
+// One that the opening already had changes nothing, but still says who paid whom.
+const paidWhom = computed(() => {
+  if (!props.row.isSettlement || props.row.beforeOpening !== 'included') return []
+  return (props.row.effects ?? []).map(({ minor }) =>
+    t(`history.settlement.${minor > 0 ? 'danielaOwes' : 'carlosOwes'}`),
+  )
 })
 </script>
 
@@ -95,7 +100,7 @@ const effects = computed(() => {
       <div class="figures">
         <strong :class="['amount', { in: row.sign === 'in' }]">{{ amount }}</strong>
         <p v-if="cost" class="cost">{{ cost }}</p>
-        <template v-if="!row.voided && !row.isSettlement">
+        <template v-if="!row.voided">
           <p v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
             {{ effect.text }}
           </p>
@@ -104,10 +109,7 @@ const effects = computed(() => {
     </div>
     <p v-if="row.voided" class="pill">{{ t('history.voided') }}</p>
     <template v-else>
-      <!-- A settlement reads as a sentence, too long for the narrow column. -->
-      <template v-if="row.isSettlement">
-        <p v-for="effect in effects" :key="effect.text">{{ effect.text }}</p>
-      </template>
+      <p v-for="text in paidWhom" :key="text">{{ text }}</p>
       <p v-if="row.needsOpening" class="needs-opening">{{ t('history.needsOpening') }}</p>
       <p v-if="!canVoid" class="needs-opening">{{ t('history.correctOpening') }}</p>
       <div v-if="row.editable || canVoid" class="actions">
