@@ -15,6 +15,14 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-095 (M) Suggested description** (moved into phase 1 by the owner, 2026-12-30; to check after the deploy)
+  - A new expense or income suggests its description from the category or concept, with the month of its date
+    (`12/26`): Ezeiza rent, pension, bank interest, lawn, electricity, water and ABL of the Sierra, municipal tax,
+    monotributo, phone and internet, and bank fees. Both ARBAs suggest the year, being paid yearly.
+  - Software, house repairs, paperwork, travel, gifts, music, personal and other suggest nothing.
+  - What the user typed is never replaced; correcting an entry suggests nothing.
+  - Once emptied, the field suggests again on the next category, concept or date.
+
 - **Eye on the money cards and settings per person** (no card, owner's request 2026-12-30; check on both phones)
   - The dollar card starts hidden and the peso card in sight; each one chooses in Ajustes, apart from the other.
   - The days for an old bank check are per person too. Ajustes separates "Solo para vos" from "Compartido".
@@ -95,14 +103,6 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 - **FW-104 (M) Month close** (after FW-083, mockup first) → right after phase 1.
   - Once a month both confirm the figures and the month is shown as agreed, with the date of each confirmation.
   - What happens to an entry dated in a closed month is agreed with the owner before coding.
-- **FW-095 (M) Suggested description** (mockup first) → after phase 1.
-  - Agreed 2026-12-30, with the month of the entry's date as `12/26`: Ezeiza rent ("Alquiler casa Ezeiza 12/26"),
-    pension, lawn ("Corte de pasto Sierra 12/26"), electricity, water and ABL of the Sierra, bank interest, bank
-    fees, municipal tax, monotributo and phone and internet.
-  - ARBA is usually yearly: it suggests the year ("ARBA Sierra 2026"), not the month.
-  - Software, house repairs, paperwork, travel, gifts, music, personal and other suggest nothing.
-  - What the user typed is never replaced.
-  - Dollar purchases already suggest "Compra USD DD-MM-YYYY" (FW-105).
 - **FW-098 (S) See and copy the bank details** (mockup first) → after FW-104.
   - Saldos → Cuenta común → "Datos para transferir": holder, CBU and alias, for pesos and for dollars, each with Copiar.
   - Entered from the app by either sibling; the values never go to the repo or the audit log.

@@ -563,6 +563,49 @@ describe('MovementForm for a Sierra expense', () => {
   })
 })
 
+describe('MovementForm suggested description', () => {
+  const travel = account(20, 'Expense:Travel', {
+    kind: 'expense',
+    owner: null,
+    category: { name: 'Viajes', group: 'other', icon: 'plane', turns: false },
+  })
+  async function mountNew() {
+    const { wrapper } = mountForm({ accounts: [...accounts, travel], initial: undefined })
+    const field = wrapper.get<HTMLInputElement>('[data-testid="quick-add-description"]')
+    const choose = async (number: number) => {
+      await wrapper.get('[data-testid="quick-add-category"]').setValue(id(number))
+    }
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-03-04')
+    return { wrapper, field, choose }
+  }
+
+  it('follows the category and the date while nothing is typed', async () => {
+    const { wrapper, field, choose } = await mountNew()
+
+    await choose(2)
+    expect(field.element.value).toBe('Agua Sierra 03/26')
+    await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-02-28')
+    expect(field.element.value).toBe('Agua Sierra 02/26')
+    await choose(20)
+    expect(field.element.value).toBe('')
+    // A suggestion alone is nothing to lose.
+    expect(wrapper.emitted('dirty')).toBeUndefined()
+  })
+
+  it('keeps what was typed, and suggests again on the next choice once emptied', async () => {
+    const { field, choose } = await mountNew()
+
+    await field.setValue('Bomba de agua')
+    await choose(2)
+    expect(field.element.value).toBe('Bomba de agua')
+    // Left empty while it is being rewritten.
+    await field.setValue('')
+    expect(field.element.value).toBe('')
+    await choose(1)
+    expect(field.element.value).toBe('ARBA Sierra 2026')
+  })
+})
+
 describe('MovementForm categories', () => {
   const category = (
     number: number,

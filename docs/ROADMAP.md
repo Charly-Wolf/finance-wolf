@@ -44,7 +44,7 @@ FW-096, FW-087.
 The two weeks without Excel start when part A is deployed.
 
 **Part B, easy to understand, in order:** FW-084 (done), FW-114, FW-082, FW-117, FW-100, FW-115, FW-119, FW-120, FW-071A,
-FW-071C, FW-122, FW-071B. FW-122 does not block closing the phase.
+FW-071C, FW-122, FW-071B, FW-095. FW-122 and FW-095 do not block closing the phase.
 FW-072 and FW-073 are now part of these cards.
 
 **Out:** due dates, receipts, Carlos's apartment, the old Excel history.
@@ -89,7 +89,6 @@ Until then Dropbox stays the place for receipts. PDFs already shared to the app 
 
 - **FW-104** Month close: both confirm the figures. Right after phase 1.
 - **FW-098** See and copy the CBU and alias of the common account. After FW-104.
-- **FW-095** Suggested description. After phase 1; it does not help to meet its exit criteria.
 - **FW-103** Spike: ask from an AI assistant, read only. Reviewed after phase 2.
 - **FW-099A, FW-099B** Debit card details, encrypted with each one's passkey. After FW-098, only if the
   spike works on both phones.

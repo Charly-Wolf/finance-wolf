@@ -88,6 +88,21 @@
     "pay": "Pagar"
   },
   "quickAdd": {
+    "suggested": {
+      "rent": "Alquiler casa Ezeiza {period}",
+      "pension": "Pensión {period}",
+      "interest": "Intereses {period}",
+      "lawn": "Corte de pasto Sierra {period}",
+      "electricity": "Luz Sierra {period}",
+      "water": "Agua Sierra {period}",
+      "abl": "ABL Sierra {period}",
+      "municipal": "Municipal Ezeiza {period}",
+      "monotributo": "Monotributo {period}",
+      "phone": "Internet {period}",
+      "bankFees": "Comisión bancaria {period}",
+      "arbaSierra": "ARBA Sierra {period}",
+      "arbaEzeiza": "ARBA Ezeiza {period}"
+    },
     "newCategory": "+ Nueva categoría…",
     "newConcept": "+ Nuevo concepto…",
     "heading": "Nuevo movimiento",

@@ -1,7 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep it under 50 lines.
-
+Snapshot: 2026-12-30, on top of commit `0be07fb`. Trust Git over this file. Keep it under 50 lines.
 ## Now
 - Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
@@ -15,7 +14,7 @@ Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep
 - Forms are `novalidate` (`components/FieldError.vue`). Mockup states: `page.html#name`. Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
 - `npm run mockups` screenshots every figure (both views) and shows "Actual / Nuevo" only where it looks different (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
-- `/impeccable` (ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
+- `/impeccable` (ignored by Git): `critique` new mockups, then remove `style.impeccable.browser.json`.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
@@ -25,11 +24,12 @@ Snapshot: 2026-12-30, on top of commit `edb2936`. Trust Git over this file. Keep
   close phase 1. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left.
 
+- **FW-095** in Review (no migration): `lib/suggestedDescription.ts`, by account code; to check after the deploy.
+- Phase 1 (2026-12-30): no bank check yet of the common pesos or dollars held there; no close before 2027-01-13.
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
   approximate, and a note under the debt says so (`balances.debtNote`): remove it once they are corrected. Entries dated on or before it ask whether they were already included. No bills are loaded;
   passkeys: Carlos on Android, Daniela on iPhone.
-
 ## Where things are
 - Ledger: `packages/shared/src/{ledger,person-balances,entry-rules}.ts`; writes: `apps/api/src/transactions.ts`
 - Categories, income concepts: `apps/api/src/{categories,income-concepts}.ts`

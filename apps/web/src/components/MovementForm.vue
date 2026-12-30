@@ -22,6 +22,7 @@ import { debtPhrase } from '../lib/debtWording'
 import { presetIouDelta } from '../lib/iouEffect'
 import { minorToAmountInput, parseAmountMinor } from '../lib/money'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
+import { suggestedDescription } from '../lib/suggestedDescription'
 import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
 import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
@@ -94,12 +95,17 @@ const presetOfKind: Record<NonNullable<typeof props.kind>, QuickAddPreset> = {
 }
 const preset = ref<QuickAddPreset>(initial?.preset ?? presetOfKind[props.kind ?? 'expense'])
 const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
-// What it was is written for one kind: switching does not carry it over.
-const descriptions = ref({ expense: initial?.description ?? '', income: '', draw: '' })
+// What it was is written for one kind: switching does not carry it over. Null until typed, so
+// that a suggestion never replaces it.
+const typed = ref({
+  expense: initial?.description ?? null,
+  income: null as string | null,
+  draw: null as string | null,
+})
 const description = computed({
-  get: () => descriptions.value[props.kind ?? 'expense'],
+  get: () => typed.value[props.kind ?? 'expense'] ?? suggested.value,
   set: (next) => {
-    descriptions.value[props.kind ?? 'expense'] = next
+    typed.value[props.kind ?? 'expense'] = next
   },
 })
 const { today, refreshToday } = useToday()
@@ -493,6 +499,20 @@ function incomeLabel(account: Account): string {
   return account.concept?.name ?? account.code
 }
 
+const suggested = computed(() => {
+  if (initial || isPoolTransfer.value) return ''
+  const chosen = isIncome.value ? incomeAccountId.value : categoryAccountId.value
+  const code = allAccounts.value.find((account) => account.id === chosen)?.code
+  const found = suggestedDescription(code, date.value)
+  return found ? t(`quickAdd.suggested.${found.key}`, { period: found.period }) : ''
+})
+
+// An emptied field takes the next suggestion, not the one that was just deleted.
+watch(suggested, () => {
+  const kind = props.kind ?? 'expense'
+  if (!initial && !typed.value[kind]?.trim()) typed.value[kind] = null
+})
+
 function tiles(list: Account[]) {
   return list.map((account) => ({ id: account.id, label: accountLabel(account) }))
 }
@@ -665,7 +685,7 @@ function read(): MovementValues | undefined {
 
 // Only what was typed: a date or an account picked alone is quick to pick again.
 watch(
-  () => !!amount.value || Object.values(descriptions.value).some((text) => text.trim()),
+  () => !!amount.value || Object.values(typed.value).some((text) => text?.trim()),
   (dirty) => emit('dirty', dirty),
 )
 
