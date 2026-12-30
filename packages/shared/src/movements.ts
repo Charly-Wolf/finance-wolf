@@ -45,7 +45,7 @@ export const movementPageSchema = z.object({
   nextCursor: id.nullable(),
   /** What there is to filter by, whatever the filter. */
   months: z.array(z.string()),
-  categories: z.array(named.extend({ group: z.string() })),
+  categories: z.array(named.extend({ group: z.string(), groupName: z.string().optional() })),
   concepts: z.array(named),
 })
 

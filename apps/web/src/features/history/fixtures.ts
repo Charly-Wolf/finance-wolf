@@ -110,7 +110,7 @@ export function movementPage(
     movements: page?.items ?? [],
     nextCursor: page?.nextCursor ?? null,
     months: [...new Set(months.map((item) => item.date.slice(0, 7)))],
-    categories: [{ id: id(20), name: 'Gas', group: 'sierra' }],
+    categories: [{ id: id(20), name: 'Gas', group: 'sierra', groupName: 'Sierra' }],
     concepts: [{ id: id(30), name: 'Alquiler' }],
   }
 }

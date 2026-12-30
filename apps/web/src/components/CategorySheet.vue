@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import {
-  categoryGroups,
+  OTHER_GROUP,
+  PERSON_NAMES,
   type Category,
   type CategoryGroup,
+  type CategoryGroupEntry,
   type CategoryIcon,
   type IncomeConcept,
+  type UsedBy,
 } from '@finance-wolf/shared'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { fetchCategoryGroups } from '../lib/api'
 import AppIcon from './AppIcon.vue'
 import BottomSheet from './BottomSheet.vue'
 import IconPicker from './IconPicker.vue'
@@ -22,14 +26,34 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{
   close: []
-  save: [values: { name: string; group?: CategoryGroup; icon?: CategoryIcon; turns?: boolean }]
+  save: [
+    values: {
+      name: string
+      group?: CategoryGroup
+      icon?: CategoryIcon
+      turns?: boolean
+      usedBy?: UsedBy
+    },
+  ]
   archive: []
   remove: []
 }>()
 const { t } = useI18n()
 const name = ref(props.category?.name ?? '')
 const expense = props.category && 'group' in props.category ? props.category : undefined
-const group = ref<CategoryGroup>(expense?.group ?? 'other')
+const group = ref<CategoryGroup>(expense?.group ?? OTHER_GROUP)
+const groups = ref<CategoryGroupEntry[]>([])
+const groupsFailed = ref(false)
+const usedBy = ref<UsedBy>(expense?.usedBy ?? null)
+const users = [null, 'C', 'D'] as const
+onMounted(async () => {
+  if (props.income) return
+  try {
+    groups.value = await fetchCategoryGroups()
+  } catch {
+    groupsFailed.value = true
+  }
+})
 const defaultIcon = props.income ? 'wallet' : 'more'
 const icon = ref(props.category?.icon ?? defaultIcon)
 const turns = ref(expense?.turns ?? false)
@@ -48,6 +72,7 @@ function save() {
   emit('save', {
     name: trimmed,
     ...(props.income ? {} : { group: group.value }),
+    ...(usedBy.value !== (expense?.usedBy ?? null) ? { usedBy: usedBy.value } : {}),
     ...(changed ? { icon: icon.value as CategoryIcon } : {}),
     ...(turns.value !== (expense?.turns ?? false) ? { turns: turns.value } : {}),
   })
@@ -93,11 +118,26 @@ function save() {
       <label>
         <span>{{ t('categories.group') }}</span>
         <select v-model="group" data-testid="category-group">
-          <option v-for="option in categoryGroups" :key="option" :value="option">
-            {{ t(`categories.groups.${option}`) }}
+          <option v-for="option in groups" :key="option.id" :value="option.id">
+            {{ option.name }}
           </option>
         </select>
       </label>
+      <p v-if="groupsFailed" class="error" role="alert">{{ t('categories.loadError') }}</p>
+      <fieldset class="users">
+        <legend>{{ t('categories.usedBy') }}</legend>
+        <label v-for="option in users" :key="option ?? 'both'">
+          <input
+            v-model="usedBy"
+            type="radio"
+            name="category-used-by"
+            :value="option"
+            :data-testid="`category-used-by-${option ?? 'both'}`"
+          />
+          <span>{{ option ? PERSON_NAMES[option] : t('categories.usedByBoth') }}</span>
+        </label>
+      </fieldset>
+      <p class="hint">{{ t('categories.usedByHint') }}</p>
       <label class="switch-row">
         <span>{{ t('categories.turns') }}</span>
         <input
@@ -222,6 +262,52 @@ select {
 
 .switch:checked::after {
   transform: translateX(18px);
+}
+
+.users {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #e9ebef;
+  padding: 3px;
+}
+
+.users legend {
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.users label {
+  position: relative;
+  flex: 1;
+}
+
+.users input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.users span {
+  display: grid;
+  min-height: 38px;
+  place-items: center;
+  border-radius: 9px;
+}
+
+.users input:checked + span {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.users input:focus-visible + span {
+  outline: 2px solid var(--brand);
 }
 
 .hint {

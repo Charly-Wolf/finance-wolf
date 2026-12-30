@@ -14,6 +14,7 @@ const category = (number: number, name: string, extra: Partial<Category> = {}): 
   used: false,
   billed: false,
   turns: false,
+  usedBy: null,
   accounts: { ARS: id(number + 100), USD: id(number + 200) },
   ...extra,
 })
@@ -26,7 +27,15 @@ function stubApi(
 ) {
   const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
     if (!init?.method) {
-      const list = String(url) === '/api/income-concepts' ? concepts : categories
+      const lists: Record<string, unknown> = {
+        '/api/income-concepts': concepts,
+        '/api/category-groups': [
+          { id: 'sierra', name: 'Sierra', used: true },
+          { id: 'ezeiza', name: 'Depto', used: false },
+          { id: 'other', name: 'Otros', used: true },
+        ],
+      }
+      const list = lists[String(url)] ?? categories
       return Promise.resolve(Response.json(list))
     }
     const answer = answers.shift() ?? { status: 204 }
@@ -67,6 +76,28 @@ const save = async (wrapper: Screen) => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('CategoriesScreen', () => {
+  it('creates, renames and deletes a group, but never touches "Otros"', async () => {
+    const api = stubApi([], [{ status: 204 }, { status: 204 }, { status: 204 }])
+    const wrapper = await mountScreen()
+    const name = () => wrapper.get('[data-testid="group-name"]')
+
+    expect(wrapper.find('[data-testid="group-edit-other"]').exists()).toBe(false)
+    await click(wrapper, 'group-new')
+    await name().setValue('Campo')
+    await save(wrapper)
+    await click(wrapper, 'group-edit-ezeiza')
+    await name().setValue('Casa')
+    await save(wrapper)
+    await click(wrapper, 'group-edit-ezeiza')
+    await click(wrapper, 'group-delete')
+
+    expect(api.writes()).toMatchObject([
+      { method: 'POST', url: '/api/category-groups', body: { name: 'Campo' } },
+      { method: 'PATCH', url: '/api/category-groups/ezeiza', body: { name: 'Casa' } },
+      { method: 'DELETE', url: '/api/category-groups/ezeiza' },
+    ])
+  })
+
   it('lists the live categories by group', async () => {
     stubApi([
       category(1, 'Agua', { group: 'sierra' }),
@@ -76,7 +107,11 @@ describe('CategoriesScreen', () => {
 
     const wrapper = await mountScreen()
 
-    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Sierra', 'Otros'])
+    expect(wrapper.findAll('h2').map((heading) => heading.text())).toEqual([
+      'Sierra',
+      'Depto',
+      'Otros',
+    ])
     expect(wrapper.text()).toContain('Agua')
     expect(wrapper.text()).not.toContain('Vieja')
   })
@@ -176,7 +211,7 @@ describe('CategoriesScreen', () => {
     const wrapper = await mountScreen()
 
     await click(wrapper, 'category-new')
-    expect(wrapper.findAll('input[type="radio"]')).toHaveLength(categoryIcons.length)
+    expect(wrapper.findAll('input[name="category-icon"]')).toHaveLength(categoryIcons.length)
     expect(wrapper.findAll('legend').map((legend) => legend.text())).toContain('Casa y jardín')
     expect(wrapper.get<HTMLInputElement>('input[value="more"]').element.checked).toBe(true)
     await wrapper.get('[data-testid="category-name"]').setValue('Pasto')

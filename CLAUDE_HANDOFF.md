@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-30, on top of commit `0be07fb`. Trust Git over this file. Keep it under 50 lines.
 ## Now
-- Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
+- Migration `0012` (category groups) applied locally, not in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.

@@ -29,12 +29,26 @@ export const auditLog = sqliteTable(
   (table) => [index('audit_log_entity_id_idx').on(table.entityId)],
 )
 
+export const categoryGroup = sqliteTable(
+  'category_group',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+  },
+  // Names are compared without case by the migration (COLLATE NOCASE).
+  (table) => [uniqueIndex('category_group_table_name_unique').on(table.name)],
+)
+
 export const category = sqliteTable(
   'category',
   {
     id: text('id').primaryKey(),
     name: text('name').notNull(),
+    /** The fixed groups there were before; nothing reads it, `groupId` replaced it. */
     group: text('category_group', { enum: ['sierra', 'ezeiza', 'other'] }).notNull(),
+    groupId: text('group_id').references(() => categoryGroup.id, { onDelete: 'restrict' }),
+    /** Who the entry form offers it to; null for both. */
+    usedBy: text('used_by', { enum: ['C', 'D'] }),
     icon: text('icon').notNull().default('more'),
     archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
     /** Paid by the month's turn: from an own account, whoever has it bears the total. */
@@ -42,12 +56,13 @@ export const category = sqliteTable(
   },
   (table) => [
     // Names are compared without case by the migration (COLLATE NOCASE).
-    uniqueIndex('category_group_name_unique')
-      .on(table.group, table.name)
+    uniqueIndex('category_name_in_group_unique')
+      .on(table.groupId, table.name)
       .where(sql`${table.archived} = 0`),
     check('category_group_check', sql`${table.group} IN ('sierra', 'ezeiza', 'other')`),
     check('category_archived_check', sql`${table.archived} IN (0, 1)`),
     check('category_turns_check', sql`${table.turns} IN (0, 1)`),
+    check('category_used_by_check', sql`${table.usedBy} IN ('C', 'D')`),
   ],
 )
 

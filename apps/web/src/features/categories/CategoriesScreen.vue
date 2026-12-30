@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import {
-  categoryGroups,
+  OTHER_GROUP,
+  PERSON_NAMES,
+  type CategoryGroupEntry,
   type Category,
   type CategoryGroup,
   type CategoryIcon,
+  type UsedBy,
   type IncomeConcept,
 } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
@@ -12,6 +15,10 @@ import AppIcon from '../../components/AppIcon.vue'
 import { useLoad } from '../../composables/useLoad'
 import {
   createCategory,
+  createCategoryGroup,
+  deleteCategoryGroup,
+  fetchCategoryGroups,
+  updateCategoryGroup,
   createIncomeConcept,
   deleteCategory,
   deleteIncomeConcept,
@@ -25,12 +32,17 @@ import { createRetryId } from '../../lib/retryId'
 import { categoryErrorKey } from '../../components/categoryError'
 import { categoryLook } from '../../components/categoryLook'
 import CategorySheet from '../../components/CategorySheet.vue'
+import GroupSheet from './GroupSheet.vue'
 
 const { t } = useI18n()
 const tabs = ['expense', 'income'] as const
 const tab = ref<(typeof tabs)[number]>('expense')
 const categories = ref<Category[]>([])
 const concepts = ref<IncomeConcept[]>([])
+const categoryGroups = ref<CategoryGroupEntry[]>([])
+/** The group sheet: the group to edit, or 'new'. */
+const editingGroup = ref<CategoryGroupEntry | 'new'>()
+const editedGroup = computed(() => (editingGroup.value === 'new' ? undefined : editingGroup.value))
 /** The open sheet: what to edit on the current tab, or 'new'. */
 const editing = ref<Category | IncomeConcept | 'new'>()
 const submitting = ref(false)
@@ -38,13 +50,15 @@ const error = ref('')
 const retry = createRetryId()
 
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
-  const [nextCategories, nextConcepts] = await Promise.all([
+  const [nextCategories, nextConcepts, nextGroups] = await Promise.all([
     fetchCategories(),
     fetchIncomeConcepts(),
+    fetchCategoryGroups(),
   ])
   if (!isCurrent()) return
   categories.value = nextCategories
   concepts.value = nextConcepts
+  categoryGroups.value = nextGroups
 })
 onMounted(load)
 
@@ -57,12 +71,11 @@ const groups = computed(() => {
       .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     return items.length > 0 ? [{ group: undefined, items }] : []
   }
-  return categoryGroups
-    .map((group) => ({
-      group,
-      items: categories.value.filter((item) => item.group === group && !item.archived),
-    }))
-    .filter((entry) => entry.items.length > 0)
+  // An empty group is listed too: it is where it can be renamed or deleted.
+  return categoryGroups.value.map((group) => ({
+    group,
+    items: categories.value.filter((item) => item.group === group.id && !item.archived),
+  }))
 })
 const edited = computed(() => (editing.value === 'new' ? undefined : editing.value))
 
@@ -92,9 +105,51 @@ async function write(request: () => Promise<void>) {
   }
 }
 
+function openGroup(target: CategoryGroupEntry | 'new') {
+  error.value = ''
+  retry.reset()
+  editingGroup.value = target
+}
+
+function closeGroup() {
+  if (!submitting.value) editingGroup.value = undefined
+}
+
+async function writeGroup(request: () => Promise<void>) {
+  submitting.value = true
+  error.value = ''
+  try {
+    await request()
+    editingGroup.value = undefined
+    await load()
+  } catch (cause) {
+    const duplicate = cause instanceof RequestError && cause.code === 'duplicate_name'
+    error.value = t(duplicate ? 'categories.duplicateGroup' : categoryErrorKey(cause, false))
+    // The list may be stale: it decides whether the sheet offers to delete.
+    if (cause instanceof RequestError && cause.status === 409) await load()
+  } finally {
+    submitting.value = false
+  }
+}
+
+function saveGroup(name: string) {
+  const target = editedGroup.value
+  if (target) return writeGroup(() => updateCategoryGroup(target.id, { name }))
+  const id = retry.idFor(JSON.stringify(['group', name]))
+  return writeGroup(() => createCategoryGroup({ id, name }))
+}
+
+function removeGroup() {
+  const target = editedGroup.value
+  if (target) return writeGroup(() => deleteCategoryGroup(target.id))
+}
+
 function details(item: Category | IncomeConcept): string {
   const extra =
     'group' in item ? (item.turns ? [t('categories.byTurns')] : []) : [t('categories.evenSplit')]
+  if ('usedBy' in item && item.usedBy) {
+    extra.push(t('categories.onlyUsedBy', { name: PERSON_NAMES[item.usedBy] }))
+  }
   return [...Object.keys(item.accounts), ...extra].join(' · ')
 }
 
@@ -103,6 +158,7 @@ function save(values: {
   group?: CategoryGroup
   icon?: CategoryIcon
   turns?: boolean
+  usedBy?: UsedBy
 }) {
   const target = edited.value
   const income = isIncome.value
@@ -153,12 +209,34 @@ function remove() {
       <AppIcon name="plus" />
       {{ t(isIncome ? 'categories.newConcept' : 'categories.new') }}
     </button>
+    <button
+      v-if="!isIncome"
+      type="button"
+      class="edit"
+      data-testid="group-new"
+      @click="openGroup('new')"
+    >
+      {{ t('categories.newGroup') }}
+    </button>
     <p v-if="loadFailed" class="error" role="alert">{{ t('categories.loadError') }}</p>
     <p v-else-if="loading && groups.length === 0">{{ t('categories.loading') }}</p>
 
-    <template v-for="entry in groups" :key="entry.group ?? 'income'">
-      <h2 v-if="entry.group">{{ t(`categories.groups.${entry.group}`) }}</h2>
-      <ul>
+    <template v-for="entry in groups" :key="entry.group?.id ?? 'income'">
+      <div v-if="entry.group" class="group-head">
+        <h2>{{ entry.group.name }}</h2>
+        <button
+          v-if="entry.group.id !== OTHER_GROUP"
+          type="button"
+          class="edit"
+          :data-testid="`group-edit-${entry.group.id}`"
+          :aria-label="t('categories.editGroupLabel', { name: entry.group.name })"
+          @click="openGroup(entry.group)"
+        >
+          {{ t('categories.editGroup') }}
+        </button>
+      </div>
+      <p v-if="entry.items.length === 0" class="hint">{{ t('categories.emptyGroup') }}</p>
+      <ul v-else>
         <li v-for="item in entry.items" :key="item.id">
           <span :class="['tile', isIncome ? 'doc' : categoryLook(item.icon).tone]">
             <AppIcon :name="categoryLook(item.icon).name" />
@@ -181,6 +259,15 @@ function remove() {
     </template>
     <p v-if="isIncome" class="hint">{{ t('categories.incomeSplit') }}</p>
 
+    <GroupSheet
+      v-if="editingGroup"
+      :group="editedGroup"
+      :submitting="submitting"
+      :error="error"
+      @close="closeGroup"
+      @save="saveGroup"
+      @remove="removeGroup"
+    />
     <CategorySheet
       v-if="editing"
       :category="edited"
@@ -230,6 +317,14 @@ h2,
 p,
 ul {
   margin: 0;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
 }
 
 h2 {

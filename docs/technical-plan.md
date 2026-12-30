@@ -167,7 +167,7 @@ erDiagram
 | Table                 | Key columns                                                                                                        |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `account`             | id, code (`P:Sierra:Water`), kind (asset/income/expense/fx/equity), owner (C/D/P, assets only), currency, statement_key (stable id of the real bank account, shared by its C/P sub-accounts), archived, category_id (FW-064, expense only), income_concept_id (FW-097, income only) |
-| `category`            | FW-064: id, name, group (sierra/ezeiza/other), archived, turns (FW-094, paid by the month's turn, off unless set); has one expense account per currency (ARS, USD) |
+| `category`            | FW-064: id, name, group_id, used_by (C/D, null for both: only what the entry form offers), archived, turns (FW-094, paid by the month's turn, off unless set); has one expense account per currency (ARS, USD) |
 | `income_concept`      | FW-097: id, name, icon, archived; has one income account per currency (ARS, USD), coded `P:…` so it is shared |
 | `txn`                 | id (client UUID), date (`YYYY-MM-DD`), kind (expense/income/transfer/fx/settlement/reversal/opening), description, fx_rate, fx_source, instance_id, reverses_id (unique), import_event_id (unique), request_hash, before_opening (included/forgotten, null for an ordinary entry), opening_id (forgotten only), finalized, created_by, created_at |
 | `posting`             | txn_id, account_id, amount_minor (signed), currency                                                                |
@@ -199,7 +199,7 @@ Notes:
   does not say who bears the cost (the allocation does), so `C:`/`D:` personal become one "Personal".
   A category is deleted only if neither account has postings nor a template points to it; otherwise
   it is archived. A category a template points to can be neither deleted nor archived, because paying
-  the bill would fail. Columns: id, name, category_group, icon (listed with each account for Movimientos), archived, turns; names are unique
+  the bill would fail. Columns: id, name, group_id (table `category_group`, edited in Settings; `category_group` is the old fixed column, unused), used_by, icon (listed with each account for Movimientos), archived, turns; names are unique
   per group among live ones.
 - Members are not a table: the Worker secret `MEMBERS` maps email → `C`/`D`, so emails stay out of git.
 - Real identifiers (partida, supply numbers, portal links) are loaded from a private seed file

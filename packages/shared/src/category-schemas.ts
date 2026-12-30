@@ -1,8 +1,13 @@
 import { z } from 'zod'
 
-export const categoryGroups = ['sierra', 'ezeiza', 'other'] as const
-export const categoryGroupSchema = z.enum(categoryGroups)
+/** The group that cannot be renamed or deleted, listed last. */
+export const OTHER_GROUP = 'other'
+/** A group's ID: the three first ones are words, later ones are UUIDs. */
+export const categoryGroupSchema = z.string().min(1).max(36)
 export type CategoryGroup = z.infer<typeof categoryGroupSchema>
+/** Who a category is offered to; null for both. It hides nothing and changes no split. */
+export const usedBySchema = z.enum(['C', 'D']).nullable()
+export type UsedBy = z.infer<typeof usedBySchema>
 
 /** The icons a category can have; the web decides how each one looks. */
 export const categoryIcons = [
@@ -54,6 +59,20 @@ export type CategoryIcon = z.infer<typeof categoryIconSchema>
 
 const nameSchema = z.string().trim().min(1).max(60)
 
+export const createCategoryGroupSchema = z
+  .object({ id: z.string().uuid(), name: nameSchema })
+  .strict()
+export const updateCategoryGroupSchema = z.object({ name: nameSchema }).strict()
+export const categoryGroupListSchema = z
+  .object({
+    id: categoryGroupSchema,
+    name: z.string(),
+    /** Has categories, also archived ones, so it cannot be deleted. */
+    used: z.boolean(),
+  })
+  .array()
+export type CategoryGroupEntry = z.infer<typeof categoryGroupListSchema>[number]
+
 export const createCategorySchema = z
   .object({
     id: z.string().uuid(),
@@ -61,6 +80,7 @@ export const createCategorySchema = z
     group: categoryGroupSchema,
     icon: categoryIconSchema.optional(),
     turns: z.boolean().optional(),
+    usedBy: usedBySchema.optional(),
   })
   .strict()
 
@@ -70,6 +90,7 @@ export const updateCategorySchema = z
     group: categoryGroupSchema.optional(),
     icon: categoryIconSchema.optional(),
     turns: z.boolean().optional(),
+    usedBy: usedBySchema.optional(),
     archived: z.literal(true).optional(),
   })
   .strict()
@@ -83,6 +104,7 @@ export const categorySchema = z.object({
   archived: z.boolean(),
   /** Paid by the month's turn. */
   turns: z.boolean(),
+  usedBy: usedBySchema,
   /** Has movements, so it can only be archived. */
   used: z.boolean(),
   /** A bill books its payments here, so it cannot be archived or deleted. */

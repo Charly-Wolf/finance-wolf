@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { CategoryGroup, CategoryIcon } from '@finance-wolf/shared'
+import type { CategoryGroup, CategoryIcon, UsedBy } from '@finance-wolf/shared'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createCategory, createIncomeConcept, fetchAccounts, type Account } from '../lib/api'
@@ -24,6 +24,7 @@ async function save(values: {
   group?: CategoryGroup
   icon?: CategoryIcon
   turns?: boolean
+  usedBy?: UsedBy
 }) {
   submitting.value = true
   error.value = ''

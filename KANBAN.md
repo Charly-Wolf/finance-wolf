@@ -15,6 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **Editable category groups and who uses each category** (no card, owner's request 2026-12-30; mockup approved; to check after the deploy)
+  - Settings → Categories creates, renames and deletes groups, only empty ones; "Otros" stays; no reordering.
+  - Each category is for both, Carlos or Daniela. It only changes what the entry form offers: not privacy, not the
+    split or the debt. A group with nothing for the viewer is not offered; a corrected entry keeps its category.
+  - Description suggestions use the group's current name. Migration `0012`: run `./backup` before the deploy. It renames "Ezeiza" to "Depto Ezeiza Carlos" and
+    creates "Casa Ezeiza" (owner).
+
 - **FW-095 (M) Suggested description** (moved into phase 1 by the owner, 2026-12-30; to check after the deploy)
   - A new expense or income suggests its description from the category or concept, with the month of its date
     (`12/26`): Ezeiza rent, pension, bank interest, lawn, electricity, water and ABL of the Sierra, municipal tax,

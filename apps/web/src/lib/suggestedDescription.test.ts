@@ -22,8 +22,8 @@ describe('suggestedDescription', () => {
   })
 
   it.each([
-    ['P:Sierra:ARBA', 'arbaSierra'],
-    ['C:ARBA', 'arbaEzeiza'],
+    ['P:Sierra:ARBA', 'arba'],
+    ['C:ARBA', 'arba'],
   ])('suggests %s with its year, as it is paid yearly', (code, key) => {
     expect(suggestedDescription(code, day)).toEqual({ key, period: '2026' })
   })

@@ -14,9 +14,9 @@ export function periodLabel(period: string): string {
 /** Only a property's group is named: "Otros" says nothing. */
 export function categoryLabel(
   t: Translate,
-  { group, name }: { group: string; name: string },
+  { group, groupName, name }: { group: string; name: string; groupName?: string | undefined },
 ): string {
-  return group === 'other' ? name : `${t(`categories.groups.${group}`)} · ${name}`
+  return group === 'other' || !groupName ? name : `${groupName} · ${name}`
 }
 
 /** One label per active filter, each with what is left once it is removed. */

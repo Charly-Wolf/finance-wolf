@@ -85,6 +85,13 @@
       "when": 1798586098528,
       "tag": "0011_bank_check",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1798670616178,
+      "tag": "0012_editable_category_groups",
+      "breakpoints": true
     }
   ]
 }

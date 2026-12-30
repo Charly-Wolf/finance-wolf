@@ -13,7 +13,7 @@ const monthly: Record<string, string> = {
   'Expense:Phone': 'phone',
   'Expense:BankFees': 'bankFees',
 }
-const yearly: Record<string, string> = { 'P:Sierra:ARBA': 'arbaSierra', 'C:ARBA': 'arbaEzeiza' }
+const yearly: Record<string, string> = { 'P:Sierra:ARBA': 'arba', 'C:ARBA': 'arba' }
 
 /** What a movement of this category or concept is usually called; most have no such name. */
 export function suggestedDescription(code: string | undefined, date: string) {

@@ -22,6 +22,7 @@ type TagRow = {
   categoryId: string | null
   categoryName: string | null
   categoryGroup: string | null
+  categoryGroupName: string | null
   conceptId: string | null
   conceptName: string | null
 }
@@ -43,10 +44,12 @@ function deltasOf(
 async function readFilterOptions(db: D1Database, entries: readonly Listed[]) {
   const { results } = await db
     .prepare(
-      `SELECT a.id, c.id AS categoryId, c.name AS categoryName, c.category_group AS categoryGroup,
+      `SELECT a.id, c.id AS categoryId, c.name AS categoryName, c.group_id AS categoryGroup,
+              g.name AS categoryGroupName,
               i.id AS conceptId, i.name AS conceptName
        FROM account a
        LEFT JOIN category c ON c.id = a.category_id
+       LEFT JOIN category_group g ON g.id = c.group_id
        LEFT JOIN income_concept i ON i.id = a.income_concept_id`,
     )
     .all<TagRow>()
@@ -68,6 +71,7 @@ async function readFilterOptions(db: D1Database, entries: readonly Listed[]) {
           id: row.categoryId,
           name: row.categoryName ?? '',
           group: row.categoryGroup ?? '',
+          groupName: row.categoryGroupName ?? '',
         })
       }
       if (row?.conceptId) {

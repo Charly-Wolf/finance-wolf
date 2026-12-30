@@ -93,15 +93,14 @@
       "pension": "Pensión {period}",
       "interest": "Intereses {period}",
       "lawn": "Corte de pasto Sierra {period}",
-      "electricity": "Luz Sierra {period}",
-      "water": "Agua Sierra {period}",
-      "abl": "ABL Sierra {period}",
-      "municipal": "Municipal Ezeiza {period}",
+      "electricity": "Luz {group} {period}",
+      "water": "Agua {group} {period}",
+      "abl": "ABL {group} {period}",
+      "municipal": "Municipal {group} {period}",
       "monotributo": "Monotributo {period}",
       "phone": "Internet {period}",
       "bankFees": "Comisión bancaria {period}",
-      "arbaSierra": "ARBA Sierra {period}",
-      "arbaEzeiza": "ARBA Ezeiza {period}"
+      "arba": "ARBA {group} {period}"
     },
     "newCategory": "+ Nueva categoría…",
     "newConcept": "+ Nuevo concepto…",
@@ -710,11 +709,17 @@
     "turnsHint": "Si sale de una cuenta propia, paga todo quien tiene el turno del mes.",
     "byTurns": "Por turnos",
     "evenSplit": "50 / 50",
-    "groups": {
-      "sierra": "Sierra",
-      "ezeiza": "Ezeiza",
-      "other": "Otros"
-    },
+    "newGroup": "Nuevo grupo",
+    "editGroup": "Editar grupo",
+    "editGroupLabel": "Editar grupo {name}",
+    "emptyGroup": "Sin categorías",
+    "deleteGroup": "Eliminar",
+    "groupUsed": "Para eliminarlo, primero pasá sus categorías a otro grupo. Las archivadas también cuentan.",
+    "duplicateGroup": "Ya hay un grupo con ese nombre.",
+    "usedBy": "¿Quién la usa?",
+    "usedByHint": "Solo cambia a quién se le ofrece al cargar un gasto. Los dos siguen viendo los movimientos.",
+    "usedByBoth": "Ambos",
+    "onlyUsedBy": "Solo {name}",
     "icon": "Ícono",
     "themes": {
       "home": "Casa y jardín",
@@ -783,6 +788,7 @@
       "category_in_use": "Ya tiene movimientos o facturas. Volvé a abrirla para archivarla.",
       "duplicate_concept": "Ya hay un concepto con ese nombre.",
       "concept_in_use": "Ya tiene movimientos. Volvé a abrirlo para archivarlo.",
+      "group_in_use": "El grupo tiene categorías.",
       "unknown": "No se pudo guardar la categoría",
       "unknown_concept": "No se pudo guardar el concepto"
     }

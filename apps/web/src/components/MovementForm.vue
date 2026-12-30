@@ -2,7 +2,7 @@
 import { useToday } from '../composables/useToday'
 import {
   PERSON_NAMES,
-  categoryGroups,
+  OTHER_GROUP,
   type CategoryGroup,
   isCommonForeignAccount,
   isOwnCommonAccount,
@@ -86,6 +86,10 @@ const initial = props.initial
 const transfer = initial && 'poolAccountId' in initial ? initial : undefined
 const expense = initial && 'fundingAccountId' in initial ? initial : undefined
 const received = initial && 'receivingAccountId' in initial ? initial : undefined
+/** The category of the entry being corrected. */
+const ownCategory = props.accounts.find(
+  (account) => account.id === expense?.categoryAccountId,
+)?.category
 
 const currency = ref<Currency>(initial?.currency ?? 'ARS')
 const presetOfKind: Record<NonNullable<typeof props.kind>, QuickAddPreset> = {
@@ -176,15 +180,32 @@ const eligibleAccounts = computed(() =>
       !isCommonForeignAccount(account),
   ),
 )
+// Only what the viewer uses; an entry being corrected keeps its own.
 const categoryAccounts = computed(() =>
-  eligibleAccounts.value.filter((account) => account.kind === 'expense'),
+  eligibleAccounts.value.filter(
+    (account) =>
+      account.kind === 'expense' &&
+      (!account.category?.usedBy ||
+        account.category.usedBy === me.value ||
+        (account.category.name === ownCategory?.name &&
+          account.category.group === ownCategory.group)),
+  ),
 )
 const categoryGroupOptions = computed(() => {
   const all = categoryAccounts.value
   const name = (account: Account) => account.category?.name ?? account.code
-  return categoryGroups
-    .map((group) => ({
+  // In the order the groups were created, "other" last.
+  const order = new Map<CategoryGroup, { name: string; place: number }>()
+  for (const { category } of all) {
+    if (!category) continue
+    const place = category.group === OTHER_GROUP ? Infinity : (category.groupOrder ?? 0)
+    order.set(category.group, { name: category.groupName ?? category.group, place })
+  }
+  return [...order]
+    .sort(([, a], [, b]) => a.place - b.place)
+    .map(([group, { name: groupName }]) => ({
       group,
+      name: groupName,
       options: all
         .filter((account) => account.category?.group === group)
         .map((account) => {
@@ -192,7 +213,7 @@ const categoryGroupOptions = computed(() => {
           const twice = all.some(
             (other) => other.id !== account.id && other.category?.name === account.category?.name,
           )
-          const suffix = twice ? ` · ${t(`categories.groups.${group}`)}` : ''
+          const suffix = twice ? ` · ${groupName}` : ''
           return { id: account.id, label: `${name(account)}${suffix}` }
         })
         .sort((a, b) => a.label.localeCompare(b.label, 'es')),
@@ -502,9 +523,14 @@ function incomeLabel(account: Account): string {
 const suggested = computed(() => {
   if (initial || isPoolTransfer.value) return ''
   const chosen = isIncome.value ? incomeAccountId.value : categoryAccountId.value
-  const code = allAccounts.value.find((account) => account.id === chosen)?.code
-  const found = suggestedDescription(code, date.value)
-  return found ? t(`quickAdd.suggested.${found.key}`, { period: found.period }) : ''
+  const account = allAccounts.value.find((item) => item.id === chosen)
+  const found = suggestedDescription(account?.code, date.value)
+  if (!found) return ''
+  const { category } = account!
+  // "Otros" names no place.
+  const group = category && category.group !== OTHER_GROUP ? (category.groupName ?? '') : ''
+  const text = t(`quickAdd.suggested.${found.key}`, { group, period: found.period })
+  return text.replace(/\s+/g, ' ')
 })
 
 // An emptied field takes the next suggestion, not the one that was just deleted.
@@ -663,7 +689,8 @@ function chooseCreated(accounts: Account[], values: { name: string; group?: Cate
       (account) =>
         account.category?.group === values.group && account.category?.name === values.name,
     )
-    if (found) categoryAccountId.value = found.id
+    // One only the other person uses is not offered: the earlier choice must not stand in for it.
+    categoryAccountId.value = found?.id ?? ''
   }
   creating.value = undefined
 }
@@ -783,11 +810,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
             @change="pick($event, 'category')"
           >
             <option value="" disabled>{{ t('quickAdd.select') }}</option>
-            <optgroup
-              v-for="entry in categoryGroupOptions"
-              :key="entry.group"
-              :label="t(`categories.groups.${entry.group}`)"
-            >
+            <optgroup v-for="entry in categoryGroupOptions" :key="entry.group" :label="entry.name">
               <option v-for="option in entry.options" :key="option.id" :value="option.id">
                 {{ option.label }}
               </option>

@@ -20,12 +20,12 @@ const accounts: Account[] = [
   account(1, 'P:Sierra:ARBA', {
     kind: 'expense',
     owner: null,
-    category: { name: 'ARBA', group: 'sierra', icon: 'landmark', turns: true },
+    category: { name: 'ARBA', group: 'sierra', groupName: 'Sierra', icon: 'landmark', turns: true },
   }),
   account(2, 'P:Sierra:Water', {
     kind: 'expense',
     owner: null,
-    category: { name: 'Agua', group: 'sierra', icon: 'drop', turns: true },
+    category: { name: 'Agua', group: 'sierra', groupName: 'Sierra', icon: 'drop', turns: true },
   }),
   account(3, 'P:BancoNacion:ARS'),
   account(4, 'C:Galicia:ARS', { owner: 'C' }),
@@ -203,7 +203,7 @@ describe('MovementForm recording an income', () => {
       kind: 'expense',
       owner: null,
       currency: 'USD',
-      category: { name: 'Agua', group: 'sierra', icon: 'drop', turns: true },
+      category: { name: 'Agua', group: 'sierra', groupName: 'Sierra', icon: 'drop', turns: true },
     })
     const { wrapper, read } = mountForm({
       accounts: [...inDollars, usdWater],
@@ -606,6 +606,36 @@ describe('MovementForm suggested description', () => {
   })
 })
 
+describe('MovementForm categories by who uses them', () => {
+  const used = (number: number, name: string, usedBy: 'C' | 'D' | null) =>
+    account(number, `Expense:${number}`, {
+      kind: 'expense',
+      owner: null,
+      category: { name, group: 'x', groupName: 'Varios', icon: 'more', turns: false, usedBy },
+    })
+  const all = [
+    ...accounts.filter((item) => item.kind === 'asset'),
+    used(30, 'Mía', 'C'),
+    used(31, 'Suya', 'D'),
+    used(32, 'Nuestra', null),
+  ]
+  const offered = (initialValues?: MovementValues) =>
+    mountForm({ accounts: all, initial: initialValues })
+      .wrapper.get('[data-testid="quick-add-category"] optgroup[label="Varios"]')
+      .findAll('option')
+      .map((option) => option.text())
+
+  it('offers the viewer theirs and the shared ones', () => {
+    person.value = 'C'
+    expect(offered()).toEqual(['Mía', 'Nuestra'])
+  })
+
+  it('keeps the category of an entry being corrected', () => {
+    person.value = 'C'
+    expect(offered({ ...initial, categoryAccountId: id(31) })).toEqual(['Mía', 'Nuestra', 'Suya'])
+  })
+})
+
 describe('MovementForm categories', () => {
   const category = (
     number: number,
@@ -618,7 +648,14 @@ describe('MovementForm categories', () => {
       kind: 'expense',
       owner: null,
       currency,
-      category: { name, group, icon: 'more', turns },
+      category: {
+        name,
+        group,
+        groupName: { sierra: 'Sierra', ezeiza: 'Ezeiza', other: 'Otros' }[group],
+        groupOrder: { sierra: 1, ezeiza: 2, other: 3 }[group],
+        icon: 'more',
+        turns,
+      },
     })
   const all: Account[] = [
     ...accounts.filter((item) => item.kind === 'asset'),

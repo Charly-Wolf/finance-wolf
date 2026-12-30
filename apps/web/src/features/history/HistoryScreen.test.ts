@@ -395,7 +395,13 @@ describe('History', () => {
   })
 
   it('says next to the date what it was for', async () => {
-    const category = { name: 'Gas', group: 'sierra' as const, icon: 'flame' as const, turns: false }
+    const category = {
+      name: 'Gas',
+      group: 'sierra',
+      groupName: 'Sierra',
+      icon: 'flame' as const,
+      turns: false,
+    }
     const listed = accounts.map((account) =>
       account.kind === 'expense' ? { ...account, category } : account,
     )

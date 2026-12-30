@@ -5,6 +5,7 @@ import {
   settingsSchema,
   type Settings,
   type SettingsPatch,
+  categoryGroupListSchema,
   categoryGroupSchema,
   categoryListSchema,
   incomeConceptListSchema,
@@ -17,6 +18,8 @@ import {
   type BankCheck,
   type Category,
   type CategoryGroup,
+  type CategoryGroupEntry,
+  type UsedBy,
   type CreateBankCheckRequest,
   type CreateCategoryRequest,
   type CreateTransactionRequest,
@@ -52,7 +55,18 @@ export type Account = {
   currency: Currency
   archived: boolean
   /** Only on expense accounts that belong to a category. */
-  category?: { name: string; group: CategoryGroup; icon: string; turns: boolean } | undefined
+  category?:
+    | {
+        name: string
+        group: CategoryGroup
+        /** The group's name, and its place in the lists. */
+        groupName?: string | undefined
+        groupOrder?: number | undefined
+        icon: string
+        turns: boolean
+        usedBy?: UsedBy | undefined
+      }
+    | undefined
   /** Only on income accounts that belong to a concept. */
   concept?: { name: string; icon: string } | undefined
 }
@@ -156,6 +170,21 @@ export const updateCategory = (id: string, request: UpdateCategoryRequest) =>
   writeCategory(`/api/categories/${id}`, 'PATCH', request)
 
 export const deleteCategory = (id: string) => writeCategory(`/api/categories/${id}`, 'DELETE')
+
+export async function fetchCategoryGroups(): Promise<CategoryGroupEntry[]> {
+  const parsed = categoryGroupListSchema.safeParse(await requestJson('/api/category-groups'))
+  if (!parsed.success) throw new Error('Invalid category group response')
+  return parsed.data
+}
+
+export const createCategoryGroup = (request: { id: string; name: string }) =>
+  writeCategory('/api/category-groups', 'POST', request)
+
+export const updateCategoryGroup = (id: string, request: { name: string }) =>
+  writeCategory(`/api/category-groups/${id}`, 'PATCH', request)
+
+export const deleteCategoryGroup = (id: string) =>
+  writeCategory(`/api/category-groups/${id}`, 'DELETE')
 
 export async function fetchIncomeConcepts(): Promise<IncomeConcept[]> {
   const parsed = incomeConceptListSchema.safeParse(await requestJson('/api/income-concepts'))
