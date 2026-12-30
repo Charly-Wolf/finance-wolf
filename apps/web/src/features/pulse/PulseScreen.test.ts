@@ -102,10 +102,9 @@ describe('PulseScreen', () => {
     // The sum of the other one's part is left to Saldos.
     expect(money.get('[data-testid="pulse-hers"]').text()).not.toContain('Mitad de la cuenta')
     expect(text).not.toContain('Tus euros')
-    const debt = wrapper.get('[data-testid="pulse-debt"]').text()
-    expect(debt).toContain('Daniela te debe')
-    expect(debt).toContain('Según el Excel viejo')
-    expect(debt).toContain(formatMoneyMinor(250_000, 'USD', 'es-AR'))
+    // The debt has its card on Saldos; here it is only a line of the sum.
+    expect(wrapper.text()).not.toContain('entre ustedes')
+    expect(common).toContain('Lo que Daniela te debe')
     expect(text).toContain('Provisorio')
 
     const bills = wrapper.get('[data-testid="pulse-month-card"]')
@@ -127,22 +126,6 @@ describe('PulseScreen', () => {
     expect(bills.find('button').exists()).toBe(false)
     expect(wrapper.find('[data-testid="pulse-summary"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('ABL Sierra')
-  })
-
-  it('says there is no debt, not that the balance is zero', async () => {
-    const even = pulse.balances.iou.map((row) => ({ ...row, minor: 0 }))
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(Response.json({ ...pulse, balances: { ...pulse.balances, iou: even } })),
-    )
-    const wrapper = mount(PulseScreen, { global: { plugins: [createI18nInstance()] } })
-    await flushPromises()
-
-    expect(wrapper.text()).toContain('Están al día')
-    expect(wrapper.text()).toContain('Deuda en AR$ entre ustedes')
-    expect(wrapper.text()).not.toContain('Saldo en cero')
   })
 
   it('leaves out the status pills that would count nothing', async () => {
@@ -204,8 +187,7 @@ describe('signed in as Daniela', () => {
     expect(text).toContain('Lo de Carlos')
     expect(text).not.toContain('iniciales')
     expect(card.get('[data-testid="common-total"]').text()).toContain('1.245.300,50')
-    expect(wrapper.get('[data-testid="pulse-debt"]').text()).toContain('Le debés a Carlos')
+    expect(text).toContain('Lo que le debés a Carlos')
     expect(wrapper.text()).not.toContain('Carlos te debe')
-    expect(wrapper.get('[data-testid="pulse-debt-ARS"]').classes()).toContain('down')
   })
 })

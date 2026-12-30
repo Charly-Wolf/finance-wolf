@@ -47,7 +47,6 @@
     "paidSummary": "{paid} / {total} pagadas",
     "dueSoonCount": "{count} por vencer",
     "overdueCount": "{count} vencidas",
-    "noDebt": "Están al día",
     "viewAll": "Ver todas las facturas",
     "noneDue": "No hay vencimientos pendientes este mes.",
     "amountPending": "Importe pendiente",

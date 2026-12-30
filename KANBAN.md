@@ -48,7 +48,8 @@ screen updates it in the same card. `A..` below are findings of that audit.
     taken out, and what is left (D28).
   - Daniela's `Unreconciled` account gets a clear name: it is her only own account in pesos.
   - The payment sheet says the currency (A07), does not choose the other one's account (A08) and names the limit when the
-    amount is over the debt (A09). On Resumen the debt has its own place (A13); no debt has one wording (A33).
+    amount is over the debt (A09). No debt has one wording (A33). The debt
+    card is only on Saldos: the owner took it off Resumen on 2026-12-30, which settles A13.
 
 ## Phase 2: Sierra bills
 
@@ -165,8 +166,8 @@ Not approved. The owner decides if and when an idea becomes a card.
 Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
 
 - FW-063 is checked with FW-076.
-- Once the owner loads the right opening figures, remove the note under the debt (`balances.debtNote` in `es.json`, Resumen
-  and Saldos, and the mockups).
+- Once the owner loads the right opening figures, remove the note under the debt (`balances.debtNote` in `es.json`, Saldos,
+  and the mockups).
 - Text that follows the phone's text size (audit A28).
 - Polish from the audit (`docs/ui-audit.md`): messages that contradict the app (A31, A32),
   small buttons (A34), long amounts (A35), icons and minus signs (A36), the space of Facturas on Resumen (A37).

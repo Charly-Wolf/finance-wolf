@@ -161,10 +161,6 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
     const balances = await (await route.fetch()).json()
     await route.fulfill({ json: { ...balances, iou } })
   })
-  await page.route('**/api/pulse', async (route) => {
-    const pulse = await (await route.fetch()).json()
-    await route.fulfill({ json: { ...pulse, balances: { ...pulse.balances, iou } } })
-  })
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('preset-hers').click()
   await page.getByTestId('quick-add-amount').fill('10000')
@@ -182,12 +178,6 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
     .locator('strong')
     .evaluate((element) => getComputedStyle(element).color)
   await expect(page.getByTestId('balance-main-sentence')).toHaveCSS('color', amountColour)
-  await page.getByTestId('screen-pulse').click()
-  await expect(page.getByTestId('pulse-debt-ARS').locator('strong')).toHaveCSS(
-    'color',
-    amountColour,
-  )
-  await page.getByTestId('screen-balances').click()
   await page.getByTestId('balance-settle-ARS').click()
   await expect(page.getByTestId('settlement-submit')).toBeVisible()
   await expectNoViolations(page)
