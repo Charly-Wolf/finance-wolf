@@ -42,4 +42,10 @@ describe('debtsOverPart', () => {
     expect(debtsOverPart([row('C', 'ARS', 100, 50), row('D', 'ARS', 0, 50)])).toEqual([])
     expect(debtsOverPart([row('C', 'ARS', -50, -50), row('D', 'ARS', -50, -50)])).toEqual([])
   })
+
+  it('still names who owes when the account is below zero too', () => {
+    expect(debtsOverPart([row('C', 'ARS', 450, -50), row('D', 'ARS', -550, -50)])).toEqual([
+      { person: 'D', currency: 'ARS' },
+    ])
+  })
 })

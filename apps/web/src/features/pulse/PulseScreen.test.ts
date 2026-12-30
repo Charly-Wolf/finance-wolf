@@ -1,4 +1,4 @@
-import { flushPromises, mount } from '@vue/test-utils'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PulseScreen from './PulseScreen.vue'
 import { person } from '../../composables/useSession'
@@ -61,10 +61,23 @@ const pulse = {
   ],
 } as const
 
+// A screen left mounted would answer to the events of the next test.
+enableAutoUnmount(afterEach)
+
 afterEach(() => {
   flags.bills = true
   vi.unstubAllGlobals()
 })
+
+const failedPesos = {
+  id: '00000000-0000-4000-8000-000000000801',
+  accountId: '00000000-0000-4000-8000-000000000802',
+  date: '2026-12-29',
+  bankMinor: 0,
+  appMinor: 5,
+  matchedOn: null,
+  part: 'P',
+}
 
 /** Each request gets its own answer; without `checks` they cannot be read. */
 function stubApi(answer: object, checks?: object[]) {
@@ -127,17 +140,7 @@ describe('PulseScreen', () => {
   })
 
   it('shows a failed bank check on the figures it affects', async () => {
-    const wrapper = mountView([
-      {
-        id: '00000000-0000-4000-8000-000000000801',
-        accountId: '00000000-0000-4000-8000-000000000802',
-        date: '2026-12-29',
-        bankMinor: 0,
-        appMinor: 5,
-        matchedOn: null,
-        part: 'P',
-      },
-    ])
+    const wrapper = mountView([failedPesos])
     await flushPromises()
     const flags = (name: string) =>
       wrapper.get(`[data-testid="${name}"]`).findAll('[data-testid="bank-flag"]').length
@@ -153,6 +156,32 @@ describe('PulseScreen', () => {
 
     expect(wrapper.find('[data-testid="common-total"]').exists()).toBe(true)
     expect(wrapper.find('[data-testid="bank-flag"]').exists()).toBe(false)
+  })
+
+  it('shows the figures while the checks are slow, and keeps a notice it cannot read again', async () => {
+    const answers: ((response: Response) => void)[] = []
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string | URL | Request) =>
+        String(url) === '/api/bank-checks'
+          ? new Promise<Response>((resolve) => answers.push(resolve))
+          : Promise.resolve(Response.json(pulse)),
+      ),
+    )
+    const wrapper = mount(PulseScreen, { global: { plugins: [createI18nInstance()] } })
+    await flushPromises()
+    expect(wrapper.find('[data-testid="common-total"]').exists()).toBe(true)
+
+    answers[0]?.(Response.json([failedPesos]))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="bank-flag"]').exists()).toBe(true)
+
+    document.dispatchEvent(new Event('visibilitychange'))
+    await flushPromises()
+    expect(answers).toHaveLength(2)
+    answers[1]?.(new Response(null, { status: 500 }))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="bank-flag"]').exists()).toBe(true)
   })
 
   it('says bills are not available yet, without counts or due items', async () => {

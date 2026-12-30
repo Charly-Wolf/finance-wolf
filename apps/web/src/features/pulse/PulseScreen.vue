@@ -20,7 +20,7 @@ const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
 const { t } = useI18n()
 const { me, other } = useViewer()
 const pulse = ref<PulseResponse | null>(null)
-/** Null when the last checks could not be read. */
+/** The last checks that could be read. */
 const checks = ref<LastBankCheck[] | null>(null)
 
 const common = computed(() => commonPesos(pulse.value?.balances.people ?? []))
@@ -29,12 +29,15 @@ const hers = computed(() => personParts(pulse.value?.balances.people ?? [], othe
 const failed = computed(() => failedChecks(checks.value))
 
 const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
-  // The figures are shown even when the checks cannot be read.
-  const [answer, last] = await Promise.all([fetchPulse(), fetchBankChecks().catch(() => null)])
+  const last = fetchBankChecks().catch(() => null)
+  const answer = await fetchPulse()
   // A slow answer must not replace a newer one.
   if (!isCurrent()) return
   pulse.value = answer
-  checks.value = last
+  // The figures do not wait for the checks, and a failed read does not take a notice away.
+  void last.then((found) => {
+    if (found && isCurrent()) checks.value = found
+  })
 })
 
 onMounted(load)

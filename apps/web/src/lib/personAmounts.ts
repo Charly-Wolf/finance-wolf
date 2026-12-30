@@ -27,6 +27,6 @@ export function debtsOverPart(
   people: readonly PersonPart[],
 ): Pick<PersonPart, 'person' | 'currency'>[] {
   return people
-    .filter(({ minor, poolMinor, ownMinor }) => minor < 0 && poolMinor + ownMinor >= 0)
+    .filter(({ minor, poolMinor, ownMinor }) => minor < 0 && minor < poolMinor + ownMinor)
     .map(({ person, currency }) => ({ person, currency }))
 }
