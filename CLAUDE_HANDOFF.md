@@ -1,9 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `440d712` (FW-071A). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `d75e544` (FW-071A and voseo). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
+- Deployed up to FW-071A (2026-12-30); migration `0011` applied.
 - Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
@@ -21,7 +21,7 @@ Snapshot: 2026-12-30, on top of commit `440d712` (FW-071A). Trust Git over this 
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 - **FW-119, FW-120** done, checked by the owner. New categories from the entry: `components/NewCategorySheet.vue`.
-- **FW-071A** in Review, phone check pending (deploy the dollars card too): Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
+- **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). Next: FW-071C, FW-121, FW-071B.
 
 ## Production

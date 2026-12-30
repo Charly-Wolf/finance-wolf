@@ -15,21 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-071A (M) Show how each balance is made** (mockup first; several commits, asked by the owner)
-  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row.
-  - Built (2026-12-30), deployed; phone check pending. Then, with the owner: the dollars have a card of their own in the
-    viewer's colour, as big as the common pesos, and the other one's dollars come before their pesos.
-  - The colour says whose the money is (green is both's), not its currency; an icon says that.
-  - The green card shows the total pesos of the common account, big, and "Tu parte" smaller under it, which opens
-    its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
-  - "Tus dólares" is one figure, the viewer's; a line says where they are and what is left
-    out: for Carlos his Galicia and Mercado Pago, for Daniela the dollars of Carlos.
-  - "Lo de Carlos" / "Lo de Daniela" is folded: the other one's part of the pesos and their dollars.
-  - On Saldos the bank check rows are folded under "Verificar con el banco".
-  - Euros only when there are any, next to each one's dollars.
-  - One name, "cuenta común" (A26). Blue and purple only identify Carlos and Daniela, whose avatar is purple (A29); green
-    is in the viewer's favour and red against, on the debt and its changes.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
