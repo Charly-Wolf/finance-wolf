@@ -15,9 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-118 (S) Faster CI** (owner, 2026-12-30): checks and each e2e project run side by side. To check after the
-  push: every job is green and the run takes about 2 minutes.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

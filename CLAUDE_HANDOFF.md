@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `7f2f2b6` (FW-100). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `9ae680c` (FW-118). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
@@ -21,7 +21,7 @@ Snapshot: 2026-12-30, on top of commit `7f2f2b6` (FW-100). Trust Git over this f
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`).
   A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
-- **FW-118** (CI in parallel jobs): in Review until the run times are read after the push. Then FW-071A.
+- **FW-118** done: CI runs `checks` and one `e2e` job per Playwright project, side by side (about 2 minutes). Next: FW-071A.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
