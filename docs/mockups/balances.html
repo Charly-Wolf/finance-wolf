@@ -11,10 +11,13 @@
     .bankrow .btn { flex: none; min-height: 40px; }
     .status { display: flex; gap: 5px; margin-top: 3px; align-items: flex-start; }
     .status .i { width: 13px; height: 13px; margin-top: 1px; }
+    .common .flag, .common .warnmark { color: #fff; }
+    summary span:has(> .warnmark) { display: inline-flex; }
+    .content { overflow-y: auto; }
   </style>
 </head>
 <body class="area-money">
-<!-- States: #daniela, #open (what is folded, unfolded), #two (a debt in each currency), #none, #over (debt larger than the part), the Saldar sheet (#settle, #pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and #loading, #load-error, the bank check (#check, #match, #diff, #more, #record). -->
+<!-- States: #daniela, #open (what is folded, unfolded), #two (a debt in each currency), #none, #over (debt larger than the part), #pesos (the common pesos did not match), #stale (a match older than 14 days), the Saldar sheet (#settle, #pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and #loading, #load-error, the bank check (#check, #match, #diff, #more, #record). -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -32,16 +35,16 @@
     <div class="effect" data-show="saved" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
     <div class="banner warn" data-show="earlier" role="status"><svg class="i "><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anulalo en Movimientos y registralo otra vez.</span></div>
     <div class="banner warn" data-show="nothing" role="status"><svg class="i "><use href="#alert"/></svg><span>Ya no queda deuda. Mirá en Movimientos si este pago se guardó.</span></div>
-    <div class="banner warn" data-show="over" role="status"><svg class="i "><use href="#alert"/></svg><span>La deuda es mayor que la parte de Daniela: tu saldo es más de lo que hay en el banco.</span></div>
+    <div class="banner warn" data-show="over" role="status"><svg class="i "><use href="#alert"/></svg><span><span data-hide="daniela">La deuda es mayor que la parte de Daniela: tu saldo es más de lo que hay en el banco.</span><span data-show="daniela">La deuda es mayor que tu parte: el saldo de Carlos es más de lo que hay en el banco.</span></span></div>
     <div data-hide="daniela over two none" style="display:contents">
-      <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><b class="num">AR$ 670.970,25</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">AR$ 48.320,00</span></div></details></div>
+      <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><div class="flag" data-show="pesos"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><span data-show="pesos"><svg class="i warnmark"><use href="#alert"/></svg></span><b class="num">AR$ 670.970,25</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">AR$ 48.320,00</span></div></details></div>
       <div class="card mydollars carlos"><div class="common-title"><svg class="i sm"><use href="#dollar"/></svg>Tus dólares</div><div class="big num carlos">US$ 2.000,00</div><div class="xs muted">En las cuentas de Daniela, sin contar tu Galicia ni tu Mercado Pago</div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
-      <div class="card"><details class="theirs" data-open="open"><summary><span>Lo de Daniela</span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Sus USD</span><b class="num dani">US$ 1.500,00</b></div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num dani">AR$ 574.330,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">AR$ 48.320,00</span></div></div></details></div>
+      <div class="card"><details class="theirs" data-open="open pesos"><summary><span>Lo de Daniela</span><span data-show="pesos"><svg class="i warnmark"><use href="#alert"/></svg></span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Sus USD</span><b class="num dani">US$ 1.500,00</b></div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num dani">AR$ 574.330,25</b></div><div class="flag" data-show="pesos"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">AR$ 48.320,00</span></div></div></details></div>
     </div>
-    <div data-show="daniela" style="display:contents">
-      <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><b class="num">AR$ 574.330,25</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que le debés a Carlos</span><span class="num">AR$ 48.320,00</span></div></details></div>
+    <div data-show="daniela" data-hide="over" style="display:contents">
+      <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><div class="flag" data-show="pesos"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><span data-show="pesos"><svg class="i warnmark"><use href="#alert"/></svg></span><b class="num">AR$ 574.330,25</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que le debés a Carlos</span><span class="num">AR$ 48.320,00</span></div></details></div>
       <div class="card mydollars dani"><div class="common-title"><svg class="i sm"><use href="#dollar"/></svg>Tus dólares</div><div class="big num dani">US$ 1.500,00</div><div class="xs muted">En Galicia, Deel, Dólar App, etc., sin contar los de Carlos</div></div>
-      <div class="card"><details class="theirs" data-open="open"><summary><span>Lo de Carlos</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">USD que le guardás</span><b class="num carlos">US$ 2.000,00</b></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num carlos">AR$ 670.970,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que le debés</span><span class="num">AR$ 48.320,00</span></div></div></details></div>
+      <div class="card"><details class="theirs" data-open="open pesos"><summary><span>Lo de Carlos</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">USD que le guardás</span><b class="num carlos">US$ 2.000,00</b></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num carlos">AR$ 670.970,25</b></div><div class="flag" data-show="pesos"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que le debés</span><span class="num">AR$ 48.320,00</span></div></div></details></div>
     </div>
     <div data-show="two" style="display:contents">
       <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><b class="num">AR$ 670.970,25</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">AR$ 48.320,00</span></div></details></div>
@@ -54,21 +57,34 @@
       <div class="card"><details class="theirs" data-open="open"><summary><span>Lo de Daniela</span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Sus USD</span><b class="num dani">US$ 1.500,00</b></div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num dani">AR$ 622.650,25</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div></div></details></div>
     </div>
     <div data-show="over" style="display:contents">
+    <div data-hide="daniela" style="display:contents">
       <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><b class="num">AR$ 1.282.300,50</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que Daniela te debe</span><span class="num">AR$ 659.650,25</span></div></details></div>
       <div class="card mydollars carlos"><div class="common-title"><svg class="i sm"><use href="#dollar"/></svg>Tus dólares</div><div class="big num carlos">US$ 2.000,00</div><div class="xs muted">En las cuentas de Daniela, sin contar tu Galicia ni tu Mercado Pago</div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div>
       <div class="card"><details class="theirs" data-open="open"><summary><span>Lo de Daniela</span><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">Sus USD</span><b class="num dani">US$ 1.500,00</b></div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num dani">− AR$ 37.000,00</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que te debe</span><span class="num">AR$ 659.650,25</span></div></div></details></div>
+    </div>
+    <div data-show="daniela" style="display:contents">
+      <div class="common"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Pesos en la cuenta común (BNA)</div><div class="common-total num">AR$ 1.245.300,50</div><details class="mypart" data-open="open"><summary><span>Tu parte</span><b class="num">− AR$ 37.000,00</b><svg class="i chev"><use href="#chevron"/></svg></summary><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>− Lo que le debés a Carlos</span><span class="num">AR$ 659.650,25</span></div></details></div>
+      <div class="card mydollars dani"><div class="common-title"><svg class="i sm"><use href="#dollar"/></svg>Tus dólares</div><div class="big num dani">US$ 1.500,00</div><div class="xs muted">En Galicia, Deel, Dólar App, etc., sin contar los de Carlos</div></div>
+      <div class="card"><details class="theirs" data-open="open"><summary><span>Lo de Carlos</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary><div class="part"><div class="head"><span class="small muted">USD que le guardás</span><b class="num carlos">US$ 2.000,00</b></div><div class="flag"><svg class="i "><use href="#alert"/></svg>No coincidía con el banco el 29/12</div></div><div class="part"><div class="head"><span class="small muted">Su parte en AR$</span><b class="num carlos">AR$ 1.282.300,50</b></div><div class="sum"><span>Mitad de la cuenta común</span><span class="num">AR$ 622.650,25</span></div><div class="sum"><span>+ Lo que le debés</span><span class="num">AR$ 659.650,25</span></div></div></details></div>
+    </div>
     </div>
     <div class="card" data-hide="daniela over none">
       <h2>Deuda en AR$ entre ustedes</h2>
       <div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">AR$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
     </div>
-    <div class="card" data-show="daniela">
+    <div class="card" data-show="daniela" data-hide="over">
       <h2>Deuda en AR$ entre ustedes</h2>
       <div class="owed"><div><div class="small bad">Le debés a Carlos</div><div class="mid num bad">AR$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
     </div>
-    <div class="card" data-show="over">
+    <div data-show="over" style="display:contents">
+    <div class="card" data-hide="daniela">
       <h2>Deuda en AR$ entre ustedes</h2>
       <div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">AR$ 659.650,25</div><div class="xs muted">Desde el 12 dic · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
+    </div>
+    <div class="card" data-show="daniela">
+      <h2>Deuda en AR$ entre ustedes</h2>
+      <div class="owed"><div><div class="small bad">Le debés a Carlos</div><div class="mid num bad">AR$ 659.650,25</div><div class="xs muted">Desde el 12 dic · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
+    </div>
     </div>
     <div class="card" data-show="two">
       <h2>Deuda en US$ entre ustedes</h2>
@@ -85,7 +101,7 @@
 </div>
       <div class="row between total"><span class="bold small ok">Daniela te debe</span><span class="bold num ok">AR$ 48.320,00</span></div>
     </div>
-    <div class="card" data-show="daniela" style="padding-bottom:12px">
+    <div class="card" data-show="daniela" data-hide="over" style="padding-bottom:12px">
       <h2>Por qué esta deuda <a class="btn ghost xs" href="movements.html" style="text-transform:none;min-height:32px">Ver todos</a></h2>
       <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol bad">− AR$ 9.000,00</span></div>
 <div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− AR$ 75.000,00</span></div>
@@ -95,9 +111,9 @@
 </div>
       <div class="row between total"><span class="bold small bad">Le debés a Carlos</span><span class="bold num bad">AR$ 48.320,00</span></div>
     </div>
-    <div class="card">
-      <details class="theirs" data-open="open"><summary><span>Verificar con el banco</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary>
-      <div class="bankrow"><div><div class="small muted">Pesos de la cuenta común</div><div class="bold num ">AR$ 1.245.300,50</div><div class="status xs ok"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div></div><a class="btn" href="#match" aria-label="Verificar Pesos de la cuenta común">Verificar</a></div>
+    <div class="card" id="bank">
+      <details class="theirs" data-open="open pesos stale"><summary><span>Verificar con el banco</span><svg class="i warnmark"><use href="#alert"/></svg><svg class="i chev"><use href="#chevron"/></svg></summary>
+      <div class="bankrow"><div><div class="small muted">Pesos de la cuenta común</div><div class="bold num ">AR$ 1.245.300,50</div><div class="status xs ok" data-hide="pesos stale"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div><div class="status xs muted" data-show="stale"><svg class="i "><use href="#clock"/></svg><span>Coincidía el 10/12/2026, hace 20 días. Conviene revisarlo</span></div><div class="status xs warn" data-show="pesos"><svg class="i "><use href="#alert"/></svg><span>No coincidía el 29/12/2026: faltaban AR$ 1.500,00<br />Coincidió por última vez el 20/12/2026</span></div></div><a class="btn" href="#match" aria-label="Verificar Pesos de la cuenta común">Verificar</a></div>
       <div class="divider"></div>
       <div class="bankrow"><div><div class="small muted">USD de Carlos</div><div class="bold num carlos">US$ 2.000,00</div><div class="status xs warn"><svg class="i "><use href="#alert"/></svg><span>No coincidía el 29/12/2026: faltaban US$ 20,00<br />Coincidió por última vez el 20/11/2026</span></div></div><a class="btn" href="#check" aria-label="Verificar USD de Carlos">Verificar</a></div>
       <div class="divider"></div>
@@ -106,7 +122,7 @@
     </div>
     <div class="card" data-hide="daniela">
       <h2>Mis cuentas <span class="xs" style="text-transform:none;letter-spacing:0">fuera de tu saldo</span></h2>
-      <div class="bankrow"><div><div class="small muted">Galicia ARS</div><div class="bold num ">AR$ 210.450,00</div><div class="status xs ok"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div></div><a class="btn" href="#check" aria-label="Verificar Galicia ARS">Verificar</a></div>
+      <div class="bankrow"><div><div class="small muted">Galicia ARS</div><div class="bold num ">AR$ 210.450,00</div><div class="status xs ok" data-hide="stale"><svg class="i "><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026</span></div><div class="status xs muted" data-show="stale"><svg class="i "><use href="#clock"/></svg><span>Coincidía el 10/12/2026, hace 20 días. Conviene revisarlo</span></div></div><a class="btn" href="#check" aria-label="Verificar Galicia ARS">Verificar</a></div>
       <div class="divider"></div>
       <div class="bankrow"><div><div class="small muted">Galicia USD</div><div class="bold num ">US$ 1.200,00</div><div class="status xs muted"><svg class="i "><use href="#clock"/></svg><span>Sin verificar todavía</span></div></div><a class="btn" href="#check" aria-label="Verificar Galicia USD">Verificar</a></div>
       <div class="divider"></div>
@@ -206,5 +222,15 @@
 </div>
 <script src="icons.js"></script>
 <script src="states.js"></script>
+<script>
+  // #stale opens at the bank rows, which are below the fold.
+  function showBank() {
+    if (!/stale$/.test(location.hash)) return
+    const content = document.querySelector('.content')
+    content.scrollTop = document.querySelector('#bank').offsetTop - content.offsetTop - 12
+  }
+  addEventListener('hashchange', showBank)
+  showBank()
+</script>
 </body>
 </html>

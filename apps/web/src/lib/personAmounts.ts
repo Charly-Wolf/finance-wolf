@@ -21,3 +21,12 @@ export function personParts(people: readonly PersonPart[], person: Person) {
 export function commonPesos(people: readonly PersonPart[]): number {
   return personParts(people, 'C').ars.poolMinor + personParts(people, 'D').ars.poolMinor
 }
+
+/** Who owes more than what they hold, per currency: the other one's balance is not all in the bank. */
+export function debtsOverPart(
+  people: readonly PersonPart[],
+): Pick<PersonPart, 'person' | 'currency'>[] {
+  return people
+    .filter(({ minor, poolMinor, ownMinor }) => minor < 0 && poolMinor + ownMinor >= 0)
+    .map(({ person, currency }) => ({ person, currency }))
+}

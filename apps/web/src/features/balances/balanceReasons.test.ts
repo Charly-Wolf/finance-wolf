@@ -100,6 +100,7 @@ describe('balanceReasons', () => {
         currency: 'ARS',
         totalMinor: 10_001,
         earlierMinor: 0,
+        opening: null,
         rows: [
           {
             id: id(101),
@@ -185,6 +186,27 @@ describe('balanceReasons', () => {
 
     expect(block?.rows.map((row) => row.minor)).toEqual([700, 600, 500, 400, 300])
     expect(block?.earlierMinor).toBe(300)
+  })
+
+  it('gives the initial debt its own row, however many movements there are', () => {
+    const opening = hers(1, 1_000, { kind: 'opening', description: 'Saldo inicial' })
+    const listed = [...[7, 6, 5, 4, 3, 2].map((n) => hers(n, 100)), opening]
+
+    const [block] = balanceReasons(owes(1_600), listed, accounts)
+
+    expect(block?.rows).toHaveLength(5)
+    expect(block?.rows.every((row) => row.minor === 100)).toBe(true)
+    expect(block?.opening).toMatchObject({ id: id(101), minor: 1_000, from: [], to: [] })
+    expect(block?.earlierMinor).toBe(100)
+  })
+
+  it('has no initial debt when the opening was corrected or left none', () => {
+    const voided = hers(1, 1_000, { kind: 'opening', reversedById: id(109) })
+
+    const [block] = balanceReasons(owes(100), [hers(2, 100), voided], accounts)
+
+    expect(block?.opening).toBeNull()
+    expect(block?.earlierMinor).toBe(0)
   })
 
   it('omits the carried amount when the older entries cancel out', () => {

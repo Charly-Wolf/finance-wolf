@@ -5,9 +5,15 @@ import { formatMoney } from '../lib/money'
 import type { PersonPart } from '../lib/personAmounts'
 import AppIcon from './AppIcon.vue'
 import BalanceSum from './BalanceSum.vue'
+import BankFlag from './BankFlag.vue'
 
 /** The viewer's dollars, in their colour, and their euros when there are any. */
-defineProps<{ parts: readonly PersonPart[]; detail?: boolean }>()
+defineProps<{
+  parts: readonly PersonPart[]
+  detail?: boolean
+  /** The day the dollars did not match the bank. */
+  failedOn?: string | undefined
+}>()
 const { t } = useI18n()
 const { me } = useViewer()
 </script>
@@ -22,6 +28,7 @@ const { me } = useViewer()
       <strong>{{ formatMoney(part.minor, part.currency) }}</strong>
       <small v-if="part.currency === 'USD'">{{ t(`balances.whereDollars.${me}`) }}</small>
       <BalanceSum v-if="detail" :part="part" class="lines" />
+      <BankFlag v-if="failedOn && part.currency === 'USD'" :date="failedOn" />
     </template>
   </div>
 </template>
@@ -62,12 +69,12 @@ strong ~ h2 {
   margin-top: 10px;
 }
 
-small,
+small:not(.flag),
 .lines {
   color: #565d69;
 }
 
-small {
+small:not(.flag) {
   font-size: 11.5px;
 }
 

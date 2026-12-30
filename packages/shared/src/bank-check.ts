@@ -6,13 +6,26 @@ import { dateOnlySchema } from './transaction-schemas'
 
 type CheckedAccount = { readonly code: string; readonly owner: AccountOwner | null }
 
+/** Whose common money the account holds: the pool, one of them, or null for any other account. */
+export function bankCheckPart(account: CheckedAccount): AccountOwner | null {
+  if (account.code === 'P:BancoNacion:ARS') return 'P'
+  return isOwnCommonAccount(account) ? account.owner : null
+}
+
+/** Days a match against the bank stays good. */
+const FRESH_DAYS = 14
+
+export function isOldBankCheck(daysAgo: number): boolean {
+  return daysAgo > FRESH_DAYS
+}
+
 /**
  * What `viewer` can check: pesos against the common account, dollars per person, against what each
  * one holds (design D27), and Carlos's everyday accounts, which only exist for Carlos (D23).
  */
 export function isBankCheckAccount(account: CheckedAccount, viewer: Person): boolean {
   if (isPrivateAccount(account.code)) return viewer === 'C'
-  return account.code === 'P:BancoNacion:ARS' || isOwnCommonAccount(account)
+  return bankCheckPart(account) !== null
 }
 
 /** What the bank has over the app; negative when it has less. */
@@ -61,6 +74,8 @@ export const bankCheckListSchema = z.array(
   bankCheckSchema.extend({
     /** The last day both agreed. */
     matchedOn: dateOnlySchema.nullable(),
+    /** `bankCheckPart` of the account. */
+    part: z.enum(['P', 'C', 'D']).nullable(),
   }),
 )
 

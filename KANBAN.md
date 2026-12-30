@@ -15,6 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-071C (S) Notices on the balances** (built 2026-12-30; to check on both phones after the deploy)
+  - A failed bank check shows on the figures it affects, also on Resumen (A12): pesos affect both, dollars only their owner.
+  - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
+  - The initial debt has its own row in "Por qué esta deuda" (A10).
+  - "Coincide con el banco" stops being green after 14 days: it says how many days ago it was checked and that it is worth
+    checking again.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -29,12 +36,6 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-071C (S) Notices on the balances** (mockups drawn with FW-071A; the missing states are shown first)
-  - A failed bank check shows on the figures it affects, also on Resumen (A12): pesos affect both, dollars only their owner.
-  - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
-  - The initial debt has its own row in "Por qué esta deuda" (A10).
-  - "Coincide con el banco" stops being green after 14 days: it says how many days ago it was checked and that it is worth
-    checking again. Its mockup is shown before coding.
 - **FW-122 (S) Days until a bank check is old** (mockup first)
   - In Ajustes the 14 days of FW-071C can be changed, or "nunca" chosen. One setting shared by both; 14 by default.
   - It does not block closing phase 1.

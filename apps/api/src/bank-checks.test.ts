@@ -77,7 +77,11 @@ describe('bank checks', () => {
     const stored = bankCheckSchema.parse(await response.json())
     expect(stored).toEqual({ ...body, date: today, appMinor: 1_001 })
     expect(await count('SELECT count(*) AS n FROM txn')).toBe(entries)
-    expect(await listed('P:BancoNacion:ARS')).toEqual({ ...stored, matchedOn: today })
+    expect(await listed('P:BancoNacion:ARS')).toEqual({
+      ...stored,
+      matchedOn: today,
+      part: 'P',
+    })
   })
 
   it('keeps the last match when a later check differs', async () => {
@@ -95,6 +99,7 @@ describe('bank checks', () => {
       bankMinor: 7,
       appMinor: 0,
       matchedOn: '2026-11-20',
+      part: 'C',
     })
   })
 
@@ -107,7 +112,7 @@ describe('bank checks', () => {
   it('keeps the checks of the accounts of Carlos to Carlos', async () => {
     const { body, response } = await check('C:Galicia:ARS', 12)
     expect(response.status).toBe(201)
-    expect(await listed('C:Galicia:ARS')).toMatchObject({ bankMinor: 12 })
+    expect(await listed('C:Galicia:ARS')).toMatchObject({ bankMinor: 12, part: null })
     expect(await listed('C:Galicia:ARS', danielaEmail)).toBeUndefined()
     expect((await post('/api/bank-checks', body, danielaEmail)).status).toBe(400)
   })

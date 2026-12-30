@@ -88,6 +88,16 @@ onMounted(load)
               {{ signed(block.earlierMinor, block.currency) }}
             </b>
           </li>
+          <li v-if="block.opening" data-testid="why-opening">
+            <span class="tile"><AppIcon :name="block.opening.icon" /></span>
+            <span class="entry">
+              <strong>{{ t('balances.why.opening') }}</strong>
+              <small>{{ shortDate(block.opening.date) }}</small>
+            </span>
+            <b :class="fromMe(block.opening.minor) > 0 ? 'up' : 'down'">{{
+              signed(block.opening.minor, block.currency)
+            }}</b>
+          </li>
         </ul>
         <p :class="['total', fromMe(block.totalMinor) > 0 ? 'up' : 'down']">
           <span>{{

@@ -1,9 +1,15 @@
 <script setup lang="ts">
-import { bankDifference, type Currency, type LastBankCheck } from '@finance-wolf/shared'
+import {
+  bankDifference,
+  isOldBankCheck,
+  todayInBuenosAires,
+  type Currency,
+  type LastBankCheck,
+} from '@finance-wolf/shared'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
-import { numericDate } from '../../lib/dates'
+import { daysUntil, numericDate } from '../../lib/dates'
 import { formatMoney } from '../../lib/money'
 
 const props = defineProps<{
@@ -26,6 +32,10 @@ const status = computed(() => {
   const date = numericDate(check.date)
   const difference = bankDifference(check)
   if (difference === 0) {
+    const days = daysUntil(todayInBuenosAires(), check.date)
+    if (isOldBankCheck(days)) {
+      return { icon: 'clock' as const, tone: 'muted', text: t('bankCheck.old', { date, days }) }
+    }
     return { icon: 'check' as const, tone: 'ok', text: t('bankCheck.matches', { date }) }
   }
   return {

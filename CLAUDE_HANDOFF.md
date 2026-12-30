@@ -1,10 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `8f7aaab` (debt card only on Saldos). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `263fdec` (FW-071C). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Deployed up to FW-071A (2026-12-30); migration `0011` applied.
-- Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
+- Migration `0011` applied. Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed. FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
@@ -20,9 +19,10 @@ Snapshot: 2026-12-30, on top of commit `8f7aaab` (debt card only on Saldos). Tru
   filters and place last until a reload (`features/history/movementMemory.ts`).
 - `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
-- **FW-119, FW-120** done, checked by the owner. New categories from the entry: `components/NewCategorySheet.vue`.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
-  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). Next: FW-071C, FW-122, FW-121, FW-071B.
+  BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). FW-071C (in Review, check on the phones): failed bank checks
+  come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; the 14 days are `FRESH_DAYS` in
+  `packages/shared/src/bank-check.ts`. Next: FW-122, FW-121, FW-071B.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

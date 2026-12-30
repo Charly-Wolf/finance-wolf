@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  bankCheckPart,
   bankDifference,
   createBankCheckSchema,
   differencePreset,
   isBankCheckAccount,
+  isOldBankCheck,
 } from './bank-check'
 import { buildPreset, calculateIouDeltas, reverseTransaction, type LedgerAccount } from './ledger'
 
@@ -28,6 +30,26 @@ describe('isBankCheckAccount', () => {
   ])('%o can be checked by Carlos: %s, by Daniela: %s', (account, byCarlos, byDaniela) => {
     expect(isBankCheckAccount(account, 'C')).toBe(byCarlos)
     expect(isBankCheckAccount(account, 'D')).toBe(byDaniela)
+  })
+})
+
+describe('bankCheckPart', () => {
+  it.each([
+    [pool, 'P'],
+    [carlos, 'C'],
+    [daniela, 'D'],
+    [galicia, null],
+    [{ code: 'P:BancoNacion:USD:Shared', owner: 'P' as const }, null],
+  ])('%o is the common money of %s', (account, part) => {
+    expect(bankCheckPart(account)).toBe(part)
+  })
+})
+
+describe('isOldBankCheck', () => {
+  it('is old once more than 14 days went by', () => {
+    expect(isOldBankCheck(0)).toBe(false)
+    expect(isOldBankCheck(14)).toBe(false)
+    expect(isOldBankCheck(15)).toBe(true)
   })
 })
 

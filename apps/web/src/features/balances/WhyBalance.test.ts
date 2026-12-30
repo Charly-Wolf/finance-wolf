@@ -90,6 +90,23 @@ describe('WhyBalance', () => {
     expect(wrapper.get('.total').classes()).toContain('up')
   })
 
+  it('names the initial debt', async () => {
+    const opening = { ...flight, id: id(100), kind: 'opening', description: 'Saldo inicial' }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string | URL | Request) =>
+        Promise.resolve(Response.json(String(url) === '/api/accounts' ? accounts : [opening])),
+      ),
+    )
+    const wrapper = await mountCard(7_500_000)
+
+    expect(text(wrapper.get('[data-testid="why-opening"]'))).toMatch(
+      /Deuda inicial\s*20 dic\s*\+ AR\$ 75\.000,00/,
+    )
+    expect(text(wrapper)).not.toContain('Saldo inicial')
+    expect(text(wrapper)).not.toContain('Movimientos anteriores')
+  })
+
   it('opens the movements', async () => {
     stubApi()
     const wrapper = await mountCard(7_500_000)

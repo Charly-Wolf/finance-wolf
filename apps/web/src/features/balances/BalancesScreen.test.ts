@@ -606,12 +606,32 @@ describe('Balances', () => {
     )
   })
 
+  const check = { id: '00000000-0000-4000-8000-000000000801', date: '2026-12-29' }
+  const [pesos, galicia, , carlos] = balances.accounts
+  const on = (date: string) => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(`${date}T15:00:00.000Z`))
+  }
+
   it('says when each account was last checked against the bank', async () => {
-    const check = { id: '00000000-0000-4000-8000-000000000801', date: '2026-12-29' }
-    const [pesos, , , carlos] = balances.accounts
+    on('2026-12-30')
     const checks = [
-      { ...check, accountId: pesos.id, bankMinor: 5, appMinor: 5, matchedOn: '2026-12-29' },
-      { ...check, accountId: carlos.id, bankMinor: 0, appMinor: 2_000, matchedOn: '2026-11-20' },
+      {
+        ...check,
+        accountId: pesos.id,
+        bankMinor: 5,
+        appMinor: 5,
+        matchedOn: '2026-12-29',
+        part: 'P',
+      },
+      {
+        ...check,
+        accountId: carlos.id,
+        bankMinor: 0,
+        appMinor: 2_000,
+        matchedOn: '2026-11-20',
+        part: 'C',
+      },
     ]
     stubApi(201, {}, balances, [null], () => Response.json(checks))
     const wrapper = mountView()
@@ -623,6 +643,76 @@ describe('Balances', () => {
     expect(row('C')).toContain('No coincidía el 29/12/2026: faltaban US$ 20,00')
     expect(row('C')).toContain('Coincidió por última vez el 20/11/2026')
     expect(wrapper.find('[aria-label="Hay una cuenta que no coincidía"]').exists()).toBe(true)
+  })
+
+  it('says that a match is old after 14 days, only in its row', async () => {
+    const matched = { ...check, date: '2026-12-10', bankMinor: 5, appMinor: 5 }
+    const checks = [
+      { ...matched, accountId: pesos.id, matchedOn: matched.date, part: 'P' },
+      { ...matched, accountId: galicia.id, matchedOn: matched.date, part: null },
+    ]
+    const rows = async (date: string) => {
+      on(date)
+      stubApi(201, {}, balances, [null], () => Response.json(checks))
+      const wrapper = mountView()
+      await flushPromises()
+      return { wrapper, row: wrapper.get('[data-testid="bank-row-P"] .status') }
+    }
+
+    const fresh = await rows('2026-12-24')
+    expect(fresh.row.text()).toBe('Coincide con el banco al 10/12/2026')
+    expect(fresh.row.classes()).toContain('ok')
+
+    const { wrapper, row } = await rows('2026-12-25')
+    expect(row.text()).toBe('Coincidía el 10/12/2026, hace 15 días. Conviene revisarlo')
+    expect(row.classes()).toContain('muted')
+    expect(wrapper.get('[data-testid="bank-row-C:Galicia:ARS"]').text()).toContain('hace 15 días')
+    expect(wrapper.find('[data-testid="bank-flag"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-label="Hay una cuenta que no coincidía"]').exists()).toBe(false)
+  })
+
+  it('shows a failed check on the figures it affects', async () => {
+    const failed = { ...check, bankMinor: 0, appMinor: 5, matchedOn: null }
+    const flags = async (part: string | null, accountId: string) => {
+      stubApi(201, {}, balances, [null], () => Response.json([{ ...failed, accountId, part }]))
+      const wrapper = mountView()
+      await flushPromises()
+      return ['common-total', 'balance-mine', 'balance-hers'].map((name) =>
+        wrapper
+          .get(`[data-testid="${name}"]`)
+          .findAll('[data-testid="bank-flag"]')
+          .map((flag) => flag.text()),
+      )
+    }
+    const flag = 'No coincidía con el banco el 29/12'
+
+    // The common pesos belong to both; dollars only to their owner.
+    expect(await flags('P', pesos.id)).toEqual([[flag], [], [flag]])
+    expect(await flags('C', carlos.id)).toEqual([[], [flag], []])
+    expect(await flags('D', carlos.id)).toEqual([[], [], [flag]])
+    expect(await flags(null, galicia.id)).toEqual([[], [], []])
+  })
+
+  it('warns when the debt is larger than the part of who owes it', async () => {
+    const people = balances.people.map((row) =>
+      row.currency === 'ARS'
+        ? { ...row, minor: row.person === 'C' ? 128_230_050 : -3_700_000 }
+        : row,
+    )
+    stubApi(201, {}, { ...balances, people })
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.get('[data-testid="debt-over-ARS"]').text()).toBe(
+      'La deuda es mayor que la parte de Daniela: tu saldo es más de lo que hay en el banco.',
+    )
+
+    person.value = 'D'
+    const theirs = mountView()
+    await flushPromises()
+    expect(theirs.get('[data-testid="debt-over-ARS"]').text()).toContain(
+      'es mayor que tu parte: el saldo de Carlos es más',
+    )
+    person.value = undefined
   })
 
   it('checks each of my accounts, told apart by currency', async () => {

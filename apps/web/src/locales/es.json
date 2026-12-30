@@ -208,6 +208,15 @@
     },
     "bankHeading": "Verificar con el banco",
     "bankDiffers": "Hay una cuenta que no coincidía",
+    "debtOver": {
+      "debt": {
+        "ARS": "La deuda",
+        "USD": "La deuda en US$",
+        "EUR": "La deuda en euros"
+      },
+      "theirs": "{debt} es mayor que la parte de {name}: tu saldo es más de lo que hay en el banco.",
+      "mine": "{debt} es mayor que tu parte: el saldo de {name} es más de lo que hay en el banco."
+    },
     "debtHeading": "Deuda entre ustedes",
     "debtHeadingPesos": "Deuda en AR$ entre ustedes",
     "debtNote": "Según el Excel viejo · falta cargar los saldos correctos",
@@ -262,6 +271,7 @@
     "why": {
       "heading": "Por qué esta deuda",
       "viewAll": "Ver todos",
+      "opening": "Deuda inicial",
       "earlier": "Movimientos anteriores",
       "loadError": "No se pudo cargar el detalle del saldo",
       "retry": "Reintentar"
@@ -709,6 +719,8 @@
     "never": "Sin verificar todavía",
     "unknown": "No se pudo leer la última verificación",
     "matches": "Coincide con el banco al {date}",
+    "old": "Coincidía el {date}, hace {days} días. Conviene revisarlo",
+    "flag": "No coincidía con el banco el {date}",
     "less": "No coincidía el {date}: faltaban {amount}",
     "more": "No coincidía el {date}: había {amount} de más",
     "matchedOn": "Coincidió por última vez el {date}",

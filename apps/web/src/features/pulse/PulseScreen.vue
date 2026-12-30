@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PulseResponse } from '@finance-wolf/shared'
+import type { LastBankCheck, PulseResponse } from '@finance-wolf/shared'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
@@ -10,8 +10,9 @@ import OwnDollars from '../../components/OwnDollars.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { useResume } from '../../composables/useResume'
-import { fetchPulse } from '../../lib/api'
+import { fetchBankChecks, fetchPulse } from '../../lib/api'
 import { BILLS_ENABLED } from '../../lib/features'
+import { failedChecks } from '../../lib/failedChecks'
 import { commonPesos, personParts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
 
@@ -19,15 +20,21 @@ const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
 const { t } = useI18n()
 const { me, other } = useViewer()
 const pulse = ref<PulseResponse | null>(null)
+/** Null when the last checks could not be read. */
+const checks = ref<LastBankCheck[] | null>(null)
 
 const common = computed(() => commonPesos(pulse.value?.balances.people ?? []))
 const mine = computed(() => personParts(pulse.value?.balances.people ?? [], me.value))
 const hers = computed(() => personParts(pulse.value?.balances.people ?? [], other.value))
+const failed = computed(() => failedChecks(checks.value))
 
 const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
-  const answer = await fetchPulse()
+  // The figures are shown even when the checks cannot be read.
+  const [answer, last] = await Promise.all([fetchPulse(), fetchBankChecks().catch(() => null)])
   // A slow answer must not replace a newer one.
-  if (isCurrent()) pulse.value = answer
+  if (!isCurrent()) return
+  pulse.value = answer
+  checks.value = last
 })
 
 onMounted(load)
@@ -51,9 +58,9 @@ useResume(() => {
         <span><AppIcon name="wallet" /></span>{{ t('areas.money.title') }}
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
-        <CommonTotal :minor="common" :part="mine.ars" class="pulse-common" />
-        <OwnDollars :parts="mine.foreign" data-testid="pulse-mine" />
-        <OtherPart :parts="hers" class="hers" data-testid="pulse-hers" />
+        <CommonTotal :minor="common" :part="mine.ars" :failed-on="failed.P" class="pulse-common" />
+        <OwnDollars :parts="mine.foreign" :failed-on="failed[me]" data-testid="pulse-mine" />
+        <OtherPart :parts="hers" :failed="failed" class="hers" data-testid="pulse-hers" />
         <p v-if="pulse.balances.provisional" class="muted secondary">
           {{ t('pulse.provisional') }}
         </p>

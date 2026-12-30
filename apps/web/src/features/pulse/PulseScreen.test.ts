@@ -66,8 +66,19 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function mountView() {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(pulse)))
+/** Each request gets its own answer; without `checks` they cannot be read. */
+function stubApi(answer: object, checks?: object[]) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string | URL | Request) => {
+      if (String(url) !== '/api/bank-checks') return Promise.resolve(Response.json(answer))
+      return Promise.resolve(checks ? Response.json(checks) : new Response(null, { status: 500 }))
+    }),
+  )
+}
+
+function mountView(checks?: object[]) {
+  stubApi(pulse, checks)
   Object.defineProperty(navigator, 'clipboard', {
     configurable: true,
     value: { writeText: vi.fn().mockResolvedValue(undefined) },
@@ -115,6 +126,35 @@ describe('PulseScreen', () => {
     expect(bills.get('[data-testid="pulse-view-all"]').text()).toBe('Ver todas las facturas')
   })
 
+  it('shows a failed bank check on the figures it affects', async () => {
+    const wrapper = mountView([
+      {
+        id: '00000000-0000-4000-8000-000000000801',
+        accountId: '00000000-0000-4000-8000-000000000802',
+        date: '2026-12-29',
+        bankMinor: 0,
+        appMinor: 5,
+        matchedOn: null,
+        part: 'P',
+      },
+    ])
+    await flushPromises()
+    const flags = (name: string) =>
+      wrapper.get(`[data-testid="${name}"]`).findAll('[data-testid="bank-flag"]').length
+
+    expect(flags('common-total')).toBe(1)
+    expect(flags('pulse-mine')).toBe(0)
+    expect(flags('pulse-hers')).toBe(1)
+  })
+
+  it('shows the figures when the checks cannot be read', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="common-total"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="bank-flag"]').exists()).toBe(false)
+  })
+
   it('says bills are not available yet, without counts or due items', async () => {
     flags.bills = false
     const wrapper = mountView()
@@ -129,14 +169,7 @@ describe('PulseScreen', () => {
   })
 
   it('leaves out the status pills that would count nothing', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi
-        .fn()
-        .mockResolvedValue(
-          Response.json({ ...pulse, month: { total: 3, paid: 3, dueSoon: 0, overdue: 0 } }),
-        ),
-    )
+    stubApi({ ...pulse, month: { total: 3, paid: 3, dueSoon: 0, overdue: 0 } })
     const wrapper = mount(PulseScreen, { global: { plugins: [createI18nInstance()] } })
     await flushPromises()
 

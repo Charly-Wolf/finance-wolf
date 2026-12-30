@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  bankDifference,
   isBankCheckAccount,
   isOwnCommonAccount,
   type BalancesResponse,
@@ -22,7 +21,8 @@ import {
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
 import { debtHeadingKey } from '../../lib/debtHeading'
-import { commonPesos, personParts } from '../../lib/personAmounts'
+import { failedChecks } from '../../lib/failedChecks'
+import { commonPesos, debtsOverPart, personParts } from '../../lib/personAmounts'
 import { keptEntrySaver } from '../../lib/entrySaver'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel, myAccountLabel } from './labels'
@@ -141,13 +141,10 @@ function lastCheck(account: CheckedAccount): LastBankCheck | null | undefined {
   return checks.value.find((check) => check.accountId === account.id) ?? null
 }
 
+const failed = computed(() => failedChecks(checks.value))
 /** One of the folded accounts did not match, which the fold would hide. */
-const bankDiffers = computed(() =>
-  [pesos.value, ...ownInCommon.value].some((account) => {
-    const last = account && lastCheck(account)
-    return !!last && bankDifference(last) !== 0
-  }),
-)
+const bankDiffers = computed(() => Object.keys(failed.value).length > 0)
+const overParts = computed(() => debtsOverPart(summary.value?.people ?? []))
 
 function checkTitle(account: CheckedAccount): string {
   return account.owner === 'P' || isOwnCommonAccount(account)
@@ -314,17 +311,33 @@ onMounted(async () => {
     <template v-else>
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
-      <CommonTotal :minor="common" :part="mine.ars" class="balances-common" />
+      <p
+        v-for="over in overParts"
+        :key="over.currency"
+        class="banner warning over"
+        :data-testid="`debt-over-${over.currency}`"
+      >
+        <AppIcon name="alert" />
+        <span>{{
+          t(`balances.debtOver.${over.person === me ? 'mine' : 'theirs'}`, {
+            debt: t(`balances.debtOver.debt.${over.currency}`),
+            name: otherName,
+          })
+        }}</span>
+      </p>
+
+      <CommonTotal :minor="common" :part="mine.ars" :failed-on="failed.P" class="balances-common" />
 
       <OwnDollars
         :parts="mine.foreign"
+        :failed-on="failed[me]"
         detail
         class="balances-dollars"
         data-testid="balance-mine"
       />
 
       <article class="card" data-testid="balance-hers">
-        <OtherPart :parts="hers" detail />
+        <OtherPart :parts="hers" :failed="failed" detail />
       </article>
 
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
@@ -491,7 +504,8 @@ onMounted(async () => {
   color: #8a4207;
 }
 
-[role='status'] {
+[role='status'],
+.over {
   display: flex;
   align-items: center;
   gap: 10px;

@@ -6,7 +6,7 @@ export type WhyRow = {
   id: string
   date: string
   description: string
-  icon: 'wallet' | 'swap' | 'repeat' | 'briefcase'
+  icon: 'scale' | 'swap' | 'repeat' | 'briefcase'
   /** Codes of the asset accounts that paid and that received. */
   from: string[]
   to: string[]
@@ -17,6 +17,8 @@ export type WhyRow = {
 export type WhyBlock = {
   currency: Currency
   rows: WhyRow[]
+  /** The debt the opening balances started with. */
+  opening: WhyRow | null
   /** What the movements that are not listed add up to. */
   earlierMinor: number
   totalMinor: number
@@ -25,7 +27,7 @@ export type WhyBlock = {
 const SHOWN = 5
 
 function iconOf(kind: ListedTransaction['kind']): WhyRow['icon'] {
-  if (kind === 'opening') return 'wallet'
+  if (kind === 'opening') return 'scale'
   if (kind === 'settlement') return 'swap'
   return kind === 'fx' ? 'repeat' : 'briefcase'
 }
@@ -75,13 +77,20 @@ export function balanceReasons(
     const totalMinor = iou.find((balance) => balance.currency === currency)?.minor ?? 0
     if (totalMinor === 0) return []
 
-    const rows = live
-      .flatMap(({ transaction, deltas }) => {
-        const minor = deltas?.[currency] ?? 0
-        return minor === 0 ? [] : [toRow(transaction, accounts, minor)]
-      })
+    const changes = live.flatMap(({ transaction, deltas }) => {
+      const minor = deltas?.[currency] ?? 0
+      return minor === 0 ? [] : [{ transaction, row: toRow(transaction, accounts, minor) }]
+    })
+    // Only one opening is live at a time.
+    const opening = changes.find(({ transaction }) => transaction.kind === 'opening')?.row ?? null
+    const rows = changes
+      .filter(({ transaction }) => transaction.kind !== 'opening')
+      .map(({ row }) => row)
       .slice(0, SHOWN)
-    const earlierMinor = rows.reduce((rest, row) => rest - row.minor, totalMinor)
-    return [{ currency, rows, earlierMinor, totalMinor }]
+    const earlierMinor = rows.reduce(
+      (rest, row) => rest - row.minor,
+      totalMinor - (opening?.minor ?? 0),
+    )
+    return [{ currency, rows, opening, earlierMinor, totalMinor }]
   })
 }

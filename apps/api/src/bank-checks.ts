@@ -1,4 +1,5 @@
 import {
+  bankCheckPart,
   createBankCheckSchema,
   isBankCheckAccount,
   todayInBuenosAires,
@@ -43,13 +44,13 @@ bankCheckRoutes.get('/api/bank-checks', async (c) => {
      FROM bank_check b JOIN account a ON a.id = b.account_id
      WHERE b.rowid = (SELECT l.rowid FROM bank_check l WHERE l.account_id = b.account_id
                       ORDER BY l.created_at DESC, l.rowid DESC LIMIT 1)`,
-  ).all<LastBankCheck & AccountRow>()
+  ).all<Omit<LastBankCheck, 'part'> & AccountRow>()
   const viewer = c.get('member').person
   return c.json(
     results
       .filter((row) => isBankCheckAccount(row, viewer))
-      .map(({ id, accountId, date, bankMinor, appMinor, matchedOn }) => {
-        return { id, accountId, date, bankMinor, appMinor, matchedOn }
+      .map(({ code, owner, ...check }): LastBankCheck => {
+        return { ...check, part: bankCheckPart({ code, owner }) }
       }),
   )
 })

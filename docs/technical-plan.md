@@ -251,7 +251,7 @@ Notes:
 | `POST /api/transactions/:id/reverse`        | reverse with client-supplied ID and date                     | FW-021 |
 | `POST /api/transactions/:id/replace`        | reverse and re-enter in one batch                             | FW-049 |
 | `GET /api/balances`                         | finalized IOU and pool totals per currency; balance per asset account | FW-022 |
-| `GET /api/bank-checks`                      | last check of each account the member may check, with `matchedOn`, the last day both agreed | FW-083 |
+| `GET /api/bank-checks`                      | last check of each account the member may check, with `matchedOn`, the last day both agreed, and `part`: whose common money it is (`P`, `C`, `D`), null for Carlos's own accounts | FW-083 |
 | `POST /api/bank-checks`                     | `{ id, accountId, bankMinor }`; the server adds the date and its own balance; same ID replays or 409 | FW-083 |
 | `POST /api/obligations/generate?until=YYYY-MM` | create missing instances (also run by the monthly cron)    | FW-026 |
 | `GET /api/obligations?period=YYYY-MM`       | instances with derived status                                 | FW-027 |

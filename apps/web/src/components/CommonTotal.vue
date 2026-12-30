@@ -4,9 +4,15 @@ import { formatMoney } from '../lib/money'
 import type { PersonPart } from '../lib/personAmounts'
 import AppIcon from './AppIcon.vue'
 import BalanceSum from './BalanceSum.vue'
+import BankFlag from './BankFlag.vue'
 
 /** The pesos of the common account and, smaller, the viewer's part of them. */
-defineProps<{ minor: number; part: PersonPart }>()
+defineProps<{
+  minor: number
+  part: PersonPart
+  /** The day the pesos did not match the bank. */
+  failedOn?: string | undefined
+}>()
 const { t } = useI18n()
 </script>
 
@@ -14,9 +20,11 @@ const { t } = useI18n()
   <div class="common" data-testid="common-total">
     <h2><AppIcon name="wallet" />{{ t('balances.common') }}</h2>
     <strong class="total">{{ formatMoney(minor, 'ARS') }}</strong>
+    <BankFlag v-if="failedOn" :date="failedOn" class="flag" />
     <details class="part">
       <summary data-testid="my-part">
         <span>{{ t('balances.myPart') }}</span>
+        <AppIcon v-if="failedOn" name="alert" />
         <b>{{ formatMoney(part.minor, 'ARS') }}</b>
         <AppIcon name="chevron" class="arrow" />
       </summary>
@@ -56,6 +64,10 @@ h2 {
   font-size: 28px;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
+}
+
+.common .flag {
+  color: inherit;
 }
 
 .part {
