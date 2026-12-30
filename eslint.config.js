@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/dist/**',
       '**/.wrangler/**',
+      'docs/mockups/.current/**',
       '**/worker-configuration.d.ts',
       '.claude/skills/impeccable/**',
     ],

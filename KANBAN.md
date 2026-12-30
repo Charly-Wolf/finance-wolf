@@ -17,6 +17,8 @@ Nothing.
 
 ## Review
 
+- **FW-117** Find and compare mockups (owner, 2026-12-30): run `npm run mockups` and check the gallery,
+  its Carlos / Daniela switch and the tab icon.
 - **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (owner, 2026-12-30): check on the phone that
   "Movimientos" is not cut.
 
@@ -54,6 +56,8 @@ screen updates it in the same card. `A..` below are findings of that audit.
     favour and red against, on the debt and its changes, as today (owner, 2026-12-30); green income (FW-093); other
     amounts use the text colour, and the wording still says it without colour. Daniela's avatar is purple (A29).
   - Dollars do not look shared (A11); a failed bank check shows on the figures it affects, also on Resumen (A12).
+  - Small card (owner, 2026-12-30), on Resumen and Saldos: the green card shows only the pesos of the common account;
+    dollars go per person; the other one's figures are in a more compact row.
   - The initial debt has its own row (A10), and the common money has one name everywhere, chosen by the owner (A26).
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
@@ -146,10 +150,6 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 Not approved. The owner decides if and when an idea becomes a card.
 
 - A faster CI (2026-12-30), for example tests in parallel: today about 3 minutes before a deploy of a few seconds.
-- Mockups (2026-12-30): they are hard to find from `docs/mockups/index.html`, also the one just changed; and could a changed
-  mockup be shown next to the current one, to see the difference (or is that not advisable)?
-- Tarjeta chica (S) (2026-12-30), mockup first, on Resumen and Saldos: the green card shows only the pesos of the common
-  account; dollars go per person; the other one's figures are in a more compact row.
 - CI: `playwright install --with-deps` was canceled at 9 minutes while still downloading system packages.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank
   check (FW-083) can only show that difference.

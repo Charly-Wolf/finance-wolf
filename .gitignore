@@ -30,6 +30,9 @@ deploy_key*
 *.log
 .DS_Store
 
+# Committed mockups, copied by `npm run mockups` to compare them
+docs/mockups/.current/
+
 # Editor swap files
 *.swp
 

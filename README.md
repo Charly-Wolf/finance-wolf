@@ -64,6 +64,14 @@ npx playwright install chromium webkit   # once
 npm run test:e2e
 ```
 
+## Mockups
+
+Opens the gallery, with the screens changed since the last commit next to their committed version.
+
+```bash
+npm run mockups
+```
+
 ## Ship
 
 Commits everything and pushes, stopping at the first error. It only asks for the commit message; with

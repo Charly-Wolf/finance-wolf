@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `ba7e1a7` (FW-082, part 4). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `2fbaab7` (FW-082). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
@@ -18,10 +18,11 @@ Snapshot: 2026-12-30, on top of commit `ba7e1a7` (FW-082, part 4). Trust Git ove
   are `novalidate`, so they check the range of the date too; "Saldar" keeps "Guardar pago" on as well); in a new entry the debt line and "Guardar" sit in a bar
   above the navigation (`features/quick-add/QuickAddScreen.vue`); the edit sheet keeps them inline. Carlos's placeholder
   is offered only for euros and on an entry that used it. Mockup states: `page.html#name` (`docs/mockups/states.js`).
-  The two ideas to remind (CI speed, finding mockups) stay in `KANBAN.md`, "Ideas".
-- Next card: **FW-100** (all movements with filters), mockup first.
-- `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
-  Its installer adds a browser bridge (`NativeMessagingHosts/style.impeccable.browser.json`): remove it.
+  The idea to remind (CI speed) stays in `KANBAN.md`, "Ideas". Next card: **FW-100**, mockup first.
+- **FW-117** (in Review): `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`,
+  `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` on a figure lets the
+  Carlos / Daniela switch change it (only where her view is drawn).
+- `/impeccable` (this project only, ignored by Git) is for `critique` of new mockups; remove the browser bridge it installs (`NativeMessagingHosts/style.impeccable.browser.json`).
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are

@@ -2,60 +2,138 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <title>Finance Wolf — mockups</title>
+  <title>Mockups · 💸🐺</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230891b2'/%3E%3Cpath d='M7 24V8l9 10 9-10v16' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
+  <style>
+    nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 28px; background: var(--card); border-bottom: 1px solid var(--line); }
+    nav a { padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text); background: var(--bg); text-decoration: none; }
+    main > p { padding: 0 28px; }
+    section { scroll-margin-top: 96px; background: #e9ebef; }
+    section h2 { margin: 0; padding: 28px 28px 0; font-size: 18px; }
+    em { margin-left: 6px; padding: 2px 6px; border-radius: 6px; font-size: 11px; font-style: normal; color: var(--warn); background: var(--warn-soft); }
+    .pair { display: flex; gap: 12px; padding: 8px; border: 2px solid var(--warn); border-radius: 36px; }
+    .pair small { display: block; margin: 0 0 6px 8px; font-weight: 600; }
+    iframe { display: block; }
+    body.daniela figure:not([data-views], [data-daniela]) figcaption::after { content: ' · solo está dibujada la vista de Carlos'; color: var(--warn); }
+    .viewer { display: flex; gap: 2px; margin-right: 12px; }
+    .viewer button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: 600 13px inherit; font-family: inherit; color: var(--text); background: var(--card); cursor: pointer; }
+    .viewer button[aria-pressed='true'] { color: #fff; border-color: transparent; background: var(--carlos); }
+    .viewer button[data-view='daniela'][aria-pressed='true'] { background: var(--dani); }
+  </style>
 </head>
 <body>
-<p>Pantallas vistas como Carlos. Con la sesión de Daniela, "Tu saldo", colores, deuda y nombres de cuentas son los de Daniela.</p>
-<div class="gallery">
-  <figure><figcaption>1 · Resumen</figcaption><iframe src="pulse.html"></iframe></figure>
-  <figure><figcaption>1b · Resumen, Daniela</figcaption><iframe src="pulse.html#daniela"></iframe></figure>
-  <figure><figcaption>1c · Resumen, al día</figcaption><iframe src="pulse.html#none"></iframe></figure>
-  <figure><figcaption>2 · Saldos</figcaption><iframe src="balances.html"></iframe></figure>
-  <figure><figcaption>2b · Saldos, Daniela</figcaption><iframe src="balances.html#daniela"></iframe></figure>
-  <figure><figcaption>2c · Deuda en las dos monedas</figcaption><iframe src="balances.html#two"></iframe></figure>
-  <figure><figcaption>2d · Están al día</figcaption><iframe src="balances.html#none"></iframe></figure>
-  <figure><figcaption>2e · Deuda mayor que la parte</figcaption><iframe src="balances.html#over"></iframe></figure>
-  <figure><figcaption>2f · Saldar, paga Daniela</figcaption><iframe src="balances.html#settle"></iframe></figure>
-  <figure><figcaption>2g · Saldar desde la cuenta común</figcaption><iframe src="balances.html#pool"></iframe></figure>
-  <figure><figcaption>2h · Saldar, más que la deuda</figcaption><iframe src="balances.html#limit"></iframe></figure>
-  <figure><figcaption>2i · Saldar, fecha anterior</figcaption><iframe src="balances.html#before"></iframe></figure>
-  <figure><figcaption>3 · Movimientos</figcaption><iframe src="movements.html"></iframe></figure>
-  <figure><figcaption>3b · Movimientos, Daniela</figcaption><iframe src="movements.html#daniela"></iframe></figure>
-  <figure><figcaption>3c · Detalle</figcaption><iframe src="movements.html#detail"></iframe></figure>
-  <figure><figcaption>3d · Detalle de factura</figcaption><iframe src="movements.html#detail-bill"></iframe></figure>
-  <figure><figcaption>3e · Detalle de saldos iniciales</figcaption><iframe src="movements.html#detail-opening"></iframe></figure>
-  <figure><figcaption>3f · Anular</figcaption><iframe src="movements.html#void"></iframe></figure>
-  <figure><figcaption>3g · Editar</figcaption><iframe src="movements.html#edit"></iframe></figure>
-  <figure><figcaption>3h · Sin saldos iniciales</figcaption><iframe src="movements.html#no-opening"></iframe></figure>
-  <figure><figcaption>4 · Facturas, todavía no disponible</figcaption><iframe src="obligations-soon.html"></iframe></figure>
-  <figure><figcaption>4a · Facturas del mes (fase 2)</figcaption><iframe src="obligations.html"></iframe></figure>
-  <figure><figcaption>5 · Marcar pagado</figcaption><iframe src="mark-paid.html"></iframe></figure>
-  <figure><figcaption>5b · Marcar pagado, cuenta propia</figcaption><iframe src="mark-paid.html#own"></iframe></figure>
-  <figure><figcaption>6 · Gasto</figcaption><iframe src="quick-add.html"></iframe></figure>
-  <figure><figcaption>6b · El turno cambia el reparto</figcaption><iframe src="quick-add.html#turn"></iframe></figure>
-  <figure><figcaption>6c · Faltan datos</figcaption><iframe src="quick-add.html#errors"></iframe></figure>
-  <figure><figcaption>6d · Gasto, Daniela</figcaption><iframe src="quick-add.html#daniela"></iframe></figure>
-  <figure><figcaption>6e · Gasto en dólares</figcaption><iframe src="quick-add.html#fx"></iframe></figure>
-  <figure><figcaption>6f · Ingreso</figcaption><iframe src="quick-add.html#income"></iframe></figure>
-  <figure><figcaption>6g · Ingreso en dólares</figcaption><iframe src="quick-add.html#income-usd"></iframe></figure>
-  <figure><figcaption>6h · Compra de USD</figcaption><iframe src="quick-add.html#usd"></iframe></figure>
-  <figure><figcaption>6i · Transferencia desde la cuenta común</figcaption><iframe src="quick-add.html#draw"></iframe></figure>
-  <figure><figcaption>6j · Fecha anterior</figcaption><iframe src="quick-add.html#before"></iframe></figure>
-  <figure><figcaption>6k · Ya incluido</figcaption><iframe src="quick-add.html#included"></iframe></figure>
-  <figure><figcaption>6l · Olvidado</figcaption><iframe src="quick-add.html#forgotten"></iframe></figure>
-  <figure><figcaption>7 · Ajustes (desde el avatar)</figcaption><iframe src="more.html"></iframe></figure>
-  <figure><figcaption>7 · Ajustes · Saldos iniciales, corregir</figcaption><iframe src="opening.html"></iframe></figure>
-  <figure><figcaption>7a · Saldos iniciales, primera carga</figcaption><iframe src="opening.html#first"></iframe></figure>
-  <figure><figcaption>7b · Saldos iniciales, revisión</figcaption><iframe src="opening.html#review"></iframe></figure>
-  <figure><figcaption>7c · Saldos iniciales, rechazo por fecha</figcaption><iframe src="opening.html#marked"></iframe></figure>
-  <figure><figcaption>7d · Saldo por debajo de cero</figcaption><iframe src="opening.html#negative"></iframe></figure>
-  <figure><figcaption>7e · Movimientos nuevos al revisar</figcaption><iframe src="opening.html#stale"></iframe></figure>
-  <figure><figcaption>7f · Corregido</figcaption><iframe src="opening.html#saved"></iframe></figure>
-  <figure><figcaption>7g · Corrige Daniela</figcaption><iframe src="opening.html#daniela"></iframe></figure>
-  <figure><figcaption>7h · Daniela, solo puede Carlos</figcaption><iframe src="opening.html#daniela-refused"></iframe></figure>
-  <figure><figcaption>8 · Ajustes · Categorías</figcaption><iframe src="categories.html"></iframe></figure>
-  <figure><figcaption>8b · Categorías, editar</figcaption><iframe src="categories.html#edit"></iframe></figure>
-</div>
+<nav>
+  <span class="viewer" role="group" aria-label="Vista"><button type="button" data-view="carlos">Carlos</button><button type="button" data-view="daniela">Daniela</button></span>
+  <a href="#pulse">Resumen</a>
+  <a href="#balances">Saldos</a>
+  <a href="#movements">Movimientos</a>
+  <a href="#obligations-soon">Facturas, pronto</a>
+  <a href="#obligations">Facturas (fase 2)</a>
+  <a href="#mark-paid">Marcar pagado</a>
+  <a href="#quick-add">Nuevo movimiento</a>
+  <a href="#more">Ajustes</a>
+  <a href="#opening">Saldos iniciales</a>
+  <a href="#categories">Categorías</a>
+</nav>
+<main>
+<p>Elige arriba quién mira: cambian "Tu saldo", colores, deuda y nombres de cuentas.</p>
+<section id="pulse" data-page="pulse.html">
+  <h2>Resumen</h2>
+  <div class="gallery">
+    <figure data-views><figcaption>1 · Resumen</figcaption><iframe src="pulse.html"></iframe></figure>
+    <figure><figcaption>1c · Resumen, al día</figcaption><iframe src="pulse.html#none"></iframe></figure>
+  </div>
+</section>
+<section id="balances" data-page="balances.html">
+  <h2>Saldos</h2>
+  <div class="gallery">
+    <figure data-views><figcaption>2 · Saldos</figcaption><iframe src="balances.html"></iframe></figure>
+    <figure><figcaption>2c · Deuda en las dos monedas</figcaption><iframe src="balances.html#two"></iframe></figure>
+    <figure><figcaption>2d · Están al día</figcaption><iframe src="balances.html#none"></iframe></figure>
+    <figure><figcaption>2e · Deuda mayor que la parte</figcaption><iframe src="balances.html#over"></iframe></figure>
+    <figure><figcaption>2f · Saldar, paga Daniela</figcaption><iframe src="balances.html#settle"></iframe></figure>
+    <figure><figcaption>2g · Saldar desde la cuenta común</figcaption><iframe src="balances.html#pool"></iframe></figure>
+    <figure><figcaption>2h · Saldar, más que la deuda</figcaption><iframe src="balances.html#limit"></iframe></figure>
+    <figure><figcaption>2i · Saldar, fecha anterior</figcaption><iframe src="balances.html#before"></iframe></figure>
+  </div>
+</section>
+<section id="movements" data-page="movements.html">
+  <h2>Movimientos</h2>
+  <div class="gallery">
+    <figure data-views><figcaption>3 · Movimientos</figcaption><iframe src="movements.html"></iframe></figure>
+    <figure data-views><figcaption>3c · Detalle</figcaption><iframe src="movements.html#detail"></iframe></figure>
+    <figure data-views><figcaption>3d · Detalle de factura</figcaption><iframe src="movements.html#detail-bill"></iframe></figure>
+    <figure data-views><figcaption>3e · Detalle de saldos iniciales</figcaption><iframe src="movements.html#detail-opening"></iframe></figure>
+    <figure data-views><figcaption>3f · Anular</figcaption><iframe src="movements.html#void"></iframe></figure>
+    <figure data-views><figcaption>3g · Editar</figcaption><iframe src="movements.html#edit"></iframe></figure>
+    <figure data-views><figcaption>3h · Sin saldos iniciales</figcaption><iframe src="movements.html#no-opening"></iframe></figure>
+  </div>
+</section>
+<section id="obligations-soon" data-page="obligations-soon.html">
+  <h2>Facturas, pronto</h2>
+  <div class="gallery">
+    <figure><figcaption>4 · Facturas, todavía no disponible</figcaption><iframe src="obligations-soon.html"></iframe></figure>
+  </div>
+</section>
+<section id="obligations" data-page="obligations.html">
+  <h2>Facturas (fase 2)</h2>
+  <div class="gallery">
+    <figure><figcaption>4a · Facturas del mes (fase 2)</figcaption><iframe src="obligations.html"></iframe></figure>
+  </div>
+</section>
+<section id="mark-paid" data-page="mark-paid.html">
+  <h2>Marcar pagado</h2>
+  <div class="gallery">
+    <figure><figcaption>5 · Marcar pagado</figcaption><iframe src="mark-paid.html"></iframe></figure>
+    <figure><figcaption>5b · Marcar pagado, cuenta propia</figcaption><iframe src="mark-paid.html#own"></iframe></figure>
+  </div>
+</section>
+<section id="quick-add" data-page="quick-add.html">
+  <h2>Nuevo movimiento</h2>
+  <div class="gallery">
+    <figure data-views><figcaption>6 · Gasto</figcaption><iframe src="quick-add.html"></iframe></figure>
+    <figure><figcaption>6b · El turno cambia el reparto</figcaption><iframe src="quick-add.html#turn"></iframe></figure>
+    <figure><figcaption>6c · Faltan datos</figcaption><iframe src="quick-add.html#errors"></iframe></figure>
+    <figure><figcaption>6e · Gasto en dólares</figcaption><iframe src="quick-add.html#fx"></iframe></figure>
+    <figure><figcaption>6f · Ingreso</figcaption><iframe src="quick-add.html#income"></iframe></figure>
+    <figure><figcaption>6g · Ingreso en dólares</figcaption><iframe src="quick-add.html#income-usd"></iframe></figure>
+    <figure><figcaption>6h · Compra de USD</figcaption><iframe src="quick-add.html#usd"></iframe></figure>
+    <figure><figcaption>6i · Transferencia desde la cuenta común</figcaption><iframe src="quick-add.html#draw"></iframe></figure>
+    <figure><figcaption>6j · Fecha anterior</figcaption><iframe src="quick-add.html#before"></iframe></figure>
+    <figure><figcaption>6k · Ya incluido</figcaption><iframe src="quick-add.html#included"></iframe></figure>
+    <figure><figcaption>6l · Olvidado</figcaption><iframe src="quick-add.html#forgotten"></iframe></figure>
+  </div>
+</section>
+<section id="more" data-page="more.html">
+  <h2>Ajustes</h2>
+  <div class="gallery">
+    <figure data-views><figcaption>7 · Ajustes (desde el avatar)</figcaption><iframe src="more.html"></iframe></figure>
+  </div>
+</section>
+<section id="opening" data-page="opening.html">
+  <h2>Saldos iniciales</h2>
+  <div class="gallery">
+    <figure><figcaption>7 · Ajustes · Saldos iniciales, corregir</figcaption><iframe src="opening.html"></iframe></figure>
+    <figure><figcaption>7a · Saldos iniciales, primera carga</figcaption><iframe src="opening.html#first"></iframe></figure>
+    <figure><figcaption>7b · Saldos iniciales, revisión</figcaption><iframe src="opening.html#review"></iframe></figure>
+    <figure><figcaption>7c · Saldos iniciales, rechazo por fecha</figcaption><iframe src="opening.html#marked"></iframe></figure>
+    <figure><figcaption>7d · Saldo por debajo de cero</figcaption><iframe src="opening.html#negative"></iframe></figure>
+    <figure><figcaption>7e · Movimientos nuevos al revisar</figcaption><iframe src="opening.html#stale"></iframe></figure>
+    <figure><figcaption>7f · Corregido</figcaption><iframe src="opening.html#saved"></iframe></figure>
+    <figure data-daniela><figcaption>7g · Corrige Daniela</figcaption><iframe src="opening.html#daniela"></iframe></figure>
+    <figure data-daniela><figcaption>7h · Daniela, solo puede Carlos</figcaption><iframe src="opening.html#daniela-refused"></iframe></figure>
+  </div>
+</section>
+<section id="categories" data-page="categories.html">
+  <h2>Categorías</h2>
+  <div class="gallery">
+    <figure><figcaption>8 · Ajustes · Categorías</figcaption><iframe src="categories.html"></iframe></figure>
+    <figure><figcaption>8b · Categorías, editar</figcaption><iframe src="categories.html#edit"></iframe></figure>
+  </div>
+</section>
+</main>
+<script src=".current/changes.js"></script>
+<script src="gallery.js"></script>
 </body>
 </html>
