@@ -10,7 +10,12 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <BottomSheet labelledby="void-title" @close="emit('close')" @submit="emit('submit')">
+  <BottomSheet
+    labelledby="void-title"
+    :busy="submitting"
+    @close="emit('close')"
+    @submit="emit('submit')"
+  >
     <h3 id="void-title">{{ t('history.voidTitle') }}</h3>
     <p>
       <strong>{{ row.description }}</strong>

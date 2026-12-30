@@ -2,7 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BalancesScreen from './BalancesScreen.vue'
 import BankCheckSheet from './BankCheckSheet.vue'
+import SettlementForm from './SettlementForm.vue'
 import { createI18nInstance } from '../../i18n'
+import { forgetKeptSavers } from '../../lib/entrySaver'
 
 import { person } from '../../composables/useSession'
 const balances = {
@@ -105,6 +107,7 @@ function mountView() {
 }
 
 afterEach(() => {
+  forgetKeptSavers()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -287,6 +290,246 @@ describe('Balances', () => {
     await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
 
     expect(wrapper.find(alert).exists()).toBe(false)
+  })
+
+  /** A server that stores every entry; `lost` answers never arrive after it did. */
+  function stubServer({ lost = 1, debt = 20_000_000 } = {}) {
+    const stored: { id: string; date: string; amountMinor: number }[] = []
+    const state = { lost, offline: false, late: false }
+    let hold: Promise<void> | undefined
+    const fetchMock = vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+      const path = String(url)
+      if (init?.method === 'POST') {
+        await hold
+        const entry = JSON.parse(String(init.body)) as (typeof stored)[number]
+        if (!stored.some(({ id }) => id === entry.id)) stored.push(entry)
+        if (state.lost-- > 0) throw new TypeError('answer lost')
+        return Response.json({}, { status: 201 })
+      }
+      if (state.offline) throw new TypeError('offline')
+      if (path === '/api/balances') {
+        const paid = stored.reduce((sum, { amountMinor }) => sum + amountMinor, 0)
+        return Response.json({
+          ...balances,
+          iou: [
+            { currency: 'ARS', minor: debt - paid },
+            { currency: 'USD', minor: 5_000 },
+          ],
+        })
+      }
+      if (path === '/api/opening') return Response.json({ opening: null })
+      if (path.startsWith('/api/transactions?')) {
+        // The first look comes before the server stored it.
+        if (state.late) {
+          state.late = false
+          return Response.json([])
+        }
+        return Response.json(
+          stored.map(({ id, date }) => ({
+            id,
+            date,
+            kind: 'settlement',
+            description: 'Pago',
+            fxRate: null,
+            fxSource: null,
+            instanceId: null,
+            reversesId: null,
+            reversedById: null,
+            beforeOpening: null,
+            finalized: true,
+            createdBy: 'carlos@example.com',
+            createdAt: '2026-12-30T12:00:00.000Z',
+            postings: [],
+            allocations: [],
+          })),
+        )
+      }
+      return Response.json([])
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const pause = () => {
+      let release = () => {}
+      hold = new Promise((resolve) => (release = resolve))
+      return () => release()
+    }
+    return { stored, state, pause }
+  }
+
+  async function pay(wrapper: ReturnType<typeof mountView>, amount: string) {
+    await wrapper.get('[data-testid="balance-settle-ARS"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[role="dialog"] input.amount').setValue(amount)
+    await submitSheet(wrapper)
+  }
+
+  it('counts a payment as saved when only its answer was lost', async () => {
+    const { stored } = stubServer()
+    const wrapper = mountView()
+    await flushPromises()
+    await pay(wrapper, '100000')
+
+    expect(stored).toHaveLength(1)
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Pago registrado')
+    expect(wrapper.text().replace(/\s/g, ' ')).toContain('$ 100.000,00')
+  })
+
+  it('records a payment once when it is tried again after closing the sheet', async () => {
+    const { stored, state } = stubServer()
+    const wrapper = mountView()
+    await flushPromises()
+    state.offline = true
+    await pay(wrapper, '100000')
+    expect(wrapper.get(alert).text()).toContain('No sabemos si se guardó')
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+    await flushPromises()
+    state.offline = false
+    await pay(wrapper, '100000')
+
+    expect(stored).toHaveLength(1)
+    expect(wrapper.text()).toContain('Pago registrado')
+  })
+
+  it('announces the payment at the top and moves the focus there', async () => {
+    stubServer({ lost: 0 })
+    const wrapper = mount(BalancesScreen, {
+      attachTo: document.body,
+      global: { plugins: [createI18nInstance()] },
+    })
+    await flushPromises()
+    await pay(wrapper, '100000')
+
+    const notice = wrapper.get('[role="status"]')
+    expect(notice.text()).toBe('Pago registrado')
+    expect(wrapper.element.firstElementChild).toBe(notice.element)
+    expect(document.activeElement).toBe(notice.element)
+    wrapper.unmount()
+  })
+
+  it('gives the focus back to the button when the sheet is closed', async () => {
+    stubServer()
+    const wrapper = mount(BalancesScreen, {
+      attachTo: document.body,
+      global: { plugins: [createI18nInstance()] },
+    })
+    await flushPromises()
+    const button = wrapper.get('[data-testid="balance-settle-ARS"]')
+    await button.trigger('click')
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+
+    expect(document.activeElement).toBe(button.element)
+    wrapper.unmount()
+  })
+
+  it('finds out how a payment ended after leaving the screen', async () => {
+    const { stored, state } = stubServer()
+    const first = mountView()
+    await flushPromises()
+    state.offline = true
+    await pay(first, '100000')
+    first.unmount()
+    state.offline = false
+    const wrapper = mountView()
+    await flushPromises()
+    expect(wrapper.text()).toContain('Pago registrado')
+
+    // Another payment, even an equal one, is a new entry.
+    await pay(wrapper, '100000')
+    expect(stored).toHaveLength(2)
+  })
+
+  it('says so when the debt was paid by a payment found late', async () => {
+    const { state } = stubServer()
+    state.late = true
+    const wrapper = mountView()
+    await flushPromises()
+    await pay(wrapper, '200000')
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.get('[role="status"]').text()).toBe('Pago registrado')
+  })
+
+  it('pays the other debt while a payment in pesos is unclear', async () => {
+    const { stored, state } = stubServer()
+    const wrapper = mountView()
+    await flushPromises()
+    state.offline = true
+    await pay(wrapper, '100000')
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+    await flushPromises()
+    // Only the look for the peso payment is still failing.
+    await wrapper.get('[data-testid="balance-settle-USD"]').trigger('click')
+    await flushPromises()
+    state.offline = false
+    wrapper.getComponent(SettlementForm).vm.$emit('submit', {
+      amountMinor: 5_000,
+      currency: 'USD',
+      date: '2026-12-30',
+      iouMinor: 5_000,
+      carlosAccountId: '00000000-0000-4000-8000-000000000304',
+      danielaAccountId: '00000000-0000-4000-8000-000000000306',
+    })
+    await flushPromises()
+
+    expect(stored).toHaveLength(2)
+    expect(wrapper.get('[role="status"]').text()).toBe('Pago registrado')
+  })
+
+  it('keeps the newest balances when the read after closing answers last', async () => {
+    const { state } = stubServer()
+    const wrapper = mountView()
+    await flushPromises()
+    state.offline = true
+    await pay(wrapper, '100000')
+    state.offline = false
+    let release = () => {}
+    // The held read answers with the debt from before.
+    const before = Response.json({ ...balances, iou: [{ currency: 'ARS', minor: 20_000_000 }] })
+    const real = fetch
+    let held = false
+    vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+      if (url !== '/api/balances' || held) return real(url, init)
+      held = true
+      return new Promise<Response>((resolve) => (release = () => resolve(before)))
+    })
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+    await flushPromises()
+    await pay(wrapper, '50000')
+    release()
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="balance-main"]').text().replace(/\s/g, ' ')).toContain(
+      '$ 50.000,00',
+    )
+  })
+
+  it('does not send a changed payment when the unclear one was saved', async () => {
+    const { stored, state } = stubServer()
+    const wrapper = mountView()
+    await flushPromises()
+    state.offline = true
+    await pay(wrapper, '100000')
+    state.offline = false
+    await wrapper.get('[role="dialog"] input.amount').setValue('50000')
+    await submitSheet(wrapper)
+
+    expect(stored.map(({ amountMinor }) => amountMinor)).toEqual([10_000_000])
+    expect(wrapper.text()).toContain('El intento anterior sí se guardó')
+  })
+
+  it('cannot be closed while the payment is being sent', async () => {
+    const { pause } = stubServer({ lost: 0 })
+    const release = pause()
+    const wrapper = mountView()
+    await flushPromises()
+    await pay(wrapper, '100000')
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+    await wrapper.get('[role="dialog"] .close').trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
+
+    release()
+    await flushPromises()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 
   it('defaults the settlement date to today in Buenos Aires', async () => {

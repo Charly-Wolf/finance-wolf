@@ -192,6 +192,58 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await expect(row.getByRole('button')).toHaveText(['Anular'])
 })
 
+test.describe('with a lost answer', () => {
+  // In WebKit the requests of a service worker do not reach `page.route`.
+  test.use({ serviceWorkers: 'block' })
+
+  test('records a payment once when its answer is lost and it is tried again', async ({ page }) => {
+    // Other tests move the debt of the shared database, so it is fixed here.
+    await page.route('**/api/balances', async (route) => {
+      const balances = await (await route.fetch()).json()
+      await route.fulfill({ json: { ...balances, iou: [{ currency: 'ARS', minor: 4_832_000 }] } })
+    })
+    // The server stores the payment, but neither its answer nor the look for it arrives.
+    const sent: string[] = []
+    let offline = true
+    await page.route('**/api/transactions*', async (route) => {
+      const request = route.request()
+      if (request.method() === 'POST') {
+        sent.push((request.postDataJSON() as { id: string }).id)
+        if (offline) await route.fetch()
+      }
+      // The explanation of the balance reads every entry, without dates.
+      const lookup = request.url().includes('from=')
+      if (offline && (request.method() === 'POST' || lookup)) await route.abort()
+      else await route.continue()
+    })
+    const pay = async () => {
+      await page.getByTestId('balance-settle-ARS').click()
+      // One centavo, so the debt other tests settle does not run out.
+      await page.getByRole('dialog').getByLabel('Importe').fill('0,01')
+      await page.getByTestId('settlement-submit').click()
+    }
+
+    await page.goto('/')
+    await page.getByTestId('screen-balances').click()
+    await pay()
+    await expect(page.getByRole('dialog').getByRole('alert')).toContainText(
+      'No sabemos si se guardó',
+    )
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page.getByTestId('balance-settle-ARS')).toBeFocused()
+
+    offline = false
+    await pay()
+    await expect(page.getByRole('status')).toHaveText('Pago registrado')
+    await expect(page.getByRole('status')).toBeFocused()
+
+    expect(sent).toHaveLength(2)
+    const listed = (await (await page.request.get('/api/transactions')).json()) as { id: string }[]
+    expect(listed.filter(({ id }) => sent.includes(id))).toHaveLength(1)
+  })
+})
+
 // All devices share one database, which allows a single live opening.
 test('loads the opening balances and corrects them', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'one writer for the shared database')

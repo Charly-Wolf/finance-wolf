@@ -60,6 +60,7 @@ function open({ account = pesos, app = [100_000], failedCheck, ...options }: Opt
     if (String(url) === '/api/opening') {
       return Promise.resolve(Response.json({ opening: options.opening ?? null }))
     }
+    if (String(url).startsWith('/api/transactions?')) return Promise.resolve(Response.json([]))
     if (String(url) === '/api/transactions') {
       const [status, code] = saves[Math.min(saved++, saves.length - 1)]!
       return Promise.resolve(Response.json(code ? { error: { code } } : {}, { status }))

@@ -37,6 +37,23 @@ describe('BottomSheet', () => {
     wrapper.unmount()
   })
 
+  it('stays open and keeps the focus while something is being saved', async () => {
+    const wrapper = mountSheet()
+    wrapper.get('button').element.focus()
+    await wrapper.setProps({ busy: true })
+    expect(document.activeElement).toBe(wrapper.get('form').element)
+
+    await wrapper.get('form').trigger('keydown.esc')
+    await wrapper.get('.scrim').trigger('pointerdown')
+    await wrapper.get('.scrim').trigger('click')
+    expect(wrapper.emitted('close')).toBeUndefined()
+
+    await wrapper.setProps({ busy: false })
+    await wrapper.get('form').trigger('keydown.esc')
+    expect(wrapper.emitted('close')).toHaveLength(1)
+    wrapper.unmount()
+  })
+
   it('keeps Tab inside, selects included', async () => {
     const wrapper = mountSheet()
     const select = wrapper.get('select').element as HTMLSelectElement

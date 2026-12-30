@@ -28,3 +28,8 @@ button.primary {
   background: #0d7a69;
   color: #fff;
 }
+
+button.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

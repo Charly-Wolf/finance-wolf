@@ -272,3 +272,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-112** Own dollars are named "USD de Carlos" and "USD de Daniela"; Saldos iniciales says where they are
 - **FW-113** Saldos calls the common money "Dinero mezclado", names BNA on its pesos and lists where it is
 - **FW-084** UI/UX audit of Cuentas: 41 findings, 5 serious, in `docs/ui-audit.md`; they became FW-114, FW-115 and lines in part B
+- **FW-114** An entry whose answer is lost is looked for by its ID, so a payment, a new entry or a bank difference is never saved twice; "Pago registrado" at the top

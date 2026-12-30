@@ -17,13 +17,13 @@ import {
   fetchOpening,
   isBeforeCutoff,
   isOpeningRefusal,
-  postTransaction,
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
 import { commonAmounts, personAmounts } from '../../lib/personAmounts'
-import { createRetryId } from '../../lib/retryId'
+import { keptEntrySaver } from '../../lib/entrySaver'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel, myAccountLabel } from './labels'
+import AppIcon from '../../components/AppIcon.vue'
 import CommonTotal from '../../components/CommonTotal.vue'
 import PersonTotals from '../../components/PersonTotals.vue'
 import BankCheckSheet from './BankCheckSheet.vue'
@@ -39,16 +39,24 @@ const summary = ref<BalancesResponse | null>(null)
 /** Null when the last checks could not be read. */
 const checks = ref<LastBankCheck[] | null>(null)
 const checkingId = ref<string | null>(null)
+/** What opened the sheet, to give the focus back. */
+let opener: HTMLElement | null = null
 const selectedCurrency = ref<Currency | null>(null)
 const submitting = ref(false)
 const saveError = ref(false)
+/** The last save ended without a clear answer. */
+const unclear = ref(false)
 const refusal = ref<InstanceType<typeof SettlementForm>['$props']['refusal']>()
 const opening = ref<LiveOpening | null>(null)
 const settlementForm = ref<InstanceType<typeof SettlementForm>>()
-const saved = ref(false)
+const saved = ref<'balances.saved' | 'balances.nothingLeft' | 'errors.savedEarlierVoid' | null>(
+  null,
+)
 // Remounts the form on each opening, so every field starts fresh.
 const openings = ref(0)
-const retry = createRetryId()
+const status = ref<HTMLElement | null>(null)
+// One per currency: paying the other debt is not a change of this payment.
+const saverOf = (currency: Currency) => keptEntrySaver(`settlement:${currency}`)
 
 const selectedIou = computed(
   () =>
@@ -108,12 +116,22 @@ function iouText(minor: number): string {
   return t('balances.settled')
 }
 
+// The balances are read from two places: an older answer never replaces a newer one.
+let reads = 0
+let shown = 0
+function show(read: number, balances: BalancesResponse) {
+  if (read < shown) return
+  shown = read
+  summary.value = balances
+}
+
 const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
+  const read = ++reads
   // The balances are shown even when the checks cannot be read.
   const [balances, last] = await Promise.all([fetchBalances(), fetchBankChecks().catch(() => null)])
   // Recording a difference loads twice in a row: a slow first answer must not win.
   if (!isCurrent()) return
-  summary.value = balances
+  show(read, balances)
   checks.value = last
 })
 
@@ -138,22 +156,60 @@ async function loadOpening(): Promise<boolean> {
   }
 }
 
-function openSettlement(currency: Currency) {
+function openSettlement(currency: Currency, event: Event) {
   if (!summary.value) return
   const iou = summary.value.iou.find((balance) => balance.currency === currency)
   if (!iou || iou.minor === 0) return
 
+  opener = event.currentTarget as HTMLElement
   selectedCurrency.value = currency
   openings.value += 1
   saveError.value = false
+  unclear.value = false
   refusal.value = undefined
-  saved.value = false
+  saved.value = null
   void loadOpening()
 }
 
 function closeSettlement() {
   selectedCurrency.value = null
-  retry.reset()
+  opener?.focus()
+}
+
+/** Says how a payment ended. The button that had the focus may be gone, so the notice takes it. */
+async function announce(outcome: NonNullable<typeof saved.value>) {
+  saved.value = outcome
+  await nextTick()
+  status.value?.focus()
+}
+
+/** The user leaves the sheet. A payment without a clear answer is looked for once more. */
+async function dismissSettlement() {
+  const currency = selectedCurrency.value
+  if (submitting.value || !currency) return
+  closeSettlement()
+  await settleUnclear(currency)
+}
+
+/** Finds out how a payment without a clear answer ended. */
+async function settleUnclear(currency: Currency) {
+  const saver = saverOf(currency)
+  if (!saver.pending()) return
+  const stored = await saver.settle()
+  // The next save looks for it too, so another sheet can be left alone.
+  if (selectedCurrency.value || checkingId.value) return
+  if (stored) await announce('balances.saved')
+  await refreshBalances()
+}
+
+/** Reads the balances again and keeps the ones on screen when that fails. */
+async function refreshBalances() {
+  try {
+    const read = ++reads
+    show(read, await fetchBalances())
+  } catch {
+    // They may be old, but the next save still checks what is stored.
+  }
 }
 
 /** The opening refused the payment: read what changed, the debt included, and ask again. */
@@ -177,20 +233,36 @@ async function askAboutOpening(error: unknown, answered: boolean) {
 }
 
 async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description'>) {
+  if (submitting.value) return
   saveError.value = false
+  unclear.value = false
   refusal.value = undefined
   submitting.value = true
+  const saver = saverOf(input.currency)
   try {
-    await postTransaction(
+    const outcome = await saver.save((id) =>
       buildSettlementRequest({
         ...input,
-        id: retry.idFor(JSON.stringify(input)),
+        id,
         description: t('balances.settlementDescription'),
       }),
     )
-    saved.value = true
-    await load()
-    closeSettlement()
+    if (outcome === 'unknown') {
+      unclear.value = true
+    } else if (outcome === 'failed') {
+      saveError.value = true
+      await refreshBalances()
+      // Nothing is left to pay.
+      if (!selectedIou.value) {
+        closeSettlement()
+        await announce((await saver.settle()) ? 'balances.saved' : 'balances.nothingLeft')
+      }
+    } else {
+      saver.reset()
+      await load()
+      closeSettlement()
+      await announce(outcome === 'saved' ? 'balances.saved' : 'errors.savedEarlierVoid')
+    }
   } catch (error) {
     if (isOpeningRefusal(error)) await askAboutOpening(error, 'beforeOpening' in input)
     else saveError.value = true
@@ -199,11 +271,25 @@ async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description
   }
 }
 
-onMounted(load)
+onMounted(async () => {
+  await load()
+  // A payment may have been left without a clear answer by leaving this screen.
+  for (const currency of ['ARS', 'USD', 'EUR'] as const) await settleUnclear(currency)
+})
 </script>
 
 <template>
   <section class="balances" :aria-busy="loading">
+    <p
+      v-if="saved"
+      ref="status"
+      :class="['banner', saved === 'balances.saved' ? 'saved' : 'warning']"
+      role="status"
+      tabindex="-1"
+    >
+      <AppIcon :name="saved === 'balances.saved' ? 'check' : 'alert'" />
+      <span>{{ t(saved) }}</span>
+    </p>
     <p v-if="loadFailed" class="banner error">{{ t('balances.loadError') }}</p>
     <template v-else-if="summary">
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
@@ -256,7 +342,7 @@ onMounted(load)
               type="button"
               :aria-label="`${t('balances.recordPayment')} (${balance.currency})`"
               :data-testid="`balance-settle-${balance.currency}`"
-              @click="openSettlement(balance.currency)"
+              @click="openSettlement(balance.currency, $event)"
             >
               {{ t('balances.settle') }}
             </button>
@@ -267,8 +353,9 @@ onMounted(load)
           type="button"
           class="primary"
           :data-testid="`balance-settle-${mainBalance.currency}`"
-          @click="openSettlement(mainBalance.currency)"
+          @click="openSettlement(mainBalance.currency, $event)"
         >
+          <AppIcon name="swap" />
           {{ t('balances.recordPayment') }}
         </button>
       </article>
@@ -343,8 +430,6 @@ onMounted(load)
       </article>
     </template>
 
-    <p v-if="saved" class="banner success">{{ t('balances.saved') }}</p>
-
     <BankCheckSheet
       v-if="checking"
       :account="checking"
@@ -362,9 +447,10 @@ onMounted(load)
       :accounts="selectedAccounts"
       :submitting="submitting"
       :failed="saveError"
+      :unclear="unclear"
       :opening="opening"
       :refusal="refusal"
-      @close="closeSettlement"
+      @close="dismissSettlement"
       @submit="submitSettlement"
     />
   </section>
@@ -384,8 +470,20 @@ onMounted(load)
   color: #8a4207;
 }
 
-.success {
-  background: var(--ok-soft);
+[role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.saved {
+  border: 1px dashed #d5d9e0;
+  background: #f7f8fa;
+  font-weight: 600;
+}
+
+.saved :deep(.icon) {
   color: var(--ok);
 }
 
@@ -440,6 +538,10 @@ onMounted(load)
 }
 
 .main-balance > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   margin-top: 12px;
   border-radius: 14px;

@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import BottomSheet from './BottomSheet.vue'
 
+defineProps<{ unclear?: boolean | undefined }>()
 const emit = defineEmits<{ keep: []; discard: [] }>()
 const { t } = useI18n()
 </script>
@@ -9,7 +10,7 @@ const { t } = useI18n()
 <template>
   <BottomSheet labelledby="discard-title" @close="emit('keep')">
     <h3 id="discard-title">{{ t('entry.discardTitle') }}</h3>
-    <p>{{ t('entry.discardHint') }}</p>
+    <p>{{ t(unclear ? 'entry.unclearHint' : 'entry.discardHint') }}</p>
     <button type="button" class="keep" data-testid="discard-keep" @click="emit('keep')">
       {{ t('entry.keep') }}
     </button>

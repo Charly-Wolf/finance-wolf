@@ -47,6 +47,13 @@
     /* Leaving with something typed asks first: quick-add.html#discard. */
     #discard-sheet { display: none; }
     #discard:target ~ .phone #discard-sheet { display: block; }
+    /* The same after a save without a clear answer: #discard-unclear. */
+    #discard-sheet .unclear { display: none; }
+    /* An earlier visit left an entry without an answer and it was saved: #saved-before. */
+    .saved-before { display: none !important; }
+    #saved-before:target ~ .phone .saved-before { display: flex !important; }
+    #discard-unclear:target ~ .phone :is(#discard-sheet, #discard-sheet .unclear) { display: block; }
+    #discard-unclear:target ~ .phone #discard-sheet .plain { display: none; }
     .appbar.entry { justify-content: flex-start; gap: 6px; }
     .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
   </style>
@@ -60,6 +67,8 @@
 <span id="included"></span>
 <span id="forgotten"></span>
 <span id="discard"></span>
+<span id="discard-unclear"></span>
+<span id="saved-before"></span>
 <div class="phone">
   <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
 
@@ -249,6 +258,7 @@
       <span class="row small" style="gap: 8px"><svg class="i sm"><use href="#clip"/></svg>Adjuntar comprobante</span>
     </div>
 
+    <div class="banner warn saved-before"><svg class="i"><use href="#alert"/></svg><span>El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guárdalo.</span></div>
     <a class="btn primary block" href="movements.html#saved">Guardar movimiento</a>
   </div>
 
@@ -265,7 +275,8 @@
     <div class="sheet" style="z-index: 10">
       <div class="grabber"></div>
       <b class="mid">¿Descartar el movimiento?</b>
-      <div class="small muted">Lo que escribiste no se guarda.</div>
+      <div class="small muted plain">Lo que escribiste no se guarda.</div>
+      <div class="small muted unclear">No sabemos si se guardó. Míralo en Movimientos antes de cargarlo otra vez.</div>
       <a class="btn primary block" href="#">Seguir cargando</a>
       <a class="btn block" style="border-top: 1px solid var(--line)" href="pulse.html">Descartar</a>
     </div>

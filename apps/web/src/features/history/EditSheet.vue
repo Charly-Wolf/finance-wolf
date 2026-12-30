@@ -43,7 +43,7 @@ defineExpose({
 </script>
 
 <template>
-  <BottomSheet labelledby="edit-title" @close="emit('close')" @submit="submit">
+  <BottomSheet labelledby="edit-title" :busy="submitting" @close="emit('close')" @submit="submit">
     <div class="heading">
       <h3 id="edit-title">{{ t('history.editTitle') }}</h3>
       <button type="button" class="close" :aria-label="t('history.close')" @click="emit('close')">

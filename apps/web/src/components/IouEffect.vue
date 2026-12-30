@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import AppIcon from './AppIcon.vue'
+
+withDefaults(defineProps<{ icon?: 'repeat' | 'scale' }>(), { icon: 'repeat' })
 </script>
 
 <template>
-  <p class="effect" aria-live="polite"><AppIcon name="repeat" /><slot /></p>
+  <p :class="['effect', icon]" aria-live="polite"><AppIcon :name="icon" /><slot /></p>
 </template>
 
 <style scoped>
@@ -20,7 +22,7 @@ import AppIcon from './AppIcon.vue'
   font-weight: 600;
 }
 
-.effect :deep(.icon) {
+.effect.repeat :deep(.icon) {
   color: var(--warn);
 }
 </style>

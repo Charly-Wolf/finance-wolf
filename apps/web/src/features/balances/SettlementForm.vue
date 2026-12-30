@@ -23,6 +23,8 @@ const props = defineProps<{
   accounts: BalancesResponse['accounts']
   submitting: boolean
   failed: boolean
+  /** The save ended without a clear answer. */
+  unclear?: boolean
   /** An earlier date asks whether the opening had the payment. */
   opening?: LiveOpening | null
   /** Why the opening refused the payment. */
@@ -61,6 +63,11 @@ const unanswered = computed(() => !before.mark.value)
 const shownRefusal = computed(() => {
   const asks = props.refusal === 'beforeOpening.answer' || props.refusal === 'beforeOpening.changed'
   return asks && openingDate.value && answer.value ? undefined : props.refusal
+})
+
+const errorKey = computed(() => {
+  if (invalid.value) return 'balances.saveError'
+  return shownRefusal.value ?? (props.unclear ? 'errors.saveUnknown' : 'balances.saveError')
 })
 
 defineExpose({ unanswered, askAgain: before.reset })
@@ -124,10 +131,16 @@ function submit() {
 </script>
 
 <template>
-  <BottomSheet labelledby="settle-title" @close="emit('close')" @submit="submit">
+  <BottomSheet labelledby="settle-title" :busy="submitting" @close="emit('close')" @submit="submit">
     <div class="heading">
       <h3 id="settle-title">{{ t('balances.settlementHeading') }}</h3>
-      <button type="button" class="close" :aria-label="t('balances.close')" @click="emit('close')">
+      <button
+        type="button"
+        class="close"
+        :aria-label="t('balances.close')"
+        :disabled="submitting"
+        @click="emit('close')"
+      >
         <AppIcon name="close" />
       </button>
     </div>
@@ -168,14 +181,18 @@ function submit() {
       :legend="t('balances.danielaAccount')"
       :options="tiles(danielaAccounts)"
     />
-    <IouEffect v-if="answer === 'included' && openingDate" data-testid="settlement-effect">
+    <IouEffect
+      v-if="answer === 'included' && openingDate"
+      icon="scale"
+      data-testid="settlement-effect"
+    >
       {{ t('beforeOpening.noEffect') }}
     </IouEffect>
-    <IouEffect v-else-if="effectLabel && !unanswered" data-testid="settlement-effect">
+    <IouEffect v-else-if="effectLabel && !unanswered" icon="scale" data-testid="settlement-effect">
       {{ effectLabel }}
     </IouEffect>
-    <p v-if="invalid || failed || shownRefusal" class="banner error" role="alert">
-      {{ t(!invalid && shownRefusal ? shownRefusal : 'balances.saveError') }}
+    <p v-if="invalid || failed || unclear || shownRefusal" class="banner error" role="alert">
+      {{ t(errorKey) }}
     </p>
     <button
       class="primary submit"

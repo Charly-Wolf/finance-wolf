@@ -18,6 +18,15 @@
     /* Save stays disabled while the question has no answer. */
     #before:target ~ .phone .sheet .btn.primary { opacity: 0.5; cursor: not-allowed; }
     #included:target ~ .phone .option.yes, #forgotten:target ~ .phone .option.no { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+    /* The debt was gone after a save without an answer: #nothing.
+       A payment just saved: #saved. Its answer was lost and nobody can tell yet: #unclear. An
+       earlier try was saved and the changed one was not sent: #earlier. */
+    #saved-notice, #earlier-notice, #nothing-notice, .unclear-error { display: none; }
+    .banner.bad { background: var(--bad-soft); color: #a31d26; }
+    #saved:target ~ .phone #saved-notice, #earlier:target ~ .phone #earlier-notice,
+    #nothing:target ~ .phone #nothing-notice { display: flex !important; }
+    #unclear:target ~ .phone :is(.scrim, .sheet.pay, .effect.open, .unclear-error) { display: flex !important; }
+    #unclear:target ~ .phone .date.old { display: none; }
     .sheet { max-height: 92%; overflow-y: auto; }
     /* The bank check: #check (enter the figure), #match, #diff (less in the bank, can be
        recorded), #more (more dollars: only shown) and #record (the filled movement). */
@@ -39,6 +48,10 @@
 <span id="before"></span>
 <span id="included"></span>
 <span id="forgotten"></span>
+<span id="saved"></span>
+<span id="unclear"></span>
+<span id="earlier"></span>
+<span id="nothing"></span>
 <span id="check"></span>
 <span id="match"></span>
 <span id="diff"></span>
@@ -58,6 +71,9 @@
       <a href="balances.html" class="on" aria-current="page">Saldos</a>
       <a href="movements.html">Movimientos</a>
     </div>
+    <div class="effect" id="saved-notice" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
+    <div class="banner warn" id="earlier-notice" role="status"><svg class="i"><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez.</span></div>
+    <div class="banner warn" id="nothing-notice" role="status"><svg class="i"><use href="#alert"/></svg><span>Ya no queda deuda. Mira en Movimientos si este pago se guardó.</span></div>
     <div class="common">
       <div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Total en común</div>
       <div class="totals num">
@@ -193,7 +209,7 @@
     <div class="row between"><span class="bold" style="font-size: 17px">Registrar pago entre nosotros</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="small muted">Daniela pagó a Carlos.</div>
     <div class="field">
-      <label>Monto</label>
+      <label>Importe</label>
       <div class="input"><span class="num bold" style="font-size: 22px">40.000,00</span></div>
     </div>
     <div class="field">
@@ -218,7 +234,8 @@
     <div class="effect open"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
     <div class="effect forgotten"><svg class="i"><use href="#scale"/></svg><span>Daniela te debe $ 8.320,00</span></div>
     <div class="effect included"><svg class="i"><use href="#scale"/></svg><span>Queda anotado. No cambia los saldos ni la deuda.</span></div>
-    <span class="btn primary block">Guardar</span>
+    <div class="banner bad unclear-error" role="alert"><svg class="i"><use href="#alert"/></svg><span>No sabemos si se guardó. Guarda otra vez: no se duplica.</span></div>
+    <a class="btn primary block" href="#saved">Guardar pago</a>
   </div>
   <div class="sheet check-enter">
     <div class="grabber"></div>

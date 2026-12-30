@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
 import { createI18nInstance } from '../../i18n'
+import { forgetKeptSavers } from '../../lib/entrySaver'
 import { usdAccounts } from '../../lib/usdFixtures'
 import { euroDebt } from '../../lib/eurFixtures'
 
@@ -71,6 +72,7 @@ function mountForm() {
 }
 
 afterEach(() => {
+  forgetKeptSavers()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -292,6 +294,131 @@ describe('QuickAddScreen', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
+  describe('when the answer to a save is lost', () => {
+    /** Stores every entry; the first answer is lost, and `offline` stops the reads. */
+    function stubServer(listed: object[] = [...accounts]) {
+      const stored: { id: string; date: string }[] = []
+      const state = { offline: false }
+      let lost = true
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async (url: string | URL | Request, init?: RequestInit) => {
+          const path = String(url)
+          if (init?.method === 'POST') {
+            const entry = JSON.parse(String(init.body)) as (typeof stored)[number]
+            if (!stored.some(({ id }) => id === entry.id)) stored.push(entry)
+            if (!lost) return Response.json({}, { status: 201 })
+            lost = false
+            throw new TypeError('answer lost')
+          }
+          if (path === '/api/accounts') return Response.json(listed)
+          if (path === '/api/opening') return Response.json({ opening: null })
+          if (path.startsWith('/api/rotation')) return turnResponse()
+          if (!path.startsWith('/api/transactions') || state.offline) return noBalances()
+          return Response.json(
+            stored.map(({ id, date }) => ({
+              id,
+              date,
+              kind: 'expense',
+              description: 'Compra',
+              fxRate: null,
+              fxSource: null,
+              instanceId: null,
+              reversesId: null,
+              reversedById: null,
+              beforeOpening: null,
+              finalized: true,
+              createdBy: 'carlos@example.com',
+              createdAt: '2026-12-30T12:00:00.000Z',
+              postings: [],
+              allocations: [],
+            })),
+          )
+        }),
+      )
+      return { stored, state }
+    }
+    async function fill(values: Record<string, string>, kind?: string) {
+      const wrapper = mountForm()
+      await flushPromises()
+      if (kind) await wrapper.get(`[data-testid="kind-${kind}"]`).trigger('click')
+      const save = async (changes: Record<string, string>) => {
+        for (const [testid, value] of Object.entries(changes)) {
+          await wrapper.get(`[data-testid="${testid}"]`).setValue(value)
+        }
+        await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+        await flushPromises()
+      }
+      await save(values)
+      return { wrapper, save }
+    }
+    const expense = { 'quick-add-amount': '10', 'quick-add-description': 'Compra' }
+    const purchase = { 'usd-ars': '53360', 'usd-usd': '100' }
+
+    it.each([
+      ['an entry', expense, undefined, [...accounts]],
+      ['a dollar purchase', purchase, 'usd', usdAccounts],
+    ])('counts %s as saved', async (_, values, kind, listed) => {
+      const { stored } = stubServer(listed as object[])
+      const { wrapper } = await fill(values as Record<string, string>, kind)
+
+      expect(stored).toHaveLength(1)
+      expect(wrapper.emitted('saved')).toHaveLength(1)
+    })
+
+    it('says on the next visit that the entry was saved, and saves another one', async () => {
+      const { stored, state } = stubServer()
+      state.offline = true
+      const first = await fill(expense)
+      expect(first.wrapper.vm.unclear).toBe(true)
+      first.wrapper.unmount()
+      state.offline = false
+      const { wrapper } = await fill(expense)
+
+      expect(stored).toHaveLength(2)
+      expect(wrapper.emitted('saved')).toHaveLength(1)
+    })
+
+    it('stops an entry typed again while the earlier one could not be looked for', async () => {
+      const { stored, state } = stubServer()
+      state.offline = true
+      const first = await fill(expense)
+      first.wrapper.unmount()
+      const wrapper = mountForm()
+      await flushPromises()
+      state.offline = false
+      await wrapper.get('[data-testid="quick-add-amount"]').setValue('11')
+      await wrapper.get('[data-testid="quick-add-description"]').setValue('Compra')
+      const save = async () => {
+        await wrapper.get('[data-testid="quick-add-submit"]').trigger('submit')
+        await flushPromises()
+      }
+      await save()
+      expect(stored).toHaveLength(1)
+      expect(wrapper.text()).toContain('El movimiento anterior sí se guardó')
+
+      await save()
+      expect(stored).toHaveLength(2)
+    })
+
+    it.each([
+      ['entry', expense, { 'quick-add-amount': '20' }, undefined, [...accounts]],
+      ['dollar purchase', purchase, { 'usd-usd': '200' }, 'usd', usdAccounts],
+    ])('never adds a changed %s to the one saved', async (_, values, change, kind, listed) => {
+      const { stored, state } = stubServer(listed as object[])
+      state.offline = true
+      const { wrapper, save } = await fill(values as Record<string, string>, kind)
+      expect(wrapper.text()).toContain('No sabemos si se guardó')
+      state.offline = false
+      await save(change as Record<string, string>)
+      await save({})
+
+      expect(stored).toHaveLength(1)
+      expect(wrapper.text()).toContain('El intento anterior sí se guardó')
+      expect(wrapper.emitted('saved')).toBeUndefined()
+    })
+  })
+
   it('shows how the movement changes the debt once the amount is valid', async () => {
     stubApi()
     const wrapper = mountForm()
@@ -340,7 +467,6 @@ describe('QuickAddScreen', () => {
 describe('QuickAddScreen buying dollars', () => {
   function stubUsdApi(...statuses: { status: number; body?: object }[]) {
     const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
-      void init
       if (String(url) === '/api/accounts') {
         return Promise.resolve(Response.json([...accounts.slice(0, 1), ...usdAccounts]))
       }
@@ -348,6 +474,8 @@ describe('QuickAddScreen buying dollars', () => {
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       if (String(url) === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
+      // Nothing was stored by a failed save.
+      if (init?.method !== 'POST') return Promise.resolve(Response.json([]))
       const { status, body } = statuses.shift() ?? { status: 201 }
       return Promise.resolve(Response.json(body ?? {}, { status }))
     })

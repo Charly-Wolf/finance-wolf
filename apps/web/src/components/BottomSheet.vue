@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
-defineProps<{ labelledby: string }>()
+const props = defineProps<{
+  labelledby: string
+  /** Something is being saved: the sheet stays until it is known how it ended. */
+  busy?: boolean
+}>()
 const emit = defineEmits<{ close: []; submit: [] }>()
 const dialog = ref<HTMLFormElement | null>(null)
 // A drag that starts in a field and ends on the scrim must not close the sheet.
 const pressedScrim = ref(false)
 
 onMounted(() => dialog.value?.focus())
+// The button that was pressed is disabled meanwhile and loses the focus, and Escape with it.
+watch(
+  () => props.busy,
+  (busy) => busy && dialog.value?.focus({ preventScroll: true }),
+  { flush: 'post' },
+)
+
+function close() {
+  if (!props.busy) emit('close')
+}
 
 function trapFocus(event: KeyboardEvent) {
   const controls = [
@@ -32,7 +46,7 @@ function trapFocus(event: KeyboardEvent) {
   <div
     class="scrim"
     @pointerdown="pressedScrim = $event.target === $event.currentTarget"
-    @click.self="pressedScrim && emit('close')"
+    @click.self="pressedScrim && close()"
   >
     <form
       ref="dialog"
@@ -42,7 +56,7 @@ function trapFocus(event: KeyboardEvent) {
       :aria-labelledby="labelledby"
       tabindex="-1"
       @submit.prevent="emit('submit')"
-      @keydown.esc="emit('close')"
+      @keydown.esc="close"
       @keydown.tab="trapFocus"
     >
       <slot />

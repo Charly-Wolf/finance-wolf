@@ -16,12 +16,12 @@ import {
   fetchOpening,
   isOpeningRefusal,
   postBankCheck,
-  postTransaction,
   type Account,
 } from '../../lib/api'
 import { numericDate } from '../../lib/dates'
 import { formatMoney, minorToAmountInput, parseBalanceMinor } from '../../lib/money'
 import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
+import { createEntrySaver } from '../../lib/entrySaver'
 import { createRetryId } from '../../lib/retryId'
 import { differenceMovement, type CheckedAccount } from './bankCheck'
 
@@ -47,7 +47,7 @@ const opening = ref<LiveOpening | null>(null)
 const movement = ref<MovementValues>()
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const checkRetry = createRetryId()
-const movementRetry = createRetryId()
+const movementSaver = createEntrySaver()
 
 const amount = (minor: number) => formatMoney(minor, props.account.currency)
 const difference = computed(() => (check.value ? bankDifference(check.value) : 0))
@@ -129,6 +129,12 @@ async function askAboutOpening(answered: boolean) {
   error.value = form.value?.unanswered ? 'beforeOpening.answer' : 'errors.beforeCutoff'
 }
 
+const unsaved = {
+  failed: 'bankCheck.recordError',
+  unknown: 'errors.saveUnknown',
+  earlier: 'errors.savedEarlier',
+}
+
 async function submitMovement() {
   if (!check.value) return
   const values = form.value?.read()
@@ -140,8 +146,13 @@ async function submitMovement() {
   saving.value = true
   error.value = null
   try {
-    const id = movementRetry.idFor(JSON.stringify(values))
-    await postTransaction(buildQuickAddPreset({ ...values, id }))
+    const outcome = await movementSaver.save((id) => buildQuickAddPreset({ ...values, id }))
+    if (outcome !== 'saved') {
+      saving.value = false
+      error.value = unsaved[outcome]
+      if (outcome === 'earlier') emit('changed')
+      return
+    }
   } catch (failure) {
     saving.value = false
     if (isOpeningRefusal(failure)) await askAboutOpening('beforeOpening' in values)
@@ -156,7 +167,6 @@ async function submitMovement() {
     step.value = 'enter'
     error.value = 'bankCheck.recheckError'
   } finally {
-    movementRetry.reset()
     saving.value = false
     emit('changed')
   }
@@ -172,7 +182,7 @@ function submit() {
 </script>
 
 <template>
-  <BottomSheet labelledby="bank-check-title" @close="close" @submit="submit">
+  <BottomSheet labelledby="bank-check-title" :busy="saving" @close="close" @submit="submit">
     <div class="heading">
       <h3 id="bank-check-title">
         {{ step === 'record' ? t('bankCheck.record') : title }}

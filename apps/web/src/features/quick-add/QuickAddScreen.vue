@@ -1,18 +1,12 @@
 <script setup lang="ts">
 import type { LiveOpening } from '@finance-wolf/shared'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
-import {
-  fetchAccounts,
-  fetchOpening,
-  isOpeningRefusal,
-  postTransaction,
-  type Account,
-} from '../../lib/api'
+import { fetchAccounts, fetchOpening, isOpeningRefusal, type Account } from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
-import { createRetryId } from '../../lib/retryId'
+import { keptEntrySaver } from '../../lib/entrySaver'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
 
 const emit = defineEmits<{ saved: [date: string] }>()
@@ -28,16 +22,41 @@ const loadingAccounts = ref(true)
 const submitting = ref(false)
 const loadFailed = ref(false)
 type FormError =
-  'quickAdd.saveError' | 'errors.beforeCutoff' | 'beforeOpening.answer' | 'beforeOpening.changed'
+  | 'quickAdd.saveError'
+  | 'errors.saveUnknown'
+  | 'errors.savedBefore'
+  | 'errors.savedEarlier'
+  | 'errors.savedEarlierVoid'
+  | 'errors.beforeCutoff'
+  | 'beforeOpening.answer'
+  | 'beforeOpening.changed'
 const formError = ref<FormError | null>(null)
 // Kept here: the form that is off screen cannot be asked.
 const movementDirty = ref(false)
 const usdDirty = ref(false)
 /** The form on screen asks about the opening and has no answer yet. */
 const unanswered = computed(() => !!(kind.value === 'usd' ? usdForm.value : form.value)?.unanswered)
-// One per form: saving on one side must not forget the ID of a failed write on the other.
-const movementRetry = createRetryId()
-const usdRetry = createRetryId()
+// One per form: saving on one side must not forget an unclear save on the other.
+const movementSaver = keptEntrySaver('movement')
+const usdSaver = keptEntrySaver('usd')
+/** With a try left unclear by an earlier visit to this screen. */
+const inherited = new Set([movementSaver, usdSaver].filter((saver) => saver.pending()))
+/** With an earlier try that the user was told is stored. */
+const told = new Set<typeof movementSaver>()
+/** The last save ended without a clear answer. */
+const unclear = ref(false)
+
+/** Says that what was left unclear by an earlier visit is stored. */
+async function settleInherited() {
+  for (const saver of inherited) {
+    if (!(await saver.settle())) continue
+    inherited.delete(saver)
+    // What is being saved meanwhile has its own answer.
+    if (!submitting.value) formError.value ??= 'errors.savedBefore'
+  }
+}
+
+onBeforeUnmount(() => told.forEach((saver) => saver.reset()))
 
 /** False when it cannot be read: the API still refuses an unanswered earlier date. */
 async function loadOpening(): Promise<boolean> {
@@ -51,6 +70,7 @@ async function loadOpening(): Promise<boolean> {
 
 onMounted(async () => {
   void loadOpening()
+  void settleInherited()
   try {
     accounts.value = await fetchAccounts()
   } catch {
@@ -73,7 +93,7 @@ function reading() {
     if (!current || !values) return undefined
     return {
       form: current,
-      retry: usdRetry,
+      saver: usdSaver,
       values,
       build: (id: string) => buildUsdPurchase({ ...values, id }),
     }
@@ -83,7 +103,7 @@ function reading() {
   if (!current || !values) return undefined
   return {
     form: current,
-    retry: movementRetry,
+    saver: movementSaver,
     values,
     build: (id: string) => buildQuickAddPreset({ ...values, id }),
   }
@@ -101,9 +121,20 @@ async function submit() {
 
   submitting.value = true
   try {
-    const id = current.retry.idFor(JSON.stringify(current.values))
-    await postTransaction(current.build(id))
-    emit('saved', current.values.date)
+    const outcome = await current.saver.save(current.build)
+    unclear.value = outcome === 'unknown'
+    if (outcome === 'saved') emit('saved', current.values.date)
+    else if (outcome === 'failed') formError.value = 'quickAdd.saveError'
+    else if (outcome === 'unknown') formError.value = 'errors.saveUnknown'
+    else if (inherited.delete(current.saver)) {
+      // Another entry, not a change: it can be saved now.
+      current.saver.reset()
+      formError.value = 'errors.savedBefore'
+    } else {
+      told.add(current.saver)
+      // A dollar purchase cannot be corrected, only voided.
+      formError.value = kind.value === 'usd' ? 'errors.savedEarlierVoid' : 'errors.savedEarlier'
+    }
   } catch (error) {
     if (!isOpeningRefusal(error)) formError.value = 'quickAdd.saveError'
     else if (!(await loadOpening())) formError.value = 'errors.beforeCutoff'
@@ -124,6 +155,8 @@ defineExpose({
   /** Something would be lost by leaving. */
   dirty: computed(() => movementDirty.value || usdDirty.value),
   busy: submitting,
+  /** Nobody knows whether it is stored. */
+  unclear,
 })
 </script>
 

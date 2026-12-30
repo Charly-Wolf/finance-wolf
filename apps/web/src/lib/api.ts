@@ -185,6 +185,17 @@ export async function fetchTransactions(from?: string, to?: string): Promise<Lis
   return parsed.data
 }
 
+/** Whether an entry with this ID and date is stored. */
+export async function isTransactionSaved(id: string, date: string): Promise<boolean> {
+  const body = await requestJson(`/api/transactions?from=${date}&to=${date}`, {
+    // The form stays locked while it waits.
+    signal: AbortSignal.timeout(10_000),
+  })
+  const parsed = transactionListSchema.safeParse(body)
+  if (!parsed.success) throw new Error('Invalid transaction response')
+  return parsed.data.some((entry) => entry.id === id)
+}
+
 export async function reverseTransaction(id: string, request: ReversalRequest): Promise<void> {
   await requestJson(`/api/transactions/${id}/reverse`, {
     method: 'POST',

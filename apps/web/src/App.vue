@@ -122,7 +122,7 @@ onMounted(checkSession)
         "
         @update:model-value="open"
       />
-      <DiscardSheet v-if="leavingTo" @keep="keep" @discard="discard" />
+      <DiscardSheet v-if="leavingTo" :unclear="quickAdd?.unclear" @keep="keep" @discard="discard" />
     </main>
   </div>
 </template>

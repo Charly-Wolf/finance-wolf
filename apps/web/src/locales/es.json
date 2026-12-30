@@ -169,6 +169,7 @@
     "date": "Fecha",
     "carlosAccount": "Cuenta de Carlos",
     "danielaAccount": "Cuenta de Daniela",
+    "nothingLeft": "Ya no queda deuda. Mira en Movimientos si este pago se guardó.",
     "settlementDescription": "Pago entre Carlos y Daniela",
     "save": "Guardar pago",
     "saving": "Guardando…",
@@ -294,6 +295,7 @@
     "close": "Cerrar",
     "discardTitle": "¿Descartar el movimiento?",
     "discardHint": "Lo que escribiste no se guarda.",
+    "unclearHint": "No sabemos si se guardó. Míralo en Movimientos antes de cargarlo otra vez.",
     "keep": "Seguir cargando",
     "discard": "Descartar"
   },
@@ -398,7 +400,11 @@
     "removed": "Los saldos iniciales cambiaron. Guarda otra vez."
   },
   "errors": {
-    "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior."
+    "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior.",
+    "saveUnknown": "No sabemos si se guardó. Guarda otra vez: no se duplica.",
+    "savedEarlier": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió: corrígelo en Movimientos.",
+    "savedBefore": "El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guárdalo.",
+    "savedEarlierVoid": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez."
   },
   "opening": {
     "heading": "Saldos iniciales",

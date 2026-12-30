@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `cd2ffa3` (FW-113) plus FW-084. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `1f45003` (FW-084). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
 - Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
@@ -14,8 +14,9 @@ Snapshot: 2026-12-30, on top of commit `cd2ffa3` (FW-113) plus FW-084. Trust Git
 - FW-102 (web security layer): origin check and API headers: `apps/api/src/request-origin.ts`;
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
-- FW-084 (audit) is done: `docs/ui-audit.md`. Next: **FW-114** (ledger, Opus): a payment whose answer is lost can be saved
-  twice (`features/balances/BalancesScreen.vue`, `closeSettlement` resets the retry ID).
+- FW-084 (audit) is done: `docs/ui-audit.md`. FW-114 is done: `lib/entrySaver.ts` finds out whether a save without an answer
+  was stored; the payment, Nuevo movimiento and the bank difference use it. The unclear ID is in memory: a reload loses it.
+  Next: **FW-082**, after the mockups of FW-071A, FW-071B and FW-082 are approved together.
 - `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
   Its installer adds a browser bridge (`NativeMessagingHosts/style.impeccable.browser.json`): remove it.
 
@@ -34,7 +35,6 @@ Snapshot: 2026-12-30, on top of commit `cd2ffa3` (FW-113) plus FW-084. Trust Git
 - Web screens and the back gesture: `composables/useNavigation.ts` (no router). Parent scoped styles reach a child's root element.
 - Web: `apps/web/src/features/`; `composables/useViewer.ts` words everything from the viewer's side
 - The entry form is `components/MovementForm.vue`; API errors are `RequestError` in `lib/api.ts`
-
 ## Watch out
 - Log errors only with `logError`: Drizzle puts amounts and descriptions in the message.
 - The content policy blocks inline scripts, `style=""` attributes, `data:`/`blob:` and other hosts; `e2e/security.spec.ts` checks it.
