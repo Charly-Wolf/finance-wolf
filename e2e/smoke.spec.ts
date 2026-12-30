@@ -170,3 +170,19 @@ test('leaves a new movement with the close button or back, asking if something w
   await page.getByTestId('discard-confirm').click()
   await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible()
 })
+
+test('the back gesture closes a sheet, then returns a screen at a time', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('screen-balances').click()
+  await page.getByTestId('screen-history').click()
+  await page.getByTestId('history-filter').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Movimientos', level: 1 })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { name: 'Saldos', level: 1 })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByTestId('pulse-heading')).toBeAttached()
+})

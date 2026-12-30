@@ -1,9 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `82a538d` (FW-117). Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `7f2f2b6` (FW-100). Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Deployed up to FW-113, migration `0011` included (owner's screenshots, 2026-12-30).
+- Deployed up to FW-100 (CI `deploy-*` runs, 2026-12-30); migration `0011` applied.
 - Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
 - Before phase 2, ask about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
   dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
@@ -11,16 +11,15 @@ Snapshot: 2026-12-30, on top of commit `82a538d` (FW-117). Trust Git over this f
   The owner corrects the approximate opening figures first. More money in an own account is only shown; Carlos alone checks Galicia and Mercado Pago.
 - FW-102 (web security): `apps/api/src/{request-origin,log-error}.ts`, `apps/web/public/_headers`. Access cookie `Lax` and
   HttpOnly, sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
-- FW-116 (in Review): bottom bar has Movimientos; Ajustes (`features/more`) opens from the avatar in `AppBar.vue`.
+- **FW-115** (in Review): back closes the top sheet, then returns a screen (`composables/useBackStack.ts`, one history
+  entry per level; every `BottomSheet` joins it). `useResume` + `useLoad().refresh` read again on return.
 - **FW-082** done: forms are `novalidate` and name each missing field (`components/FieldError.vue`), so they check the date
   range too; a new entry's debt line and "Guardar" sit above the navigation. Mockup states: `page.html#name`
   (`docs/mockups/states.js`). Idea to remind (CI speed): `KANBAN.md`, "Ideas".
-- **FW-100** (in Review): Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the
-  whole ledger); filters and place last until a reload (`features/history/movementMemory.ts`). Review holds three cards:
-  ask the owner to check them before the next one.
-- **FW-117** (in Review): `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`,
-  `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` on a figure lets the
-  Carlos / Daniela switch change it (only where her view is drawn).
+- Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
+  filters and place last until a reload (`features/history/movementMemory.ts`).
+- `npm run mockups` compares changed mockups with the last commit (`scripts/mockups.ts`, `docs/mockups/gallery.js`).
+  A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (this project, ignored by Git): `critique` of new mockups; remove its `style.impeccable.browser.json` bridge.
 
 ## Production

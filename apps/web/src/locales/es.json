@@ -176,6 +176,8 @@
     }
   },
   "balances": {
+    "retry": "Reintentar",
+    "loading": "Cargando saldos…",
     "heading": "Saldos",
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
     "common": "Total en común",
@@ -338,13 +340,18 @@
     "discard": "Descartar"
   },
   "history": {
+    "loading": "Cargando movimientos…",
     "heading": "Movimientos",
     "loadError": "No se pudieron cargar los movimientos",
     "retry": "Reintentar",
     "voided": "Anulado",
     "void": "Anular",
     "voidTitle": "Anular movimiento",
-    "voidHint": "Se registra un contraasiento con la misma fecha. El original no se borra.",
+    "voidHint": "Se registra una anulación con la misma fecha. El original no se borra.",
+    "voidOpeningHint": "Todos los saldos dependen de este registro. Si lo anulas, quedan sin saldos iniciales.",
+    "discardTitle": "¿Descartar los cambios?",
+    "discardHint": "El movimiento queda como estaba.",
+    "keep": "Seguir corrigiendo",
     "voidPaymentHint": "Es el pago de una factura: volverá a quedar sin pagar.",
     "confirmVoid": "Confirmar anulación",
     "voiding": "Anulando…",
@@ -479,6 +486,7 @@
   },
   "beforeOpening": {
     "question": "Esta fecha es anterior a los saldos iniciales ({date}). ¿Ya estaba incluido en esos saldos?",
+    "sameDay": "Los saldos iniciales son del final del {date}. ¿Ya estaba incluido en esos saldos?",
     "included": "Ya estaba incluido",
     "forgotten": "Me lo había olvidado",
     "details": {

@@ -23,5 +23,20 @@ export function useLoad(task: (isCurrent: () => boolean) => Promise<void>) {
     }
   }
 
-  return { loading, loadFailed, load }
+  /** Reads again behind what is on screen, which stays if this fails. */
+  async function refresh(): Promise<void> {
+    const started = ++latest
+    const isCurrent = () => started === latest
+    try {
+      await task(isCurrent)
+      if (isCurrent()) loadFailed.value = false
+    } catch {
+      // It took over from a load that never got to say how it ended.
+      if (isCurrent() && loading.value) loadFailed.value = true
+    } finally {
+      if (isCurrent()) loading.value = false
+    }
+  }
+
+  return { loading, loadFailed, load, refresh }
 }

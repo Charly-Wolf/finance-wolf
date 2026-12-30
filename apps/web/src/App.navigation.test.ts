@@ -2,6 +2,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
 import { createI18nInstance } from './i18n'
+import { resetBackStack } from './composables/useBackStack'
 import { usdAccounts } from './lib/usdFixtures'
 
 const expense = {
@@ -13,14 +14,26 @@ const expense = {
   archived: false,
 }
 const push = vi.fn()
-const back = vi.fn()
+const dropped = vi.fn()
 let wrapper: VueWrapper
+/** Where the history stands, as the browser would know it. */
+let level = 0
 
 beforeEach(() => {
   push.mockReset()
-  back.mockReset()
-  vi.spyOn(history, 'pushState').mockImplementation(push)
-  vi.spyOn(history, 'back').mockImplementation(back)
+  dropped.mockReset()
+  level = 0
+  resetBackStack()
+  vi.spyOn(history, 'pushState').mockImplementation((state) => {
+    push()
+    level = state.level
+  })
+  // As a browser does, moving in the history reports once it got there.
+  vi.spyOn(history, 'go').mockImplementation((delta) => {
+    dropped(delta)
+    level += delta ?? 0
+    queueMicrotask(arrive)
+  })
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string | URL | Request, init?: RequestInit) => {
@@ -43,6 +56,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+const arrive = () => window.dispatchEvent(new PopStateEvent('popstate', { state: { level } }))
 const find = (testid: string) => wrapper.find(`[data-testid="${testid}"]`)
 const click = async (testid: string) => {
   await find(testid).trigger('click')
@@ -51,7 +65,8 @@ const click = async (testid: string) => {
 const type = (testid: string, value: string) => find(testid).setValue(value)
 const title = () => wrapper.get('h1').text()
 const goBack = async () => {
-  window.dispatchEvent(new PopStateEvent('popstate'))
+  level -= 1
+  arrive()
   await flushPromises()
 }
 
@@ -66,12 +81,12 @@ async function openEntry() {
 describe('leaving a new movement', () => {
   it('returns to the screen it came from with the close button', async () => {
     await openEntry()
-    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledTimes(2)
 
     await click('entry-close')
 
     expect(title()).toBe('Ajustes')
-    expect(back).toHaveBeenCalledTimes(1)
+    expect(dropped).toHaveBeenCalledTimes(1)
     expect(find('entry-close').exists()).toBe(false)
   })
 
@@ -81,7 +96,7 @@ describe('leaving a new movement', () => {
     await goBack()
 
     expect(title()).toBe('Ajustes')
-    expect(back).not.toHaveBeenCalled()
+    expect(dropped).not.toHaveBeenCalled()
   })
 
   it('asks first when something was typed, and stays if told to', async () => {
@@ -94,8 +109,8 @@ describe('leaving a new movement', () => {
     await click('discard-keep')
     expect(wrapper.text()).not.toContain('¿Descartar el movimiento?')
     expect(title()).toBe('Nuevo movimiento')
-    expect(push).toHaveBeenCalledTimes(1)
-    expect(back).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledTimes(3)
+    expect(dropped).toHaveBeenCalledWith(-1)
   })
 
   it('gives the focus back after staying', async () => {
@@ -112,14 +127,13 @@ describe('leaving a new movement', () => {
     wrapper.element.remove()
   })
 
-  it('drops the history entry left by a reload on a new movement', async () => {
-    vi.spyOn(history, 'state', 'get').mockReturnValue({ entry: true })
+  it('drops the history entry left by a reload', async () => {
+    vi.spyOn(history, 'state', 'get').mockReturnValue({ level: 1 })
+    resetBackStack()
     wrapper = mount(App, { global: { plugins: [createI18nInstance()] } })
     await flushPromises()
 
-    await click('open-settings')
-
-    expect(back).toHaveBeenCalledTimes(1)
+    expect(dropped).toHaveBeenCalledWith(-1)
   })
 
   it('goes where the bottom bar pointed once discarded', async () => {
@@ -130,7 +144,7 @@ describe('leaving a new movement', () => {
     await click('discard-confirm')
 
     expect(title()).toBe('Facturas')
-    expect(back).toHaveBeenCalledTimes(1)
+    expect(dropped).toHaveBeenCalledTimes(1)
   })
 
   it('asks after the back gesture and keeps the next one working', async () => {
@@ -140,12 +154,11 @@ describe('leaving a new movement', () => {
     await goBack()
     expect(title()).toBe('Nuevo movimiento')
     await click('discard-keep')
-    expect(push).toHaveBeenCalledTimes(2)
+    expect(push).toHaveBeenCalledTimes(4)
 
     await goBack()
     await click('discard-confirm')
     expect(title()).toBe('Ajustes')
-    expect(back).not.toHaveBeenCalled()
   })
 
   it('opens Movimientos on the saved month once saved', async () => {
@@ -162,10 +175,25 @@ describe('leaving a new movement', () => {
 
     expect(title()).toBe('Movimientos')
     expect(wrapper.get('[role="status"]').text()).toBe('Movimiento guardado en marzo de 2020')
-    expect(back).toHaveBeenCalledTimes(1)
+    // Back from there returns to Ajustes.
+    expect(dropped).not.toHaveBeenCalled()
 
     await click('screen-balances')
     await click('screen-history')
     expect(wrapper.text()).not.toContain('Movimiento guardado')
+  })
+})
+
+describe('the back gesture', () => {
+  it('returns to the screen before, one at a time', async () => {
+    wrapper = mount(App, { global: { plugins: [createI18nInstance()] } })
+    await flushPromises()
+    await click('screen-balances')
+    await click('screen-history')
+
+    await goBack()
+    expect(title()).toBe('Saldos')
+    await goBack()
+    expect(wrapper.find('[data-testid="pulse-heading"]').exists()).toBe(true)
   })
 })

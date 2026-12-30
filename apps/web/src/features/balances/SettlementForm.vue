@@ -177,7 +177,12 @@ function submit() {
       />
     </label>
     <div v-if="openingDate" ref="root">
-      <BeforeOpeningQuestion v-model="answer" :opening-date="openingDate" :missing="tried" />
+      <BeforeOpeningQuestion
+        v-model="answer"
+        :opening-date="openingDate"
+        :date="settlementDate"
+        :missing="tried"
+      />
     </div>
     <AccountTiles
       v-model="carlosAccountId"

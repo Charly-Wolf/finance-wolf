@@ -49,3 +49,18 @@ describe('overlapping loads', () => {
     expect(loadFailed.value).toBe(false)
   })
 })
+
+describe('refreshing', () => {
+  it('reads again without saying it is loading, and keeps quiet if that fails', async () => {
+    const task = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValue(new Error('offline'))
+    const { loading, loadFailed, load, refresh } = useLoad(task)
+    await load()
+
+    const done = refresh()
+    expect(loading.value).toBe(false)
+    await done
+
+    expect(task).toHaveBeenCalledTimes(2)
+    expect(loadFailed.value).toBe(false)
+  })
+})

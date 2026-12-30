@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
-import { ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
+import DiscardSheet from '../../components/DiscardSheet.vue'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import type { Account } from '../../lib/api'
@@ -11,7 +12,7 @@ import type { MovementValues } from '../../lib/quickAdd'
 import type { OpeningRefusal } from './history'
 
 // Mounted once per opening, so the form starts from the entry each time.
-defineProps<{
+const props = defineProps<{
   initial: MovementValues
   accounts: Account[]
   /** The debt without this entry. */
@@ -27,6 +28,27 @@ const { t } = useI18n()
 const eurInUse = useEurInUse()
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const invalid = ref<'fields' | 'history.editIncomplete' | 'beforeOpening.answer' | null>(null)
+
+/** The form as it opened. */
+let opened: string | undefined
+const asking = ref(false)
+let focused: Element | null = null
+onMounted(() => (opened = form.value?.snapshot()))
+
+function close() {
+  if (props.submitting) return
+  if (form.value?.snapshot() === opened) emit('close')
+  else {
+    focused = document.activeElement
+    asking.value = true
+  }
+}
+
+/** Gives the focus back, or Escape and Tab would act on the page behind. */
+function keep() {
+  asking.value = false
+  void nextTick(() => (focused as HTMLElement | null)?.focus())
+}
 
 function submit() {
   const values = form.value?.read()
@@ -54,12 +76,12 @@ defineExpose({
     novalidate
     labelledby="edit-title"
     :busy="submitting"
-    @close="emit('close')"
+    @close="close"
     @submit="submit"
   >
     <div class="heading">
       <h3 id="edit-title">{{ t('history.editTitle') }}</h3>
-      <button type="button" class="close" :aria-label="t('history.close')" @click="emit('close')">
+      <button type="button" class="close" :aria-label="t('history.close')" @click="close">
         <AppIcon name="close" />
       </button>
     </div>
@@ -84,11 +106,12 @@ defineExpose({
       class="cancel"
       data-testid="edit-cancel"
       :disabled="submitting"
-      @click="emit('close')"
+      @click="close"
     >
       {{ t('history.cancel') }}
     </button>
   </BottomSheet>
+  <DiscardSheet v-if="asking" edit :unclear="failed" @keep="keep" @discard="emit('close')" />
 </template>
 
 <style scoped>

@@ -11,6 +11,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
+import { useResume } from '../../composables/useResume'
 import {
   fetchBalances,
   fetchBankChecks,
@@ -125,7 +126,7 @@ function show(read: number, balances: BalancesResponse) {
   summary.value = balances
 }
 
-const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
+const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
   const read = ++reads
   // The balances are shown even when the checks cannot be read.
   const [balances, last] = await Promise.all([fetchBalances(), fetchBankChecks().catch(() => null)])
@@ -271,6 +272,11 @@ async function submitSettlement(input: Omit<SettlementInput, 'id' | 'description
   }
 }
 
+// Not under an open sheet: what is being typed would change under the hand.
+useResume(() => {
+  if (!loading.value && !selectedCurrency.value && !checkingId.value) void refresh()
+})
+
 onMounted(async () => {
   await load()
   // A payment may have been left without a clear answer by leaving this screen.
@@ -290,8 +296,14 @@ onMounted(async () => {
       <AppIcon :name="saved === 'balances.saved' ? 'check' : 'alert'" />
       <span>{{ t(saved) }}</span>
     </p>
-    <p v-if="loadFailed" class="banner error">{{ t('balances.loadError') }}</p>
-    <template v-else-if="summary">
+    <template v-if="loadFailed">
+      <p class="banner error" role="alert">{{ t('balances.loadError') }}</p>
+      <button type="button" class="retry" data-testid="balance-retry" @click="load">
+        {{ t('balances.retry') }}
+      </button>
+    </template>
+    <p v-else-if="!summary" class="loading" role="status">{{ t('balances.loading') }}</p>
+    <template v-else>
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
       <CommonTotal :amounts="common" class="balances-common" />
@@ -463,6 +475,18 @@ onMounted(async () => {
   width: min(100%, 560px);
   margin: 0 auto;
   color: var(--text);
+}
+
+.loading {
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.retry {
+  width: 100%;
+  min-height: 48px;
 }
 
 .warning {

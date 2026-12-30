@@ -14,6 +14,9 @@
 - Be brief: result first, no restating the request, no repeated summaries.
 - Never cut what the user needs to decide or act: proposed changes, failures, manual steps,
   the commit message.
+- Whenever something has to be checked on a phone, without being asked, give the steps in the chat: compact and
+  clear, numbered, one action each with what should happen, naming the phone (Android: Carlos, iPhone: Daniela)
+  and whether it needs the deploy first.
 
 ## Architecture
 - `packages/shared`: pure domain logic and Zod schemas. No I/O.

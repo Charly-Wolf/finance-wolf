@@ -14,7 +14,7 @@
   </style>
 </head>
 <body class="area-money">
-<!-- States: #daniela, #two (a debt in each currency), #none, #over (debt larger than the part), the Saldar sheet (#settle, #pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and the bank check (#check, #match, #diff, #more, #record). -->
+<!-- States: #daniela, #two (a debt in each currency), #none, #over (debt larger than the part), the Saldar sheet (#settle, #pool, #limit, #before, #before-missing, #included, #forgotten, #unclear), notices (#saved, #earlier, #nothing) and #loading, #load-error, the bank check (#check, #match, #diff, #more, #record). -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -25,6 +25,10 @@
     </div>
   </div>
   <div class="content">
+    <div class="small muted" data-show="loading" role="status" style="text-align:center;padding:32px 0">Cargando saldos…</div>
+    <div class="banner bad" data-show="load-error" role="alert"><span>No se pudieron cargar los saldos</span></div>
+    <a class="btn block" data-show="load-error" href="#">Reintentar</a>
+    <div data-hide="loading load-error" style="display:contents">
     <div class="effect" data-show="saved" role="status"><svg class="i ok"><use href="#check"/></svg><div>Pago registrado</div></div>
     <div class="banner warn" data-show="earlier" role="status"><svg class="i "><use href="#alert"/></svg><span>El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez.</span></div>
     <div class="banner warn" data-show="nothing" role="status"><svg class="i "><use href="#alert"/></svg><span>Ya no queda deuda. Mira en Movimientos si este pago se guardó.</span></div>
@@ -145,6 +149,7 @@
     <div class="card" data-show="daniela">
       <h2>Cuentas de Carlos <span class="xs" style="text-transform:none;letter-spacing:0">fuera de su saldo</span></h2>
       <div class="kv"><span>Galicia de Carlos</span><span class="num bold">AR$ 210.450,00</span></div>
+    </div>
     </div>
   </div>
 

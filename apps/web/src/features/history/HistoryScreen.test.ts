@@ -848,6 +848,28 @@ describe('History editing', () => {
     expect(lists()).toHaveLength(2)
   })
 
+  it('asks before closing a correction with changes, and closes an untouched one', async () => {
+    stubEdit({})
+    const { wrapper, set } = await openSheet()
+    await set('quick-add-amount', '120')
+
+    await wrapper.get('[role="dialog"]').trigger('keydown.esc')
+    expect(wrapper.text()).toContain('¿Descartar los cambios?')
+
+    await wrapper.get('[data-testid="discard-keep"]').trigger('click')
+    expect(wrapper.find('[data-testid="edit-submit"]').exists()).toBe(true)
+
+    await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    expect(wrapper.text()).toContain('El movimiento queda como estaba')
+    await wrapper.get('[data-testid="discard-confirm"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+    const untouched = await openSheet()
+    await untouched.wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    expect(untouched.wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
   it('reloads when a sheet with a failed save is closed, as it may have been written', async () => {
     const { lists } = stubEdit({ statuses: [500] })
     const { wrapper, set, save } = await openSheet()
@@ -855,6 +877,8 @@ describe('History editing', () => {
     await save()
 
     await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    expect(wrapper.text()).toContain('No sabemos si se guardó')
+    await wrapper.get('[data-testid="discard-confirm"]').trigger('click')
     await flushPromises()
 
     expect(lists()).toHaveLength(2)
@@ -1159,6 +1183,7 @@ describe('editing an entry dated before the opening', () => {
     expect(lists()).toHaveLength(1)
 
     await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+    await wrapper.get('[data-testid="discard-confirm"]').trigger('click')
     await flushPromises()
 
     expect(lists()).toHaveLength(2)

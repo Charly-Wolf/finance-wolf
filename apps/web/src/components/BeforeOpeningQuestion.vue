@@ -6,6 +6,8 @@ import FieldError from './FieldError.vue'
 
 const props = defineProps<{
   openingDate: string
+  /** The date of what is being entered. */
+  date: string
   /** Saving was tried without an answer. */
   missing?: boolean
 }>()
@@ -23,7 +25,13 @@ const unanswered = () => props.missing && !answer.value
     :aria-describedby="unanswered() ? 'before-opening-error' : undefined"
     :tabindex="unanswered() ? -1 : undefined"
   >
-    <legend>{{ t('beforeOpening.question', { date: fullDate(openingDate) }) }}</legend>
+    <legend>
+      {{
+        t(date === openingDate ? 'beforeOpening.sameDay' : 'beforeOpening.question', {
+          date: fullDate(openingDate),
+        })
+      }}
+    </legend>
     <div class="options">
       <button
         v-for="option in options"

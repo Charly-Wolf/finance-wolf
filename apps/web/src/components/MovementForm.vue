@@ -629,7 +629,19 @@ watch(
 
 const unanswered = computed(() => !before.mark.value)
 
-defineExpose({ read, unanswered, askAgain: before.reset, effect, showErrors })
+/** Everything that was typed or picked, to tell whether it changed. */
+function snapshot(): string {
+  return JSON.stringify([
+    amount.value,
+    description.value,
+    date.value,
+    activeCurrency.value,
+    answer.value,
+    selection(),
+  ])
+}
+
+defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showErrors })
 </script>
 
 <template>
@@ -747,6 +759,7 @@ defineExpose({ read, unanswered, askAgain: before.reset, effect, showErrors })
       v-if="openingDate"
       v-model="answer"
       :opening-date="openingDate"
+      :date="date"
       :missing="!!errors.before"
     />
 

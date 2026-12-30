@@ -274,3 +274,6 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-084** UI/UX audit of Cuentas: 41 findings, 5 serious, in `docs/ui-audit.md`; they became FW-114, FW-115 and lines in part B
 - **FW-114** An entry whose answer is lost is looked for by its ID, so a payment, a new entry or a bank difference is never saved twice; "Pago registrado" at the top
 - **FW-082** Simpler Movimientos and entry form: rows by day with a detail sheet, form in order with no preset category, "Transferencia", a message per missing field (the opening question included, with "Guardar" no longer disabled by it), "Guardar" fixed above the navigation; also closed audit A04, A05, A20-A24, A41 (2026-12-30)
+- **FW-100** All movements with filters, search and "Ver más" (checked by the owner, 2026-12-30)
+- **FW-117** Find, compare and switch viewer in the mockup gallery (checked by the owner, 2026-12-30)
+- **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (checked by the owner, 2026-12-30)

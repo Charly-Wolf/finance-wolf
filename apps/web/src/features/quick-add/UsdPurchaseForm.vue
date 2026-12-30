@@ -259,6 +259,7 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset, effect, showEr
       v-if="openingDate"
       v-model="answer"
       :opening-date="openingDate"
+      :date="date"
       :missing="!!errors.before"
     />
 

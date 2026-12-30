@@ -1,5 +1,6 @@
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import type { Screen } from '../components/screen'
+import { setScreenBack, setScreenDepth } from './useBackStack'
 
 /** What a new movement says about leaving it. */
 export interface Entry {
@@ -8,33 +9,30 @@ export interface Entry {
 }
 
 /**
- * The screen on show, without a router. A new movement adds one history entry, so that the back
- * gesture leaves it and not the app.
+ * The screen on show, without a router. It remembers the screens behind it, so that the back
+ * gesture returns to them; on Resumen there are none and it leaves the app.
  */
 export function useNavigation(entry: () => Entry | null | undefined) {
   const screen = ref<Screen>('pulse')
   /** Where to go once the typed movement is discarded; set while that is being asked. */
   const leavingTo = ref<Screen | null>(null)
   const savedMonth = ref<string>()
-  let cameFrom: Screen = 'pulse'
-  // A reload keeps the entry of the new movement it happened on.
-  let inHistory = !!history.state?.entry
+  let behind: Screen[] = []
   let focused: Element | null = null
 
-  function addHistory() {
-    if (inHistory) return
-    history.pushState({ entry: true }, '')
-    inHistory = true
-  }
+  const previous = () => behind.at(-1) ?? 'pulse'
 
   function show(next: Screen) {
     leavingTo.value = null
     savedMonth.value = undefined
+    const found = behind.indexOf(next)
+    if (next === 'pulse') behind = []
+    // Returning to a screen forgets what came after it.
+    else if (found >= 0) behind = behind.slice(0, found)
+    // A new movement is over once left: "back" never returns to it.
+    else if (next !== screen.value && screen.value !== 'quick-add') behind.push(screen.value)
     screen.value = next
-    if (next !== 'quick-add' && inHistory) {
-      inHistory = false
-      history.back()
-    }
+    setScreenDepth(behind.length)
   }
 
   function leave(next: Screen) {
@@ -46,25 +44,16 @@ export function useNavigation(entry: () => Entry | null | undefined) {
   }
 
   function open(next: Screen) {
-    if (screen.value === 'quick-add') {
-      if (next !== 'quick-add') leave(next)
-      return
-    }
-    if (next === 'quick-add') {
-      cameFrom = screen.value
-      addHistory()
-    }
-    show(next)
+    if (screen.value !== 'quick-add') return show(next)
+    if (next !== 'quick-add') leave(next)
   }
 
   function close() {
-    leave(cameFrom)
+    leave(previous())
   }
 
   function keep() {
     leavingTo.value = null
-    // After a back gesture the entry is gone; this tap may add it again.
-    addHistory()
     // Once the sheet is gone.
     void nextTick(() => (focused as HTMLElement | null)?.focus())
   }
@@ -78,16 +67,8 @@ export function useNavigation(entry: () => Entry | null | undefined) {
     savedMonth.value = date.slice(0, 7)
   }
 
-  function onBack() {
-    // Also fires for our own `history.back()`, once the screen has already changed.
-    inHistory = false
-    if (screen.value !== 'quick-add') return
-    if (entry()?.busy) addHistory()
-    else leave(cameFrom)
-  }
-
-  onMounted(() => window.addEventListener('popstate', onBack))
-  onUnmounted(() => window.removeEventListener('popstate', onBack))
+  setScreenBack(() => (screen.value === 'quick-add' ? leave(previous()) : show(previous())))
+  onMounted(() => setScreenDepth(behind.length))
 
   return { screen, leavingTo, savedMonth, open, close, keep, discard, saved }
 }

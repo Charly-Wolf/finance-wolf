@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useResume } from '../../composables/useResume'
 import type {
   ListedMovement,
   LiveOpening,
@@ -80,7 +81,7 @@ const reversalRetry = createRetryId()
 const entryRetry = createRetryId()
 const status = ref<HTMLElement | null>(null)
 
-const { loading, loadFailed, load } = useLoad(async (isCurrent) => {
+const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
   const key = filterKey.value
   const query = filter.value
   const wanted = movementMemory.pages
@@ -224,6 +225,12 @@ watch(filterKey, () => {
   notice.value = null
   return load()
 })
+// Not under an open sheet: what is being typed would change under the hand.
+useResume(() => {
+  if (loading.value) return
+  if (!detail.value && !selected.value && !editing.value && !filtering.value) void refresh()
+})
+
 onMounted(async () => {
   const { scrollTop } = movementMemory
   await load()
@@ -429,7 +436,8 @@ async function submitEdit(values: MovementValues) {
       <span>{{ t('history.loadError') }}</span>
       <button type="button" @click="load">{{ t('history.retry') }}</button>
     </div>
-    <template v-else-if="rows">
+    <p v-else-if="!rows" class="loading" role="status">{{ t('history.loading') }}</p>
+    <template v-else>
       <template v-if="rows.length">
         <template v-for="group in months" :key="group.month">
           <h2>{{ periodLabel(group.month) }}</h2>
@@ -520,6 +528,14 @@ async function submitEdit(values: MovementValues) {
   gap: 12px;
   margin: 0 auto;
   color: var(--text);
+}
+
+.loading {
+  margin: 0;
+  padding: 32px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 button {

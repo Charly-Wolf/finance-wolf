@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import { useBackClose } from '../composables/useBackStack'
 
 const props = defineProps<{
   labelledby: string
@@ -24,6 +25,8 @@ watch(
 function close() {
   if (!props.busy) emit('close')
 }
+
+useBackClose(close)
 
 function trapFocus(event: KeyboardEvent) {
   const controls = [

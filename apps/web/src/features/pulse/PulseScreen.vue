@@ -8,6 +8,7 @@ import CommonTotal from '../../components/CommonTotal.vue'
 import PersonTotals from '../../components/PersonTotals.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
+import { useResume } from '../../composables/useResume'
 import { fetchPulse } from '../../lib/api'
 import { BILLS_ENABLED } from '../../lib/features'
 import { formatMoney as money } from '../../lib/money'
@@ -31,11 +32,16 @@ function iouLabel(minor: number): string {
   return t('pulse.settled')
 }
 
-const { loading, loadFailed, load } = useLoad(async () => {
-  pulse.value = await fetchPulse()
+const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
+  const answer = await fetchPulse()
+  // A slow answer must not replace a newer one.
+  if (isCurrent()) pulse.value = answer
 })
 
 onMounted(load)
+useResume(() => {
+  if (!loading.value) void refresh()
+})
 </script>
 
 <template>

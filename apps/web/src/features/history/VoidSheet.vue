@@ -24,6 +24,7 @@ const { t } = useI18n()
       </template>
     </p>
     <p class="hint">{{ t('history.voidHint') }}</p>
+    <p v-if="row.isOpening" class="opening" role="note">{{ t('history.voidOpeningHint') }}</p>
     <p v-if="row.isPayment" class="hint">{{ t('history.voidPaymentHint') }}</p>
     <p v-if="failed" class="error" role="alert">{{ t('history.voidError') }}</p>
     <button class="confirm" data-testid="void-submit" :disabled="submitting">
@@ -48,6 +49,14 @@ h3 {
 .hint {
   color: var(--muted);
   font-size: 13px;
+}
+
+.opening {
+  border-radius: 12px;
+  background: var(--warn-soft);
+  padding: 10px 12px;
+  color: #8a4207;
+  font-size: 14px;
 }
 
 .error {

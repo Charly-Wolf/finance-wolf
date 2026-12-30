@@ -15,12 +15,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-100** All movements with filters (2026-12-30): check on the phone the list, "Filtrar" (a second tap on
-  Año, Mes or Día removes it), search, "Ver más" with more than 30 and coming back to the same place.
-- **FW-117** Find and compare mockups (owner, 2026-12-30): run `npm run mockups` and check the gallery,
-  its Carlos / Daniela switch and the tab icon.
-- **FW-116** Bottom bar with Movimientos; Ajustes behind the avatar (owner, 2026-12-30): check on the phone that
-  "Movimientos" is not cut.
+- **FW-115** Small fixes from the audit (2026-12-30): check on the phone the back gesture, closing a correction
+  with changes and the figures after coming back to the app.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -36,12 +32,6 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-115 (M) Small fixes from the audit** (mockup of what changes first)
-  - Back closes a sheet or returns to the previous screen (A16). A correction with changes asks before closing (A17).
-  - Saldos and Movimientos say they are loading, and Saldos offers "Reintentar" (A14). Figures are read again when the
-    app comes back to the front (A15).
-  - "Anular" on the opening says that every balance depends on it (A18); "contraasiento" is reworded (A25).
-  - An entry dated the day of the opening is not called "anterior" (A40).
 - **FW-071A (M) Show how each balance is made** (mockup first)
   - Name of the common money: "Cuenta común" (decided 2026-12-30).
   - Saldos starts with the total common money (shown since FW-111), then each one's part; the parts add up to it.

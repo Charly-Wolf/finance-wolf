@@ -2,17 +2,22 @@
 import { useI18n } from 'vue-i18n'
 import BottomSheet from './BottomSheet.vue'
 
-defineProps<{ unclear?: boolean | undefined }>()
+defineProps<{
+  unclear?: boolean | undefined
+  /** A correction is being closed, not a new movement. */
+  edit?: boolean
+}>()
 const emit = defineEmits<{ keep: []; discard: [] }>()
 const { t } = useI18n()
 </script>
 
 <template>
   <BottomSheet labelledby="discard-title" @close="emit('keep')">
-    <h3 id="discard-title">{{ t('entry.discardTitle') }}</h3>
-    <p>{{ t(unclear ? 'entry.unclearHint' : 'entry.discardHint') }}</p>
+    <h3 id="discard-title">{{ t(edit ? 'history.discardTitle' : 'entry.discardTitle') }}</h3>
+    <p v-if="unclear">{{ t('entry.unclearHint') }}</p>
+    <p v-else>{{ t(edit ? 'history.discardHint' : 'entry.discardHint') }}</p>
     <button type="button" class="keep" data-testid="discard-keep" @click="emit('keep')">
-      {{ t('entry.keep') }}
+      {{ t(edit ? 'history.keep' : 'entry.keep') }}
     </button>
     <button type="button" data-testid="discard-confirm" @click="emit('discard')">
       {{ t('entry.discard') }}
