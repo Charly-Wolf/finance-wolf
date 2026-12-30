@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412" />
+  <title>Al abrir la app</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body { margin: 0; }
+    .stage { position: relative; width: 412px; height: 915px; overflow: hidden; cursor: pointer; }
+    .stage iframe { width: 412px; height: 915px; border: 0; pointer-events: none; }
+
+    .splash { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(160deg, #7c3aed, #4f46e5 55%, #06b6d4); animation: splash-out 0.3s 1.35s ease-in forwards; }
+    .splash svg { width: 220px; height: 220px; overflow: visible; }
+    .wolf { transform-box: fill-box; transform-origin: center; animation: splash-rise 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .eyes { transform-box: fill-box; transform-origin: center; animation: splash-blink 0.22s 0.55s ease-in-out; }
+    .line { stroke-dasharray: 100; animation: splash-draw 0.45s 0.6s ease-out both; }
+    .tip { transform-box: fill-box; transform-origin: center; animation: splash-tip 0.25s 1s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .splash b { color: #fff; font-size: 26px; letter-spacing: -0.01em; animation: splash-name 0.35s 0.35s ease-out both; }
+    @keyframes splash-rise { from { opacity: 0; transform: translateY(50px) scale(0.6); } }
+    @keyframes splash-blink { 50% { transform: scaleY(0.1); } }
+    @keyframes splash-draw { from { stroke-dashoffset: 100; opacity: 0; } 1% { opacity: 1; } }
+    @keyframes splash-tip { from { opacity: 0; transform: scale(0); } }
+    @keyframes splash-name { from { opacity: 0; transform: translateY(8px); } }
+    @keyframes splash-out { to { opacity: 0; transform: scale(1.08); visibility: hidden; } }
+
+    /* #still: the moment with everything in place, for screenshots. */
+    html[data-state='still'] .splash, html[data-state='still'] .splash * { animation: none; }
+  </style>
+  <script>document.documentElement.dataset.state = location.hash.slice(1)</script>
+</head>
+<body>
+<!-- Plays once over Resumen; a tap plays it again. State: #still. -->
+<div class="stage" onclick="location.reload()">
+  <iframe src="pulse.html" title="Resumen" tabindex="-1"></iframe>
+  <div class="splash" aria-hidden="true">
+    <svg viewBox="0 0 512 512">
+      <g transform="translate(38 -12) scale(.85)">
+        <g class="wolf">
+          <path d="M96 92l92 70h136l92-70-14 168 34 62-90 40-90 84-90-84-90-40 34-62z" fill="#fff" />
+          <path d="M96 92l92 70-78 62zM416 92l-92 70 78 62z" fill="#e0e7ff" />
+          <path class="eyes" d="M160 262l66 24-18 22-36-10zM352 262l-66 24 18 22 36-10z" fill="#312e81" />
+          <path d="M224 368h64l-32 36z" fill="#312e81" />
+        </g>
+      </g>
+      <path class="line" pathLength="100" d="M124 452l82-34 56 22 122-66" fill="none" stroke="#4ade80" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+      <path class="tip" d="M354 350l70-10-28 66z" fill="#4ade80" />
+    </svg>
+    <b>Finance Wolf</b>
+  </div>
+</div>
+</body>
+</html>

@@ -62,6 +62,20 @@ describe('App', () => {
     expect(wrapper.text()).toContain('No se pudo contactar la API')
   })
 
+  it('heads Resumen with the icon, the day in Argentina and a greeting', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-01T01:00:00Z'))
+    stubHealth(Response.json({ status: 'ok', db: 'ok' }))
+
+    const wrapper = mountApp()
+    await flushPromises()
+
+    expect(wrapper.get('header h1').text()).toBe('31 diciembre 2026')
+    expect(wrapper.get('header p').text()).toBe('Hola Carlos')
+    expect(wrapper.get('header img').attributes('src')).toBe('/icon.svg')
+    vi.useRealTimers()
+  })
+
   it('offers logout in Ajustes', async () => {
     stubHealth(Response.json({ status: 'ok', db: 'ok' }))
 
@@ -161,7 +175,7 @@ describe('App', () => {
     const wrapper = mountApp()
     await flushPromises()
 
-    expect(wrapper.text()).toContain(`Hola ${name} ·`)
+    expect(wrapper.text()).toContain(`Hola ${name}`)
     expect(wrapper.get('.avatar').text()).toBe(person)
   })
 

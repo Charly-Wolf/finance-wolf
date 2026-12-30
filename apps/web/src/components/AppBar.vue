@@ -44,7 +44,7 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
       <span v-else-if="area" class="area-icon">
         <AppIcon :name="icon ?? (area === 'money' ? 'wallet' : 'file')" />
       </span>
-      <span v-else class="brand-mark">FW</span>
+      <img v-else class="brand-mark" :src="'/icon.svg'" alt="" width="40" height="40" />
       <div>
         <h1>{{ title }}</h1>
         <p v-if="subtitle">{{ subtitle }}</p>
@@ -114,16 +114,9 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
 }
 
 .brand-mark {
-  display: grid;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   flex: none;
-  place-items: center;
-  border-radius: 11px;
-  color: #fff;
-  background: var(--brand);
-  font-size: 15px;
-  font-weight: 800;
 }
 
 h1,
@@ -170,6 +163,13 @@ h1 {
   color: var(--text);
   background: var(--card);
   box-shadow: var(--shadow);
+}
+
+/* The longest date, "30 septiembre 2026", must fit a narrow phone. */
+@media (max-width: 379px) {
+  h1 {
+    font-size: 19px;
+  }
 }
 
 .closable .brand {

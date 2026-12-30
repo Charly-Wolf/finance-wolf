@@ -11,7 +11,7 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'logos/*.png'],
+      includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png', 'logos/*.png'],
       manifest: {
         name: 'Finance Wolf',
         short_name: 'Finance Wolf',
@@ -19,7 +19,7 @@ export default defineConfig({
         display: 'standalone',
         start_url: '/',
         theme_color: '#1f2937',
-        background_color: '#1f2937',
+        background_color: '#4f46e5',
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

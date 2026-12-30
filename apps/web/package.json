@@ -7,7 +7,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
-    "icons": "pwa-assets-generator"
+    "icons": "pwa-assets-generator && pwa-assets-generator --config pwa-assets-full.config.ts"
   },
   "dependencies": {
     "vue": "^3.5.48",

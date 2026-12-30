@@ -7,10 +7,43 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <link rel="stylesheet" href="/src/splash.css" />
     <title>Finance Wolf</title>
   </head>
   <body>
     <div id="app"></div>
+    <!-- Outside the app, so it shows before Vue loads; plays once each time the page is loaded. -->
+    <div class="splash" data-testid="splash" aria-hidden="true">
+      <svg viewBox="0 0 512 512">
+        <g transform="translate(38 -12) scale(.85)">
+          <g class="wolf">
+            <path
+              d="M96 92l92 70h136l92-70-14 168 34 62-90 40-90 84-90-84-90-40 34-62z"
+              fill="#fff"
+            />
+            <path d="M96 92l92 70-78 62zM416 92l-92 70 78 62z" fill="#e0e7ff" />
+            <path
+              class="eyes"
+              d="M160 262l66 24-18 22-36-10zM352 262l-66 24 18 22 36-10z"
+              fill="#312e81"
+            />
+            <path d="M224 368h64l-32 36z" fill="#312e81" />
+          </g>
+        </g>
+        <path
+          class="line"
+          pathLength="100"
+          d="M124 452l82-34 56 22 122-66"
+          fill="none"
+          stroke="#4ade80"
+          stroke-width="28"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path class="tip" d="M354 350l70-10-28 66z" fill="#4ade80" />
+      </svg>
+      <b>Finance Wolf</b>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

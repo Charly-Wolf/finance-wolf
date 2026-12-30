@@ -15,6 +15,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-124 (S) Opening animation**
+  - A short wolf animation (about 1.2 s) when the app is opened from scratch, not on coming back; it never blocks
+    taps and is off with "reduce motion". Mockup: `splash.html`.
+  - New app icon (wolf and rising chart), also in Resumen's header, headed by the day ("31 diciembre 2026").
+  - To check on both phones after the deploy.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

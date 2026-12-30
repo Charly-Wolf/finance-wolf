@@ -16,7 +16,7 @@ import OpeningScreen from './features/opening/OpeningScreen.vue'
 import ObligationsScreen from './features/obligations/ObligationsScreen.vue'
 import PulseScreen from './features/pulse/PulseScreen.vue'
 import QuickAddScreen from './features/quick-add/QuickAddScreen.vue'
-import { currentPeriod, monthLabel } from './lib/dates'
+import { dayTitle, todayInBuenosAires } from './lib/dates'
 import { BILLS_ENABLED } from './lib/features'
 import { resetCardEyes } from './composables/useHiddenCard'
 import { useNavigation } from './composables/useNavigation'
@@ -53,7 +53,7 @@ const title = computed(() => {
   if (screen.value === 'balances') return t('balances.heading')
   if (screen.value === 'history') return t('history.heading')
   if (screen.value === 'obligations') return t('areas.bills.title')
-  if (screen.value === 'pulse') return monthLabel(currentPeriod())
+  if (screen.value === 'pulse') return dayTitle(todayInBuenosAires())
   if (screen.value === 'more') return t('more.heading')
   if (screen.value === 'opening') return t('opening.heading')
   if (screen.value === 'categories') return t('categories.heading')
@@ -63,13 +63,7 @@ const subtitle = computed(() => {
   if (session.value !== 'signed-in') return ''
   if (area.value) return t(`areas.${area.value}.subtitle`)
   if (screen.value === 'pulse') {
-    const day = new Intl.DateTimeFormat('es-AR', {
-      timeZone: 'America/Argentina/Buenos_Aires',
-      day: 'numeric',
-      month: 'short',
-    }).format(new Date())
-    const name = person.value && PERSON_NAMES[person.value]
-    return t('app.pulseSubtitle', { name, day })
+    return t('app.pulseSubtitle', { name: person.value && PERSON_NAMES[person.value] })
   }
   if (screen.value === 'opening') return t('opening.subtitle')
   if (screen.value === 'categories') return t('categories.subtitle')

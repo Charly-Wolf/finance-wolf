@@ -29,6 +29,7 @@
 <body>
 <nav>
   <span class="viewer" role="group" aria-label="Vista"><button type="button" data-view="carlos">Carlos</button><button type="button" data-view="daniela">Daniela</button></span>
+  <a href="#splash">Al abrir</a>
   <a href="#pulse">Resumen</a>
   <a href="#balances">Saldos</a>
   <a href="#movements">Movimientos</a>
@@ -42,6 +43,13 @@
 </nav>
 <main>
 <p>Elegí arriba quién mira: cambian "Tu saldo", colores, deuda y nombres de cuentas.</p>
+<section id="splash" data-page="splash.html">
+  <h2>Al abrir la app</h2>
+  <div class="gallery">
+    <figure><figcaption>0 · Animación (tocá para repetir)</figcaption><iframe src="splash.html"></iframe></figure>
+    <figure><figcaption>0b · Animación, cuadro fijo</figcaption><iframe src="splash.html#still"></iframe></figure>
+  </div>
+</section>
 <section id="pulse" data-page="pulse.html">
   <h2>Resumen</h2>
   <div class="gallery">

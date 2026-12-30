@@ -92,3 +92,7 @@ export const fullDate = (date: string) => `${shortDate(date)} ${date.slice(0, 4)
 
 /** `DD/MM/YYYY`. */
 export const numericDate = (date: string) => date.split('-').reverse().join('/')
+
+/** A day with its whole month and the year: "31 diciembre 2026". */
+export const dayTitle = (date: string) =>
+  `${dayLabel(date).replace(' de ', ' ')} ${date.slice(0, 4)}`
