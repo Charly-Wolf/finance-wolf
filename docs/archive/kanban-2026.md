@@ -271,3 +271,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-102** Web security layer: writes from another site are refused, protective headers, errors logged without private data
 - **FW-112** Own dollars are named "USD de Carlos" and "USD de Daniela"; Saldos iniciales says where they are
 - **FW-113** Saldos calls the common money "Dinero mezclado", names BNA on its pesos and lists where it is
+- **FW-084** UI/UX audit of Cuentas: 41 findings, 5 serious, in `docs/ui-audit.md`; they became FW-114, FW-115 and lines in part B

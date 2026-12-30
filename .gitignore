@@ -32,3 +32,8 @@ deploy_key*
 
 # Editor swap files
 *.swp
+
+# Third-party design skill, installed locally (FW-084)
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md
+.impeccable/

@@ -25,24 +25,39 @@ When part A is deployed, the two weeks without Excel start, in parallel with par
 
 ### Part B: easy to understand
 
-The mockups of FW-071A, FW-071B and FW-082 are approved together; the code is one card at a time.
+The mockups of FW-071A, FW-071B and FW-082 are approved together; the code is one card at a time. The app is their
+base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
+screen updates it in the same card. `A..` below are findings of that audit.
 
-- **FW-084 (S) UI/UX audit** (first card of part B, before its mockups)
-  - The third-party `/impeccable` skill is reviewed by the owner before installing it.
-  - It evaluates the Cuentas screens and changes nothing; findings are listed with a priority.
-  - The owner picks which ones become cards; a design change updates its mockup first.
+- **FW-114 (M) A payment is never lost or saved twice** (ledger)
+  - After a failed save the balances are read again and the same payment keeps its ID, also if the sheet was closed;
+    trying again never records it twice (A01). The other forms that save entries are checked for the same case.
+  - The sheet does not close while saving, so a failure is always seen (A02).
+  - "Pago registrado" shows at the top of Saldos and is announced (A06). After a failure the focus stays in the sheet
+    and Escape closes it; on closing, focus goes back to the button (A27).
+- **FW-115 (M) Small fixes from the audit** (mockup of what changes first)
+  - Back closes a sheet or returns to the previous screen (A16). A correction with changes asks before closing (A17).
+  - Saldos and Movimientos say they are loading, and Saldos offers "Reintentar" (A14). Figures are read again when the
+    app comes back to the front (A15).
+  - "Anular" on the opening says that every balance depends on it (A18); "contraasiento" is reworded (A25).
+  - An entry dated the day of the opening is not called "anterior" (A40).
+
 - **FW-071A (M) Show how each balance is made** (mockup first)
   - Saldos starts with the total common money (shown since FW-111), then each one's part; the parts add up to it.
   - Each part shows its sum: half of the common money, own dollars, plus or minus the debt. Pulso agrees.
   - When a debt is larger than the debtor's part, a notice says the other's balance is more than the bank holds.
   - Colours have a meaning (was FW-072): blue and purple only identify Carlos and Daniela, other amounts use the
-    text colour except the green income of FW-093, and the wording still says it without colour.
+    text colour except the green income of FW-093, and the wording still says it without colour. Daniela's avatar is purple (A29).
+  - Dollars do not look shared (A11); a failed bank check shows on the figures it affects, also on Resumen (A12).
+  - The initial debt has its own row (A10), and the common money has one name everywhere, chosen by the owner (A26).
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - One card says who owes, how much and since when, per currency, with "Saldar".
   - With no debt it says "Están al día". The meaning of "since when" is agreed with the owner first.
   - The debt can also be settled from the common account; the form explains that it goes down by half of what is
     taken out, and what is left (D28).
   - Daniela's `Unreconciled` account gets a clear name: it is her only own account in pesos.
+  - The payment sheet says the currency (A07), does not choose the other one's account (A08) and names the limit when the
+    amount is over the debt (A09). On Resumen the debt has its own place (A13); no debt has one wording (A33).
 - **FW-082 (M) Simpler Movimientos and entry form** (mockup first)
   - A row shows what, when, amount and debt effect (only if there is one, FW-110); tapping it opens the detail with Editar and Anular.
   - The form asks in order: amount, what it was, for whom, who paid. The turn shows only when it changes the split.
@@ -50,11 +65,17 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together; the code is on
   - No category is chosen in advance, and "Guardar" is always visible above the navigation.
   - No internal account code is shown (`C:Unreconciled:ARS`), Carlos's placeholder account is not offered, and
     the currency group has a Spanish label (was FW-073). The colour rules of FW-071A apply.
+  - Choosing "for whom" never changes who paid, and the debt line stays in view (A04). When the turn changes the split, the
+    form says so (A20).
+  - The effect says what happens to the current debt, from the viewer's side: it goes up or down (A05).
+  - Missing data is named by its field, and the message goes away when corrected (A22). Money taken from the common account
+    is not a "Gasto" (A23). Changing the kind does not carry over the description (A24).
+  - The opening row shows only its name and date (A41).
 - **FW-100 (M) All movements with filters** (after FW-082, mockup first)
   - Movimientos lists every entry, newest first, grouped by month, 30 at a time with "Ver más", paginated by the API.
   - "Filtrar" picks period (all, year, month), type (all, expense, income, other) and category or concept.
   - Search by description; "Mostrar anulados" moves into the filters; active filters are removed with one tap.
-  - No totals per filter. After a save (FW-096) the full list is what opens.
+  - No totals per filter. After a save (FW-096) the full list is what opens. Coming back keeps the place (A38).
 
 ## Phase 2: Sierra bills
 
@@ -154,3 +175,6 @@ Not approved. The owner decides if and when an idea becomes a card.
 Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
 
 - FW-063 is checked with FW-076.
+- Text that follows the phone's text size (audit A28).
+- Polish from the audit (`docs/ui-audit.md`): one Spanish form of address (A30), messages that contradict the app (A31, A32),
+  small buttons (A34), long amounts (A35), icons and minus signs (A36), the space of Facturas on Resumen (A37).

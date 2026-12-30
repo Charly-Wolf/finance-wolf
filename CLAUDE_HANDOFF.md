@@ -1,23 +1,23 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-30, on top of commit `6463f74` (FW-102) plus FW-112 and FW-113. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-30, on top of commit `cd2ffa3` (FW-113) plus FW-084. Trust Git over this file. Keep it under 50 lines.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`).
-- Everything up to FW-083 is deployed (owner, 2026-12-30), migration `0011` included; backup green.
-- Phase 1 has part A (figures to trust) and part B (easy to understand); order in `KANBAN.md`.
+- Everything up to FW-113 is deployed (seen in the owner's screenshots, 2026-12-30), migration `0011` included.
+- Phase 1, Cuentas (`docs/ROADMAP.md`), part B; order in `KANBAN.md`. Mockups always match the app.
 - Before phase 2, remind the owner to find out about direct debit. Decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
-  dollar purchases and settlements are voided and entered again; bill payments before the opening
-  stay refused; a settlement stays limited to today's debt.
+  dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt.
 - FW-074: Facturas says it is not available (`lib/features.ts`), no PDF share target, empty calendar feed.
 - FW-083: check against the bank, `features/balances/BankCheckSheet.vue`, `apps/api/src/bank-checks.ts`.
   The owner corrects the approximate opening figures before the first check. More money in an own account is only shown. Galicia and
   Mercado Pago are checked too, by Carlos only.
-- FW-112 (own dollars named "USD de …", detail on Saldos iniciales) is done; no migration. Deploy it with `./ship --deploy`.
-- FW-102 (web security layer): committed; deploy not confirmed; no migration. Origin check and API headers: `apps/api/src/request-origin.ts`;
+- FW-102 (web security layer): origin check and API headers: `apps/api/src/request-origin.ts`;
   page headers: `apps/web/public/_headers`; logs: `apps/api/src/log-error.ts`. The Access cookie is `Lax` and HttpOnly since 2026-12-30:
   sign-in checked on Android; **pending: Daniela signs out and in on the iPhone**.
-- FW-113 (Saldos labels: "Dinero mezclado") is done; no migration. Other screens still say "Cuenta común". Part A is complete. Next: **FW-084** (UI/UX audit), first card of part B; the owner reviews the `/impeccable` skill first.
+- FW-084 (audit) is done: `docs/ui-audit.md`. Next: **FW-114** (ledger, Opus): a payment whose answer is lost can be saved
+  twice (`features/balances/BalancesScreen.vue`, `closeSettlement` resets the retry ID).
+- `/impeccable` 4.13.22 is installed in this project only, without its hook, ignored by Git, for `critique` of new mockups.
+  Its installer adds a browser bridge (`NativeMessagingHosts/style.impeccable.browser.json`): remove it.
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
