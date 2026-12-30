@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+  bankDifference,
   isBankCheckAccount,
   isOwnCommonAccount,
   type BalancesResponse,
@@ -20,13 +21,15 @@ import {
   isOpeningRefusal,
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
-import { commonAmounts, personAmounts } from '../../lib/personAmounts'
+import { commonPesos, personParts } from '../../lib/personAmounts'
 import { keptEntrySaver } from '../../lib/entrySaver'
 import { buildSettlementRequest, type SettlementInput } from './balances'
 import { accountLabel, myAccountLabel } from './labels'
 import AppIcon from '../../components/AppIcon.vue'
 import CommonTotal from '../../components/CommonTotal.vue'
-import PersonTotals from '../../components/PersonTotals.vue'
+import FoldSection from '../../components/FoldSection.vue'
+import OtherPart from '../../components/OtherPart.vue'
+import OwnDollars from '../../components/OwnDollars.vue'
 import BankCheckSheet from './BankCheckSheet.vue'
 import BankRow from './BankRow.vue'
 import type { CheckedAccount } from './bankCheck'
@@ -71,9 +74,9 @@ const otherBalances = computed(
       (b) => b.currency === 'USD' || (b.currency === 'EUR' && b.minor !== 0),
     ) ?? [],
 )
-const common = computed(() => commonAmounts(summary.value?.people ?? []))
-const mine = computed(() => personAmounts(summary.value?.people ?? [], me.value))
-const hers = computed(() => personAmounts(summary.value?.people ?? [], other.value))
+const common = computed(() => commonPesos(summary.value?.people ?? []))
+const mine = computed(() => personParts(summary.value?.people ?? [], me.value))
+const hers = computed(() => personParts(summary.value?.people ?? [], other.value))
 const pool = computed(
   () => summary.value?.pool.filter((b) => b.currency === 'ARS' || b.minor !== 0) ?? [],
 )
@@ -140,6 +143,14 @@ function lastCheck(account: CheckedAccount): LastBankCheck | null | undefined {
   if (!checks.value) return undefined
   return checks.value.find((check) => check.accountId === account.id) ?? null
 }
+
+/** One of the folded accounts did not match, which the fold would hide. */
+const bankDiffers = computed(() =>
+  [pesos.value, ...ownInCommon.value].some((account) => {
+    const last = account && lastCheck(account)
+    return !!last && bankDifference(last) !== 0
+  }),
+)
 
 function checkTitle(account: CheckedAccount): string {
   return account.owner === 'P' || isOwnCommonAccount(account)
@@ -306,22 +317,14 @@ onMounted(async () => {
     <template v-else>
       <p v-if="summary.provisional" class="banner warning">{{ t('balances.provisional') }}</p>
 
-      <CommonTotal :amounts="common" class="balances-common" />
+      <CommonTotal :minor="common" :part="mine.ars" class="balances-common" />
 
-      <article
-        :class="['card person mine', `person-${me.toLowerCase()}`]"
-        data-testid="balance-mine"
-      >
-        <h2>{{ t('balances.mine') }}</h2>
-        <PersonTotals :person="me" :amounts="mine" />
+      <article class="card" data-testid="balance-mine">
+        <OwnDollars :parts="mine.foreign" detail />
       </article>
 
-      <article
-        :class="['card person hers', `person-${other.toLowerCase()}`]"
-        data-testid="balance-hers"
-      >
-        <h2>{{ t('balances.hers', { name: otherName }) }}</h2>
-        <PersonTotals :person="other" :amounts="hers" />
+      <article class="card" data-testid="balance-hers">
+        <OtherPart :parts="hers" detail />
       </article>
 
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
@@ -375,37 +378,39 @@ onMounted(async () => {
       <WhyBalance :iou="summary.iou" @history="emit('open', 'history')" />
 
       <article class="card" data-testid="balance-common">
-        <h2>
-          {{ t('balances.poolHeading') }} <small>{{ t('balances.poolHolder') }}</small>
-        </h2>
-        <template v-for="balance in pool" :key="balance.currency">
+        <FoldSection
+          :title="t('balances.bankHeading')"
+          :warning="bankDiffers ? t('balances.bankDiffers') : undefined"
+        >
+          <template v-for="balance in pool" :key="balance.currency">
+            <BankRow
+              v-if="balance.currency === 'ARS' && pesos"
+              :label="t('balances.poolCurrencies.ARS')"
+              :minor="balance.minor"
+              currency="ARS"
+              :check="lastCheck(pesos)"
+              :verify-label="checkTitle(pesos)"
+              data-testid="bank-row-P"
+              @verify="checkingId = pesos.id"
+            />
+            <div v-else class="balance-row">
+              <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
+              <strong>{{ money(balance.minor, balance.currency) }}</strong>
+            </div>
+          </template>
           <BankRow
-            v-if="balance.currency === 'ARS' && pesos"
-            :label="t('balances.poolCurrencies.ARS')"
-            :minor="balance.minor"
-            currency="ARS"
-            :check="lastCheck(pesos)"
-            :verify-label="checkTitle(pesos)"
-            data-testid="bank-row-P"
-            @verify="checkingId = pesos.id"
+            v-for="account in ownInCommon"
+            :key="account.id"
+            :label="t(`balances.ownDollars.${account.owner}`)"
+            :minor="account.minor"
+            :currency="account.currency"
+            :person="account.owner === 'D' ? 'D' : 'C'"
+            :check="lastCheck(account)"
+            :verify-label="checkTitle(account)"
+            :data-testid="`bank-row-${account.owner}`"
+            @verify="checkingId = account.id"
           />
-          <div v-else class="balance-row">
-            <span>{{ t(`balances.poolCurrencies.${balance.currency}`) }}</span>
-            <strong>{{ money(balance.minor, balance.currency) }}</strong>
-          </div>
-        </template>
-        <BankRow
-          v-for="account in ownInCommon"
-          :key="account.id"
-          :label="t(`balances.ownDollars.${account.owner}`)"
-          :minor="account.minor"
-          :currency="account.currency"
-          :person="account.owner === 'D' ? 'D' : 'C'"
-          :check="lastCheck(account)"
-          :verify-label="checkTitle(account)"
-          :data-testid="`bank-row-${account.owner}`"
-          @verify="checkingId = account.id"
-        />
+        </FoldSection>
       </article>
 
       <article v-if="me === 'C' || outside.length" class="card" data-testid="balance-outside">
@@ -522,12 +527,6 @@ onMounted(async () => {
 
 .balances-common {
   margin-bottom: 12px;
-}
-
-.person {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 
 .main-balance {

@@ -48,8 +48,8 @@ test('shows balances and records a settlement', async ({ page }) => {
 
   await page.getByTestId('screen-balances').click()
   await expect(page.getByRole('heading', { name: 'Saldos', level: 1 })).toBeVisible()
-  await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
-  await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Daniela')
+  await expect(page.getByTestId('balance-mine')).toContainText('Tus dólares')
+  await expect(page.getByTestId('balance-hers')).toContainText('Lo de Daniela')
   await page.getByTestId('balance-settle-ARS').click()
   await page.getByTestId('settlement-date').fill('2026-12-28')
   await page.getByTestId('settlement-submit').click()
@@ -60,6 +60,7 @@ test('shows balances and records a settlement', async ({ page }) => {
 test('checks the common pesos against the bank', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('screen-balances').click()
+  await page.getByText('Verificar con el banco').click()
   await page.getByTestId('bank-row-P').getByRole('button').click()
   // Far from what the other tests leave in the shared database.
   await page.getByTestId('bank-check-amount').fill('99999999')
@@ -110,7 +111,7 @@ test('shows the Pulse dashboard by default', async ({ page }) => {
 
   await expect(page.getByTestId('pulse-heading')).toHaveText('Resumen')
   await expect(page.getByTestId('pulse-month-card')).toBeVisible()
-  await expect(page.getByTestId('pulse-money-card')).toContainText('Saldo de Daniela')
+  await expect(page.getByTestId('pulse-money-card')).toContainText('Lo de Daniela')
 })
 
 test.describe('as Daniela', () => {
@@ -124,9 +125,9 @@ test.describe('as Daniela', () => {
     await page.goto('/')
 
     await page.getByTestId('screen-balances').click()
-    await expect(page.getByTestId('balance-mine')).toContainText('Tu saldo')
-    await expect(page.getByTestId('common-total')).toContainText('Total en común')
-    await expect(page.getByTestId('balance-hers')).toContainText('Saldo de Carlos')
+    await expect(page.getByTestId('balance-mine')).toContainText('Tus dólares')
+    await expect(page.getByTestId('common-total')).toContainText('Pesos en la cuenta común')
+    await expect(page.getByTestId('balance-hers')).toContainText('Lo de Carlos')
   })
 })
 

@@ -1,21 +1,23 @@
-import type { BalancesResponse, Person } from '@finance-wolf/shared'
+import type { BalancesResponse, Currency, Person } from '@finance-wolf/shared'
 
-type People = BalancesResponse['people']
+/** One person's balance in a currency, with what it is made of. */
+export type PersonPart = BalancesResponse['people'][number]
 
 /** One person's pesos and dollars, plus euros only when there are any. */
-export function personAmounts(people: People, person: Person) {
-  const of = (currency: People[number]['currency']) =>
-    people.find((row) => row.person === person && row.currency === currency)?.minor ?? 0
-  return { ars: of('ARS'), usd: of('USD'), eur: of('EUR') }
+export function personParts(people: readonly PersonPart[], person: Person) {
+  const of = (currency: Currency): PersonPart =>
+    people.find((row) => row.person === person && row.currency === currency) ?? {
+      person,
+      currency,
+      minor: 0,
+      poolMinor: 0,
+      ownMinor: 0,
+    }
+  const eur = of('EUR')
+  return { ars: of('ARS'), foreign: eur.minor === 0 ? [of('USD')] : [of('USD'), eur] }
 }
 
-/** The common money: both parts together, which the debt between them does not change. */
-export function commonAmounts(people: People) {
-  const carlos = personAmounts(people, 'C')
-  const daniela = personAmounts(people, 'D')
-  return {
-    ars: carlos.ars + daniela.ars,
-    usd: carlos.usd + daniela.usd,
-    eur: carlos.eur + daniela.eur,
-  }
+/** The pesos of the common account: both halves together. */
+export function commonPesos(people: readonly PersonPart[]): number {
+  return personParts(people, 'C').ars.poolMinor + personParts(people, 'D').ars.poolMinor
 }

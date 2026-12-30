@@ -1,34 +1,27 @@
 <script setup lang="ts">
-import type { Currency } from '@finance-wolf/shared'
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatMoney } from '../lib/money'
-import type { commonAmounts } from '../lib/personAmounts'
+import type { PersonPart } from '../lib/personAmounts'
 import AppIcon from './AppIcon.vue'
+import BalanceSum from './BalanceSum.vue'
 
-const props = defineProps<{ amounts: ReturnType<typeof commonAmounts> }>()
+/** The pesos of the common account and, smaller, the viewer's part of them. */
+defineProps<{ minor: number; part: PersonPart }>()
 const { t } = useI18n()
-
-const totals = computed(() => {
-  const { ars, usd, eur } = props.amounts
-  const shown: [Currency, number][] = [
-    ['ARS', ars],
-    ['USD', usd],
-  ]
-  if (eur !== 0) shown.push(['EUR', eur])
-  return shown
-})
 </script>
 
 <template>
   <div class="common" data-testid="common-total">
     <h2><AppIcon name="wallet" />{{ t('balances.common') }}</h2>
-    <dl>
-      <div v-for="[currency, minor] in totals" :key="currency">
-        <dt>{{ t(`totals.${currency}`) }}</dt>
-        <dd>{{ formatMoney(minor, currency) }}</dd>
-      </div>
-    </dl>
+    <strong class="total">{{ formatMoney(minor, 'ARS') }}</strong>
+    <details class="part">
+      <summary data-testid="my-part">
+        <span>{{ t('balances.myPart') }}</span>
+        <b>{{ formatMoney(part.minor, 'ARS') }}</b>
+        <AppIcon name="chevron" class="arrow" />
+      </summary>
+      <BalanceSum :part="part" />
+    </details>
   </div>
 </template>
 
@@ -40,6 +33,7 @@ const totals = computed(() => {
   color: #fff;
   background: linear-gradient(135deg, var(--brand), #095a4e);
   box-shadow: 0 8px 20px rgb(13 122 105 / 24%);
+  font-variant-numeric: tabular-nums;
 }
 
 h2 {
@@ -51,38 +45,55 @@ h2 {
   font-weight: 600;
 }
 
-h2 :deep(.icon) {
+.icon {
   width: 16px;
   height: 16px;
+  flex: none;
 }
 
-dl {
+.total {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.part {
+  margin: 10px 0 0;
+  border-top: 1px solid rgb(255 255 255 / 25%);
+  font-size: 13px;
+}
+
+summary {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
 }
 
-/* An amount too wide for the row of its label goes under it. */
-dl > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 12px;
+summary::-webkit-details-marker {
+  display: none;
 }
 
-dt {
-  color: rgb(255 255 255 / 92%);
-  font-size: 11.5px;
+/* The row to tap is tall already. */
+details:not([open]) {
+  margin-bottom: -12px;
 }
 
-dd {
-  margin: 0 0 0 auto;
-  font-size: 26px;
-  font-weight: 700;
+b {
+  margin-left: auto;
+  font-size: 19px;
   letter-spacing: -0.02em;
   white-space: nowrap;
+}
+
+.arrow {
+  transform: rotate(90deg);
+}
+
+details[open] .arrow {
+  transform: rotate(-90deg);
 }
 </style>

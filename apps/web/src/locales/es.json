@@ -38,11 +38,6 @@
     "heading": "Ajustes",
     "ledger": "Cuentas"
   },
-  "totals": {
-    "ARS": "Pesos",
-    "USD": "Dólares",
-    "EUR": "Euros"
-  },
   "pulse": {
     "heading": "Resumen",
     "loading": "Cargando resumen…",
@@ -52,11 +47,7 @@
     "paidSummary": "{paid} / {total} pagadas",
     "dueSoonCount": "{count} por vencer",
     "overdueCount": "{count} vencidas",
-    "included": "(incluido)",
-    "noDebt": "Sin deuda entre ustedes",
-    "owesMe": "{name} te debe",
-    "iOwe": "Debes a {name}",
-    "settled": "Saldo en cero",
+    "noDebt": "Están al día",
     "viewAll": "Ver todas las facturas",
     "noneDue": "No hay vencimientos pendientes este mes.",
     "amountPending": "Importe pendiente",
@@ -101,7 +92,7 @@
     "receiving": "¿Dónde entró?",
     "receivingDollars": "¿Quién recibió los dólares?",
     "drawAccount": "¿A qué cuenta?",
-    "drawSource": "Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.",
+    "drawSource": "Pasa pesos de la cuenta común a una cuenta propia, por ejemplo mi Galicia o Deel.",
     "incomeSplit": "Se reparte 50 / 50.",
     "amount": "Importe",
     "description": "Descripción",
@@ -113,7 +104,7 @@
     "select": "Elegir",
     "myDollars": "Mis dólares",
     "theirDollars": "Dólares de {name}",
-    "poolAccount": "Desde el fondo común",
+    "poolAccount": "Desde la cuenta común",
     "recipientAccount": "Cuenta destino",
     "save": "Guardar movimiento",
     "saving": "Guardando…",
@@ -121,8 +112,8 @@
     "loadError": "No se pudieron cargar las cuentas",
     "presets": {
       "shared": "Compartido",
-      "pool-to-me": "Fondo a Carlos",
-      "pool-to-her": "Fondo a Daniela",
+      "pool-to-me": "Cuenta común a Carlos",
+      "pool-to-her": "Cuenta común a Daniela",
       "forMe": "Para mí",
       "forThem": "Para {name}"
     },
@@ -130,8 +121,8 @@
       "mine": "100%",
       "hers": "100%",
       "shared": "50 / 50",
-      "pool-to-me": "desde el fondo",
-      "pool-to-her": "desde el fondo"
+      "pool-to-me": "desde la cuenta común",
+      "pool-to-her": "desde la cuenta común"
     },
     "accounts": {
       "danielaBancoNacion": "USD de Daniela",
@@ -176,25 +167,63 @@
     "loading": "Cargando saldos…",
     "heading": "Saldos",
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
-    "common": "Total en común",
-    "mine": "Tu saldo",
-    "hers": "Saldo de {name}",
+    "common": "Pesos en la cuenta común",
+    "myPart": "Tu parte",
+    "own": {
+      "USD": "Tus dólares",
+      "EUR": "Tus euros"
+    },
+    "whereDollars": {
+      "C": "En las cuentas de Daniela, sin contar tu Galicia ni tu Mercado Pago",
+      "D": "En Galicia, Deel, Dólar App, etc., sin contar los de Carlos"
+    },
+    "theirs": "Lo de {name}",
+    "theirPesos": "Su parte de los pesos",
+    "their": {
+      "USD": {
+        "C": "Dólares de Carlos que tienes en tus cuentas",
+        "D": "Dólares de Daniela"
+      },
+      "EUR": {
+        "C": "Euros de Carlos",
+        "D": "Euros de Daniela"
+      }
+    },
+    "sum": {
+      "half": "Mitad de la cuenta común",
+      "own": {
+        "mine": {
+          "C": "Guardados para ti",
+          "D": "Tus dólares"
+        },
+        "theirs": "Sus dólares"
+      },
+      "mine": {
+        "plus": "+ Lo que {name} te debe",
+        "minus": "− Lo que le debes a {name}"
+      },
+      "theirs": {
+        "plus": "+ Lo que le debes",
+        "minus": "− Lo que te debe"
+      }
+    },
+    "bankHeading": "Verificar con el banco",
+    "bankDiffers": "Hay una cuenta que no coincidía",
     "debtHeading": "Deuda entre ustedes",
     "debtIncluded": "Ya está incluida en los saldos.",
     "ownDollars": {
-      "C": "USD de Carlos",
-      "D": "USD de Daniela"
+      "C": "Dólares de Carlos",
+      "D": "Dólares de Daniela"
     },
     "outside": "fuera de tu saldo",
     "hersAccounts": "Cuentas de {name}",
     "outsideHers": "fuera de su saldo",
     "loadError": "No se pudieron cargar los saldos",
     "owesMe": "{name} te debe",
-    "iOwe": "Debes a {name}",
+    "iOwe": "Le debes a {name}",
     "settled": "Saldo en cero",
     "upToDate": "Al día",
     "recordPayment": "Registrar pago entre nosotros",
-    "poolHeading": "Dinero mezclado",
     "settlementHeading": "Registrar pago entre nosotros",
     "danielaPaysCarlos": "Daniela pagó a Carlos.",
     "carlosPaysDaniela": "Carlos pagó a Daniela.",
@@ -218,9 +247,8 @@
       "carlosUnreconciled": "Cuenta por conciliar de Carlos"
     },
     "accountsHeading": "Mis cuentas",
-    "poolHolder": "BNA + Deel + Dolar App + Galicia (Daniela)",
     "poolCurrencies": {
-      "ARS": "ARS en BNA (50 / 50)",
+      "ARS": "Pesos de la cuenta común",
       "USD": "Dólares compartidos",
       "EUR": "Euros (50/50)"
     },
@@ -232,7 +260,7 @@
     },
     "settle": "Saldar",
     "why": {
-      "heading": "Por qué este saldo",
+      "heading": "Por qué esta deuda",
       "viewAll": "Ver todos",
       "earlier": "Movimientos anteriores",
       "loadError": "No se pudo cargar el detalle del saldo",
@@ -549,7 +577,7 @@
     "replacesPrevious": "Reemplaza los saldos anteriores.",
     "reviewChanges": "Revisar cambios",
     "saveCorrection": "Guardar corrección",
-    "commonPesos": "ARS en BNA (50 / 50)",
+    "commonPesos": "Pesos de la cuenta común",
     "dollarsHeading": "Dólares de {name}",
     "dollarsDetail": {
       "C": "Galicia (Daniela), Deel, Dólar App, etc.",
@@ -674,8 +702,8 @@
     "verify": "Verificar",
     "titles": {
       "P": "Verificar pesos",
-      "C": "Verificar USD de Carlos",
-      "D": "Verificar USD de Daniela",
+      "C": "Verificar dólares de Carlos",
+      "D": "Verificar dólares de Daniela",
       "own": "Verificar {name}"
     },
     "never": "Sin verificar todavía",

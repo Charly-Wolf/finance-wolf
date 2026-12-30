@@ -16,6 +16,7 @@
   --carlos: #1d55d4;
   --carlos-soft: #e8effd;
   --dani: #7e22ce;
+  --dani-soft: #f3e8fd;
   --radius: 18px;
   /* Areas: Cuentas (teal) and Facturas (slate). Teal is the default outside an area. */
   --area: var(--brand);

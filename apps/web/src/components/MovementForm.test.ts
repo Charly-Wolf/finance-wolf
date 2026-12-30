@@ -671,7 +671,7 @@ describe('MovementForm taking money from the common account', () => {
     expect(wrapper.get('[data-testid="preset-pool-to-her"]').text()).toBe('Para DanielaDaniela')
     expect(wrapper.text()).toContain('¿A qué cuenta?')
     expect(wrapper.text()).toContain(
-      'Pasa ARS del BNA a una cuenta propia, por ejemplo mi Galicia o Deel.',
+      'Pasa pesos de la cuenta común a una cuenta propia, por ejemplo mi Galicia o Deel.',
     )
     expect(read()).toMatchObject({ preset: 'pool-to-me', poolAccountId: id(3) })
 

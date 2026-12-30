@@ -26,6 +26,13 @@ describe('AppBar', () => {
     expect(wrapper.get(`[aria-label="${name}"]`).text()).toBe(person)
   })
 
+  it('gives each member their own colour', () => {
+    for (const member of ['C', 'D'] as const) {
+      const wrapper = mount(AppBar, { props: { title: 'x', subtitle: '', person: member } })
+      expect(wrapper.get('.avatar').classes()).toContain(`person-${member.toLowerCase()}`)
+    }
+  })
+
   it('leaves out an empty subtitle and the avatar when signed out', () => {
     const wrapper = mount(AppBar, {
       props: { title: 'Finance Wolf', subtitle: '' },

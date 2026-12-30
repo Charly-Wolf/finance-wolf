@@ -137,7 +137,6 @@ describe('Balances', () => {
     expect(wrapper.text()).toContain('USD · Al día')
     expect(wrapper.find('[data-testid="balance-settle-USD"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="balance-settle-EUR"]').exists()).toBe(true)
-    expect(wrapper.text()).toContain('BNA + Deel + Dolar App + Galicia (Daniela)')
   })
 
   it.each([
@@ -562,18 +561,22 @@ describe('Balances', () => {
 
     const mine = wrapper.get('[data-testid="balance-mine"]').text().replace(/\s/g, ' ')
     const hers = wrapper.get('[data-testid="balance-hers"]').text().replace(/\s/g, ' ')
-    expect(mine).toContain('Tu saldo')
-    expect(mine).toContain('AR$ 670.970,25')
+    expect(mine).toContain('Tus dólares')
     expect(mine).toContain('US$ 2.000,00')
-    expect(mine).not.toContain('€')
-    expect(hers).toContain('Saldo de Daniela')
+    expect(mine).toContain('sin contar tu Galicia ni tu Mercado Pago')
+    expect(mine).not.toContain('Tus euros')
+    expect(hers).toContain('Lo de Daniela')
     expect(hers).toContain('AR$ 574.330,25')
+    expect(hers).toContain('− Lo que te debe')
     expect(hers).toContain('US$ 1.500,00')
-    expect(hers).not.toContain('iniciales')
     const common = wrapper.get('[data-testid="common-total"]').text().replace(/\s/g, ' ')
-    expect(common).toContain('Total en común')
+    expect(common).toContain('Pesos en la cuenta común')
     expect(common).toContain('AR$ 1.245.300,50')
-    expect(common).toContain('US$ 3.500,00')
+    expect(common).toContain('Tu parteAR$ 670.970,25')
+    expect(common).toContain('+ Lo que Daniela te debe')
+    // The dollars of both are never added up, and the other one's part waits to be asked for.
+    expect(wrapper.text().replace(/\s/g, ' ')).not.toContain('US$ 3.500,00')
+    expect(wrapper.get('[data-testid="balance-hers"] details').attributes('open')).toBeUndefined()
     expect(wrapper.html().indexOf('common-total')).toBeLessThan(
       wrapper.html().indexOf('balance-mine'),
     )
@@ -588,7 +591,7 @@ describe('Balances', () => {
     await flushPromises()
 
     const common = wrapper.get('[data-testid="balance-common"]').text()
-    expect(common).toContain('USD de Carlos')
+    expect(common).toContain('Dólares de Carlos')
     expect(common).not.toContain('Euros')
 
     const outside = wrapper.findAll(
@@ -617,6 +620,7 @@ describe('Balances', () => {
     expect(row('P')).toContain('Coincide con el banco al 29/12/2026')
     expect(row('C')).toContain('No coincidía el 29/12/2026: faltaban US$ 20,00')
     expect(row('C')).toContain('Coincidió por última vez el 20/11/2026')
+    expect(wrapper.find('[aria-label="Hay una cuenta que no coincidía"]').exists()).toBe(true)
   })
 
   it('checks each of my accounts, told apart by currency', async () => {
@@ -650,6 +654,7 @@ describe('Balances', () => {
     const never = mountView()
     await flushPromises()
     expect(never.get('[data-testid="bank-row-P"]').text()).toContain('Sin verificar todavía')
+    expect(never.find('[aria-label="Hay una cuenta que no coincidía"]').exists()).toBe(false)
 
     stubApi(201, {}, balances, [null], () => new Response(null, { status: 500 }))
     const unread = mountView()
@@ -695,7 +700,7 @@ describe('Balances', () => {
     await wrapper.get('[data-testid="bank-row-C"] button').trigger('click')
 
     const sheet = wrapper.get('[role="dialog"]').text().replace(/\s+/g, ' ')
-    expect(sheet).toContain('Verificar USD de Carlos')
+    expect(sheet).toContain('Verificar dólares de Carlos')
     expect(sheet).toContain('US$ 800,00')
   })
 
@@ -743,13 +748,14 @@ describe('signed in as Daniela', () => {
     const text = (testId: string) =>
       wrapper.get(`[data-testid="${testId}"]`).text().replace(/\s+/g, ' ')
 
-    expect(text('balance-mine')).toContain('Tu saldo')
-    expect(text('balance-mine')).toContain('574.330,25')
+    expect(text('balance-mine')).toContain('1.500,00')
+    expect(text('balance-mine')).toContain('sin contar los de Carlos')
+    expect(text('my-part')).toContain('574.330,25')
     expect(text('common-total')).toContain('1.245.300,50')
-    expect(wrapper.get('[data-testid="balance-mine"]').classes()).toContain('person-d')
-    expect(text('balance-hers')).toContain('Saldo de Carlos')
+    expect(wrapper.get('[data-testid="balance-mine"] .dollars').classes()).toContain('person-d')
+    expect(text('balance-hers')).toContain('Dólares de Carlos que tienes en tus cuentas')
     expect(text('balance-hers')).toContain('670.970,25')
-    expect(text('balance-main')).toContain('Debes a Carlos')
+    expect(text('balance-main')).toContain('Le debes a Carlos')
     expect(wrapper.get('[data-testid="balance-main"] strong').classes()).toContain('negative')
     expect(wrapper.get('[data-testid="balance-main-sentence"]').classes()).toContain('down')
     expect(text('balance-outside')).toContain('Mi Galicia')

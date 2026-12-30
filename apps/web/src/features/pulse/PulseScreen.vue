@@ -5,14 +5,15 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import ComingSoon from '../../components/ComingSoon.vue'
 import CommonTotal from '../../components/CommonTotal.vue'
-import PersonTotals from '../../components/PersonTotals.vue'
+import OtherPart from '../../components/OtherPart.vue'
+import OwnDollars from '../../components/OwnDollars.vue'
 import { useViewer } from '../../composables/useViewer'
 import { useLoad } from '../../composables/useLoad'
 import { useResume } from '../../composables/useResume'
 import { fetchPulse } from '../../lib/api'
 import { BILLS_ENABLED } from '../../lib/features'
 import { formatMoney as money } from '../../lib/money'
-import { commonAmounts, personAmounts } from '../../lib/personAmounts'
+import { commonPesos, personParts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
 
 const emit = defineEmits<{ open: ['balances' | 'history' | 'obligations'] }>()
@@ -21,15 +22,12 @@ const { me, other, otherName, fromMe } = useViewer()
 const pulse = ref<PulseResponse | null>(null)
 
 const debts = computed(() => pulse.value?.balances.iou.filter((b) => b.minor !== 0) ?? [])
-const common = computed(() => commonAmounts(pulse.value?.balances.people ?? []))
-const mine = computed(() => personAmounts(pulse.value?.balances.people ?? [], me.value))
-const hers = computed(() => personAmounts(pulse.value?.balances.people ?? [], other.value))
+const common = computed(() => commonPesos(pulse.value?.balances.people ?? []))
+const mine = computed(() => personParts(pulse.value?.balances.people ?? [], me.value))
+const hers = computed(() => personParts(pulse.value?.balances.people ?? [], other.value))
 
 function iouLabel(minor: number): string {
-  const name = otherName.value
-  if (fromMe(minor) > 0) return t('pulse.owesMe', { name })
-  if (fromMe(minor) < 0) return t('pulse.iOwe', { name })
-  return t('pulse.settled')
+  return t(fromMe(minor) > 0 ? 'balances.owesMe' : 'balances.iOwe', { name: otherName.value })
 }
 
 const { loading, loadFailed, load, refresh } = useLoad(async (isCurrent) => {
@@ -59,25 +57,11 @@ useResume(() => {
         <span><AppIcon name="wallet" /></span>{{ t('areas.money.title') }}
       </h3>
       <article class="mockup-card block area-money" data-testid="pulse-money-card">
-        <CommonTotal :amounts="common" class="pulse-common" />
-        <p class="muted small">{{ t('balances.mine') }}</p>
-        <PersonTotals :person="me" :amounts="mine" data-testid="pulse-mine" />
-        <div class="hers">
-          <p class="muted small">{{ t('balances.hers', { name: otherName }) }}</p>
-          <PersonTotals :person="other" :amounts="hers" data-testid="pulse-hers" />
-        </div>
-        <p class="muted secondary">
-          <span
-            v-for="balance in debts"
-            :key="balance.currency"
-            :class="fromMe(balance.minor) > 0 ? 'up' : 'down'"
-            :data-testid="`pulse-debt-${balance.currency}`"
-          >
-            {{ iouLabel(balance.minor) }}
-            {{ money(Math.abs(balance.minor), balance.currency) }} {{ t('pulse.included') }}
-          </span>
-          <span v-if="debts.length === 0">{{ t('pulse.noDebt') }}</span>
-          <span v-if="pulse.balances.provisional">{{ t('pulse.provisional') }}</span>
+        <CommonTotal :minor="common" :part="mine.ars" class="pulse-common" />
+        <OwnDollars :parts="mine.foreign" data-testid="pulse-mine" />
+        <OtherPart :parts="hers" class="hers" data-testid="pulse-hers" />
+        <p v-if="pulse.balances.provisional" class="muted secondary">
+          {{ t('pulse.provisional') }}
         </p>
         <div class="linkrow">
           <button
@@ -97,6 +81,20 @@ useResume(() => {
             <AppIcon name="swap" />{{ t('history.heading') }}
           </button>
         </div>
+      </article>
+
+      <article class="mockup-card" data-testid="pulse-debt">
+        <h3>{{ t('balances.debtHeading') }}</h3>
+        <strong v-if="debts.length === 0" class="even">{{ t('pulse.noDebt') }}</strong>
+        <p
+          v-for="balance in debts"
+          :key="balance.currency"
+          :class="['debt', fromMe(balance.minor) > 0 ? 'up' : 'down']"
+          :data-testid="`pulse-debt-${balance.currency}`"
+        >
+          <span>{{ iouLabel(balance.minor) }}</span>
+          <strong>{{ money(Math.abs(balance.minor), balance.currency) }}</strong>
+        </p>
       </article>
 
       <h3 class="area-title area-bills">
@@ -256,17 +254,29 @@ useResume(() => {
   background: var(--bad-soft);
 }
 
-.small {
-  margin-bottom: 2px;
-  font-size: 13px;
+.secondary {
+  margin: 8px 0 0;
+  font-size: 11.5px;
 }
 
-.secondary {
+.even {
+  font-size: 18px;
+}
+
+.debt {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 10px;
-  margin: 2px 0 0;
-  font-size: 11.5px;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.debt strong {
+  font-size: 20px;
+  letter-spacing: -0.02em;
 }
 
 .pulse-common {

@@ -81,7 +81,7 @@ describe('WhyBalance', () => {
     stubApi()
     const wrapper = await mountCard(4_832_000)
 
-    expect(text(wrapper)).toContain('Por qué este saldo')
+    expect(text(wrapper)).toContain('Por qué esta deuda')
     expect(text(wrapper)).toContain('Vuelo Daniela')
     expect(text(wrapper)).toContain('20 dic · Mi Galicia')
     expect(text(wrapper)).toContain('+ AR$ 75.000,00')
@@ -164,7 +164,7 @@ describe('signed in as Daniela', () => {
     stubApi()
     const wrapper = await mountCard(7_500_000)
 
-    expect(text(wrapper)).toContain('Debes a Carlos')
+    expect(text(wrapper)).toContain('Le debes a Carlos')
     const amounts = wrapper.findAll('li b')
     expect(amounts.length).toBeGreaterThan(0)
     expect(amounts[0]?.text()).toContain('−')

@@ -13,19 +13,20 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+## Review
+
 - **FW-071A (M) Show how each balance is made** (mockup first; several commits, asked by the owner)
-  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row. Mockups approved; the API gives
-    the parts of each balance (`poolMinor`, `ownMinor`). Left: the screens.
-  - The green card shows the total pesos of the common account, big, and "Tu parte" small under it. On Saldos "Tu parte"
-    opens its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
-  - "Tus dólares" is one figure, the viewer's; Carlos also reads that they are in Daniela's accounts.
+  - Redesigned with Daniela's feedback (2026-12-30); it replaces the compact row.
+  - Built (2026-12-30); deploy and phone check pending.
+  - The green card shows the total pesos of the common account, big, and "Tu parte" smaller under it, which opens
+    its sum: half of the common account, plus or minus the debt. The dollars of both are never added up.
+  - "Tus dólares" is one figure, the viewer's; a line says where they are and what is left
+    out: for Carlos his Galicia and Mercado Pago, for Daniela the dollars of Carlos.
   - "Lo de Carlos" / "Lo de Daniela" is folded: the other one's part of the pesos and their dollars.
   - On Saldos the bank check rows are folded under "Verificar con el banco".
   - Euros only when there are any, next to each one's dollars.
   - One name, "cuenta común" (A26). Blue and purple only identify Carlos and Daniela, whose avatar is purple (A29); green
     is in the viewer's favour and red against, on the debt and its changes.
-
-## Review
 
 ## Phase 1: Cuentas (current), in order
 
@@ -48,7 +49,7 @@ screen updates it in the same card. `A..` below are findings of that audit.
 - **FW-121 (M) Daniela's dollars become Carlos's, without buying** (mockup first)
   - Daniela keeps the common pesos and gives Carlos dollars she already had: his go up and hers go down.
   - The rule is agreed with the owner using examples before coding.
-  - Until then: a purchase for Carlos with his half of the pesos, "Fondo a Daniela" with the other half, and the
+  - Until then: a purchase for Carlos with his half of the pesos, a "Transferencia" for Daniela with the other half, and the
     difference recorded when checking Daniela's dollars.
 - **FW-071B (M) Debt card that leads to zero** (mockup first)
   - Decided 2026-12-30: "since when" is the date the debt last went from zero, or changed side ("desde los saldos
@@ -140,6 +141,8 @@ Start with one real Sierra bill from end to end: created, reminded, paid and ref
 
 Not approved. The owner decides if and when an idea becomes a card.
 
+- All of Carlos's dollars in one figure, seen only by him (2026-12-30): those in Daniela's accounts plus his Galicia and
+  Mercado Pago.
 - Where the dollars are (2026-12-30): how many are in Daniela's Galicia, Deel and Dólar App. Those accounts mix the
   dollars of both, so it says where they are, not whose; they add up to Carlos's plus Daniela's. After phase 1.
 - Income of one person (Mercado Pago yield, interest on own dollars): today income is always 50/50, so the bank

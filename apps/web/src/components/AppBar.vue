@@ -59,11 +59,11 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
       @click="emit('settings')"
     >
       <AppIcon name="menu" />
-      <span class="avatar">{{ person }}</span>
+      <span :class="['avatar', `person-${person.toLowerCase()}`]">{{ person }}</span>
     </button>
     <span
       v-else-if="person && !closeLabel"
-      class="avatar"
+      :class="['avatar', `person-${person.toLowerCase()}`]"
       role="img"
       :aria-label="PERSON_NAMES[person]"
       >{{ person }}</span
@@ -197,5 +197,10 @@ h1 {
   background: var(--carlos-soft);
   font-size: 14px;
   font-weight: 700;
+}
+
+.avatar.person-d {
+  color: var(--dani);
+  background: var(--dani-soft);
 }
 </style>

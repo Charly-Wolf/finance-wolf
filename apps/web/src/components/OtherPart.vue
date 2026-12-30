@@ -1,0 +1,73 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useViewer } from '../composables/useViewer'
+import { formatMoney } from '../lib/money'
+import type { PersonPart, personParts } from '../lib/personAmounts'
+import BalanceSum from './BalanceSum.vue'
+import FoldSection from './FoldSection.vue'
+
+/** The other one's part of the pesos and their dollars, folded until they are asked for. */
+const props = defineProps<{ parts: ReturnType<typeof personParts>; detail?: boolean }>()
+const { t } = useI18n()
+const { other, otherName } = useViewer()
+
+const rows = computed(() => [props.parts.ars, ...props.parts.foreign])
+
+function label({ currency }: PersonPart): string {
+  if (currency === 'ARS') return t('balances.theirPesos')
+  return t(`balances.their.${currency}.${other.value}`)
+}
+</script>
+
+<template>
+  <FoldSection :title="t('balances.theirs', { name: otherName })">
+    <div
+      v-for="part in rows"
+      :key="part.currency"
+      :class="['part', `person-${other.toLowerCase()}`]"
+    >
+      <p>
+        <span>{{ label(part) }}</span>
+        <strong>{{ formatMoney(part.minor, part.currency) }}</strong>
+      </p>
+      <BalanceSum v-if="detail" :part="part" />
+    </div>
+  </FoldSection>
+</template>
+
+<style scoped>
+.part {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.part + .part {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+
+p {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+}
+
+strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.person-c strong {
+  color: var(--carlos);
+}
+
+.person-d strong {
+  color: var(--dani);
+}
+</style>

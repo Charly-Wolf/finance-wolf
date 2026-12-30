@@ -125,7 +125,7 @@ describe('OpeningScreen', () => {
     expect(wrapper.text()).not.toContain('Si no sabes la cifra')
     expect(wrapper.text()).toContain('USD de Daniela')
     expect(wrapper.text()).not.toContain('Banco Nación')
-    expect(wrapper.text()).toContain('ARS en BNA (50 / 50)')
+    expect(wrapper.text()).toContain('Pesos de la cuenta común')
     expect(wrapper.text()).not.toContain('Unreconciled')
   })
 
@@ -155,7 +155,7 @@ describe('OpeningScreen', () => {
     await review(wrapper)
 
     const dialog = wrapper.get('[role="dialog"]')
-    expect(text(dialog.text())).toContain('ARS en BNA (50 / 50)AR$ 1.000,00')
+    expect(text(dialog.text())).toContain('Pesos de la cuenta comúnAR$ 1.000,00')
     expect(text(dialog.text())).toContain('Le debes AR$ 300,00 a Daniela.')
     expect(posts()).toEqual([])
 
