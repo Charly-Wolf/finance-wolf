@@ -75,7 +75,7 @@ test('Quick add names what is missing and keeps Guardar above the navigation', a
   expect(await gap()).toBeLessThan(2)
 
   await submit.click()
-  await expect(page.getByText('Escribe el importe.')).toBeVisible()
+  await expect(page.getByText('Escribí el importe.')).toBeVisible()
   await expect(submit).toBeInViewport({ ratio: 1 })
   await page.screenshot({ path: testInfo.outputPath('errors.png') })
   await expectNoViolations(page)

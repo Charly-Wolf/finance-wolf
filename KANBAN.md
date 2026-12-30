@@ -180,6 +180,8 @@ Not approved. The owner decides if and when an idea becomes a card.
 Built, committed and deployed before 2026-12-29. No development pending; archive each line when checked.
 
 - FW-063 is checked with FW-076.
+- Once the owner loads the right opening figures, remove the note under the debt (`balances.debtNote` in `es.json`, Resumen
+  and Saldos, and the mockups).
 - Text that follows the phone's text size (audit A28).
-- Polish from the audit (`docs/ui-audit.md`): one Spanish form of address (A30), messages that contradict the app (A31, A32),
+- Polish from the audit (`docs/ui-audit.md`): messages that contradict the app (A31, A32),
   small buttons (A34), long amounts (A35), icons and minus signs (A36), the space of Facturas on Resumen (A37).

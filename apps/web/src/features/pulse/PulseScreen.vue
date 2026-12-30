@@ -13,6 +13,7 @@ import { useResume } from '../../composables/useResume'
 import { fetchPulse } from '../../lib/api'
 import { BILLS_ENABLED } from '../../lib/features'
 import { formatMoney as money } from '../../lib/money'
+import { debtHeadingKey } from '../../lib/debtHeading'
 import { commonPesos, personParts } from '../../lib/personAmounts'
 import PulseDueCard from './PulseDueCard.vue'
 
@@ -84,7 +85,7 @@ useResume(() => {
       </article>
 
       <article class="mockup-card" data-testid="pulse-debt">
-        <h3>{{ t('balances.debtHeading') }}</h3>
+        <h3>{{ t(debtHeadingKey(pulse.balances.iou)) }}</h3>
         <strong v-if="debts.length === 0" class="even">{{ t('pulse.noDebt') }}</strong>
         <p
           v-for="balance in debts"
@@ -95,6 +96,7 @@ useResume(() => {
           <span>{{ iouLabel(balance.minor) }}</span>
           <strong>{{ money(Math.abs(balance.minor), balance.currency) }}</strong>
         </p>
+        <small class="note">{{ t('balances.debtNote') }}</small>
       </article>
 
       <h3 class="area-title area-bills">
@@ -256,6 +258,12 @@ useResume(() => {
 
 .secondary {
   margin: 8px 0 0;
+  font-size: 11.5px;
+}
+
+.note {
+  display: block;
+  margin-top: 4px;
   font-size: 11.5px;
 }
 

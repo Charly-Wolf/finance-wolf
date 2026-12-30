@@ -164,7 +164,7 @@ describe('signed in as Daniela', () => {
     stubApi()
     const wrapper = await mountCard(7_500_000)
 
-    expect(text(wrapper)).toContain('Le debes a Carlos')
+    expect(text(wrapper)).toContain('Le debés a Carlos')
     const amounts = wrapper.findAll('li b')
     expect(amounts.length).toBeGreaterThan(0)
     expect(amounts[0]?.text()).toContain('−')

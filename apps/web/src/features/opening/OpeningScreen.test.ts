@@ -156,7 +156,7 @@ describe('OpeningScreen', () => {
 
     const dialog = wrapper.get('[role="dialog"]')
     expect(text(dialog.text())).toContain('Pesos de la cuenta comúnAR$ 1.000,00')
-    expect(text(dialog.text())).toContain('Le debes AR$ 300,00 a Daniela.')
+    expect(text(dialog.text())).toContain('Le debés AR$ 300,00 a Daniela.')
     expect(posts()).toEqual([])
 
     await dialog.trigger('submit')

@@ -26,7 +26,7 @@ Snapshot: 2026-12-30, on top of commit `440d712` (FW-071A). Trust Git over this 
 
 ## Production
 - The live opening is dated 2026-12-29 (corrected by the owner, Daniela's dollars included); some figures are
-  approximate. Entries dated on or before it ask whether they were already included. No bills are loaded;
+  approximate, and a note under the debt says so (`balances.debtNote`): remove it once they are corrected. Entries dated on or before it ask whether they were already included. No bills are loaded;
   passkeys: Carlos on Android, Daniela on iPhone.
 
 ## Where things are

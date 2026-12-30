@@ -23,11 +23,11 @@ describe('BalanceSum', () => {
   const half = 'Mitad de la cuenta comúnAR$ 0,51'
   it.each([
     { viewer: 'C', person: 'C', minor: 81, debt: '+ Lo que Daniela te debeAR$ 0,30' },
-    { viewer: 'C', person: 'C', minor: 21, debt: '− Lo que le debes a DanielaAR$ 0,30' },
+    { viewer: 'C', person: 'C', minor: 21, debt: '− Lo que le debés a DanielaAR$ 0,30' },
     { viewer: 'C', person: 'D', minor: 21, debt: '− Lo que te debeAR$ 0,30' },
-    { viewer: 'C', person: 'D', minor: 81, debt: '+ Lo que le debesAR$ 0,30' },
-    { viewer: 'D', person: 'D', minor: 21, debt: '− Lo que le debes a CarlosAR$ 0,30' },
-    { viewer: 'D', person: 'C', minor: 81, debt: '+ Lo que le debesAR$ 0,30' },
+    { viewer: 'C', person: 'D', minor: 81, debt: '+ Lo que le debésAR$ 0,30' },
+    { viewer: 'D', person: 'D', minor: 21, debt: '− Lo que le debés a CarlosAR$ 0,30' },
+    { viewer: 'D', person: 'C', minor: 81, debt: '+ Lo que le debésAR$ 0,30' },
     { viewer: 'C', person: 'D', minor: -9, debt: '− Lo que te debeAR$ 0,60' },
   ] as const)('$viewer reads the $minor of $person', ({ viewer, person, minor, debt }) => {
     expect(lines(viewer, { person, minor, poolMinor: 51 })).toEqual([half, debt])
@@ -41,8 +41,8 @@ describe('BalanceSum', () => {
     const dollars = { currency: 'USD', ownMinor: 200 } as const
     expect(lines('C', { ...dollars, minor: 200 })).toEqual([])
     expect(lines('C', { ...dollars, minor: 150 })).toEqual([
-      'Guardados para tiUS$ 2,00',
-      '− Lo que le debes a DanielaUS$ 0,50',
+      'Guardados para vosUS$ 2,00',
+      '− Lo que le debés a DanielaUS$ 0,50',
     ])
     expect(lines('D', { ...dollars, person: 'D', minor: 250 })).toEqual([
       'Tus dólaresUS$ 2,00',

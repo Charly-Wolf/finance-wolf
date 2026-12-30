@@ -703,7 +703,7 @@ describe('a movement dated on or before the opening', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
     expect(posts()).toHaveLength(0)
-    expect(wrapper.text()).toContain('Elige una de las dos opciones.')
+    expect(wrapper.text()).toContain('Elegí una de las dos opciones.')
   })
 
   it('sends an included one without the opening', async () => {
@@ -749,7 +749,7 @@ describe('a movement dated on or before the opening', () => {
     await submit()
 
     expect(question().exists()).toBe(true)
-    expect(wrapper.text()).toContain('Responde si ya estaba incluido')
+    expect(wrapper.text()).toContain('Respondé si ya estaba incluido')
   })
 
   it('says under the question that it needs an answer, with save enabled', async () => {
@@ -761,7 +761,7 @@ describe('a movement dated on or before the opening', () => {
     await submit()
     expect(posts()).toHaveLength(0)
     expect(wrapper.get('[data-testid="before-opening"] .field-error').text()).toBe(
-      'Elige una de las dos opciones.',
+      'Elegí una de las dos opciones.',
     )
 
     await answer('included')
@@ -808,7 +808,7 @@ describe('QuickAddScreen save bar', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.text()).toContain('Escribe el importe.')
+    expect(wrapper.text()).toContain('Escribí el importe.')
     expect(wrapper.text()).not.toContain('No se pudo guardar el movimiento')
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0)
   })
@@ -823,8 +823,8 @@ describe('QuickAddScreen save bar', () => {
     await flushPromises()
 
     expect(wrapper.findAll('.field-error').map((error) => error.text())).toEqual([
-      'Escribe los dólares comprados.',
-      'Escribe los pesos pagados.',
+      'Escribí los dólares comprados.',
+      'Escribí los pesos pagados.',
     ])
   })
 })

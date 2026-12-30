@@ -21,6 +21,7 @@ import {
   isOpeningRefusal,
 } from '../../lib/api'
 import { formatMoney as money } from '../../lib/money'
+import { debtHeadingKey } from '../../lib/debtHeading'
 import { commonPesos, personParts } from '../../lib/personAmounts'
 import { keptEntrySaver } from '../../lib/entrySaver'
 import { buildSettlementRequest, type SettlementInput } from './balances'
@@ -67,12 +68,8 @@ const selectedIou = computed(
     summary.value?.iou.find((balance) => balance.currency === selectedCurrency.value)?.minor ?? 0,
 )
 const mainBalance = computed(() => summary.value?.iou.find((b) => b.currency === 'ARS'))
-// Euros show only when there are any.
-const otherBalances = computed(
-  () =>
-    summary.value?.iou.filter(
-      (b) => b.currency === 'USD' || (b.currency === 'EUR' && b.minor !== 0),
-    ) ?? [],
+const otherDebts = computed(
+  () => summary.value?.iou.filter((b) => b.currency !== 'ARS' && b.minor !== 0) ?? [],
 )
 const common = computed(() => commonPesos(summary.value?.people ?? []))
 const mine = computed(() => personParts(summary.value?.people ?? [], me.value))
@@ -331,7 +328,7 @@ onMounted(async () => {
       </article>
 
       <article v-if="mainBalance" class="card main-balance" data-testid="balance-main">
-        <h2>{{ t('balances.debtHeading') }}</h2>
+        <h2>{{ t(debtHeadingKey(summary.iou)) }}</h2>
         <div class="debt">
           <span
             :class="{ up: fromMe(mainBalance.minor) > 0, down: fromMe(mainBalance.minor) < 0 }"
@@ -342,30 +339,22 @@ onMounted(async () => {
             {{ money(Math.abs(mainBalance.minor), mainBalance.currency) }}
           </strong>
         </div>
-        <small>
-          <template v-for="balance in otherBalances" :key="balance.currency">
-            <template v-if="balance.minor === 0">
-              {{ balance.currency }} · {{ t('balances.upToDate') }}.
-            </template>
-          </template>
-          {{ t('balances.debtIncluded') }}
-        </small>
-        <template v-for="balance in otherBalances" :key="balance.currency">
-          <div v-if="balance.minor !== 0" class="other">
-            <span :class="fromMe(balance.minor) > 0 ? 'up' : 'down'">
-              {{ iouText(balance.minor) }}
-              <b>{{ money(Math.abs(balance.minor), balance.currency) }}</b>
-            </span>
-            <button
-              type="button"
-              :aria-label="`${t('balances.recordPayment')} (${balance.currency})`"
-              :data-testid="`balance-settle-${balance.currency}`"
-              @click="openSettlement(balance.currency, $event)"
-            >
-              {{ t('balances.settle') }}
-            </button>
-          </div>
-        </template>
+        <small>{{ t('balances.debtIncluded') }}</small>
+        <small>{{ t('balances.debtNote') }}</small>
+        <div v-for="balance in otherDebts" :key="balance.currency" class="other">
+          <span :class="fromMe(balance.minor) > 0 ? 'up' : 'down'">
+            {{ iouText(balance.minor) }}
+            <b>{{ money(Math.abs(balance.minor), balance.currency) }}</b>
+          </span>
+          <button
+            type="button"
+            :aria-label="`${t('balances.recordPayment')} (${balance.currency})`"
+            :data-testid="`balance-settle-${balance.currency}`"
+            @click="openSettlement(balance.currency, $event)"
+          >
+            {{ t('balances.settle') }}
+          </button>
+        </div>
         <button
           v-if="mainBalance.minor !== 0"
           type="button"

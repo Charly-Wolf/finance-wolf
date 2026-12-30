@@ -15,8 +15,8 @@
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
     "checking": "Comprobando sesión…",
-    "signedOut": "Inicia sesión para ver tus cuentas.",
-    "unavailable": "Sin conexión con Finance Wolf. Revisa tu conexión y reintenta.",
+    "signedOut": "Iniciá sesión para ver tus cuentas.",
+    "unavailable": "Sin conexión con Finance Wolf. Revisá tu conexión y reintentá.",
     "notMember": "Esta cuenta no es miembro de Finance Wolf.",
     "retry": "Reintentar"
   },
@@ -149,17 +149,17 @@
       }
     },
     "missing": {
-      "amount": "Escribe el importe.",
-      "description": "Escribe qué fue.",
-      "date": "Elige la fecha.",
+      "amount": "Escribí el importe.",
+      "description": "Escribí qué fue.",
+      "date": "Elegí la fecha.",
       "future": "La fecha no puede ser posterior a hoy.",
-      "category": "Elige la categoría.",
-      "concept": "Elige el concepto.",
-      "account": "Elige la cuenta.",
-      "turn": "Elige el turno.",
-      "usd": "Escribe los dólares comprados.",
-      "ars": "Escribe los pesos pagados.",
-      "before": "Elige una de las dos opciones."
+      "category": "Elegí la categoría.",
+      "concept": "Elegí el concepto.",
+      "account": "Elegí la cuenta.",
+      "turn": "Elegí el turno.",
+      "usd": "Escribí los dólares comprados.",
+      "ars": "Escribí los pesos pagados.",
+      "before": "Elegí una de las dos opciones."
     }
   },
   "balances": {
@@ -167,7 +167,7 @@
     "loading": "Cargando saldos…",
     "heading": "Saldos",
     "provisional": "Provisorio hasta cargar los saldos iniciales.",
-    "common": "Pesos en la cuenta común",
+    "common": "Pesos en la cuenta común (BNA)",
     "myPart": "Tu parte",
     "own": {
       "USD": "Tus dólares",
@@ -178,11 +178,11 @@
       "D": "En Galicia, Deel, Dólar App, etc., sin contar los de Carlos"
     },
     "theirs": "Lo de {name}",
-    "theirPesos": "Su parte de los pesos",
+    "theirPesos": "Su parte en AR$",
     "their": {
       "USD": {
-        "C": "Dólares que le guardas a Carlos",
-        "D": "Dólares de Daniela"
+        "C": "USD que le guardás",
+        "D": "Sus USD"
       },
       "EUR": {
         "C": "Euros de Carlos",
@@ -193,36 +193,37 @@
       "half": "Mitad de la cuenta común",
       "own": {
         "mine": {
-          "C": "Guardados para ti",
+          "C": "Guardados para vos",
           "D": "Tus dólares"
         },
         "theirs": "Sus dólares"
       },
       "mine": {
         "plus": "+ Lo que {name} te debe",
-        "minus": "− Lo que le debes a {name}"
+        "minus": "− Lo que le debés a {name}"
       },
       "theirs": {
-        "plus": "+ Lo que le debes",
+        "plus": "+ Lo que le debés",
         "minus": "− Lo que te debe"
       }
     },
     "bankHeading": "Verificar con el banco",
     "bankDiffers": "Hay una cuenta que no coincidía",
     "debtHeading": "Deuda entre ustedes",
+    "debtHeadingPesos": "Deuda en AR$ entre ustedes",
+    "debtNote": "Según el Excel viejo · falta cargar los saldos correctos",
     "debtIncluded": "Ya está incluida en los saldos.",
     "ownDollars": {
-      "C": "Dólares de Carlos",
-      "D": "Dólares de Daniela"
+      "C": "USD de Carlos",
+      "D": "USD de Daniela"
     },
     "outside": "fuera de tu saldo",
     "hersAccounts": "Cuentas de {name}",
     "outsideHers": "fuera de su saldo",
     "loadError": "No se pudieron cargar los saldos",
     "owesMe": "{name} te debe",
-    "iOwe": "Le debes a {name}",
+    "iOwe": "Le debés a {name}",
     "settled": "Saldo en cero",
-    "upToDate": "Al día",
     "recordPayment": "Registrar pago entre nosotros",
     "settlementHeading": "Registrar pago entre nosotros",
     "danielaPaysCarlos": "Daniela pagó a Carlos.",
@@ -231,7 +232,7 @@
     "date": "Fecha",
     "carlosAccount": "Cuenta de Carlos",
     "danielaAccount": "Cuenta de Daniela",
-    "nothingLeft": "Ya no queda deuda. Mira en Movimientos si este pago se guardó.",
+    "nothingLeft": "Ya no queda deuda. Mirá en Movimientos si este pago se guardó.",
     "settlementDescription": "Pago entre Carlos y Daniela",
     "save": "Guardar pago",
     "saving": "Guardando…",
@@ -256,7 +257,7 @@
     "after": {
       "settled": "Con este pago quedan al día.",
       "owesMe": "Después de este pago, {name} te debe {amount}.",
-      "iOwe": "Después de este pago, le debes {amount} a {name}."
+      "iOwe": "Después de este pago, le debés {amount} a {name}."
     },
     "settle": "Saldar",
     "why": {
@@ -359,7 +360,7 @@
     "close": "Cerrar",
     "discardTitle": "¿Descartar el movimiento?",
     "discardHint": "Lo que escribiste no se guarda.",
-    "unclearHint": "No sabemos si se guardó. Míralo en Movimientos antes de cargarlo otra vez.",
+    "unclearHint": "No sabemos si se guardó. Miralo en Movimientos antes de cargarlo otra vez.",
     "keep": "Seguir cargando",
     "discard": "Descartar"
   },
@@ -372,7 +373,7 @@
     "void": "Anular",
     "voidTitle": "Anular movimiento",
     "voidHint": "Se registra una anulación con la misma fecha. El original no se borra.",
-    "voidOpeningHint": "Todos los saldos dependen de este registro. Si lo anulas, quedan sin saldos iniciales.",
+    "voidOpeningHint": "Todos los saldos dependen de este registro. Si lo anulás, quedan sin saldos iniciales.",
     "discardTitle": "¿Descartar los cambios?",
     "discardHint": "El movimiento queda como estaba.",
     "keep": "Seguir corrigiendo",
@@ -386,7 +387,7 @@
       "voided": "Movimiento anulado",
       "edited": "Movimiento corregido",
       "moved": "Movimiento corregido. Ahora está en {month}.",
-      "noOpening": "No se guardó: para editarlo, carga primero los saldos iniciales.",
+      "noOpening": "No se guardó: para editarlo, cargá primero los saldos iniciales.",
       "conflict": "Ese movimiento ya estaba anulado o corregido. Se actualizó la lista.",
       "savedMonth": "Movimiento guardado en {month}"
     },
@@ -409,13 +410,13 @@
     "saving": "Guardando…",
     "close": "Cerrar",
     "editError": "No se pudo guardar la corrección",
-    "editIncomplete": "Completa todos los campos.",
-    "archivedHint": "Una cuenta de este movimiento está archivada. Elige otra.",
+    "editIncomplete": "Completá todos los campos.",
+    "archivedHint": "Una cuenta de este movimiento está archivada. Elegí otra.",
     "beforeOpeningTag": {
       "included": "Incluido en saldo inicial",
       "forgotten": "No incluido en saldo inicial"
     },
-    "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
+    "needsOpening": "Para editarlo, cargá primero los saldos iniciales.",
     "rate": "{rate} por dólar",
     "purchase": "Compra USD",
     "withdrawal": "Transferencia",
@@ -439,7 +440,7 @@
     },
     "opening": {
       "none": "Sin deuda",
-      "mine": "Debes {amount} a {name}",
+      "mine": "Le debés {amount} a {name}",
       "theirs": "{name} te debe {amount}"
     },
     "empty": "Todavía no hay movimientos.",
@@ -451,7 +452,7 @@
     "removeFilter": "Quitar filtro: {filter}",
     "withVoided": "Con anulados",
     "noResults": "Ningún movimiento coincide",
-    "noResultsHint": "Prueba con otra palabra o quita algún filtro.",
+    "noResultsHint": "Probá con otra palabra o quitá algún filtro.",
     "clearFilters": "Limpiar filtros",
     "more": "Ver más",
     "loadingMore": "Cargando…",
@@ -489,7 +490,7 @@
       "theirs": "La deuda de {name} baja {amount}"
     },
     "flipped": {
-      "mine": "Pasas a deberle {amount} a {name}",
+      "mine": "Pasás a deberle {amount} a {name}",
       "theirs": "{name} pasa a deberte {amount}"
     },
     "settled": {
@@ -518,16 +519,16 @@
       "forgotten": "Cambia los saldos"
     },
     "noEffect": "Queda anotado. No cambia los saldos ni la deuda.",
-    "answer": "Responde si ya estaba incluido en los saldos iniciales.",
-    "changed": "Los saldos iniciales cambiaron. Revisa la respuesta y guarda otra vez.",
-    "removed": "Los saldos iniciales cambiaron. Guarda otra vez."
+    "answer": "Respondé si ya estaba incluido en los saldos iniciales.",
+    "changed": "Los saldos iniciales cambiaron. Revisá la respuesta y guardá otra vez.",
+    "removed": "Los saldos iniciales cambiaron. Guardá otra vez."
   },
   "errors": {
-    "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usa una fecha posterior.",
-    "saveUnknown": "No sabemos si se guardó. Guarda otra vez: no se duplica.",
-    "savedEarlier": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió: corrígelo en Movimientos.",
-    "savedBefore": "El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guárdalo.",
-    "savedEarlierVoid": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anúlalo en Movimientos y regístralo otra vez."
+    "beforeCutoff": "La fecha queda cubierta por los saldos iniciales. Usá una fecha posterior.",
+    "saveUnknown": "No sabemos si se guardó. Guardá otra vez: no se duplica.",
+    "savedEarlier": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió: corregilo en Movimientos.",
+    "savedBefore": "El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guardalo.",
+    "savedEarlierVoid": "El intento anterior sí se guardó, con los datos de antes. El cambio no se envió. Si hace falta, anulalo en Movimientos y registralo otra vez."
   },
   "opening": {
     "heading": "Saldos iniciales",
@@ -557,20 +558,20 @@
     "asOf": "Al final del {date}",
     "close": "Cerrar",
     "owesMe": "{name} te debe {amount}.",
-    "iOwe": "Le debes {amount} a {name}.",
+    "iOwe": "Le debés {amount} a {name}.",
     "noDebt": "No hay deuda entre ustedes.",
     "confirm": "Confirmar saldos iniciales",
     "saving": "Guardando…",
     "error": {
-      "amount": "Revisa los importes: solo números sin separador de miles, con hasta dos decimales.",
-      "date": "Elige una fecha de corte que no sea futura.",
-      "empty": "Carga al menos un saldo o una deuda.",
-      "belowZero": "Escribe el saldo real en las cuentas que quedaron por debajo de cero."
+      "amount": "Revisá los importes: solo números sin separador de miles, con hasta dos decimales.",
+      "date": "Elegí una fecha de corte que no sea futura.",
+      "empty": "Cargá al menos un saldo o una deuda.",
+      "belowZero": "Escribí el saldo real en las cuentas que quedaron por debajo de cero."
     },
     "saveError": "No se pudieron guardar los saldos iniciales",
-    "exists": "Ya hay saldos iniciales cargados. Cierra y revísalos otra vez.",
-    "entriesBefore": "Hay movimientos en esa fecha o antes. Anúlalos en Movimientos o elige una fecha anterior.",
-    "markedAfter": "Hay movimientos cargados como anteriores con una fecha posterior a esta. Anúlalos en Movimientos o elige una fecha más tarde.",
+    "exists": "Ya hay saldos iniciales cargados. Cerrá y revisalos otra vez.",
+    "entriesBefore": "Hay movimientos en esa fecha o antes. Anulalos en Movimientos o elegí una fecha anterior.",
+    "markedAfter": "Hay movimientos cargados como anteriores con una fecha posterior a esta. Anulalos en Movimientos o elegí una fecha más tarde.",
     "loaded": "Saldos iniciales cargados al {date}",
     "corrected": "Saldos iniciales corregidos",
     "replaces": "Cargados al {date}. Los importes ya incluyen los movimientos olvidados. Al guardar se reemplazan; los movimientos posteriores se mantienen.",
@@ -585,8 +586,8 @@
       "inMine": "En mis cuentas: Galicia, Deel, Dólar App, etc."
     },
     "notLoaded": "Sin cargar",
-    "belowZero": "Con los movimientos olvidados quedó por debajo de cero. Escribe el saldo real.",
-    "stale": "Hubo movimientos nuevos mientras los revisabas. Mira los importes y revisa otra vez.",
+    "belowZero": "Con los movimientos olvidados quedó por debajo de cero. Escribí el saldo real.",
+    "stale": "Hubo movimientos nuevos mientras los revisabas. Mirá los importes y revisá otra vez.",
     "needsCarlos": "No se pudo guardar. Esta corrección la tiene que hacer Carlos.",
     "loadError": "No se pudieron cargar las cuentas",
     "retry": "Reintentar",
@@ -702,8 +703,8 @@
     "verify": "Verificar",
     "titles": {
       "P": "Verificar pesos",
-      "C": "Verificar dólares de Carlos",
-      "D": "Verificar dólares de Daniela",
+      "C": "Verificar USD de Carlos",
+      "D": "Verificar USD de Daniela",
       "own": "Verificar {name}"
     },
     "never": "Sin verificar todavía",
@@ -720,16 +721,16 @@
     "saving": "Guardando…",
     "done": "Listo",
     "close": "Cerrar",
-    "invalid": "Escribe el saldo que muestra el banco.",
+    "invalid": "Escribí el saldo que muestra el banco.",
     "saveError": "No se pudo guardar la verificación",
     "resultLess": "En el banco hay {amount} menos. No se cambió nada.",
     "resultMore": "En el banco hay {amount} más. No se cambió nada.",
-    "missing": "Revisa si falta anotar un movimiento.",
+    "missing": "Revisá si falta anotar un movimiento.",
     "record": "Registrar la diferencia",
     "recordDescription": "Diferencia con el banco",
     "recordError": "No se pudo guardar el movimiento",
-    "recordIncomplete": "Completa todos los campos.",
+    "recordIncomplete": "Completá todos los campos.",
     "accountsError": "No se pudieron cargar las cuentas",
-    "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guarda otra vez."
+    "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guardá otra vez."
   }
 }

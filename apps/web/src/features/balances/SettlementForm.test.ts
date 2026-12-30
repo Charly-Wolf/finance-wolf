@@ -52,7 +52,7 @@ describe('SettlementForm', () => {
     expect(effect().text()).toContain('quedan al día')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('20')
-    expect(effect().text().replace(/\s/g, ' ')).toContain('le debes AR$ 30,00 a Daniela')
+    expect(effect().text().replace(/\s/g, ' ')).toContain('le debés AR$ 30,00 a Daniela')
 
     await wrapper.get('input[inputmode="decimal"]').setValue('50.01')
     expect(effect().exists()).toBe(false)
@@ -134,7 +134,7 @@ describe('a date on or before the opening', () => {
     expect(wrapper.find(effect).exists()).toBe(false)
     expect(wrapper.get(save).attributes('disabled')).toBeUndefined()
     expect(wrapper.emitted('submit')).toBeUndefined()
-    expect(wrapper.get('.field-error').text()).toBe('Elige una de las dos opciones.')
+    expect(wrapper.get('.field-error').text()).toBe('Elegí una de las dos opciones.')
   })
 
   it('says an included payment changes nothing and sends the answer', async () => {

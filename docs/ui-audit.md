@@ -72,7 +72,7 @@ Nothing here is approved work: the owner picks what becomes a card.
 ## P3
 
 - **A29** Daniela's avatar is blue, Carlos's colour. Fits FW-071A.
-- **A30** Spanish mixes "tú" and "vos" ("Revisa", "Elige"; "elegilo", "Volvé").
+- **A30** Spanish mixes "tú" and "vos" ("Revisa", "Elige"; "elegilo", "Volvé"). Done (2026-12-30): voseo everywhere.
 - **A31** Resumen says "No se pudo cargar el pulso" and "Actualizar"; other screens say "Reintentar".
 - **A32** The invalid-amount message in Saldos iniciales forbids thousands separators, which the field itself adds.
 - **A33** No debt has several wordings: "Saldo en cero", "Al día", "Sin deuda entre ustedes". Fits FW-071B.

@@ -305,6 +305,7 @@ a { text-decoration: none; color: inherit; }
 .mydollars.carlos { background: var(--carlos-soft); border: 1px solid #c9d9fb; }
 .mydollars.dani { background: var(--dani-soft); border: 1px solid #e2cbfa; }
 .card.mydollars, .content > div > .common { margin-bottom: 0; }
+.mydollars .common-title { color: var(--text); }
 .big { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* What is folded: a whole row to tap. */

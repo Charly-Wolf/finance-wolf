@@ -914,7 +914,7 @@ describe('History editing', () => {
     await save()
 
     expect(posts()).toHaveLength(0)
-    expect(wrapper.get('.field-error').text()).toBe('Escribe el importe.')
+    expect(wrapper.get('.field-error').text()).toBe('Escribí el importe.')
   })
 
   it('cannot be closed while the correction is being sent', async () => {
@@ -973,7 +973,7 @@ describe('signed in as Daniela', () => {
     const wrapper = await mountScreen()
 
     expect(wrapper.get('li .effect').text().replace(/\s/g, ' ')).toMatch(
-      /^(Debes AR\$ [\d.,]+ a Carlos|Carlos te debe AR\$ [\d.,]+)$/,
+      /^(Le debés AR\$ [\d.,]+ a Carlos|Carlos te debe AR\$ [\d.,]+)$/,
     )
   })
 
@@ -1126,7 +1126,7 @@ describe('editing an entry dated before the opening', () => {
     await save()
     expect(posted()).toHaveLength(0)
     expect(wrapper.get('[data-testid="before-opening"] .field-error').text()).toBe(
-      'Elige una de las dos opciones.',
+      'Elegí una de las dos opciones.',
     )
 
     await wrapper.get('[data-testid="before-opening-included"]').trigger('click')
@@ -1169,7 +1169,7 @@ describe('editing an entry dated before the opening', () => {
 
     expect(wrapper.find('[data-testid^="edit-"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid^="void-"]').exists()).toBe(true)
-    expect(detailText(wrapper)).toContain('Para editarlo, carga primero los saldos iniciales.')
+    expect(detailText(wrapper)).toContain('Para editarlo, cargá primero los saldos iniciales.')
   })
 
   it('reloads the rows when a refused sheet is closed, as their answers may be old', async () => {
@@ -1202,7 +1202,7 @@ describe('editing an entry dated before the opening', () => {
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     expect(wrapper.get('[role="status"]').text()).toBe(
-      'No se guardó: para editarlo, carga primero los saldos iniciales.',
+      'No se guardó: para editarlo, cargá primero los saldos iniciales.',
     )
     expect(lists()).toHaveLength(2)
   })
@@ -1215,7 +1215,7 @@ describe('editing an entry dated before the opening', () => {
     await save()
 
     expect(wrapper.get('[role="dialog"] [role="alert"]').text()).toBe(
-      'Los saldos iniciales cambiaron. Guarda otra vez.',
+      'Los saldos iniciales cambiaron. Guardá otra vez.',
     )
   })
 })

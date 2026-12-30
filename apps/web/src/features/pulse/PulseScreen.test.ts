@@ -104,6 +104,7 @@ describe('PulseScreen', () => {
     expect(text).not.toContain('Tus euros')
     const debt = wrapper.get('[data-testid="pulse-debt"]').text()
     expect(debt).toContain('Daniela te debe')
+    expect(debt).toContain('Según el Excel viejo')
     expect(debt).toContain(formatMoneyMinor(250_000, 'USD', 'es-AR'))
     expect(text).toContain('Provisorio')
 
@@ -140,6 +141,7 @@ describe('PulseScreen', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Están al día')
+    expect(wrapper.text()).toContain('Deuda en AR$ entre ustedes')
     expect(wrapper.text()).not.toContain('Saldo en cero')
   })
 
@@ -202,7 +204,7 @@ describe('signed in as Daniela', () => {
     expect(text).toContain('Lo de Carlos')
     expect(text).not.toContain('iniciales')
     expect(card.get('[data-testid="common-total"]').text()).toContain('1.245.300,50')
-    expect(wrapper.get('[data-testid="pulse-debt"]').text()).toContain('Le debes a Carlos')
+    expect(wrapper.get('[data-testid="pulse-debt"]').text()).toContain('Le debés a Carlos')
     expect(wrapper.text()).not.toContain('Carlos te debe')
     expect(wrapper.get('[data-testid="pulse-debt-ARS"]').classes()).toContain('down')
   })

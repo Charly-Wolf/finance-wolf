@@ -113,7 +113,7 @@ describe('BankCheckSheet', () => {
   it('accepts an empty account but not a blank figure', async () => {
     const { text, submit, verify, sent } = open()
     await submit()
-    expect(text()).toContain('Escribe el saldo que muestra el banco.')
+    expect(text()).toContain('Escribí el saldo que muestra el banco.')
     expect(sent('/api/bank-checks')).toEqual([])
 
     await verify('0')
@@ -182,7 +182,7 @@ describe('BankCheckSheet', () => {
     await verify('805')
 
     expect(text()).toContain('En el banco hay US$ 5,00 más. No se cambió nada.')
-    expect(text()).toContain('Revisa si falta anotar un movimiento.')
+    expect(text()).toContain('Revisá si falta anotar un movimiento.')
     expect(wrapper.find('[data-testid="bank-check-submit"]').exists()).toBe(false)
   })
 
@@ -195,7 +195,7 @@ describe('BankCheckSheet', () => {
     await submit()
     await submit()
 
-    expect(text()).toContain('Elige la categoría.')
+    expect(text()).toContain('Elegí la categoría.')
     expect(sent('/api/transactions')).toEqual([])
   })
 
@@ -252,7 +252,7 @@ describe('BankCheckSheet', () => {
     expect(button.attributes('disabled')).toBeUndefined()
     await submit()
     expect(sent('/api/transactions')).toEqual([])
-    expect(wrapper.get('.field-error').text()).toBe('Elige una de las dos opciones.')
+    expect(wrapper.get('.field-error').text()).toBe('Elegí una de las dos opciones.')
 
     await wrapper.get('[data-testid="before-opening-forgotten"]').trigger('click')
     await submit()

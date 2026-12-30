@@ -890,13 +890,13 @@ describe('MovementForm with data missing', () => {
     const form = await mountMissing()
 
     expect(form.invalid).toBe(true)
-    expect(errors(form)).toEqual(['Escribe el importe.', 'Escribe qué fue.', 'Elige la categoría.'])
+    expect(errors(form)).toEqual(['Escribí el importe.', 'Escribí qué fue.', 'Elegí la categoría.'])
     const amount = form.wrapper.get('[data-testid="quick-add-amount"]')
     expect(amount.attributes('aria-invalid')).toBe('true')
 
     await amount.setValue('100')
     await form.wrapper.get('[data-testid="quick-add-description"]').setValue('Luz')
-    expect(errors(form)).toEqual(['Elige la categoría.'])
+    expect(errors(form)).toEqual(['Elegí la categoría.'])
     expect(amount.attributes('aria-invalid')).toBeUndefined()
 
     await form.wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))

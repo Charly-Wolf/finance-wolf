@@ -17,7 +17,7 @@ describe('CommonTotal', () => {
     const wrapper = show()
     const text = wrapper.text().replace(/\s/g, ' ')
 
-    expect(wrapper.get('h2').text()).toBe('Pesos en la cuenta común')
+    expect(wrapper.get('h2').text()).toBe('Pesos en la cuenta común (BNA)')
     expect(text).toContain('AR$ 1,01')
     expect(text).toContain('Tu parteAR$ 0,81')
     expect(text).not.toContain('US$')
