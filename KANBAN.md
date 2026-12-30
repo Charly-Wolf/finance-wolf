@@ -184,6 +184,9 @@ Not approved. The owner decides if and when an idea becomes a card.
   and stays out of the debt and of the balances of the common money. Money sent from there to the common account
   or to her is shared; its rule is agreed first. No bank connection or stored passwords. To define before a card:
   what to see (balances, spending by category, savings), which currencies, and how investments are valued.
+- Categories in foreign currency (2026-12-30): a per-category setting in Ajustes, like "Por turnos", so that in USD or
+  EUR only those are offered (taxes and utilities are paid in pesos; a house repair may not be). Needs a migration;
+  an edited entry keeps its category.
 
 ## To verify
 
