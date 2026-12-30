@@ -9,12 +9,12 @@ import { useRowWording } from './useRowWording'
 const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ open: [event: Event] }>()
 const { t } = useI18n()
-const { purpose, amount, debtChanges } = useRowWording()
+const { purpose, amount, debtChanges, openingDebt } = useRowWording()
 
 const details = computed(() =>
   [shortDate(props.row.date), purpose(props.row)].filter(Boolean).join(' · '),
 )
-const effects = computed(() => debtChanges(props.row))
+const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.row)])
 </script>
 
 <template>
@@ -23,15 +23,17 @@ const effects = computed(() => debtChanges(props.row))
       <span :class="['tile', row.look.tone]"><AppIcon :name="row.look.name" /></span>
       <span class="entry">
         <strong class="description">{{ row.description }}</strong>
-        <span v-if="row.beforeOpening === 'included'" class="tag">
-          {{ t('history.beforeOpeningTag.included') }}
+        <span v-if="row.beforeOpening" :class="['tag', row.beforeOpening]">
+          {{ t(`history.beforeOpeningTag.${row.beforeOpening}`) }}
         </span>
         <span class="meta">{{ details }}</span>
         <span v-if="row.voided" class="pill">{{ t('history.voided') }}</span>
       </span>
-      <!-- The opening's figures add up money of different owners, so it shows none. -->
-      <span v-if="!row.isOpening" class="figures">
-        <strong :class="['amount', { in: row.sign === 'in' }]">{{ amount(row) }}</strong>
+      <span class="figures">
+        <!-- The opening's total would add up money of different owners. -->
+        <strong v-if="!row.isOpening" :class="['amount', { in: row.sign === 'in' }]">
+          {{ amount(row) }}
+        </strong>
         <span v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
           {{ effect.text }}
         </span>
@@ -93,6 +95,11 @@ button {
   font-size: 11px;
   font-weight: 700;
   vertical-align: middle;
+}
+
+.tag.forgotten {
+  background: var(--warn-soft);
+  color: #8a4207;
 }
 
 .meta,

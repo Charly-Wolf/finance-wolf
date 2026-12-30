@@ -15,7 +15,7 @@ const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ close: []; edit: []; void: [] }>()
 const { t } = useI18n()
 const { me } = useViewer()
-const { purpose, amount, debtChanges } = useRowWording()
+const { purpose, amount, debtChanges, openingDebt } = useRowWording()
 
 function names(codes: string[]): string {
   return codes
@@ -30,8 +30,15 @@ const lines = computed(() => {
   const { row } = props
   const line = (label: string, value: string | undefined) =>
     value ? [{ label: t(`history.detail.${label}`), value }] : []
-  // The opening's figures and accounts are shown where they are corrected.
-  if (row.isOpening) return line('date', fullDate(row.date))
+  if (row.isOpening) {
+    return [
+      ...line('date', fullDate(row.date)),
+      ...row.balances.map(({ code, minor, currency }) => ({
+        label: names([code]),
+        value: formatMoney(minor, currency),
+      })),
+    ]
+  }
 
   const cost = row.isPurchase ? row.amounts[1] : undefined
   const from = names(row.from)
@@ -52,7 +59,7 @@ const lines = computed(() => {
     ),
   ]
 })
-const effects = computed(() => debtChanges(props.row))
+const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.row)])
 // Entering it again would lose the balances of Carlos that she cannot see.
 const canVoid = computed(() => !props.row.voided && !(props.row.isOpening && me.value === 'D'))
 </script>
@@ -73,7 +80,7 @@ const canVoid = computed(() => !props.row.voided && !(props.row.isOpening && me.
     </div>
     <p v-if="row.voided" class="hint">{{ t('history.voided') }}</p>
     <dl>
-      <div v-for="line in lines" :key="line.label">
+      <div v-for="line in lines" :key="`${line.label} ${line.value}`">
         <dt>{{ line.label }}</dt>
         <dd>{{ line.value }}</dd>
       </div>
@@ -83,24 +90,28 @@ const canVoid = computed(() => !props.row.voided && !(props.row.isOpening && me.
       <span :class="effect.tone">{{ effect.text }}.</span>
     </IouEffect>
     <p v-if="row.needsOpening && !row.voided" class="hint">{{ t('history.needsOpening') }}</p>
-    <button
-      v-if="row.editable"
-      type="button"
-      class="action"
-      :data-testid="`edit-${row.id}`"
-      @click="emit('edit')"
-    >
-      {{ t('history.edit') }}
-    </button>
-    <button
-      v-if="canVoid"
-      type="button"
-      class="action"
-      :data-testid="`void-${row.id}`"
-      @click="emit('void')"
-    >
-      {{ t('history.void') }}
-    </button>
+    <div v-if="row.editable || canVoid" class="actions">
+      <button
+        v-if="row.editable"
+        type="button"
+        class="edit"
+        :data-testid="`edit-${row.id}`"
+        @click="emit('edit')"
+      >
+        <AppIcon name="pencil" />
+        {{ t('history.edit') }}
+      </button>
+      <button
+        v-if="canVoid"
+        type="button"
+        class="void"
+        :data-testid="`void-${row.id}`"
+        @click="emit('void')"
+      >
+        <AppIcon name="ban" />
+        {{ t('history.void') }}
+      </button>
+    </div>
   </BottomSheet>
 </template>
 
@@ -170,14 +181,33 @@ dd {
   color: var(--bad);
 }
 
-.action {
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.actions button {
+  display: flex;
   min-height: 46px;
-  border: 1px solid var(--line);
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: var(--card);
-  color: var(--text);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
+}
+
+.actions .edit {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.actions .void {
+  border-color: var(--bad);
+  background: var(--card);
+  color: var(--bad);
 }
 </style>

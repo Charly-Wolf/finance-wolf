@@ -7,7 +7,7 @@ import type { HistoryRowModel } from './history'
 /** What the list and the detail of an entry both say about it. */
 export function useRowWording() {
   const { t } = useI18n()
-  const { me } = useViewer()
+  const { me, otherName, fromMe } = useViewer()
 
   /** What it was for. Only a property's group is named: "Otros" says nothing. */
   function purpose(row: HistoryRowModel): string | undefined {
@@ -39,5 +39,18 @@ export function useRowWording() {
     )
   }
 
-  return { purpose, amount, debtChanges }
+  /** Where the debt starts, which the opening states also when there is none. */
+  function openingDebt(row: HistoryRowModel): { text: string; tone: string }[] {
+    if (row.voided || !row.isOpening || row.beforeOpening === 'included' || !row.effects) return []
+    if (row.effects.length === 0) return [{ text: t('history.opening.none'), tone: 'same' }]
+    return row.effects.map(({ minor, currency }) => ({
+      text: t(`history.opening.${fromMe(minor) > 0 ? 'theirs' : 'mine'}`, {
+        amount: formatMoney(Math.abs(minor), currency),
+        name: otherName.value,
+      }),
+      tone: fromMe(minor) > 0 ? 'up' : 'down',
+    }))
+  }
+
+  return { purpose, amount, debtChanges, openingDebt }
 }

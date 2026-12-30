@@ -162,21 +162,43 @@ describe('History', () => {
     expect(wrapper.find(`[data-testid="void-${entry(1).id}"]`).exists()).toBe(true)
   })
 
-  it('shows only the name and date of the opening, which can only be voided', async () => {
-    const opening = entry(1, { kind: 'opening', description: 'Saldos iniciales' })
+  it('shows the debt the opening starts with, and each account in its detail', async () => {
+    const equity = {
+      id: entry(50).id,
+      code: 'Equity:Opening:ARS',
+      kind: 'equity',
+      owner: null,
+      currency: 'ARS',
+      archived: false,
+    }
+    const opening = entry(1, {
+      kind: 'opening',
+      description: 'Saldo inicial',
+      postings: [
+        { accountId: accounts[0]?.id ?? '', amountMinor: 10_000, currency: 'ARS' },
+        { accountId: accounts[1]?.id ?? '', amountMinor: 300, currency: 'ARS' },
+        { accountId: equity.id, amountMinor: -10_300, currency: 'ARS' },
+      ],
+      allocations: [
+        { currency: 'ARS', person: 'C', shareMinor: -10_300 },
+        { currency: 'ARS', person: 'D', shareMinor: 0 },
+      ],
+    })
     vi.stubGlobal(
       'fetch',
       vi.fn((url: string) =>
-        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
+        Promise.resolve(Response.json(url === '/api/accounts' ? [...accounts, equity] : [opening])),
       ),
     )
     const wrapper = await mountScreen()
     const row = wrapper.get('li')
 
-    expect(row.text()).toBe('Saldos iniciales27 dic')
+    // No total: it would add up money of different owners.
+    expect(row.text().replace(/\s/g, ' ')).toBe('Saldo inicial27 dicDaniela te debe $ 50,00')
     await openRow(wrapper)
-    expect(detailText(wrapper)).toContain('Más → Saldos iniciales')
-    expect(detailText(wrapper)).not.toContain('100,00')
+    expect(detailText(wrapper)).toContain('Cuenta común$ 100,00')
+    expect(detailText(wrapper)).toContain('Mi Galicia$ 3,00')
+    expect(detailText(wrapper)).toContain('Daniela te debe $ 50,00.')
     expect(wrapper.find(`[data-testid="edit-${entry(1).id}"]`).exists()).toBe(false)
     expect(wrapper.find(`[data-testid="void-${entry(1).id}"]`).exists()).toBe(true)
   })
@@ -592,6 +614,28 @@ describe('signed in as Daniela', () => {
     expect(asCarlos.find(`[data-testid="void-${opening.id}"]`).exists()).toBe(true)
   })
 
+  it('words the starting debt as hers', async () => {
+    const opening = entry(1, {
+      kind: 'opening',
+      postings: [
+        { accountId: accounts[0]?.id ?? '', amountMinor: 10_000, currency: 'ARS' },
+        { accountId: accounts[1]?.id ?? '', amountMinor: -10_000, currency: 'ARS' },
+      ],
+      allocations: [],
+    })
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? accounts : [opening])),
+      ),
+    )
+    const wrapper = await mountScreen()
+
+    expect(wrapper.get('li .effect').text().replace(/\s/g, ' ')).toMatch(
+      /^(Debes \$ [\d.,]+ a Carlos|Carlos te debe \$ [\d.,]+)$/,
+    )
+  })
+
   it('colours a debt change from her side', async () => {
     stubApi()
     const asDaniela = (await mountScreen()).findAll('.effect').map((e) => e.classes())
@@ -624,17 +668,18 @@ describe('entries dated before the opening', () => {
   it('only tags an included one, without a debt effect', async () => {
     const included = (await screen('included')).get('li')
 
-    expect(included.get('.tag').text()).toBe('Ya incluido')
+    expect(included.get('.tag').text()).toBe('Incluido en saldo inicial')
     expect(included.find('.effect').exists()).toBe(false)
   })
 
-  it('says only in the detail that one was forgotten, and keeps its effect', async () => {
+  it('tags a forgotten one apart from an included one, and keeps its effect', async () => {
     const forgotten = await screen('forgotten')
 
-    expect(forgotten.find('li .tag').exists()).toBe(false)
+    expect(forgotten.get('li .tag').text()).toBe('No incluido en saldo inicial')
+    expect(forgotten.get('li .tag').classes()).toContain('forgotten')
     expect(forgotten.get('li .effect').text()).toContain('deuda')
     await openRow(forgotten)
-    expect(detailText(forgotten)).toContain('Olvidado')
+    expect(detailText(forgotten)).toContain('No incluido en saldo inicial')
   })
 })
 

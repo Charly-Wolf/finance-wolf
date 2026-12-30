@@ -26,6 +26,7 @@ describe('history rows', () => {
         sign: 'out',
         look: { name: 'more', tone: 'work' },
         amounts: [{ currency: 'ARS', minor: 10_000 }],
+        balances: [],
         from: ['C:Galicia:ARS'],
         to: [],
         split: 'shared',

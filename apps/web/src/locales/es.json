@@ -347,15 +347,15 @@
     "archivedHint": "Una cuenta de este movimiento está archivada. Elige otra.",
     "allVoided": "Todos los movimientos de este mes están anulados.",
     "beforeOpeningTag": {
-      "included": "Ya incluido",
-      "forgotten": "Olvidado"
+      "included": "Incluido en saldo inicial",
+      "forgotten": "No incluido en saldo inicial"
     },
     "needsOpening": "Para editarlo, carga primero los saldos iniciales.",
     "rate": "{rate} por dólar",
     "purchase": "Compra USD",
     "withdrawal": "Retiro",
     "bill": "Factura",
-    "openingHint": "Los importes están en Más → Saldos iniciales, donde también se corrigen.",
+    "openingHint": "Se corrigen en Más → Saldos iniciales.",
     "detail": {
       "date": "Fecha",
       "amount": "Importe",
@@ -371,6 +371,11 @@
       "receivedIn": "Entró en",
       "to": "A",
       "opening": "Saldos iniciales"
+    },
+    "opening": {
+      "none": "Sin deuda",
+      "mine": "Debes {amount} a {name}",
+      "theirs": "{name} te debe {amount}"
     }
   },
   "debt": {

@@ -48,6 +48,8 @@ export type HistoryRowModel = {
   /** Pesos per dollar of a purchase. */
   rate: string | undefined
   amounts: Money[]
+  /** What the opening says each account had; empty for any other entry. */
+  balances: (Money & { code: string })[]
   /** Codes of the asset accounts that paid and that received. */
   from: string[]
   to: string[]
@@ -194,6 +196,15 @@ function toRow(
     look: lookOf(transaction, accounts),
     rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,
     amounts: listed,
+    balances:
+      transaction.kind === 'opening'
+        ? transaction.postings.flatMap(({ accountId, amountMinor, currency }) => {
+            const account = accounts.find((candidate) => candidate.id === accountId)
+            return account?.kind === 'asset'
+              ? [{ code: account.code, currency, minor: amountMinor }]
+              : []
+          })
+        : [],
     from: [...from],
     to: [...to],
     // The opening's shares only encode the declared debt; they are not a split.
