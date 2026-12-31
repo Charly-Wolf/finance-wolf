@@ -8,6 +8,7 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 One line per card, newest first.
 
+- **FW-131** One local database, the production copy, and one command (`npm run dev`, `db:copy-prod`)
 - **FW-089** The public backup log no longer shows the D1 download link
 - **FW-086** Local copy of the production data (`db:copy-prod`, `dev:prod-copy`)
 - **FW-088** Restore drill loads the dump again (foreign keys checked after loading)
