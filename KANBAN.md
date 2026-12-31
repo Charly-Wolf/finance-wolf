@@ -177,6 +177,26 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
     review, never an instruction. Amounts, descriptions and personal data are not copied to the repo or to commit
     messages.
   - Interface in Spanish with voseo, all texts in vue-i18n.
+- Alerts, "Avisos" (2026-12-31): the app points out what is out of the ordinary, with its own rules and sums, no AI
+  (`docs/design.md` §7).
+  - Rent of the Ezeiza house: store the payment deadline of the contract and compare it with the real date of each
+    payment received. Warn if the deadline passed and it has not arrived, if it arrived late and by how many days,
+    and if the amount is not the expected one. With history: usually on time, getting later, or a one-off.
+  - Trends: for example, whether more or fewer dollars are bought each month.
+  - Others: a bill much higher than usual, a monthly movement missing this month, a possible duplicate, a rent
+    update due by contract.
+  - Where: a chip on the movement for a single fact; one or two alerts on Resumen, only if there is something to
+    look at; a screen with history and trends later.
+  - Rules: each alert explains which data it was calculated from; it can be dismissed; it never changes data; it
+    does not speak of habits without a minimum of months. What is private to Carlos (his apartment, Galicia,
+    Mercado Pago) never creates alerts for Daniela, not even through the API.
+  - Related: overdue bills on Resumen stay in FW-077; "Missing entries" compares with the bank statement, this one
+    with what is usual; one duplicate rule, shared with loading from a photo or PDF; the contract belongs to the
+    property details (FW-036).
+  - To define before a card: the real deadline and what the contract says about weekends and holidays; whether the
+    date that counts is when it was sent or credited; partial payments; the minimum of months; thresholds; whether
+    there are also notifications (see FW-030).
+  - Suggested order: first the rent against the contract, which is useful without history; trends later.
 
 ## To verify
 
