@@ -19,7 +19,8 @@ Snapshot: 2026-12-31, on top of commit `606f00a`. Trust Git over this file. Keep
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- In Review: **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`, a page in the mockups). The colours stay (FW-126 dropped). Next: FW-127.
+- In Review: **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`, a page in the mockups). The colours stay (FW-126 dropped). Next: FW-129, then the app part of
+  **FW-128** (mockups ahead of the app: gear and filled avatar in the header and Ajustes), then FW-127.
 - **FW-124** checked on both phones (`apps/web/src/splash.css`; `npm run icons` also builds the cut icons from `public/icon-full.svg`).
 - **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,

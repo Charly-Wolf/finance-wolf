@@ -13,6 +13,16 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+- **FW-128 (S) The header button shows who and where**
+  - A gear replaces the menu lines next to the avatar, without shadow; it still opens Ajustes. The avatar is filled in
+    the person's colour with a white initial, as the initials in Movimientos.
+  - Mockups first; the app after the owner approves them.
+  - Mockups approved and done (2026-12-31); the app is pending.
+
+- **FW-129 (S) The mockups show where the change is**
+  - Next, before the app part of FW-128 (owner, 2026-12-31). `npm run mockups` draws boxes on what differs between
+    "Actual" and "Nuevo", with a switch to hide them. No new dependencies.
+
 ## Review
 
 - **FW-125 (M) Define the design system**
