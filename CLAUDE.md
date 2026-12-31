@@ -40,6 +40,8 @@
 - `docs/mockups/` is the reference for how the app looks. If a card changes the design, update its mockup
   first and show it to the user for approval before coding. If the design changes during the card, update
   the mockup in the same card and tell the user what changed.
+- Any design change (a piece, a token, a name) goes into both `docs/design-system.md` and
+  `docs/mockups/design-system.html` in the same card.
 - When a card changes a mockup, remind the user, without being asked, to run `npm run mockups` before committing,
   and list what changes on each screen and why.
 - Finish with lint, typecheck and tests; for web changes also build and e2e.

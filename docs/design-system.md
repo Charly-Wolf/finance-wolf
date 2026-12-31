@@ -26,8 +26,8 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | `--on-fill` | Text and icons on a filled colour | Backgrounds: use `--card` |
 | `--brand`, `--brand-soft` | Main button, "+", links, focus; chosen option | Naming a person |
 | `--logo-violet`, `--logo-indigo`, `--logo-cyan` | The gradient of the icon and the opening animation | Behind data, buttons |
-| `--money`, `--money-soft` | Cuentas: its header, icon and the common pesos card | Buttons, "all good" |
-| `--bills`, `--bills-soft` | Facturas: its header and icon | Buttons |
+| `--money`, `--money-soft` | Cuentas: its app bar, icon and the common pesos card | Buttons, "all good" |
+| `--bills`, `--bills-soft` | Facturas: its app bar and icon | Buttons |
 | `--area`, `--area-soft` | The colour of the area around it: set `area-money` or `area-bills` on the parent | |
 | `--carlos`, `--carlos-soft` | Carlos: avatar, name, own dollars | Links, information |
 | `--dani`, `--dani-soft` | Daniela: the same | Decoration |
@@ -63,8 +63,9 @@ Reuse these before drawing a new one.
 
 | Piece | For | In the app |
 |-------|-----|------------|
+| App bar | The top of every screen: area icon, title, subtitle, and the pill with the gear and avatar that opens Ajustes. Tinted by area: `--money-soft` in Cuentas, `--bills-soft` in Facturas; plain `--bg` outside them. A close or back button can take the icon's place | `components/AppBar.vue` |
 | Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
-| Avatar, filled or soft | Who is using the app (34 px in the header, with the gear; 52 px in Ajustes); soft 26 px: who attends to a bill | `components/PersonAvatar.vue` |
+| Avatar, filled or soft | Who is using the app (34 px in the app bar, with the gear; 52 px in Ajustes); soft 26 px: who attends to a bill | `components/PersonAvatar.vue` |
 | Amount with its flag | Every amount in a list; the flag tells pesos from dollars. A second amount (what dollars cost) goes under it in `--muted`, `--font-m` | `features/history/MoneyText.vue` |
 | Income amount | Money in, in a list of movements: `--on-fill` on a filled `--ok` pill; plain if voided | `features/history/HistoryRow.vue` |
 | Common pesos card | The one filled surface | `components/CommonTotal.vue` |
