@@ -58,7 +58,7 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
       :aria-label="`${menuLabel} · ${PERSON_NAMES[person]}`"
       @click="emit('settings')"
     >
-      <AppIcon name="menu" />
+      <AppIcon name="gear" />
       <span :class="['avatar', `person-${person.toLowerCase()}`]">{{ person }}</span>
     </button>
     <span
@@ -150,19 +150,18 @@ h1 {
   transform: rotate(180deg);
 }
 
-/* The menu lines and the avatar in one pill: it says there is more behind. */
+/* The avatar opens Ajustes; the gear says where it leads. */
 .menu {
   display: flex;
   min-height: 44px;
   flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   padding: 4px 4px 4px 12px;
   border: 1px solid var(--line);
   border-radius: 99px;
   color: var(--text);
   background: var(--card);
-  box-shadow: var(--shadow);
 }
 
 /* The longest date, "30 septiembre 2026", must fit a narrow phone. */
@@ -193,14 +192,13 @@ h1 {
   flex: none;
   place-items: center;
   border-radius: 50%;
-  color: var(--carlos);
-  background: var(--carlos-soft);
+  color: #fff;
+  background: var(--carlos);
   font-size: 14px;
   font-weight: 700;
 }
 
 .avatar.person-d {
-  color: var(--dani);
-  background: var(--dani-soft);
+  background: var(--dani);
 }
 </style>

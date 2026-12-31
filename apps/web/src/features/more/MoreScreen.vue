@@ -106,15 +106,14 @@ const { me, other } = useViewer()
   flex: none;
   place-items: center;
   border-radius: 50%;
-  background: var(--carlos-soft);
-  color: var(--carlos);
+  background: var(--carlos);
+  color: #fff;
   font-size: 20px;
   font-weight: 700;
 }
 
 .avatar.person-d {
-  background: var(--dani-soft);
-  color: var(--dani);
+  background: var(--dani);
 }
 
 .head {

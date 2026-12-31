@@ -59,7 +59,7 @@ Reuse these before drawing a new one.
 | Piece | For | In the app |
 |-------|-----|------------|
 | Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
-| Avatar, 34 px, soft | Who is using the app; with the menu lines it opens Ajustes | `components/AppBar.vue` |
+| Avatar, 34 px, filled | Who is using the app; with the gear it opens Ajustes | `components/AppBar.vue` |
 | Amount with its flag | Every amount in a list; the flag tells pesos from dollars | `features/history/MoneyText.vue` |
 | Common pesos card | The one filled surface | `components/CommonTotal.vue` |
 | Own card | What is only one person's, in their colour | `components/OwnDollars.vue` |

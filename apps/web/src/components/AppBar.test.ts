@@ -1,6 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import AppBar from './AppBar.vue'
+import AppIcon from './AppIcon.vue'
 
 describe('AppBar', () => {
   it('tints the header of an area and shows its icon instead of the logo', () => {
@@ -47,6 +48,7 @@ describe('AppBar', () => {
       props: { title: 'Saldos', subtitle: '', person: 'C', menuLabel: 'Ajustes' },
     })
 
+    expect(wrapper.getComponent(AppIcon).props('name')).toBe('gear')
     await wrapper.get('[data-testid="open-settings"]').trigger('click')
     expect(wrapper.emitted('settings')).toHaveLength(1)
     expect(wrapper.find('[data-testid="back"]').exists()).toBe(false)
