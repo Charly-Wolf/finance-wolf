@@ -1,5 +1,6 @@
 import {
   calculateIouDeltas,
+  countByMonth,
   debtTimeline,
   matchesMovement,
   movementsQuerySchema,
@@ -109,11 +110,8 @@ movementRoutes.get('/api/movements', async (c) => {
   const { tags, ...options } = await readFilterOptions(c.env.DB, entries)
 
   const none: MovementTags = { categoryIds: [], conceptIds: [] }
-  const page = pageMovements(
-    entries,
-    (entry) => matchesMovement(entry, filter, tags.get(entry.id) ?? none),
-    cursor,
-  )
+  const matches = (entry: Listed) => matchesMovement(entry, filter, tags.get(entry.id) ?? none)
+  const page = pageMovements(entries, matches, cursor)
   if (!page) return c.json(invalid('Unknown cursor'), 400)
 
   const deltaOf = (entry: LedgerTransaction) => deltasOf(entry, accounts)
@@ -134,6 +132,7 @@ movementRoutes.get('/api/movements', async (c) => {
       }
     }),
     nextCursor: page.nextCursor,
+    counts: countByMonth(entries.filter(matches)),
     ...options,
   })
 })

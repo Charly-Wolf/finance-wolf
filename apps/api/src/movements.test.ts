@@ -192,6 +192,15 @@ describe('GET /api/movements', () => {
     expect(result.concepts).toHaveLength(1)
   })
 
+  it('counts every match of each month, whatever the page (FW-136)', async () => {
+    const [first] = await pages('?voided=1')
+    expect(first?.counts['2026-03']).toEqual({ expense: 35, income: 0, fx: 0, other: 0 })
+    expect(first?.counts['2026-04']).toEqual({ expense: 0, income: 1, fx: 0, other: 1 })
+    expect((await page('?type=income')).counts).toEqual({
+      '2026-04': { expense: 0, income: 1, fx: 0, other: 0 },
+    })
+  })
+
   it.each(['?period=2026-13', '?cursor=x', `?cursor=${crypto.randomUUID()}`, '?from=2026-01-01'])(
     'refuses %s',
     async (query) => {

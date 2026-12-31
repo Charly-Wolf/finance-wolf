@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchesMovement, movementsQuerySchema, pageMovements } from './movements'
+import { countByMonth, matchesMovement, movementsQuerySchema, pageMovements } from './movements'
 
 type Entry = Parameters<typeof matchesMovement>[0]
 
@@ -134,5 +134,26 @@ describe('movementsQuerySchema', () => {
     { unknown: '1' },
   ])('refuses %o', (query) => {
     expect(movementsQuerySchema.safeParse(query).success).toBe(false)
+  })
+})
+
+describe('countByMonth (FW-136)', () => {
+  it('counts each month by type, leaving out the voided', () => {
+    const entries = [
+      entry(),
+      entry(),
+      entry({ reversedById: 'r' }),
+      entry({ kind: 'income' }),
+      entry({ kind: 'fx' }),
+      entry({ kind: 'transfer' }),
+      entry({ kind: 'settlement' }),
+      entry({ kind: 'opening', date: '2026-10-01' }),
+      entry({ date: '2026-09-01', reversedById: 'r' }),
+    ]
+
+    expect(countByMonth(entries)).toEqual({
+      '2026-11': { expense: 2, income: 1, fx: 1, other: 2 },
+      '2026-10': { expense: 0, income: 0, fx: 0, other: 1 },
+    })
   })
 })

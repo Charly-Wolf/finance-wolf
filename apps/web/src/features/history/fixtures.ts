@@ -1,6 +1,7 @@
 import {
   debtTimeline,
   matchesMovement,
+  countByMonth,
   movementsQuerySchema,
   pageMovements,
   type ListedMovement,
@@ -99,16 +100,14 @@ export function movementPage(
 ): MovementPage {
   const params = Object.fromEntries(new URL(url, 'http://test').searchParams)
   const { cursor, ...filter } = movementsQuerySchema.parse(params)
-  const page = pageMovements(
-    withDebt(transactions, known),
-    (item) => matchesMovement(item, filter, { categoryIds: [], conceptIds: [] }),
-    cursor,
-    limit,
-  )
+  const matches = (item: ListedTransaction) =>
+    matchesMovement(item, filter, { categoryIds: [], conceptIds: [] })
+  const page = pageMovements(withDebt(transactions, known), matches, cursor, limit)
   const months = transactions.filter((item) => item.kind !== 'reversal')
   return {
     movements: page?.items ?? [],
     nextCursor: page?.nextCursor ?? null,
+    counts: countByMonth(transactions.filter(matches)),
     months: [...new Set(months.map((item) => item.date.slice(0, 7)))],
     categories: [{ id: id(20), name: 'Gas', group: 'sierra', groupName: 'Sierra' }],
     concepts: [{ id: id(30), name: 'Alquiler' }],

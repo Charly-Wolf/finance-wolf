@@ -113,12 +113,20 @@ describe('History', () => {
     const wrapper = await mountScreen()
 
     expect(lists()).toEqual(['/api/movements'])
-    expect(wrapper.findAll('h2').map((title) => title.text())).toEqual([
+    expect(wrapper.findAll('h2 .name').map((title) => title.text())).toEqual([
       'Diciembre 2026',
       'Noviembre 2026',
     ])
     expect(wrapper.text()).toContain('No hay más movimientos.')
     expect(wrapper.find('[data-testid="history-more"]').exists()).toBe(false)
+  })
+
+  it('sums up each month under its title, leaving out what is zero (FW-136)', async () => {
+    stubList([entry(1), entry(2), entry(3, { kind: 'transfer' })], 1)
+    const wrapper = await mountScreen()
+
+    const labels = wrapper.findAll('h2 [role="img"]').map((pill) => pill.attributes('aria-label'))
+    expect(labels).toEqual(['2 gastos', '1 otro'])
   })
 
   it('folds a month on tapping its title, and remembers it (FW-132)', async () => {

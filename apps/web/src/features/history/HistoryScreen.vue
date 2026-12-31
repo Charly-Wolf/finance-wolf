@@ -30,6 +30,7 @@ import FilterSheet from './FilterSheet.vue'
 import type { OpeningRefusal } from './history'
 import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
+import MonthPills from './MonthPills.vue'
 import SplitTag from './SplitTag.vue'
 import { forgetMovements, movementMemory } from './movementMemory'
 import VoidSheet from './VoidSheet.vue'
@@ -40,6 +41,7 @@ type Loaded = FilterOptions & {
   key: string
   movements: ListedMovement[]
   nextCursor: string | null
+  counts: MovementPage['counts']
   accounts: Account[]
 }
 
@@ -462,7 +464,10 @@ async function submitEdit(values: MovementValues) {
       <template v-if="rows.length">
         <template v-for="group in months" :key="group.month">
           <h2>
-            <span v-if="narrowed" class="month">{{ periodLabel(group.month) }}</span>
+            <span v-if="narrowed" class="month">
+              <span class="name">{{ periodLabel(group.month) }}</span>
+              <MonthPills v-if="shown?.counts[group.month]" :counts="shown.counts[group.month]!" />
+            </span>
             <button
               v-else
               type="button"
@@ -471,8 +476,9 @@ async function submitEdit(values: MovementValues) {
               :aria-expanded="isOpen(group.month)"
               @click="toggleMonth(group.month)"
             >
-              {{ periodLabel(group.month) }}
-              <AppIcon name="chevron" />
+              <span class="name">{{ periodLabel(group.month) }}</span>
+              <AppIcon class="fold" name="chevron" />
+              <MonthPills v-if="shown?.counts[group.month]" :counts="shown.counts[group.month]!" />
             </button>
           </h2>
           <section v-for="day in isOpen(group.month) ? group.days : []" :key="day.date" class="day">
@@ -679,25 +685,32 @@ h2 {
 }
 
 .month {
-  display: flex;
+  display: grid;
   width: 100%;
   min-height: 44px;
+  grid-template-columns: 1fr auto;
+  align-content: center;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-xs) var(--space-s);
   border: 0;
   background: transparent;
-  padding: 0 12px;
+  padding: var(--space-s) 12px;
   font: inherit;
+  text-align: left;
 }
 
-.month .icon {
+.month .pills {
+  grid-column: 1 / -1;
+}
+
+.month .fold {
   width: 16px;
   height: 16px;
   color: var(--area);
   transform: rotate(90deg);
 }
 
-.month[aria-expanded='true'] .icon {
+.month[aria-expanded='true'] .fold {
   transform: rotate(-90deg);
 }
 

@@ -18,6 +18,8 @@ const props = defineProps<{
     | 'plus'
     | 'scale'
     | 'more'
+    | 'trendDown'
+    | 'trendUp'
     | 'gear'
     | 'chevron'
     | 'external'
@@ -89,6 +91,12 @@ const logo = computed(() =>
       <circle cx="5" cy="12" r="1" />
       <circle cx="12" cy="12" r="1" />
       <circle cx="19" cy="12" r="1" />
+    </template>
+    <template v-else-if="name === 'trendDown'">
+      <path d="m3 7 7 7 4-4 7 7M15 17h6v-6" />
+    </template>
+    <template v-else-if="name === 'trendUp'">
+      <path d="m3 17 7-7 4 4 7-7M15 7h6v6" />
     </template>
     <template v-else-if="name === 'external'">
       <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />

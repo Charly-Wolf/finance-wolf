@@ -462,6 +462,12 @@
     "loadError": "No se pudieron cargar los movimientos",
     "retry": "Reintentar",
     "voided": "Anulado",
+    "monthCount": {
+      "expense": "{n} gasto | {n} gastos",
+      "income": "{n} ingreso | {n} ingresos",
+      "fx": "{n} compra de dólares | {n} compras de dólares",
+      "other": "{n} otro | {n} otros"
+    },
     "void": "Anular",
     "voidTitle": "Anular movimiento",
     "voidHint": "Se registra una anulación con la misma fecha. El original no se borra.",

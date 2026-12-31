@@ -36,6 +36,15 @@ export type MovementFilter = Omit<MovementsQuery, 'cursor'>
 const iouSchema = z.object({ ARS: z.number(), USD: z.number(), EUR: z.number() })
 const named = z.object({ id, name: z.string() })
 
+const monthCountsSchema = z.object({
+  expense: z.number(),
+  income: z.number(),
+  fx: z.number(),
+  other: z.number(),
+})
+
+export type MonthCounts = z.infer<typeof monthCountsSchema>
+
 export const movementPageSchema = z.object({
   movements: z.array(
     transactionListSchema.element.extend({
@@ -48,6 +57,8 @@ export const movementPageSchema = z.object({
   nextCursor: id.nullable(),
   /** What there is to filter by, whatever the filter. */
   months: z.array(z.string()),
+  /** What each month holds that matches the filter, loaded or not; voided entries do not count. */
+  counts: z.record(z.string(), monthCountsSchema),
   categories: z.array(named.extend({ group: z.string(), groupName: z.string().optional() })),
   concepts: z.array(named),
 })
@@ -107,6 +118,19 @@ export function matchesMovement(
   if (category && !categoryIds.includes(category)) return false
   if (concept && !conceptIds.includes(concept)) return false
   return !q || plain(entry.description).includes(plain(q.trim()))
+}
+
+/** How many entries of each kind a month has. Voided ones and reversals do not count. */
+export function countByMonth(
+  entries: readonly Pick<FilteredEntry, 'date' | 'kind' | 'reversedById'>[],
+): Record<string, MonthCounts> {
+  const months: Record<string, MonthCounts> = {}
+  for (const { date, kind, reversedById } of entries) {
+    if (kind === 'reversal' || reversedById !== null) continue
+    const counts = (months[date.slice(0, 7)] ??= { expense: 0, income: 0, fx: 0, other: 0 })
+    counts[kind === 'expense' || kind === 'income' || kind === 'fx' ? kind : 'other'] += 1
+  }
+  return months
 }
 
 /**

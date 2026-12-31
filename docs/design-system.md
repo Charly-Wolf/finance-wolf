@@ -33,7 +33,7 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | `--dani`, `--dani-soft` | Daniela: the same | Decoration |
 | `--ok`, `--ok-soft` | Money in, up to date | Cuentas |
 | `--warn`, `--warn-soft`, `--warn-text` | Needs attention: icon, background, text on it | Errors |
-| `--bad`, `--bad-soft`, `--bad-text` | Error, overdue, below zero: border and icon, background, text on it | Every money out |
+| `--bad`, `--bad-soft`, `--bad-text` | Error, overdue, below zero: border and icon, background, text on it; the month's count of expenses | Every money out in a list |
 
 Category tiles have their own tones, in `apps/web/src/components/categoryTones.css`.
 
@@ -76,6 +76,7 @@ Reuse these before drawing a new one.
 | Category tile | The icon of a category in its tone | `components/categoryTones.css`, `AppIcon.vue` |
 | Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
 | Month band | The title of a month in a list; a tap folds it. `--area-soft` with `--text`, the same for every month | `features/history/HistoryScreen.vue` |
+| Month counts | Under the month title: an icon and a number per type, none for zero. Expenses `--bad-text` on `--bad-soft` with a falling line, income `--on-fill` on `--ok` with a rising one, dollar purchases the flying bills, the rest three dots; the last two on `--card` | `features/history/MonthPills.vue` |
 | Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
 | "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |
