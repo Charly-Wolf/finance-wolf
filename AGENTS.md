@@ -7,7 +7,8 @@ Personal project (not Otto). Do not apply Otto/Sparks conventions, skills or too
 Installable PWA for two siblings (Carlos in Germany, sister in Argentina) to manage Argentine
 taxes/utilities, a shared account (legally the sister's, economically 50/50), reciprocal debts,
 monthly rental invoicing and documents. Runtime cost is $0/month by default (design D26).
-Roadmap and scope: `docs/ROADMAP.md`. Product: `docs/design.md`. Status and cards: `KANBAN.md`.
+Roadmap and scope: `docs/ROADMAP.md`. Product: `docs/design.md`. Look: `docs/design-system.md`,
+read before changing a screen or a mockup. Status and cards: `KANBAN.md`.
 The UI has two areas: Cuentas (balances and movements between the siblings) and Facturas (bills by
 property).
 

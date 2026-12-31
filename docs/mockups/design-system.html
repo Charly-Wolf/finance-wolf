@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=412" />
+  <title>Design system</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .content { padding-top: 16px; padding-bottom: 24px; }
+    .phone small { color: var(--muted); font-size: 11.5px; }
+    .hero { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--radius); color: #fff; background: linear-gradient(135deg, var(--logo-violet), var(--logo-indigo) 55%, var(--logo-cyan)); }
+    .hero img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 0 0 2px rgb(255 255 255 / 35%); }
+    .hero b { display: block; font-size: 20px; }
+    .hero span { font-size: 13px; }
+    .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sw { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sw > i { width: 38px; height: 38px; flex: none; border: 1px solid var(--line); border-radius: 10px; }
+    .sw b { display: block; font-size: 12.5px; }
+    .sw small { display: block; font-size: 10.5px; line-height: 1.3; }
+    .sample { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; font-weight: 600; }
+    .sample small, .box small { font-weight: 400; }
+    .bar { height: 16px; border-radius: 3px; background: var(--brand); }
+    .boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-size: 11.5px; text-align: center; }
+    .boxes i { display: block; height: 52px; margin-bottom: 6px; border: 2px solid var(--brand); background: var(--brand-soft); }
+    .boxes b, .boxes small { display: block; }
+    .boxes small { font-size: 10px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .legend { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; padding: 3px 0; }
+    .legend small { text-align: right; }
+    .toggle { position: relative; width: 50px; height: 30px; border-radius: 999px; background: #8a93a3; }
+    .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(16 24 40 / 30%); }
+    .toggle.on { background: var(--brand); }
+    .toggle.on::after { left: 23px; }
+    .demo { position: relative; height: 104px; margin: 0 -16px -16px; overflow: hidden; border-radius: 0 0 var(--radius) var(--radius); }
+    .demo .sheet { padding-bottom: 16px; }
+  </style>
+</head>
+<body>
+<!-- The values are read from tokens.css, so this page cannot get old. States: #colors, #sizes, #parts, #people, #lists. -->
+<div class="phone">
+  <div class="content">
+    <div class="hero" data-hide="sizes parts people lists"><img src="icon.svg" alt="" /><div><b>Finance Wolf</b><span>Degradé del ícono: --logo-violet, --logo-indigo, --logo-cyan. Solo en ícono, animación e inicio de sesión.</span></div></div>
+    <div class="stack" data-hide="sizes parts people lists">
+    <div class="card"><h2>Superficies y texto</h2><div class="swatches">
+      <div class="sw" data-token="--bg"><i></i><span><b>Fondo</b><small>--bg · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--card"><i></i><span><b>Tarjeta</b><small>--card · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--line"><i></i><span><b>Bordes y líneas</b><small>--line · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--neutral-soft"><i></i><span><b>Relleno neutro</b><small>--neutral-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--text"><i></i><span><b>Texto</b><small>--text · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--muted"><i></i><span><b>Texto secundario</b><small>--muted · <span class="hex"></span></small></span></div>
+    </div></div>
+    <div class="card"><h2>Marca y acciones</h2><div class="swatches">
+      <div class="sw" data-token="--brand"><i></i><span><b>Lo que se toca</b><small>--brand · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--brand-soft"><i></i><span><b>Elegido, foco</b><small>--brand-soft · <span class="hex"></span></small></span></div>
+    </div></div>
+    <div class="card"><h2>Áreas: dónde estás</h2><div class="swatches">
+      <div class="sw" data-token="--money"><i></i><span><b>Cuentas</b><small>--money · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--money-soft"><i></i><span><b>Cuentas, fondo</b><small>--money-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--bills"><i></i><span><b>Facturas</b><small>--bills · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--bills-soft"><i></i><span><b>Facturas, fondo</b><small>--bills-soft · <span class="hex"></span></small></span></div>
+    </div></div>
+    <div class="card"><h2>Personas</h2><div class="swatches">
+      <div class="sw" data-token="--carlos"><i></i><span><b>Carlos</b><small>--carlos · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--carlos-soft"><i></i><span><b>Carlos, fondo</b><small>--carlos-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--dani"><i></i><span><b>Daniela</b><small>--dani · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--dani-soft"><i></i><span><b>Daniela, fondo</b><small>--dani-soft · <span class="hex"></span></small></span></div>
+    </div></div>
+    <div class="card"><h2>Significado</h2><div class="swatches">
+      <div class="sw" data-token="--ok"><i></i><span><b>Bien</b><small>--ok · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--ok-soft"><i></i><span><b>Bien, fondo</b><small>--ok-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--warn"><i></i><span><b>Atención, ícono</b><small>--warn · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--warn-soft"><i></i><span><b>Atención, fondo</b><small>--warn-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--warn-text"><i></i><span><b>Atención, texto</b><small>--warn-text · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--bad"><i></i><span><b>Error, borde e ícono</b><small>--bad · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--bad-soft"><i></i><span><b>Error, fondo</b><small>--bad-soft · <span class="hex"></span></small></span></div>
+      <div class="sw" data-token="--bad-text"><i></i><span><b>Error, texto</b><small>--bad-text · <span class="hex"></span></small></span></div>
+    </div></div>
+    </div>
+
+    <div class="stack" data-hide="colors parts people lists">
+    <div class="card"><h2>Letras</h2>
+      <div class="sample"><span style="font-size: var(--font-figure)">$ 1.234.567</span><small>--font-figure · <span class="px" data-token="--font-figure"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-title)">Título de pantalla</span><small>--font-title · <span class="px" data-token="--font-title"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-xl)">Título de sección</span><small>--font-xl · <span class="px" data-token="--font-xl"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-l)">Texto y campos</span><small>--font-l · <span class="px" data-token="--font-l"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-m)">Texto de apoyo</span><small>--font-m · <span class="px" data-token="--font-m"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-s)">Etiquetas y errores</span><small>--font-s · <span class="px" data-token="--font-s"></span></small></div>
+      <div class="sample"><span style="font-size: var(--font-xs)">Barra de abajo</span><small>--font-xs · <span class="px" data-token="--font-xs"></span></small></div>
+    </div>
+    <div class="card"><h2>Esquinas</h2><div class="boxes">
+      <div class="box"><i style="border-radius: var(--radius-control)"></i><b>Botón, campo</b><small>--radius-control<br /><span class="px" data-token="--radius-control"></span></small></div>
+      <div class="box"><i style="border-radius: var(--radius-panel)"></i><b>Aviso</b><small>--radius-panel<br /><span class="px" data-token="--radius-panel"></span></small></div>
+      <div class="box"><i style="border-radius: var(--radius)"></i><b>Tarjeta</b><small>--radius<br /><span class="px" data-token="--radius"></span></small></div>
+      <div class="box"><i style="border-radius: var(--radius-pill)"></i><b>Etiqueta</b><small>--radius-pill<br /><span class="px" data-token="--radius-pill"></span></small></div>
+    </div></div>
+    <div class="card"><h2>Espacios</h2>
+      <div class="sample"><i class="bar" style="width: var(--space-xs)"></i><small>--space-xs · <span class="px" data-token="--space-xs"></span></small></div>
+      <div class="sample"><i class="bar" style="width: var(--space-s)"></i><small>--space-s · <span class="px" data-token="--space-s"></span></small></div>
+      <div class="sample"><i class="bar" style="width: var(--space-m)"></i><small>--space-m · <span class="px" data-token="--space-m"></span></small></div>
+      <div class="sample"><i class="bar" style="width: var(--space-l)"></i><small>--space-l · <span class="px" data-token="--space-l"></span></small></div>
+    </div>
+    <div class="card"><h2>Sombra</h2><small>--shadow: la de esta tarjeta. Ninguna otra, salvo el botón "+" y las hojas.</small></div>
+    </div>
+
+    <div class="stack" data-hide="colors sizes people lists">
+    <div class="card"><h2>Botones</h2><div class="stack">
+      <a class="btn primary block">Guardar</a>
+      <div class="wrap"><a class="btn">Secundario</a><a class="btn ghost">Solo texto</a></div>
+    </div></div>
+    <div class="card"><h2>Avisos</h2><div class="stack">
+      <div class="banner brand"><svg class="i"><use href="#check"/></svg><span>Se guardó el movimiento.</span></div>
+      <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>Hace mucho que no verificás este saldo.</span></div>
+      <div class="banner bad"><svg class="i"><use href="#alert"/></svg><span>No se pudo guardar. Probá otra vez.</span></div>
+    </div></div>
+    <div class="card"><h2>Etiquetas</h2><div class="wrap">
+      <span class="pill carlos">Carlos</span><span class="pill dani">Daniela</span><span class="pill ok">Al día</span><span class="pill warn">Por vencer</span><span class="pill bad">Vencida</span><span class="pill neutral">Neutra</span>
+    </div></div>
+    <div class="card"><h2>Campos</h2><div class="stack">
+      <div class="field"><label>Normal</label><div class="input">Supermercado</div></div>
+      <div class="field"><label>Con foco</label><div class="input focus">Supermercado</div></div>
+      <div class="field"><label>Con error</label><div class="input invalid">&nbsp;</div><span class="err">Falta la descripción.</span></div>
+      <div class="options"><div class="option on">Elegida</div><div class="option">Sin elegir</div></div>
+    </div></div>
+    <div class="card"><h2>Áreas: --area y --area-soft</h2><div class="stack">
+      <div class="area-title area-money"><span class="area-icon"><svg class="i sm"><use href="#wallet"/></svg></span>Cuentas</div>
+      <div class="area-title area-bills"><span class="area-icon"><svg class="i sm"><use href="#file"/></svg></span>Facturas</div>
+    </div></div>
+    </div>
+    <div class="stack" data-hide="colors sizes parts lists">
+    <div class="card"><h2>Iniciales: de quién es</h2>
+      <div class="legend"><span><span class="initial c">C</span></span><small>Solo de Carlos</small></div>
+      <div class="legend"><span><span class="initial s">D</span></span><small>Solo de Daniela</small></div>
+      <div class="legend"><span><span class="initial c">C</span><span class="initial s">D</span></span><small>De los dos: Carlos primero, Daniela encima</small></div>
+      <div class="legend"><span><span class="initial c">C</span><span class="initial s">D</span> <span class="small">Compartido</span></span><small>Con nombre, en el detalle</small></div>
+    </div>
+    <div class="card"><h2>Avatar: quién usa la app</h2>
+      <div class="legend"><span><span class="row"><span class="avatar c">C</span><span class="avatar s">D</span></span></span><small>Fondo suave, letra de color</small></div>
+      <div class="legend"><span><span class="avatarmenu"><svg class="i"><use href="#menu"/></svg><span class="avatar c">C</span></span></span><small>Abre Ajustes</small></div>
+    </div>
+    <div class="card"><h2>Importes</h2>
+      <div class="legend"><span><b class="num">AR$ 85.000,00<svg class="currency" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></b></span><small>Bandera después del importe</small></div>
+      <div class="legend"><span><b class="num">US$ 100,00<svg class="currency" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#fff"/><path d="M0 1.2h16M0 5.6h16M0 10.2h16M0 14.8h16" stroke="#e0364c" stroke-width="2.4"/><rect width="8.5" height="8" fill="#31418c"/><path d="M2.8 2.8h.01M5.8 2.8h.01M4.3 4.6h.01M2.8 6.4h.01M5.8 6.4h.01" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></b></span><small>Dólares</small></div>
+      <div class="legend"><span><b class="num veiled">US$ 2.000,00</b></span><small>Oculto, hasta tocar el ojo</small></div>
+    </div>
+    <div class="common" style="margin:0"><div class="common-title"><svg class="i sm"><use href="#wallet"/></svg>Tarjeta de pesos comunes</div><div class="common-total num">AR$ 1.245.300,50</div><div class="mypart"><div class="row" style="padding-top:10px">Tu parte <b class="num">AR$ 670.970,25</b></div></div></div>
+    <div class="mydollars carlos" style="margin:0"><div class="common-title"><svg class="i sm"><use href="#dollar"/></svg>Tarjeta de lo propio, en el color de cada uno</div><b class="mid num carlos">US$ 2.000,00</b></div>
+    <div class="card"><h2>Deuda</h2><div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">AR$ 48.320,00</div></div><a class="btn primary">Saldar</a></div></div>
+    </div>
+
+    <div class="stack" data-hide="colors sizes parts people">
+    <div class="card"><h2>Fila de movimiento</h2><div class="list">
+      <div class="item"><div class="icon-tile doc"><svg class="i"><use href="#cart"/></svg></div><div class="grow"><div class="title">Supermercado</div><div class="meta">Supermercado · <span class="initial c">C</span><span class="initial s">D</span></div></div><div class="effectcol"><div class="num bold small">AR$ 85.000,00<svg class="currency" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#75b2e8"/><rect y="5" width="16" height="6" fill="#fff"/><circle cx="8" cy="8" r="2.1" fill="#fcbf1e"/></svg></div><div class="debtline">La deuda no cambia</div></div></div>
+      <div class="item"><div class="icon-tile work"><svg class="i"><use href="#plane"/></svg></div><div class="grow"><div class="title">Vuelo</div><div class="meta">Viajes · <span class="initial s">D</span></div></div><div class="effectcol"><div class="num bold small">US$ 100,00<svg class="currency" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" fill="#fff"/><path d="M0 1.2h16M0 5.6h16M0 10.2h16M0 14.8h16" stroke="#e0364c" stroke-width="2.4"/><rect width="8.5" height="8" fill="#31418c"/><path d="M2.8 2.8h.01M5.8 2.8h.01M4.3 4.6h.01M2.8 6.4h.01M5.8 6.4h.01" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg></div><div class="debtline"><span class="ok">Te debe US$ 100,00</span></div></div></div>
+    </div></div>
+    <div class="card"><h2>Íconos de categoría</h2><div class="wrap">
+      <span class="icon-tile elec"><svg class="i"><use href="#zap"/></svg></span><span class="icon-tile water"><svg class="i"><use href="#drop"/></svg></span><span class="icon-tile city"><svg class="i"><use href="#building"/></svg></span><span class="icon-tile tax"><svg class="i"><use href="#flame"/></svg></span><span class="icon-tile doc"><svg class="i"><use href="#cart"/></svg></span><span class="icon-tile work"><svg class="i"><use href="#briefcase"/></svg></span>
+    </div></div>
+    <div class="card"><h2>Marcas y avisos en una fila</h2><div class="stack">
+      <div class="wrap"><span class="tag" style="margin:0">Incluido en saldo inicial</span><span class="tag" style="margin:0;background:var(--warn-soft);color:var(--warn-text)">No incluido en saldo inicial</span></div>
+      <div class="flag" style="margin:0"><svg class="i"><use href="#alert"/></svg>No coincidía con el banco</div>
+      <div class="effect"><svg class="i"><use href="#scale"/></svg><span>Compartido y pagado con la cuenta común: la deuda no cambia.</span></div>
+    </div></div>
+    <div class="card"><h2>Elegir y filtrar</h2><div class="stack">
+      <div class="segmented"><span class="on">Gasto</span><span>Ingreso</span><span>Compra USD</span></div>
+      <div class="chips"><span class="chip">Sin elegir</span><span class="chip on">Elegido</span><span class="chip removable">Gasto <svg class="i sm"><use href="#x"/></svg></span></div>
+      <div class="legend"><span class="row"><span class="toggle on"></span><span class="toggle"></span></span><small>Encendido y apagado</small></div>
+    </div></div>
+    <div class="card"><h2>Hoja: sube desde abajo</h2><div class="demo"><div class="scrim"></div><div class="sheet"><div class="grabber"></div><div class="row between"><b class="mid">Título</b><a class="btn">Cerrar</a></div></div></div></div>
+    <div class="card"><h2>Botón "+" y cerrar</h2><div class="row" style="gap:24px;padding-top:26px"><span class="fab"><svg class="i"><use href="#plus"/></svg></span><span class="fab close-entry"><svg class="i"><use href="#plus"/></svg></span></div></div>
+    </div>
+  </div>
+</div>
+<script src="icons.js"></script>
+<script src="states.js"></script>
+<script>
+  const styles = getComputedStyle(document.documentElement)
+  for (const element of document.querySelectorAll('[data-token]')) {
+    const value = styles.getPropertyValue(element.dataset.token).trim()
+    if (element.matches('.sw')) {
+      element.querySelector('i').style.background = value
+      element.querySelector('.hex').textContent = value
+    } else element.textContent = value
+  }
+</script>
+</body>
+</html>

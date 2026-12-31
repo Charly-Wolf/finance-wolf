@@ -1,0 +1,81 @@
+/*
+ * The design system: every colour, size and shadow the app shares. What each one is for:
+ * docs/design-system.md. The mockups use a copy, docs/mockups/tokens.css, kept equal by a test.
+ */
+:root {
+  /* Surfaces and text */
+  --bg: #f4f5f7;
+  --card: #fff;
+  --line: #e6e8ec;
+  --neutral-soft: #eef0f3;
+  --text: #14171c;
+  --muted: #636a77;
+
+  /* Brand and actions */
+  --brand: #0d7a69;
+  --brand-soft: #e3f3ef;
+
+  /* The icon: only for brand moments, never behind data */
+  --logo-violet: #7c3aed;
+  --logo-indigo: #4f46e5;
+  --logo-cyan: #06b6d4;
+
+  /* Areas */
+  --money: #0d7a69;
+  --money-soft: #e3f3ef;
+  --bills: #3f4c6b;
+  --bills-soft: #e9edf5;
+
+  /* People */
+  --carlos: #1d55d4;
+  --carlos-soft: #e8effd;
+  --dani: #7e22ce;
+  --dani-soft: #f3e8fd;
+
+  /* Meaning */
+  --ok: #147537;
+  --ok-soft: #e7f5ec;
+  --warn: #b45309;
+  --warn-soft: #fdf2e1;
+  --warn-text: #8a4207;
+  --bad: #c0262d;
+  --bad-soft: #fdeaea;
+  --bad-text: #a31d26;
+
+  /* Letters */
+  --font-xs: 11px;
+  --font-s: 12px;
+  --font-m: 13px;
+  --font-l: 15px;
+  --font-xl: 17px;
+  --font-title: 22px;
+  --font-figure: 28px;
+
+  /* Corners */
+  --radius-control: 12px;
+  --radius-panel: 14px;
+  --radius: 18px;
+  --radius-pill: 999px;
+
+  /* Spaces */
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+
+  --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
+
+  /* The colour of the current area; outside an area, the brand. */
+  --area: var(--brand);
+  --area-soft: var(--brand-soft);
+}
+
+.area-money {
+  --area: var(--money);
+  --area-soft: var(--money-soft);
+}
+
+.area-bills {
+  --area: var(--bills);
+  --area-soft: var(--bills-soft);
+}

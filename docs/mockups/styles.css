@@ -1,26 +1,8 @@
 /* Finance Wolf mockups — static, no build step. Not production CSS. */
-:root {
-  --bg: #f4f5f7;
-  --card: #ffffff;
-  --line: #e6e8ec;
-  --text: #14171c;
-  --muted: #5b6270;
-  --faint: #9ca3af;
-  --brand: #0d7a69;
-  --brand-soft: #e3f3ef;
-  --ok: #15803d;
-  --ok-soft: #e7f5ec;
-  --warn: #b45309;
-  --warn-soft: #fdf2e1;
-  --bad: #c0262d;
-  --bad-soft: #fdeaea;
-  --carlos: #2563eb;
-  --carlos-soft: #e8effd;
-  --dani: #9333ea;
-  --dani-soft: #f3e8fd;
-  --radius: 18px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
-}
+@import 'tokens.css';
+
+/* Only in the mockups. */
+:root { --faint: #9ca3af; }
 
 * { box-sizing: border-box; }
 
@@ -65,8 +47,16 @@ body {
   width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center; font-weight: 700; font-size: 14px;
 }
-.avatar.c { background: var(--carlos-soft); color: #1d4ed8; }
+.avatar.c { background: var(--carlos-soft); color: var(--carlos); }
 .avatar.s { background: var(--dani-soft); color: var(--dani); }
+
+/* Whose a movement is: one initial, or both, one over the other (SplitTag.vue). */
+.initial { display: inline-grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; color: #fff; font-size: 10.5px; font-weight: 700; vertical-align: middle; }
+.initial.c { background: var(--carlos); }
+.initial.s { background: var(--dani); }
+.initial + .initial { margin-left: -4px; box-shadow: 0 0 0 1.5px var(--card); }
+/* The flag after an amount (MoneyText.vue). */
+.currency { width: 16px; height: 16px; margin-left: 6px; vertical-align: -3px; border-radius: 50%; box-shadow: 0 0 0 1px #0002; }
 
 .content { flex: 1; overflow: hidden; padding: 0 16px 96px; display: flex; flex-direction: column; gap: 12px; }
 
@@ -159,7 +149,7 @@ body {
   border-radius: 14px; padding: 10px 12px; font-size: 13px;
 }
 .banner.brand { background: var(--brand-soft); color: #0b5d50; }
-.banner.warn { background: var(--warn-soft); color: #8a4207; }
+.banner.warn { background: var(--warn-soft); color: var(--warn-text); }
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
@@ -221,11 +211,6 @@ body {
 }
 .grabber { width: 40px; height: 5px; border-radius: 9px; background: #d8dbe1; margin: 0 auto 2px; }
 
-/* Areas: Cuentas (teal) and Facturas (slate). Teal is the default outside an area. */
-:root { --area: var(--brand); --area-soft: var(--brand-soft); }
-.area-money { --area: #0d7a69; --area-soft: #e3f3ef; }
-.area-bills { --area: #3f4c6b; --area-soft: #e9edf5; }
-
 /* Area header: tinted, with icon, name and one-line description. */
 .areahead { background: var(--area-soft); border-bottom: 2px solid var(--area); margin-bottom: 12px; }
 .areahead .appbar { padding-bottom: 12px; justify-content: flex-start; gap: 12px; }
@@ -236,7 +221,7 @@ body {
 .area-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--area); color: #fff; display: grid; place-items: center; }
 
 /* Contrast: mockup greys darkened where they carry meaning. */
-.muted, .item .meta, .card h2, .section-label { color: #5b6270; }
+.muted, .item .meta, .card h2, .section-label { color: var(--muted); }
 .faint { color: #6b7280; }
 
 .content { overflow-y: auto; padding-bottom: 100px; }
@@ -258,14 +243,14 @@ a { text-decoration: none; color: inherit; }
 /* Bottom bar */
 .bottomnav { padding: 0 6px 10px; gap: 2px; }
 .bottomnav .tab { flex: 1; width: auto; min-height: 52px; justify-content: center; color: #5b6270; border-radius: 12px; }
-.bottomnav .tab.on { color: var(--tab, #0d7a69); background: var(--tab-soft, #e3f3ef); }
-.bottomnav .tab.bills { --tab: #3f4c6b; --tab-soft: #e9edf5; }
+.bottomnav .tab.on { color: var(--tab, var(--brand)); background: var(--tab-soft, var(--brand-soft)); }
+.bottomnav .tab.bills { --tab: var(--bills); --tab-soft: var(--bills-soft); }
 .bottomnav .fab { flex: none; margin: -26px 6px 0; }
 
 /* Movements */
 .monthbar { display: flex; align-items: center; justify-content: space-between; }
 .monthbar .btn { min-width: 44px; min-height: 44px; }
-.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5b6270; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
 .check i { width: 18px; height: 18px; border: 2px solid #9ca3af; border-radius: 5px; }
 .check i.on { display: grid; place-items: center; background: var(--area); border-color: var(--area); color: #fff; }
 .searchrow { position: sticky; z-index: 2; top: 0; display: flex; gap: 8px; margin: -8px -16px; padding: 8px 16px; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); background: color-mix(in srgb, var(--bg) 40%, transparent); }
@@ -276,7 +261,7 @@ a { text-decoration: none; color: inherit; }
 .months, .day { display: flex; flex-direction: column; gap: 12px; }
 .month-title { margin: 6px 4px -4px; font-size: 17px; }
 .center { text-align: center; }
-.item.voided .title, .item.voided .num { color: #5b6270; text-decoration: line-through; }
+.item.voided .title, .item.voided .num { color: var(--muted); text-decoration: line-through; }
 .effectcol { text-align: right; white-space: nowrap; }
 .actions { display: flex; gap: 8px; margin-top: 8px; }
 .actions .btn { min-height: 36px; }
@@ -304,7 +289,7 @@ a { text-decoration: none; color: inherit; }
 .gallery iframe { width: 412px; height: 915px; border: 0; border-radius: 28px; box-shadow: 0 12px 40px rgb(0 0 0 / 14%); background: var(--bg); }
 
 /* The common money: the one filled surface, so it does not read as a third person. */
-.common { background: linear-gradient(135deg, #0d7a69, #095a4e); color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 20px rgb(13 122 105 / 24%); }
+.common { background: linear-gradient(135deg, var(--money), #095a4e); color: #fff; border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 8px 20px rgb(13 122 105 / 24%); }
 .common-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .common-total { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .mypart { margin-top: 10px; border-top: 1px solid rgb(255 255 255 / 25%); font-size: 13px; }
@@ -347,9 +332,9 @@ details[open] > summary .chev { transform: rotate(-90deg); }
 .part + .part { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
 .part .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .part .head b { font-size: 22px; letter-spacing: -0.02em; white-space: nowrap; }
-.sum { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #5b6270; margin-top: 3px; }
+.sum { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .sum span:last-child { white-space: nowrap; }
-.flag { display: flex; gap: 5px; align-items: center; font-size: 11.5px; font-weight: 600; color: #8a4207; margin-top: 4px; }
+.flag { display: flex; gap: 5px; align-items: center; font-size: 11.5px; font-weight: 600; color: var(--warn-text); margin-top: 4px; }
 .flag .i { width: 13px; height: 13px; }
 
 /* Debt card. */
@@ -360,17 +345,17 @@ details[open] > summary .chev { transform: rotate(-90deg); }
 a.item { color: inherit; }
 .item .effectcol { max-width: 48%; }
 .effectcol .in { color: var(--ok); }
-.debtline { font-size: 11.5px; font-weight: 600; color: #5b6270; white-space: normal; margin-top: 2px; }
+.debtline { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: normal; margin-top: 2px; }
 .kv { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
-.kv span:first-child { color: #5b6270; }
+.kv span:first-child { color: var(--muted); }
 .kv span:last-child { text-align: right; }
 
 /* Entry form: Guardar stays above the navigation. */
 .savebar { position: absolute; left: 0; right: 0; bottom: 76px; padding: 8px 16px 10px; background: var(--bg); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .savebar .effect { padding: 8px 12px; background: #fff; }
-.err { font-size: 12px; font-weight: 600; color: #a31d26; }
+.err { font-size: 12px; font-weight: 600; color: var(--bad-text); }
 .input.invalid { border-color: var(--bad); }
-.banner.bad { background: var(--bad-soft); color: #a31d26; }
+.banner.bad { background: var(--bad-soft); color: var(--bad-text); }
 .sheet { max-height: 92%; overflow-y: auto; }
 .sheet > * { flex-shrink: 0; }
 .btn.block:not(.primary) { border-top: 1px solid var(--line); }

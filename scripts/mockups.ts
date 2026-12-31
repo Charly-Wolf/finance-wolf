@@ -2,7 +2,7 @@
 // commit shown next to their committed version.
 import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser } from '@playwright/test'
 
@@ -68,7 +68,7 @@ export async function prepareComparison(
   mkdirSync(target)
 
   const committed = new Map(
-    git(['ls-tree', '-z', '--name-only', 'HEAD', `${folder}/`])
+    git(['ls-tree', '-r', '-z', '--name-only', 'HEAD', `${folder}/`])
       .toString()
       .split('\0')
       .filter(Boolean)
@@ -77,13 +77,19 @@ export async function prepareComparison(
         return [name, git(['show', `HEAD:${path}`])] as const
       }),
   )
-  for (const [name, content] of committed) writeFileSync(join(target, name), content)
+  for (const [name, content] of committed) {
+    mkdirSync(dirname(join(target, name)), { recursive: true })
+    writeFileSync(join(target, name), content)
+  }
 
   const onDisk = readdirSync(mockups).filter(isScreen).sort()
-  const files = readdirSync(mockups, { withFileTypes: true }).filter((entry) => entry.isFile())
+  const files = readdirSync(mockups, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(mockups, join(entry.parentPath, entry.name)))
+    .filter((name) => !name.startsWith('.current'))
   const untouched =
     files.length === committed.size &&
-    files.every(({ name }) => committed.get(name)?.equals(readFileSync(join(mockups, name))))
+    files.every((name) => committed.get(name)?.equals(readFileSync(join(mockups, name))))
   const existing = onDisk.filter((name) => committed.has(name))
   const figures = untouched
     ? { carlos: [], daniela: [], added: [] }

@@ -186,6 +186,15 @@ describe('mockup comparison', () => {
     },
   )
 
+  it('copies the committed pictures of a subfolder', async () => {
+    const same = { 'index.html': index('pulse.html'), 'pulse.html': 'a', 'logos/arba.png': 'png' }
+    const { changes, current, captured } = await prepare(same, same)
+
+    expect(current('logos/arba.png')).toBe('png')
+    expect(changes).toEqual(none)
+    expect(captured).toEqual([])
+  })
+
   it('leaves the committed mockups and the list of changes for the gallery', async () => {
     const gallery = index('pulse.html')
     const { current } = await prepare(

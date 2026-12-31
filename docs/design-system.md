@@ -1,0 +1,83 @@
+# Design system
+
+How Finance Wolf looks. Read it before changing a screen or a mockup.
+
+- Values: `apps/web/src/tokens.css`, the only place they are written. This file says what they are for.
+- To see it: `npm run mockups`, "Design system" (`docs/mockups/design-system.html`).
+- `docs/mockups/tokens.css` and `docs/mockups/icon.svg` are copies, because the mockups open without a server.
+  For a design change, edit the copy first, get it approved, then change the app's file.
+  `scripts/design-system.test.ts` fails while they differ, when a token is missing here or on the page, or when a
+  text colour is hard to read.
+
+## Principles
+
+1. Each colour has one job: an area says where you are, a person says whose it is, the brand says what to tap.
+2. Figures come first: plain surfaces behind numbers, one filled card per screen at most.
+3. Colour never says something alone: a word, a sign or an icon goes with it.
+
+## Colours
+
+| Token | For | Not for |
+|-------|-----|---------|
+| `--bg`, `--card`, `--line` | Page, cards and sheets, borders | |
+| `--neutral-soft` | Neutral tiles and pills | Disabled text |
+| `--text`, `--muted` | Text; secondary text | |
+| `--brand`, `--brand-soft` | Main button, "+", links, focus; chosen option | Naming a person |
+| `--logo-violet`, `--logo-indigo`, `--logo-cyan` | The gradient of the icon and the opening animation | Behind data, buttons |
+| `--money`, `--money-soft` | Cuentas: its header, icon and the common pesos card | Buttons, "all good" |
+| `--bills`, `--bills-soft` | Facturas: its header and icon | Buttons |
+| `--area`, `--area-soft` | The colour of the area around it: set `area-money` or `area-bills` on the parent | |
+| `--carlos`, `--carlos-soft` | Carlos: avatar, name, own dollars | Links, information |
+| `--dani`, `--dani-soft` | Daniela: the same | Decoration |
+| `--ok`, `--ok-soft` | Money in, up to date | Cuentas |
+| `--warn`, `--warn-soft`, `--warn-text` | Needs attention: icon, background, text on it | Errors |
+| `--bad`, `--bad-soft`, `--bad-text` | Error, overdue, below zero: border and icon, background, text on it | Every money out |
+
+Category tiles have their own tones, in `apps/web/src/components/categoryTones.css`.
+
+The owner compared ten palettes and kept these colours (2026-12-31): do not propose another one unless asked. `--brand`
+and `--money` have the same green, but stay apart, because their jobs differ.
+
+## Letters
+
+`--font-figure` main amount, `--font-title` screen title, `--font-xl` section title, `--font-l` text and fields,
+`--font-m` supporting text, `--font-s` labels and errors, `--font-xs` bottom bar only.
+Weights: 400 text, 600 labels and buttons, 700 titles and figures.
+
+## Corners, spaces and shadow
+
+- `--radius-control` buttons and fields, `--radius-panel` banners, `--radius` cards, `--radius-pill` pills. A sheet has
+  24 px on its top corners.
+- `--space-xs` icon and its text, `--space-s` between controls, `--space-m` between cards, `--space-l` inside a card and
+  at the sides of the screen.
+- `--shadow` for cards. Only the "+" button, the common pesos card and sheets have another one.
+
+## Pieces
+
+Reuse these before drawing a new one.
+
+| Piece | For | In the app |
+|-------|-----|------------|
+| Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
+| Avatar, 34 px, soft | Who is using the app; with the menu lines it opens Ajustes | `components/AppBar.vue` |
+| Amount with its flag | Every amount in a list; the flag tells pesos from dollars | `features/history/MoneyText.vue` |
+| Common pesos card | The one filled surface | `components/CommonTotal.vue` |
+| Own card | What is only one person's, in their colour | `components/OwnDollars.vue` |
+| Eye | Hides a money card with a blur | `components/EyeButton.vue` |
+| Debt effect | What an entry does to the debt | `components/IouEffect.vue` |
+| Bank flag | A balance that did not match, or was checked long ago | `components/BankFlag.vue` |
+| Category tile | The icon of a category in its tone | `components/categoryTones.css`, `AppIcon.vue` |
+| Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
+| Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
+| "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |
+
+An initial never stands alone for a screen reader: it carries the person's name, or "Compartido".
+
+## Rules
+
+- No new colour, size or corner in a component: use a token. If none fits, propose it here first.
+- Text has a contrast of at least 4.5 to 1 with its background; what is tapped measures at least 44 px.
+- Motion lasts under half a second, except the opening animation, and is off with "reduce motion".
+- Light mode only. Dark mode is an idea in `KANBAN.md`.
+
+Older components still have values written by hand; FW-127 moves them to tokens.

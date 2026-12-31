@@ -47,6 +47,8 @@ The two weeks without Excel start when part A is deployed.
 FW-071C, FW-122, FW-071B, FW-095, FW-124. FW-122, FW-095 and FW-124 do not block closing the phase.
 FW-072 and FW-073 are now part of these cards.
 
+**Part C, design system, in order:** FW-125, FW-127 (FW-126 was dropped: the colours stay). It does not block closing the phase.
+
 **Out:** due dates, receipts, Carlos's apartment, the old Excel history.
 
 Usable today for entries dated from 2026-12-29.

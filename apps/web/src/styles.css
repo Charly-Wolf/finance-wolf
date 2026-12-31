@@ -1,27 +1,5 @@
 :root {
   color-scheme: light;
-  --bg: #f4f5f7;
-  --card: #fff;
-  --line: #e6e8ec;
-  --text: #14171c;
-  --muted: #636a77;
-  --brand: #0d7a69;
-  --brand-soft: #e3f3ef;
-  --ok: #147537;
-  --ok-soft: #e7f5ec;
-  --warn: #b45309;
-  --warn-soft: #fdf2e1;
-  --bad: #c0262d;
-  --bad-soft: #fdeaea;
-  --carlos: #1d55d4;
-  --carlos-soft: #e8effd;
-  --dani: #7e22ce;
-  --dani-soft: #f3e8fd;
-  --radius: 18px;
-  /* Areas: Cuentas (teal) and Facturas (slate). Teal is the default outside an area. */
-  --area: var(--brand);
-  --area-soft: var(--brand-soft);
-  --shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 2px 8px rgb(16 24 40 / 4%);
   font-family:
     Inter,
     Roboto,
@@ -74,16 +52,6 @@ button {
 
 :root :is(input, select)[aria-invalid='true'] {
   border-color: var(--bad);
-}
-
-.area-money {
-  --area: #0d7a69;
-  --area-soft: #e3f3ef;
-}
-
-.area-bills {
-  --area: #3f4c6b;
-  --area-soft: #e9edf5;
 }
 
 .session-action {

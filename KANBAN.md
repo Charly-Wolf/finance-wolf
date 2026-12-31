@@ -15,6 +15,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-125 (M) Define the design system**
+  - One file with the colours, letters, corners and spaces; a page in the mockups to see it; `docs/design-system.md` to
+    follow. The app looks the same; the mockups take its real values, and a test stops them from drifting apart.
+  - Done; the owner looks at the page in `npm run mockups`.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -30,6 +35,15 @@ base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always m
 screen updates it in the same card. `A..` below are findings of that audit.
 
 All its cards are done.
+
+### Part C: design system
+
+Inspired by the icon, without a redesign. It does not block closing the phase. The owner compared other palettes and kept
+the current colours, so FW-126 (indigo) was dropped (2026-12-31).
+
+- **FW-127 (M) Everything uses the tokens**
+  - Colours written by hand become tokens; about 7 letter sizes and 4 corners. A test refuses new loose colours.
+  - Pieces drawn more than once, such as the avatar, become one component.
 
 ## Phase 2: Sierra bills
 
@@ -146,6 +160,7 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
 - Categories in foreign currency (2026-12-30): a per-category setting in Ajustes, like "Por turnos", so that in USD or
   EUR only those are offered (taxes and utilities are paid in pesos; a house repair may not be). Needs a migration;
   an edited entry keeps its category.
+- Dark mode (2026-12-31), once every component uses the tokens (after FW-127).
 - Pull to refresh in Movimientos (2026-12-30): dragging down at the top of the list reads it again, to see whether
   there are new movements, as current apps do.
 - Feedback from the app, voice first (2026-12-31): Carlos and Daniela note a bug or an idea on the spot, from the

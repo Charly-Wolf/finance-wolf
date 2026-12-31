@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: linear-gradient(160deg, #7c3aed, #4f46e5 55%, #06b6d4);
+  background: linear-gradient(160deg, var(--logo-violet), var(--logo-indigo) 55%, var(--logo-cyan));
   animation: splash-out 0.3s 1.35s ease-in forwards;
 }
 .splash svg {
