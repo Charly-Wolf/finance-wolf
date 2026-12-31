@@ -107,7 +107,7 @@ const { t } = useI18n()
   flex: none;
   margin: -26px 6px 0;
   border-radius: 18px;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--brand);
   box-shadow: 0 6px 16px rgb(13 122 105 / 35%);
   transition:

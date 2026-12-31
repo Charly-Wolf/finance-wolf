@@ -363,7 +363,7 @@ button:disabled {
 
 .error {
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }
 
 .submit {
@@ -372,7 +372,7 @@ button:disabled {
   border-radius: 14px;
   background: var(--brand);
   padding: 14px;
-  color: #fff;
+  color: var(--on-fill);
   font-size: 15px;
   font-weight: 700;
 }

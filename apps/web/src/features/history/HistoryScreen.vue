@@ -694,7 +694,7 @@ h3 {
 
 .conflict {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 .error {
@@ -703,7 +703,7 @@ h3 {
   justify-content: space-between;
   gap: 8px;
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }
 
 .empty,

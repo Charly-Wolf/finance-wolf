@@ -251,7 +251,7 @@ select {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   content: '';
   transition: transform 0.15s;
 }
@@ -319,7 +319,7 @@ select {
   border-radius: 12px;
   background: var(--bad-soft);
   padding: 10px 12px;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 14px;
 }
 
@@ -336,7 +336,7 @@ select {
 .confirm {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
 }
 
 .retire {

@@ -53,7 +53,7 @@ a {
 }
 
 .briefcase {
-  background: #eef0f3;
+  background: var(--neutral-soft);
   color: #475467;
 }
 
@@ -69,5 +69,5 @@ a {
 
 .error {
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }

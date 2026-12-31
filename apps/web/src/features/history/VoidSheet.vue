@@ -55,7 +55,7 @@ h3 {
   border-radius: 12px;
   background: var(--warn-soft);
   padding: 10px 12px;
-  color: #8a4207;
+  color: var(--warn-text);
   font-size: 14px;
 }
 
@@ -63,7 +63,7 @@ h3 {
   border-radius: 12px;
   background: var(--bad-soft);
   padding: 10px 12px;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 14px;
 }
 
@@ -80,6 +80,6 @@ button {
 .confirm {
   border-color: var(--bad);
   background: var(--bad);
-  color: #fff;
+  color: var(--on-fill);
 }
 </style>

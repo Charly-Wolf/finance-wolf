@@ -490,7 +490,7 @@ button {
 button.primary {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 700;
 }
 
@@ -550,16 +550,16 @@ li + li {
 
 .warn {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 .row input.below {
-  border-color: #a31d26;
+  border-color: var(--bad-text);
 }
 
 .error {
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }
 
 div.error {

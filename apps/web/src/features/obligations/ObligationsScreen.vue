@@ -259,7 +259,7 @@ ul {
 .chips button[aria-pressed='true'] {
   border-color: var(--area);
   background: var(--area);
-  color: #fff;
+  color: var(--on-fill);
 }
 
 .banner {

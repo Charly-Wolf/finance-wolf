@@ -45,7 +45,7 @@ button {
 
 .field-error {
   margin: 0;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 12px;
   font-weight: 600;
 }

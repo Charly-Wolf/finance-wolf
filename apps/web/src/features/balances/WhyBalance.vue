@@ -182,7 +182,7 @@ li:last-child {
   flex: none;
   place-items: center;
   border-radius: 12px;
-  background: #eef0f3;
+  background: var(--neutral-soft);
   color: #475467;
 }
 

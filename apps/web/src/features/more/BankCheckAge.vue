@@ -178,7 +178,7 @@ h3 {
   border-radius: 14px;
   background: var(--bad-soft);
   padding: 10px 12px;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 13px;
 }
 
@@ -187,7 +187,7 @@ h3 {
   border-radius: 14px;
   background: var(--brand);
   padding: 14px;
-  color: #fff;
+  color: var(--on-fill);
   font: inherit;
   font-size: 15px;
   font-weight: 700;

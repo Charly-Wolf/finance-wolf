@@ -382,12 +382,12 @@ h3 {
 
 .differs {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 .error {
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }
 
 .primary,
@@ -406,7 +406,7 @@ h3 {
 .primary {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
 }
 
 button:disabled {

@@ -383,7 +383,7 @@ small {
   border-radius: 12px;
   background: var(--warn-soft);
   padding: 10px 12px;
-  color: #8a4207;
+  color: var(--warn-text);
   font-size: 14px;
 }
 </style>

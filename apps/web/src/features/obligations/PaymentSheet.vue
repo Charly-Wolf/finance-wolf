@@ -342,7 +342,7 @@ header p,
   border-radius: 14px;
   background: var(--brand);
   padding: 14px;
-  color: #fff;
+  color: var(--on-fill);
   font-size: 15px;
   font-weight: 700;
 }

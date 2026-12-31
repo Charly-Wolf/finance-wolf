@@ -126,17 +126,17 @@ div.obligation {
 
 .overdue {
   background: var(--bad-soft);
-  color: #a31d26;
+  color: var(--bad-text);
 }
 
 .due-soon {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 .open,
 .skipped {
-  background: #eef0f3;
+  background: var(--neutral-soft);
   color: #596273;
 }
 

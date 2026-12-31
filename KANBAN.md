@@ -39,6 +39,8 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 - **FW-127 (M) Everything uses the tokens**
   - Colours written by hand become tokens; about 7 letter sizes and 4 corners. A test refuses new loose colours.
   - Pieces drawn more than once, such as the avatar, become one component.
+  - Part A done (no visible change): colours equal to a token, `PersonAvatar`, test. Part B pending: loose
+    greys and greens, category tones, letter sizes and corners; mockups approved first.
 
 ## Phase 2: Sierra bills
 

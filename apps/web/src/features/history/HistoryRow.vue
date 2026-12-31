@@ -92,9 +92,9 @@ button {
   display: inline-block;
   margin-left: 6px;
   border-radius: 999px;
-  background: #e9edf5;
+  background: var(--bills-soft);
   padding: 1px 7px;
-  color: #3f4c6b;
+  color: var(--bills);
   font-size: 11px;
   font-weight: 700;
   vertical-align: middle;
@@ -102,7 +102,7 @@ button {
 
 .tag.forgotten {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 .meta,
@@ -152,7 +152,7 @@ button {
   display: table;
   margin-top: 4px;
   border-radius: 999px;
-  background: #eef0f3;
+  background: var(--neutral-soft);
   padding: 3px 9px;
   color: #4b5563;
   font-size: 12.5px;

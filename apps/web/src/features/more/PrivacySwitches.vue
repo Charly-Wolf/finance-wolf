@@ -96,7 +96,7 @@ onMounted(loadSettings)
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 1px 3px rgb(16 24 40 / 30%);
   content: '';
   transition: left 0.15s;
@@ -114,7 +114,7 @@ onMounted(loadSettings)
   margin: 0;
   background: var(--bad-soft);
   padding: 10px 14px;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 13px;
 }
 

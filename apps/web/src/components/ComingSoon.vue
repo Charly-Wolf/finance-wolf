@@ -29,7 +29,7 @@ const { t } = useI18n()
   height: 40px;
   place-items: center;
   border-radius: 12px;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--area);
 }
 

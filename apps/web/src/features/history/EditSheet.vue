@@ -151,7 +151,7 @@ h3 {
   border-radius: 12px;
   background: var(--bad-soft);
   padding: 10px 12px;
-  color: #a31d26;
+  color: var(--bad-text);
   font-size: 14px;
 }
 
@@ -175,6 +175,6 @@ h3 {
 .confirm {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
 }
 </style>

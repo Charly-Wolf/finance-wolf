@@ -10,23 +10,23 @@ p {
 }
 
 .error {
-  background: #fdeaea;
-  color: #a31d26;
+  background: var(--bad-soft);
+  color: var(--bad-text);
 }
 
 button {
   border: 1px solid #dfe3e8;
   border-radius: 11px;
-  background: #fff;
+  background: var(--card);
   padding: 8px 12px;
   font: inherit;
   cursor: pointer;
 }
 
 button.primary {
-  border-color: #0d7a69;
-  background: #0d7a69;
-  color: #fff;
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-fill);
 }
 
 button.primary:disabled {

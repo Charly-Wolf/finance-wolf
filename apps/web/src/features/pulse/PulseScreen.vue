@@ -168,7 +168,7 @@ useResume(() => {
   height: 28px;
   place-items: center;
   border-radius: 9px;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--area);
 }
 
@@ -198,7 +198,7 @@ useResume(() => {
   margin: 8px 0 10px;
   overflow: hidden;
   border-radius: 999px;
-  background: #eef0f3;
+  background: var(--neutral-soft);
 }
 
 .progress .paid {
@@ -235,12 +235,12 @@ useResume(() => {
 }
 
 .pill.warning {
-  color: #8a4207;
+  color: var(--warn-text);
   background: var(--warn-soft);
 }
 
 .pill.danger {
-  color: #a31d26;
+  color: var(--bad-text);
   background: var(--bad-soft);
 }
 

@@ -1,6 +1,6 @@
 // The design system lives in one file, `apps/web/src/tokens.css`. The mockups open without a
 // server, so they keep a copy, and these tests stop the two from drifting apart.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -50,11 +50,31 @@ describe('design system', () => {
     },
   )
 
+  it('no component writes by hand a colour that is already a token', () => {
+    const source = new URL('../apps/web/src/', import.meta.url)
+    // The token file itself, the category tones, the opening animation and the drawn flags.
+    const own = /(tokens\.css|categoryTones\.css|splash\.css|MoneyText\.vue)$/
+    const long = (hex: string) => hex.toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
+    const taken = new Set(
+      [...values.values()].filter((value) => value.startsWith('#')).map((value) => long(value)),
+    )
+    const loose = readdirSync(source, { recursive: true, encoding: 'utf8' })
+      .filter((file) => /\.(vue|css)$/.test(file) && !own.test(file))
+      .flatMap((file) =>
+        [...readFileSync(new URL(file, source), 'utf8').matchAll(/#(?:[\da-f]{6}|[\da-f]{3})\b/gi)]
+          .filter(([hex]) => taken.has(long(hex)))
+          .map(([hex]) => `${file}: ${hex}`),
+      )
+    expect(loose).toEqual([])
+  })
+
   it.each([
     ['--text', '--bg'],
     ['--muted', '--card'],
     ['--muted', '--bg'],
     ['--card', '--brand'],
+    ['--on-fill', '--carlos'],
+    ['--on-fill', '--dani'],
     ['--brand', '--brand-soft'],
     ['--money', '--money-soft'],
     ['--bills', '--bills-soft'],

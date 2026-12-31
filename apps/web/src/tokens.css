@@ -14,6 +14,7 @@
   /* Brand and actions */
   --brand: #0d7a69;
   --brand-soft: #e3f3ef;
+  --on-fill: #fff;
 
   /* The icon: only for brand moments, never behind data */
   --logo-violet: #7c3aed;

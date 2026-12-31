@@ -239,7 +239,7 @@ legend {
 .chip[aria-pressed='true'] {
   border-color: var(--area);
   background: var(--area);
-  color: #fff;
+  color: var(--on-fill);
 }
 
 input[type='date'],
@@ -284,6 +284,6 @@ select {
 .confirm {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
 }
 </style>

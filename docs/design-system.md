@@ -22,6 +22,7 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | `--bg`, `--card`, `--line` | Page, cards and sheets, borders | |
 | `--neutral-soft` | Neutral tiles and pills | Disabled text |
 | `--text`, `--muted` | Text; secondary text | |
+| `--on-fill` | Text and icons on a filled colour | Backgrounds: use `--card` |
 | `--brand`, `--brand-soft` | Main button, "+", links, focus; chosen option | Naming a person |
 | `--logo-violet`, `--logo-indigo`, `--logo-cyan` | The gradient of the icon and the opening animation | Behind data, buttons |
 | `--money`, `--money-soft` | Cuentas: its header, icon and the common pesos card | Buttons, "all good" |
@@ -59,7 +60,7 @@ Reuse these before drawing a new one.
 | Piece | For | In the app |
 |-------|-----|------------|
 | Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
-| Avatar, 34 px, filled | Who is using the app; with the gear it opens Ajustes | `components/AppBar.vue` |
+| Avatar, filled or soft | Who is using the app (34 px in the header, with the gear; 52 px in Ajustes); soft 26 px: who attends to a bill | `components/PersonAvatar.vue` |
 | Amount with its flag | Every amount in a list; the flag tells pesos from dollars | `features/history/MoneyText.vue` |
 | Common pesos card | The one filled surface | `components/CommonTotal.vue` |
 | Own card | What is only one person's, in their colour | `components/OwnDollars.vue` |

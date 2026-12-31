@@ -3,6 +3,7 @@ import type { Currency, PulseResponse } from '@finance-wolf/shared'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import PersonAvatar from '../../components/PersonAvatar.vue'
 import { formatMoney as money } from '../../lib/money'
 import { obligationIcon } from '../../lib/obligationIcon'
 
@@ -49,7 +50,7 @@ async function copyReference(reference: string) {
               {{ dueLabel(item.status) }} · {{ amountLabel(item.expectedMinor, item.currency) }}
             </span>
           </div>
-          <span class="avatar">{{ item.responsible }}</span>
+          <PersonAvatar :person="item.responsible" size="small" soft />
         </div>
         <div v-if="index === 0" class="due-actions">
           <a
@@ -135,7 +136,7 @@ li + li {
   place-items: center;
   border-radius: 12px;
   color: #475467;
-  background: #eef0f3;
+  background: var(--neutral-soft);
 }
 
 li .icon-tile.overdue {
@@ -162,19 +163,6 @@ li .icon-tile.due-soon {
 
 .due-copy strong {
   font-size: 15px;
-}
-
-.avatar {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--carlos);
-  background: var(--carlos-soft);
-  font-size: 11px;
-  font-weight: 700;
 }
 
 .due-actions {

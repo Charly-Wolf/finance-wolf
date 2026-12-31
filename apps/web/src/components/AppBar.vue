@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { PERSON_NAMES, type Person } from '@finance-wolf/shared'
 import AppIcon from './AppIcon.vue'
+import PersonAvatar from './PersonAvatar.vue'
 
 defineProps<{
   title: string
@@ -59,15 +60,14 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
       @click="emit('settings')"
     >
       <AppIcon name="gear" />
-      <span :class="['avatar', `person-${person.toLowerCase()}`]">{{ person }}</span>
+      <PersonAvatar :person="person" />
     </button>
-    <span
+    <PersonAvatar
       v-else-if="person && !closeLabel"
-      :class="['avatar', `person-${person.toLowerCase()}`]"
+      :person="person"
       role="img"
       :aria-label="PERSON_NAMES[person]"
-      >{{ person }}</span
-    >
+    />
   </header>
 </template>
 
@@ -94,7 +94,7 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
   flex: none;
   place-items: center;
   border-radius: 12px;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--area);
 }
 
@@ -183,22 +183,5 @@ h1 {
   margin-top: 2px;
   color: var(--muted);
   font-size: 13px;
-}
-
-.avatar {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--carlos);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.avatar.person-d {
-  background: var(--dani);
 }
 </style>

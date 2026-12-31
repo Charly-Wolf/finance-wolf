@@ -53,6 +53,6 @@ button {
 .keep {
   border-color: var(--brand);
   background: var(--brand);
-  color: #fff;
+  color: var(--on-fill);
 }
 </style>

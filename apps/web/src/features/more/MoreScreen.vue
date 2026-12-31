@@ -2,6 +2,7 @@
 import { PERSON_NAMES } from '@finance-wolf/shared'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
+import PersonAvatar from '../../components/PersonAvatar.vue'
 import type { Screen } from '../../components/screen'
 import type { Health } from '../../lib/health'
 import { useViewer } from '../../composables/useViewer'
@@ -17,7 +18,7 @@ const { me, other } = useViewer()
 <template>
   <section class="settings">
     <div class="profile">
-      <span :class="['avatar', `person-${me.toLowerCase()}`]" aria-hidden="true">{{ me }}</span>
+      <PersonAvatar :person="me" size="large" aria-hidden="true" />
       <div>
         <b>{{ PERSON_NAMES[me] }}</b>
         <small>{{ t('more.signedIn') }}</small>
@@ -97,23 +98,6 @@ const { me, other } = useViewer()
 .profile small {
   color: var(--muted);
   font-size: 12.5px;
-}
-
-.avatar {
-  display: grid;
-  width: 52px;
-  height: 52px;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--carlos);
-  color: #fff;
-  font-size: 20px;
-  font-weight: 700;
-}
-
-.avatar.person-d {
-  background: var(--dani);
 }
 
 .head {

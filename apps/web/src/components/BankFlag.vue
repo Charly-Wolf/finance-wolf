@@ -20,7 +20,7 @@ const { t } = useI18n()
   align-items: center;
   gap: 5px;
   margin-top: 4px;
-  color: #8a4207;
+  color: var(--warn-text);
   font-size: 11.5px;
   font-weight: 600;
 }

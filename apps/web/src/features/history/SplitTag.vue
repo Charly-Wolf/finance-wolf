@@ -50,7 +50,7 @@ const label = computed(() =>
   height: 18px;
   place-items: center;
   border-radius: 50%;
-  color: #fff;
+  color: var(--on-fill);
   font-size: 10.5px;
   font-weight: 700;
 }

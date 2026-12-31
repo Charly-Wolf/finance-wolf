@@ -50,7 +50,7 @@ const { hidden, toggle } = useHiddenCard('pesos')
   position: relative;
   border-radius: var(--radius);
   padding: 16px;
-  color: #fff;
+  color: var(--on-fill);
   background: linear-gradient(135deg, var(--brand), #095a4e);
   box-shadow: 0 8px 20px rgb(13 122 105 / 24%);
   font-variant-numeric: tabular-nums;

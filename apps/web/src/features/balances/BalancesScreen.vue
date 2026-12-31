@@ -478,7 +478,7 @@ onMounted(async () => {
 
 .warning {
   background: var(--warn-soft);
-  color: #8a4207;
+  color: var(--warn-text);
 }
 
 [role='status'],
