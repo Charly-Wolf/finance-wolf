@@ -296,3 +296,7 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-127** Every colour, letter size and corner comes from the tokens, one avatar component, and a test refuses hand-written values (checked by the owner on both phones, 2026-12-31)
 - **FW-130** Movimientos filters by person (C, D, CD), and every filter button is removed with a second tap (checked by the owner, 2026-12-31)
 - **FW-133** A dollar purchase shows its pesos under the dollars in Movimientos (checked by the owner, 2026-12-31)
+- **FW-132** A tap on a month title folds it in Movimientos (checked by the owner, 2026-12-31)
+- **FW-134** A dollar purchase shows our own drawing of the flying bills (checked by the owner, 2026-12-31)
+- **FW-135** The amount of an income is on a green pill in Movimientos (checked by the owner, 2026-12-31)
+- **FW-136** Each month of Movimientos shows its counts of expenses, income, dollar purchases and the rest (checked by the owner, 2026-12-31)
