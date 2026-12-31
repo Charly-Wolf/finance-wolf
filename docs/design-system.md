@@ -37,6 +37,9 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 
 Category tiles have their own tones, in `apps/web/src/components/categoryTones.css`.
 
+The flying bills of a dollar purchase (`apps/web/public/logos/usd-purchase.svg`, 36 px in its tile) are our one drawing
+in colour. Its colours live in the file, like a flag's, and are not for anything else. Other icons stay line icons.
+
 The owner compared ten palettes and kept these colours (2026-12-31): do not propose another one unless asked. `--brand`
 and `--money` have the same green, but stay apart, because their jobs differ.
 

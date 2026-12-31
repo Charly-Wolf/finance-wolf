@@ -11,7 +11,12 @@ export default defineConfig({
     vue(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'icon.svg', 'apple-touch-icon-180x180.png', 'logos/*.png'],
+      includeAssets: [
+        'favicon.ico',
+        'icon.svg',
+        'apple-touch-icon-180x180.png',
+        'logos/*.{png,svg}',
+      ],
       manifest: {
         name: 'Finance Wolf',
         short_name: 'Finance Wolf',

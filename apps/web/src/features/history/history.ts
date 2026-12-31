@@ -20,7 +20,7 @@ export type OpeningRefusal =
 export type Money = { currency: Currency; minor: number }
 
 type Look = {
-  name: ReturnType<typeof categoryLook>['name'] | 'swap' | 'dollar' | 'scale'
+  name: ReturnType<typeof categoryLook>['name'] | 'swap' | 'dollar' | 'usd-purchase' | 'scale'
   tone: Tone
 }
 
@@ -71,7 +71,7 @@ function usedBy({ postings }: ListedTransaction, accounts: Account[]): Account[]
 }
 
 /** The icon of the category; what is not an expense has its own. */
-function lookOf(transaction: ListedTransaction, accounts: Account[]): Look {
+function lookOf(transaction: ListedTransaction, accounts: Account[], isPurchase: boolean): Look {
   const { kind } = transaction
   const used = usedBy(transaction, accounts)
   if (kind === 'expense') {
@@ -82,7 +82,7 @@ function lookOf(transaction: ListedTransaction, accounts: Account[]): Look {
     const look = categoryLook(icon)
     return look.tone === 'logo' ? look : { name: look.name, tone: 'doc' }
   }
-  if (kind === 'fx') return { name: 'dollar', tone: 'work' }
+  if (kind === 'fx') return { name: isPurchase ? 'usd-purchase' : 'dollar', tone: 'work' }
   return { name: kind === 'opening' ? 'scale' : 'swap', tone: 'work' }
 }
 
@@ -179,7 +179,7 @@ function toRow(
     isIncome: transaction.kind === 'income',
     isPurchase,
     sign: signs[transaction.kind],
-    look: lookOf(transaction, accounts),
+    look: lookOf(transaction, accounts, isPurchase),
     rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,
     amounts: listed,
     balances:

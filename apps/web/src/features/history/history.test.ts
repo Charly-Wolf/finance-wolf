@@ -273,7 +273,10 @@ describe('historyRows with a USD purchase', () => {
       })),
     }
 
-    expect(historyRows([sold], usdAccounts)[0]).toMatchObject({ isPurchase: false })
+    expect(historyRows([sold], usdAccounts)[0]).toMatchObject({
+      isPurchase: false,
+      look: { name: 'dollar', tone: 'work' },
+    })
   })
 
   it.each([
@@ -283,6 +286,7 @@ describe('historyRows with a USD purchase', () => {
   ])('reads Carlos share %s', (share, code, split, effects) => {
     expect(historyRows([purchase(share, code)], usdAccounts)[0]).toMatchObject({
       isPurchase: true,
+      look: { name: 'usd-purchase', tone: 'work' },
       rate: '533.6',
       amounts: [
         { currency: 'USD', minor: 10_000 },

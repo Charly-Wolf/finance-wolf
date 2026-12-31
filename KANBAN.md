@@ -15,6 +15,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-134 (S) Flying bills on a dollar purchase** (owner, 2026-12-31): the row of a purchase shows our own drawing of
+  the 💸, the same on every phone. To check on the phones after the deploy.
 - **FW-132 (S) Fold months in Movimientos** (owner, 2026-12-31): a tap on the month title folds it; open by default,
   always open while searching or filtering, remembered until a reload. The month is a soft band and the
   date of a day stays under the search row. To check on the phones after the deploy.

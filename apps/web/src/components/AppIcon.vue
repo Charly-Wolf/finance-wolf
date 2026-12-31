@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { categoryGlyphs } from './categoryGlyphs'
 
 const logos = ['arba', 'arca', 'ezeiza', 'monotributo'] as const
+/** Our own drawings in colour; unlike a logo they have no frame. */
+const drawings = ['usd-purchase'] as const
 
 const props = defineProps<{
   name:
@@ -43,7 +45,12 @@ const props = defineProps<{
     | 'sliders'
     | keyof typeof categoryGlyphs
     | (typeof logos)[number]
+    | (typeof drawings)[number]
 }>()
+
+const drawing = computed(() =>
+  (drawings as readonly string[]).includes(props.name) ? `/logos/${props.name}.svg` : undefined,
+)
 
 // Files in public/: an imported image this small would be inlined as data:, which the CSP blocks.
 const logo = computed(() =>
@@ -53,6 +60,7 @@ const logo = computed(() =>
 
 <template>
   <img v-if="logo" class="icon logo-image" :src="logo" alt="" />
+  <img v-else-if="drawing" class="icon drawing" :src="drawing" alt="" />
   <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true">
     <template v-if="name === 'home'">
       <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
@@ -202,6 +210,11 @@ const logo = computed(() =>
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
+}
+
+.drawing {
+  width: 36px;
+  height: 36px;
 }
 
 .logo-image {
