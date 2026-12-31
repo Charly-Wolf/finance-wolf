@@ -6,22 +6,28 @@ import { todayInBuenosAires } from '../../lib/dates'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import { categoryLabel, periodLabel, type FilterOptions } from './filterLabels'
+import SplitTag from './SplitTag.vue'
 
 const props = defineProps<{ filter: MovementFilter; options: FilterOptions }>()
 const emit = defineEmits<{ close: []; apply: [filter: MovementFilter]; clear: [] }>()
 const { t } = useI18n()
 
 const periodModes = ['year', 'month', 'day'] as const
-const types = ['', 'expense', 'income', 'transfer', 'fx', 'settlement', 'opening'] as const
+const types = ['expense', 'income', 'transfer', 'fx', 'settlement', 'opening'] as const
 
-const { period, type, category, concept, voided } = props.filter
+const people = ['carlos', 'daniela', 'shared'] as const
+/** The types whose entries have no split. */
+const unsplit: readonly string[] = ['transfer', 'settlement', 'opening']
+
+const { period, type, person, category, concept, voided } = props.filter
 type Mode = (typeof periodModes)[number]
 const modeOf = (value: string): Mode =>
   value.length === 4 ? 'year' : value.length === 7 ? 'month' : 'day'
 /** None chosen means all of them. */
 const mode = ref<Mode | null>(period ? modeOf(period) : null)
 const chosenPeriod = ref(period ?? '')
-const chosenType = ref<(typeof types)[number]>(type ?? '')
+const chosenType = ref<(typeof types)[number] | ''>(type ?? '')
+const chosenPerson = ref<(typeof people)[number] | ''>(person ?? '')
 const chosenCategory = ref(category ?? '')
 const chosenConcept = ref(concept ?? '')
 const showVoided = ref(!!voided)
@@ -53,6 +59,7 @@ function apply() {
     chosen.period = chosenPeriod.value
   }
   if (chosenType.value) chosen.type = chosenType.value
+  if (chosenPerson.value && !unsplit.includes(chosenType.value)) chosen.person = chosenPerson.value
   if (chosenType.value === 'expense' && chosenCategory.value) {
     chosen.category = chosenCategory.value
   }
@@ -123,10 +130,11 @@ function apply() {
           type="button"
           class="chip"
           :aria-pressed="chosenType === option"
-          :data-testid="`filter-type-${option || 'all'}`"
-          @click="chosenType = option"
+          :data-testid="`filter-type-${option}`"
+          @click="chosenType = chosenType === option ? '' : option"
         >
-          {{ t(`history.filters.${option || 'anyType'}`) }}
+          {{ t(`history.filters.${option}`) }}
+          <AppIcon v-if="chosenType === option" name="close" />
         </button>
       </div>
     </fieldset>
@@ -149,6 +157,24 @@ function apply() {
         </option>
       </select>
     </label>
+
+    <fieldset v-if="!unsplit.includes(chosenType)">
+      <legend>{{ t('history.filters.person') }}</legend>
+      <div class="chips">
+        <button
+          v-for="option in people"
+          :key="option"
+          type="button"
+          class="chip"
+          :aria-pressed="chosenPerson === option"
+          :data-testid="`filter-person-${option}`"
+          @click="chosenPerson = chosenPerson === option ? '' : option"
+        >
+          <SplitTag :row="{ split: option }" />
+          <AppIcon v-if="chosenPerson === option" name="close" />
+        </button>
+      </div>
+    </fieldset>
 
     <label class="check">
       <input v-model="showVoided" type="checkbox" data-testid="history-show-voided" />

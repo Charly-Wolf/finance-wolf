@@ -44,7 +44,7 @@ FW-096, FW-087.
 The two weeks without Excel start when part A is deployed.
 
 **Part B, easy to understand, in order:** FW-084 (done), FW-114, FW-082, FW-117, FW-100, FW-115, FW-119, FW-120, FW-071A,
-FW-071C, FW-122, FW-071B, FW-095, FW-124. FW-122, FW-095 and FW-124 do not block closing the phase.
+FW-071C, FW-122, FW-071B, FW-095, FW-124, FW-130. FW-122, FW-095 and FW-124 do not block closing the phase.
 FW-072 and FW-073 are now part of these cards.
 
 **Part C, design system, in order:** FW-125, FW-127 (FW-126 was dropped: the colours stay). It does not block closing the phase.

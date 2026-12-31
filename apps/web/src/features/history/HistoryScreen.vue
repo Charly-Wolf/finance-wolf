@@ -30,6 +30,7 @@ import FilterSheet from './FilterSheet.vue'
 import type { OpeningRefusal } from './history'
 import { historyRows, type HistoryRowModel } from './history'
 import HistoryRow from './HistoryRow.vue'
+import SplitTag from './SplitTag.vue'
 import { forgetMovements, movementMemory } from './movementMemory'
 import VoidSheet from './VoidSheet.vue'
 
@@ -423,7 +424,9 @@ async function submitEdit(values: MovementValues) {
         :aria-label="t('history.removeFilter', { filter: chip.label })"
         @click="removeFilter(chip.rest)"
       >
-        {{ chip.label }}
+        <!-- The button is already named, so the initials are not read twice. -->
+        <SplitTag v-if="chip.split" :row="{ split: chip.split }" aria-hidden="true" />
+        <template v-else>{{ chip.label }}</template>
         <AppIcon name="close" />
       </button>
     </div>

@@ -174,6 +174,10 @@ describe('GET /api/movements', () => {
     expect(await descriptions('?type=opening')).toEqual(['Opening balances'])
     expect(await descriptions('?q=ALQUI')).toEqual(['Alquiler'])
 
+    expect(await descriptions('?person=shared&period=2026-04')).toEqual(['Alquiler'])
+    expect(await listed('?person=shared')).toHaveLength(36)
+    expect(await listed('?person=carlos')).toEqual([])
+
     const { categories, concepts } = await page()
     expect(await listed(`?type=expense&category=${categories[0]?.id}`)).toHaveLength(35)
     expect(await descriptions(`?type=income&concept=${concepts[0]?.id}`)).toEqual(['Alquiler'])

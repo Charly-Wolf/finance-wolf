@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { splitPoolAmount, type Allocation } from './ledger'
 import { dateOnlySchema, transactionListSchema } from './transaction-schemas'
 
 export const MOVEMENTS_PAGE_SIZE = 30
@@ -10,6 +11,8 @@ export const movementsQuerySchema = z
     /** A year, a month or a day. */
     period: z.union([z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/), dateOnlySchema]).optional(),
     type: z.enum(['expense', 'income', 'transfer', 'fx', 'settlement', 'opening']).optional(),
+    /** Whose it is, by its split. */
+    person: z.enum(['carlos', 'daniela', 'shared']).optional(),
     category: id.optional(),
     concept: id.optional(),
     q: z.string().max(500).optional(),
@@ -57,6 +60,28 @@ type FilteredEntry = {
   readonly kind: string
   readonly description: string
   readonly reversedById: string | null
+  readonly allocations: readonly Allocation[]
+}
+
+export type Split = NonNullable<MovementsQuery['person']>
+
+/** Whose an entry is; undefined when it has no split to name. */
+export function splitOf({
+  kind,
+  allocations,
+}: Pick<FilteredEntry, 'kind' | 'allocations'>): Split | undefined {
+  // The opening's shares only encode the declared debt.
+  if (kind === 'opening') return undefined
+  // A purchase has one split per currency; the pesos are what can change the debt.
+  const shares =
+    kind === 'fx' ? allocations.filter(({ currency }) => currency === 'ARS') : allocations
+  const carlos = shares.find(({ person }) => person === 'C')
+  const daniela = shares.find(({ person }) => person === 'D')
+  if (shares.length !== 2 || !carlos || !daniela) return undefined
+  if (daniela.shareMinor === 0) return 'carlos'
+  if (carlos.shareMinor === 0) return 'daniela'
+  const total = carlos.shareMinor + daniela.shareMinor
+  return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
 }
 
 export type MovementTags = {
@@ -70,7 +95,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 /** A reversal is never listed: it shows through the entry it voids. */
 export function matchesMovement(
   entry: FilteredEntry & { readonly id?: string },
-  { period, type, category, concept, q, voided }: MovementFilter,
+  { period, type, person, category, concept, q, voided }: MovementFilter,
   { categoryIds, conceptIds }: MovementTags,
 ): boolean {
   const { kind } = entry
@@ -78,6 +103,7 @@ export function matchesMovement(
   if (entry.reversedById !== null && !voided) return false
   if (period && !entry.date.startsWith(period)) return false
   if (type && kind !== type) return false
+  if (person && splitOf(entry) !== person) return false
   if (category && !categoryIds.includes(category)) return false
   if (concept && !conceptIds.includes(concept)) return false
   return !q || plain(entry.description).includes(plain(q.trim()))

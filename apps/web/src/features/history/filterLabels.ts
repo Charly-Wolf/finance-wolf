@@ -1,4 +1,9 @@
-import type { MovementFilter, MovementPage } from '@finance-wolf/shared'
+import {
+  PERSON_NAMES,
+  type MovementFilter,
+  type MovementPage,
+  type Split,
+} from '@finance-wolf/shared'
 import { fullDate, monthLabel } from '../../lib/dates'
 
 export type FilterOptions = Pick<MovementPage, 'months' | 'categories' | 'concepts'>
@@ -24,9 +29,9 @@ export function activeFilters(
   t: Translate,
   filter: MovementFilter,
   options: FilterOptions | undefined,
-): { label: string; rest: MovementFilter }[] {
-  const { period, type, category, concept, voided } = filter
-  const active: { label: string; rest: MovementFilter }[] = []
+): { label: string; rest: MovementFilter; split?: Split }[] {
+  const { period, type, person, category, concept, voided } = filter
+  const active: { label: string; rest: MovementFilter; split?: Split }[] = []
   const without = (...keys: (keyof MovementFilter)[]) =>
     Object.fromEntries(
       Object.entries(filter).filter(([key]) => !keys.includes(key as keyof MovementFilter)),
@@ -43,6 +48,13 @@ export function activeFilters(
     add(found && categoryLabel(t, found), 'category')
   }
   if (concept) add(options?.concepts.find(({ id }) => id === concept)?.name, 'concept')
+  if (person) {
+    const label =
+      person === 'shared'
+        ? t('history.split.shared')
+        : PERSON_NAMES[person === 'carlos' ? 'C' : 'D']
+    active.push({ label, rest: without('person'), split: person })
+  }
   if (voided) add(t('history.withVoided'), 'voided')
   return active
 }

@@ -1,7 +1,7 @@
 import {
   isCommonForeignAccount,
   presetFromTransaction,
-  splitPoolAmount,
+  splitOf,
   type Currency,
   type IouDeltas,
   type ListedMovement,
@@ -64,17 +64,6 @@ export type HistoryRowModel = {
   editable: MovementValues | undefined
   /** It could be edited, but it is marked as earlier than an opening and none is live. */
   needsOpening: boolean
-}
-
-function splitOf(allocations: ListedTransaction['allocations']): HistoryRowModel['split'] {
-  const carlos = allocations.find((allocation) => allocation.person === 'C')
-  const daniela = allocations.find((allocation) => allocation.person === 'D')
-  // Only a single-currency entry has one split to name.
-  if (allocations.length !== 2 || !carlos || !daniela) return undefined
-  if (daniela.shareMinor === 0) return 'carlos'
-  if (carlos.shareMinor === 0) return 'daniela'
-  const total = carlos.shareMinor + daniela.shareMinor
-  return splitPoolAmount(total).carlosMinor === carlos.shareMinor ? 'shared' : undefined
 }
 
 function usedBy({ postings }: ListedTransaction, accounts: Account[]): Account[] {
@@ -164,10 +153,6 @@ function toRow(
       accounts.some((account) => account.id === accountId && account.kind === 'asset'),
   )
   const isPurchase = transaction.kind === 'fx' && amounts.has('ARS') && bought
-  // A purchase has one split per currency; the pesos are what can change the debt.
-  const shares = isPurchase
-    ? transaction.allocations.filter((allocation) => allocation.currency === 'ARS')
-    : transaction.allocations
   const listed = [...amounts].map(([currency, minor]) => ({ currency, minor }))
   // What was bought comes first.
   if (isPurchase) listed.sort((a, b) => Number(b.currency === 'USD') - Number(a.currency === 'USD'))
@@ -208,8 +193,7 @@ function toRow(
         : [],
     from: [...from],
     to: [...to],
-    // The opening's shares only encode the declared debt; they are not a split.
-    split: transaction.kind === 'opening' ? undefined : splitOf(shares),
+    split: splitOf(transaction),
     effects:
       deltas &&
       (['ARS', 'USD', 'EUR'] as const)

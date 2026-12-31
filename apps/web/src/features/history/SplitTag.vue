@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HistoryRowModel } from './history'
 
-const props = defineProps<{ row: HistoryRowModel; named?: boolean }>()
+const props = defineProps<{ row: Pick<HistoryRowModel, 'split'>; named?: boolean }>()
 const { t } = useI18n()
 const people = computed(() => {
   const { split } = props.row

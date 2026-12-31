@@ -13,6 +13,7 @@ const entry = (overrides: Partial<Entry> = {}): Entry => ({
   kind: 'expense',
   description: 'Café y Ñandú',
   reversedById: null,
+  allocations: [],
   ...overrides,
 })
 
@@ -48,6 +49,33 @@ describe('matchesMovement', () => {
     expect(matchesMovement(entry(), { category: rent }, tags)).toBe(false)
     expect(matchesMovement(entry(), { concept: rent }, tags)).toBe(true)
     expect(matchesMovement(entry(), { concept: food }, tags)).toBe(false)
+  })
+})
+
+describe('matchesMovement by person', () => {
+  const split = (carlos: number, daniela: number, currency: 'ARS' | 'USD' = 'ARS') => [
+    { currency, person: 'C' as const, shareMinor: carlos },
+    { currency, person: 'D' as const, shareMinor: daniela },
+  ]
+  const people = ['carlos', 'daniela', 'shared'] as const
+  const listedUnder = (overrides: Partial<Entry>) =>
+    people.filter((person) => matchesMovement(entry(overrides), { person }, none))
+
+  it.each([
+    ['only Carlos', { allocations: split(100, 0) }, ['carlos']],
+    ['only Daniela', { allocations: split(0, 100) }, ['daniela']],
+    ['both', { allocations: split(51, 50) }, ['shared']],
+    ['shared income', { kind: 'income', allocations: split(-50, -50) }, ['shared']],
+    [
+      'a purchase, by its pesos',
+      { kind: 'fx', allocations: [...split(100, 0), ...split(-1, 0, 'USD')] },
+      ['carlos'],
+    ],
+    ['the opening, even with one currency', { kind: 'opening', allocations: split(100, 0) }, []],
+    ['a transfer', { kind: 'transfer' }, []],
+    ['a settlement', { kind: 'settlement' }, []],
+  ])('%s', (_, overrides, expected) => {
+    expect(listedUnder(overrides)).toEqual(expected)
   })
 })
 

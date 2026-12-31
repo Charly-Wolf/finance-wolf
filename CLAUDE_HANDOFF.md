@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-31, on top of commit `c0dbafa`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-31, on top of commit `5911ca8`. Trust Git over this file. Keep it under 50 lines.
 ## Now
 - Migration `0012` (category groups) applied locally and in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
@@ -20,9 +20,9 @@ Snapshot: 2026-12-31, on top of commit `c0dbafa`. Trust Git over this file. Keep
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
 - **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`), **FW-128** and **FW-129** (boxes on what changed, `docs/mockups/marks.js`; every screen includes it) are closed.
-- **FW-127** done, deployed and checked on both phones: values only in the tokens (a test enforces it). Nothing in progress or Review.
-- **FW-124** checked on both phones (`apps/web/src/splash.css`; `npm run icons` also builds the cut icons from `public/icon-full.svg`).
-- **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
+- **FW-127** done, deployed and checked on both phones: values only in the tokens (a test enforces it). 
+- **FW-130** (filter Movimientos by person; `splitOf` in `packages/shared/src/movements.ts`) in Review: check on Android after deploy.
+- **FW-124** (`apps/web/src/splash.css`; `npm run icons` cuts from `public/icon-full.svg`), **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,
   `packages/shared/src/debt-change.ts`. Closing phase 1 needs its exit criteria and the owner's confirmation.
 - Phase 1 (2026-12-30): no bank check yet of the common pesos or dollars held there; no close before 2027-01-13.

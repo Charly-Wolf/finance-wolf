@@ -15,6 +15,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-130 (S) Filter movements by person** (mockup first)
+  - "¿De quién es?": C, D, CD (the initials of the rows), by their split; C and D leave out what is 50/50.
+  - Type and person have no "Todos": none chosen means all, and a second tap removes the chosen one, as with the period.
+  - Opening, transfers and settlements show only with no person chosen; with those types chosen the field is hidden.
+  - Check after deploy (Android): filter by C, D and CD, and remove the filter from its chip.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

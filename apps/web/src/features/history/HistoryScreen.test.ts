@@ -214,6 +214,52 @@ describe('History', () => {
     expect(wrapper.findAll('li')).toHaveLength(2)
   })
 
+  it('filters by whose it is, with initials on the chips (FW-130)', async () => {
+    const { lists } = stubList([
+      entry(1),
+      entry(2, {
+        allocations: [
+          { currency: 'ARS', person: 'C', shareMinor: 10_000 },
+          { currency: 'ARS', person: 'D', shareMinor: 0 },
+        ],
+      }),
+    ])
+    const wrapper = await mountScreen()
+    const tap = async (testId: string) => {
+      await wrapper.get(`[data-testid="${testId}"]`).trigger('click')
+      await flushPromises()
+    }
+
+    await tap('history-filter')
+    const chips = wrapper.findAll('[data-testid^="filter-person-"]')
+    expect(chips.map((chip) => chip.text())).toEqual(['C', 'D', 'CD'])
+    expect(
+      wrapper.get('[data-testid="filter-person-shared"] [role="img"]').attributes(),
+    ).toHaveProperty('aria-label', '50 / 50')
+    // No split, so nothing would ever be listed.
+    for (const type of ['transfer', 'settlement', 'opening']) {
+      await tap(`filter-type-${type}`)
+      expect(wrapper.find('[data-testid="filter-person-carlos"]').exists()).toBe(false)
+    }
+    // A second tap on the chosen one removes it, as with the period.
+    await tap('filter-type-opening')
+    expect(wrapper.get('[data-testid="filter-type-opening"]').attributes('aria-pressed')).toBe(
+      'false',
+    )
+    await tap('filter-person-shared')
+    await tap('filter-person-shared')
+    expect(wrapper.findAll('[data-testid^="filter-person-"][aria-pressed="true"]')).toEqual([])
+    await tap('filter-person-carlos')
+    await wrapper.get('[role="dialog"]').trigger('submit')
+    await flushPromises()
+
+    expect(lists().at(-1)).toBe('/api/movements?person=carlos')
+    expect(wrapper.findAll('li')).toHaveLength(1)
+    await wrapper.get('[aria-label="Quitar filtro: Carlos"]').trigger('click')
+    await flushPromises()
+    expect(wrapper.findAll('li')).toHaveLength(2)
+  })
+
   it('filters by one day, and a second tap on the period removes it', async () => {
     const { lists } = stubList([entry(1), entry(2, { date: '2026-12-05' })])
     const wrapper = await mountScreen()
@@ -228,7 +274,6 @@ describe('History', () => {
 
     await tap('history-filter')
     expect(wrapper.findAll('[data-testid^="filter-type-"]').map((chip) => chip.text())).toEqual([
-      'Todos',
       'Gasto',
       'Ingreso',
       'Transferencia',

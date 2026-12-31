@@ -557,7 +557,7 @@
       "month": "Mes",
       "day": "Día",
       "type": "Tipo",
-      "anyType": "Todos",
+      "person": "¿De quién es?",
       "expense": "Gasto",
       "income": "Ingreso",
       "transfer": "Transferencia",
