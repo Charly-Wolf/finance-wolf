@@ -200,6 +200,24 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
     date that counts is when it was sent or credited; partial payments; the minimum of months; thresholds; whether
     there are also notifications (see FW-030).
   - Suggested order: first the rent against the contract, which is useful without history; trends later.
+  - Recommended minimum in common pesos for each month (2026-12-31): how much the common account should hold to
+    cover what is usually paid from it in a month, mainly Sierra taxes and utilities, and other usual expenses.
+    - Shows the recommended minimum, the current peso balance of the common account, whether it is enough or how
+      much is missing, and how much of that month is already paid.
+    - Own rules and sums, no AI. It explains where the number comes from: which expenses count, how much each one
+      and from which months.
+    - Information only: it never buys dollars or moves money, and changes neither the ledger nor the debt.
+    - Leaves out what Carlos or Daniela pay from their own accounts, and anything private.
+    - To define before a card:
+      - What counts as a usual expense (categories, or the bills of phase 2).
+      - How it is estimated: last month, average or maximum of the last N months.
+      - Expenses that are not monthly (two-monthly or yearly instalments, ARBA) and rises from inflation.
+      - Safety margin, and the minimum of months loaded before showing a number.
+      - Calendar month or the next 30 days.
+      - Where it shows (Resumen or Saldos), and whether it links to "how many dollars can I buy without
+        falling short".
+    - Suggested phase: after phase 2, once the bills are loaded and a few months have been paid. Coordinate with
+      FW-077, which already shows what is left after the pending bills.
 
 ## To verify
 
