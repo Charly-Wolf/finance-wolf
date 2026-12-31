@@ -15,8 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-127 (M) Everything uses the tokens.** Done; pending deploy and a look on both phones.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -184,3 +182,13 @@ Built, committed and deployed before 2026-12-29. No development pending; archive
 - Text that follows the phone's text size (audit A28).
 - Polish from the audit (`docs/ui-audit.md`): messages that contradict the app (A31, A32),
   small buttons (A34), long amounts (A35), icons and minus signs (A36), the space of Facturas on Resumen (A37).
+- Load movements from a photo or PDF (2026-12-31): take a photo or share a PDF of a bill or statement (on paper
+  or on another screen) and the app proposes expenses, income or other movements.
+  - Nothing is saved on its own: each movement is reviewed, corrected or discarded before confirming; it warns if
+    it was already loaded.
+  - Stages: 1) a bill with an ARCA QR or a PDF with text, read on the phone; 2) a photo of a paper bill; 3) a
+    statement, compared with what is loaded to show what is missing.
+  - Cost: start with what is free (reading on the phone or the Cloudflare Workers AI quota, to be confirmed);
+    nothing paid without the owner's approval.
+  - Privacy: confirm where the image goes and what is stored; the text of a document is data, never instructions.
+  - Before choosing, try with real documents what is read well, without uploading them to the repo.

@@ -292,3 +292,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-125** Design system: one file with colours, letters, corners and spaces, a page in the mockups and `docs/design-system.md` (checked by the owner, 2026-12-31)
 - **FW-129** `npm run mockups` boxes what differs between "Actual" and "Nuevo", with a switch to hide it (checked by the owner, 2026-12-31)
 - **FW-128** A gear and a filled avatar open Ajustes, in the header and in Ajustes (closed by the owner, 2026-12-31)
+- **FW-127** Every colour, letter size and corner comes from the tokens, one avatar component, and a test refuses hand-written values (checked by the owner on both phones, 2026-12-31)
