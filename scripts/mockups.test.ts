@@ -1,8 +1,16 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { prepareComparison } from './mockups.ts'
+import { diffItems, prepareComparison, type Item } from './mockups.ts'
 
 const folders: string[] = []
 
@@ -34,6 +42,7 @@ async function prepare(
   committed: Record<string, string>,
   onDisk: Record<string, string>,
   capture = drawing,
+  items: (path: string) => Item[] = () => [],
 ) {
   const root = mkdtempSync(join(tmpdir(), 'mockups-'))
   folders.push(root)
@@ -59,7 +68,7 @@ async function prepare(
   const captured: string[] = []
   const changes = await prepareComparison(root, git, async (path) => {
     captured.push(path.slice(join(root, 'docs/mockups/').length))
-    return capture(path)
+    return { picture: await capture(path), items: items(path) }
   })
   const current = (name: string) => {
     const path = join(root, 'docs/mockups/.current', name)
@@ -77,6 +86,7 @@ const none = {
   added: [],
   removed: [],
   figures: { carlos: [], daniela: [], added: [] },
+  marks: { carlos: {}, daniela: {} },
 }
 
 describe('mockup comparison', () => {
@@ -109,6 +119,7 @@ describe('mockup comparison', () => {
       added: ['new.html'],
       removed: ['old.html'],
       figures: { carlos: ['pulse.html'], daniela: ['pulse.html'], added: [] },
+      marks: none.marks,
     })
   })
 
@@ -205,7 +216,63 @@ describe('mockup comparison', () => {
     expect(current('pulse.html')).toBe('a')
     expect(current('left-over.html')).toBeUndefined()
     expect(current('changes.js')).toMatch(
-      /^window\.mockupChanges = \{"changed":\["pulse\.html"\],"added":\[\],"removed":\[\],"figures":\{"carlos":\["pulse\.html"\],"daniela":\["pulse\.html"\],"added":\[\]\}\}\nwindow\.mockupComparedAt = "\d{4}-\d{2}-\d{2}T[\d:.]+Z"\n$/,
+      /^window\.mockupChanges = \{"changed":\["pulse\.html"\],"added":\[\],"removed":\[\],"figures":\{"carlos":\["pulse\.html"\],"daniela":\["pulse\.html"\],"added":\[\]\},"marks":\{"carlos":\{\},"daniela":\{\}\}\}\nwindow\.mockupComparedAt = "\d{4}-\d{2}-\d{2}T[\d:.]+Z"\n$/,
     )
   })
+
+  it('gives the gallery the elements to box, in the figures that look different', async () => {
+    const gallery = index('pulse.html', 'more.html')
+    const committed = { 'index.html': gallery, 'pulse.html': 'a', 'more.html': 'b' }
+    const { changes } = await prepare(
+      committed,
+      { ...committed, 'pulse.html': 'a2' },
+      drawing,
+      (path) => [{ path: 'p', key: path.includes('.current') ? 'old' : 'new' }],
+    )
+
+    const marks = { 'pulse.html': { before: ['p'], after: ['p'] } }
+    expect(changes.marks).toEqual({ carlos: marks, daniela: marks })
+  })
+
+  it('lets the committed screens draw boxes, also those committed without the script', async () => {
+    const page = '<body>a</body>'
+    const { current } = await prepare(
+      { 'index.html': index('pulse.html'), 'pulse.html': page },
+      { 'index.html': index('pulse.html'), 'pulse.html': page, 'marks.js': 'marks' },
+    )
+
+    expect(current('pulse.html')).toBe('<body>a<script src="marks.js"></script>\n</body>')
+    expect(current('marks.js')).toBe('marks')
+  })
+})
+
+describe('mockup boxes', () => {
+  const items = (...keys: string[]) => keys.map((key, at) => ({ path: `${key}@${at}`, key }))
+
+  it('boxes what was changed on both sides', () => {
+    expect(diffItems(items('title', 'red', 'end'), items('title', 'blue', 'end'))).toEqual({
+      before: ['red@1'],
+      after: ['blue@1'],
+    })
+  })
+
+  it('boxes only the side that has what was added or removed, not what moved down', () => {
+    expect(diffItems(items('a', 'b'), items('a', 'new', 'b'))).toEqual({
+      before: [],
+      after: ['new@1'],
+    })
+    expect(diffItems(items('a', 'gone', 'b'), items('a', 'b'))).toEqual({
+      before: ['gone@1'],
+      after: [],
+    })
+  })
+})
+
+it('every mockup screen can draw boxes', () => {
+  const folder = new URL('../docs/mockups/', import.meta.url)
+  const without = readdirSync(folder)
+    .filter((name) => name.endsWith('.html') && name !== 'index.html')
+    .filter((name) => !readFileSync(new URL(name, folder), 'utf8').includes('src="marks.js"'))
+
+  expect(without).toEqual([])
 })

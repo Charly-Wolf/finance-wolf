@@ -8,11 +8,22 @@ import { chromium, type Browser } from '@playwright/test'
 
 const folder = 'docs/mockups'
 export type Git = (args: string[]) => Buffer
-/** A picture of a screen, given as `/path/page.html` or `/path/page.html#state`. */
-export type Capture = (path: string) => Promise<Buffer>
+/** A visible element of a screen: where it is (a selector) and how it looks. */
+export type Item = { path: string; key: string }
+/** A screen, given as `/path/page.html` or `/path/page.html#state`: its picture and its elements. */
+export type Capture = (path: string) => Promise<{ picture: Buffer; items: Item[] }>
+/** The selectors to box in the committed screen and in the one on disk. */
+export type Marks = { before: string[]; after: string[] }
 /** The `src` of gallery frames: those that differ in each view, and those without a committed one. */
 export type Figures = { carlos: string[]; daniela: string[]; added: string[] }
-export type Changes = { changed: string[]; added: string[]; removed: string[]; figures: Figures }
+type ViewMarks = { carlos: Record<string, Marks>; daniela: Record<string, Marks> }
+export type Changes = {
+  changed: string[]
+  added: string[]
+  removed: string[]
+  figures: Figures
+  marks: ViewMarks
+}
 
 const isScreen = (name: string) => name.endsWith('.html') && name !== 'index.html'
 
@@ -29,6 +40,41 @@ function danielaSource(src: string) {
   return `${page}#${['daniela', hash.replace(/^daniela-?/, '')].filter(Boolean).join('-')}`
 }
 
+/**
+ * The elements without a pair, keeping the order (longest common subsequence): what only moved
+ * because something above it grew is not boxed.
+ */
+export function diffItems(before: Item[], after: Item[]): Marks {
+  const common = before.map(() => new Array<number>(after.length).fill(0))
+  const at = (i: number, j: number) => common[i]?.[j] ?? 0
+  for (let i = before.length - 1; i >= 0; i -= 1) {
+    for (let j = after.length - 1; j >= 0; j -= 1) {
+      common[i]![j] =
+        before[i]!.key === after[j]!.key
+          ? at(i + 1, j + 1) + 1
+          : Math.max(at(i + 1, j), at(i, j + 1))
+    }
+  }
+  const marks: Marks = { before: [], after: [] }
+  let i = 0
+  let j = 0
+  while (i < before.length || j < after.length) {
+    const old = before[i]
+    const next = after[j]
+    if (old && next && old.key === next.key) {
+      i += 1
+      j += 1
+    } else if (old && (!next || at(i + 1, j) >= at(i, j + 1))) {
+      marks.before.push(old.path)
+      i += 1
+    } else {
+      marks.after.push(next!.path)
+      j += 1
+    }
+  }
+  return marks
+}
+
 async function compareFigures(mockups: string, screens: string[], capture: Capture) {
   const read = (folder: string) => {
     const path = join(folder, 'index.html')
@@ -36,24 +82,33 @@ async function compareFigures(mockups: string, screens: string[], capture: Captu
   }
   const committed = join(mockups, '.current')
   const before = new Set(read(committed).map(({ src }) => src))
-  const differs = async (src: string) => {
+  /** The boxes of a figure that looks different, or nothing if it looks the same. */
+  const compare = async (src: string) => {
     const old = await capture(join(committed, src))
-    return !old.equals(await capture(join(mockups, src)))
+    const next = await capture(join(mockups, src))
+    return old.picture.equals(next.picture) ? undefined : diffItems(old.items, next.items)
   }
 
   const figures: Figures = { carlos: [], daniela: [], added: [] }
+  const marks: ViewMarks = { carlos: {}, daniela: {} }
   for (const { src, views } of read(mockups)) {
     if (!screens.includes(pageOf(src))) continue
     if (!before.has(src)) {
       figures.added.push(src)
       continue
     }
-    const carlos = await differs(src)
-    const daniela = views ? await differs(danielaSource(src)) : carlos
-    if (carlos) figures.carlos.push(src)
-    if (daniela) figures.daniela.push(src)
+    const carlos = await compare(src)
+    const daniela = views ? await compare(danielaSource(src)) : carlos
+    for (const [view, found] of [
+      ['carlos', carlos],
+      ['daniela', daniela],
+    ] as const) {
+      if (!found) continue
+      figures[view].push(src)
+      if (found.before.length + found.after.length > 0) marks[view][src] = found
+    }
   }
-  return figures
+  return { figures, marks }
 }
 
 /** Copies the committed mockups to `docs/mockups/.current/` and lists what looks different. */
@@ -82,6 +137,20 @@ export async function prepareComparison(
     writeFileSync(join(target, name), content)
   }
 
+  // The committed screens draw the boxes too, also those committed before `marks.js`.
+  const marker = join(mockups, 'marks.js')
+  if (existsSync(marker)) {
+    writeFileSync(join(target, 'marks.js'), readFileSync(marker))
+    for (const [name, content] of committed) {
+      const page = content.toString()
+      if (!isScreen(name) || page.includes('src="marks.js"')) continue
+      writeFileSync(
+        join(target, name),
+        page.replace('</body>', '<script src="marks.js"></script>\n</body>'),
+      )
+    }
+  }
+
   const onDisk = readdirSync(mockups).filter(isScreen).sort()
   const files = readdirSync(mockups, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -91,8 +160,8 @@ export async function prepareComparison(
     files.length === committed.size &&
     files.every((name) => committed.get(name)?.equals(readFileSync(join(mockups, name))))
   const existing = onDisk.filter((name) => committed.has(name))
-  const figures = untouched
-    ? { carlos: [], daniela: [], added: [] }
+  const { figures, marks } = untouched
+    ? { figures: { carlos: [], daniela: [], added: [] }, marks: { carlos: {}, daniela: {} } }
     : await compareFigures(mockups, existing, capture)
   const marked = new Set(Object.values(figures).flat().map(pageOf))
   const changes: Changes = {
@@ -102,6 +171,7 @@ export async function prepareComparison(
       .filter((name) => isScreen(name) && !onDisk.includes(name))
       .sort(),
     figures,
+    marks,
   }
   // The gallery shows the time: the copy stays on disk and gets old after a commit.
   writeFileSync(
@@ -110,6 +180,52 @@ export async function prepareComparison(
   )
   return changes
 }
+
+// Lists the visible elements of the page with what makes each look as it does. Position and size
+// are left out, so that moving is not a change. A string: the scripts are typed without the DOM.
+const listItems = `(() => {
+  const properties = [
+    'display', 'flex-direction', 'color', 'background-color', 'background-image', 'border-top',
+    'border-right', 'border-bottom', 'border-left', 'border-radius', 'box-shadow', 'font-family',
+    'font-size', 'font-weight', 'font-style', 'text-decoration-line', 'text-transform', 'padding',
+    'margin-top', 'margin-bottom', 'row-gap', 'column-gap', 'opacity', 'filter',
+  ]
+  const items = []
+  const visit = (element, path) => {
+    const style = getComputedStyle(element)
+    if (style.display === 'none') return
+    const svg = element.tagName.toLowerCase() === 'svg'
+    const box = element.getBoundingClientRect()
+    if (box.width > 0 && box.height > 0 && style.visibility !== 'hidden') {
+      const text = [...element.childNodes]
+        .filter((node) => node.nodeType === 3)
+        .map((node) => node.textContent.trim())
+        .join(' ')
+      const drawing = svg
+        ? [...element.querySelectorAll('use')]
+            .map((use) => document.querySelector(use.getAttribute('href'))?.innerHTML)
+            .join('') + element.innerHTML
+        : ''
+      const values = ['src', 'value', 'placeholder', 'type'].map((name) => element.getAttribute(name))
+      const look = properties.map((name) => style.getPropertyValue(name))
+      // Bars and dots have nothing but their size; some marks are drawn only by CSS.
+      if (!svg && element.children.length === 0 && !text) look.push(style.width, style.height)
+      for (const pseudo of ['::before', '::after']) {
+        const drawn = getComputedStyle(element, pseudo)
+        look.push(...['content', 'background-color', 'border-top', 'width', 'height'].map(
+          (name) => (drawn.content === 'none' ? '' : drawn.getPropertyValue(name)),
+        ))
+      }
+      items.push({ path, key: JSON.stringify([element.tagName, text, drawing, values, look]) })
+    }
+    if (svg) return
+    ;[...element.children].forEach((child, at) =>
+      visit(child, path + ' > :nth-child(' + (at + 1) + ')'),
+    )
+  }
+  visit(document.body, 'body')
+  return items
+})()`
 
 /**
  * Screenshots of whole screens: the phone grows until nothing is left below a scroll, so a change
@@ -131,7 +247,8 @@ async function screenshot(browser: Browser, path: string) {
         phone.style.height = phone.offsetHeight + Math.ceil(most / 0.92) + 'px'
       }
     `)
-    return await page.screenshot({ fullPage: true, animations: 'disabled' })
+    const picture = await page.screenshot({ fullPage: true, animations: 'disabled' })
+    return { picture, items: await page.evaluate<Item[]>(listItems) }
   } finally {
     await page.close()
   }

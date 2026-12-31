@@ -19,11 +19,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Mockups first; the app after the owner approves them.
   - Mockups approved and done (2026-12-31); the app is pending.
 
-- **FW-129 (S) The mockups show where the change is**
-  - Next, before the app part of FW-128 (owner, 2026-12-31). `npm run mockups` draws boxes on what differs between
-    "Actual" and "Nuevo", with a switch to hide them. No new dependencies.
-
 ## Review
+
+- **FW-129 (S) The mockups show where the change is**
+  - `npm run mockups` draws boxes on what differs between "Actual" and "Nuevo", with a switch to hide them
+    (`docs/mockups/marks.js`). What only moves or changes size is not boxed.
+  - Done; the owner looks at it with the next mockup change.
 
 - **FW-125 (M) Define the design system**
   - One file with the colours, letters, corners and spaces; a page in the mockups to see it; `docs/design-system.md` to

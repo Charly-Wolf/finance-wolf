@@ -3,6 +3,7 @@
 // `window.mockupChanges` comes from `npm run mockups`; without it only the viewer switch works.
 const changes = window.mockupChanges ?? { changed: [], added: [], removed: [] }
 const figures = changes.figures ?? { carlos: [], daniela: [], added: [] }
+const marks = changes.marks ?? { carlos: {}, daniela: {} }
 const gallery = document.querySelector('main')
 const menu = document.querySelector('nav')
 
@@ -14,6 +15,20 @@ function frame(src, label) {
   iframe.src = src
   box.append(title, iframe)
   return box
+}
+
+// Boxes on what differs (marks.js draws them inside each frame).
+let view = 'carlos'
+let boxes = localStorage.getItem('mockup-boxes') !== 'off'
+const boxed = []
+function send({ iframe, src, side }) {
+  const paths = boxes ? (marks[view][src]?.[side] ?? []) : []
+  iframe.contentWindow?.postMessage({ mockupMarks: { page: src.split('#')[0], paths } }, '*')
+}
+function box(iframe, src, side) {
+  const entry = { iframe, src, side }
+  boxed.push(entry)
+  iframe.addEventListener('load', () => send(entry))
 }
 
 function mark(section, label) {
@@ -47,7 +62,10 @@ for (const section of gallery.querySelectorAll('section')) {
       pair.className = 'pair'
       const before = frame(`.current/${src}`, 'Actual')
       before.className = 'before'
-      pair.append(before, frame(src, 'Nuevo'))
+      const after = frame(src, 'Nuevo')
+      box(before.querySelector('iframe'), src, 'before')
+      box(after.querySelector('iframe'), src, 'after')
+      pair.append(before, after)
       iframe.replaceWith(pair)
     }
   }
@@ -77,7 +95,8 @@ menu.querySelector('.viewer').after(...marked.map(({ link }) => link))
 
 // Who is looking: frames with `data-views` read it from the hash (states.js).
 const storageKey = 'mockup-viewer'
-function show(view) {
+function show(chosen) {
+  view = chosen
   for (const iframe of gallery.querySelectorAll('figure[data-views] iframe')) {
     const [page, hash = ''] = iframe.getAttribute('src').split('#')
     const state = hash.replace(/^daniela-?/, '')
@@ -89,7 +108,21 @@ function show(view) {
   for (const button of menu.querySelectorAll('[data-view]')) {
     button.setAttribute('aria-pressed', String(button.dataset.view === view))
   }
+  boxed.forEach(send)
 }
+
+const toggle = menu.querySelector('[data-boxes]')
+function label() {
+  toggle.textContent = boxes ? 'Ocultar cambios' : 'Marcar cambios'
+}
+toggle.hidden = !Object.values(marks).some((found) => Object.keys(found).length > 0)
+toggle.addEventListener('click', () => {
+  boxes = !boxes
+  localStorage.setItem('mockup-boxes', boxes ? 'on' : 'off')
+  label()
+  boxed.forEach(send)
+})
+label()
 menu.addEventListener('click', (event) => {
   const view = event.target.closest('[data-view]')?.dataset.view
   if (!view) return

@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2026-12-31, on top of commit `606f00a`. Trust Git over this file. Keep it under 50 lines.
+Snapshot: 2026-12-31, on top of commit `ada34a6`. Trust Git over this file. Keep it under 50 lines.
 ## Now
 - Migration `0012` (category groups) applied locally and in production. Phase 1, Cuentas (`docs/ROADMAP.md`), part B. Mockups always match the app.
 - Before phase 2, ask about direct debit; decided: transfers and settlements also ask; with no live opening a marked entry is only voided;
@@ -13,13 +13,13 @@ Snapshot: 2026-12-31, on top of commit `606f00a`. Trust Git over this file. Keep
   entry per level; every `BottomSheet` joins it). `useResume` + `useLoad().refresh` read again on return.
 - Forms are `novalidate` (`components/FieldError.vue`). Mockup states: `page.html#name`. Movimientos reads `GET /api/movements` (`apps/api/src/movements.ts`, 30 a page, debt from the whole ledger);
   filters and place last until a reload (`features/history/movementMemory.ts`).
-- `npm run mockups` screenshots every figure (both views) and shows "Actual / Nuevo" only where it looks different (`scripts/mockups.ts`, `docs/mockups/gallery.js`). A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
+- `npm run mockups` screenshots every figure (both views) and shows "Actual / Nuevo" only where it looks different (`scripts/mockups.ts`, `docs/mockups/gallery.js`). Known: `movements.html#load-error`/`#no-results`, `quick-add.html#usd` and `splash.html` sometimes show as changed when they are not. A new screen needs its section and menu link in `docs/mockups/index.html`; `data-views` marks figures with her view.
 - `/impeccable` (ignored by Git): `critique` new mockups, then remove `style.impeccable.browser.json`.
 - **FW-071A** done, deployed and checked on both phones: Resumen and Saldos share `components/{CommonTotal,OwnDollars,OtherPart,
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- In Review: **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`, a page in the mockups). The colours stay (FW-126 dropped). Next: FW-129, then the app part of
+- In Review: **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`, a page in the mockups). The colours stay (FW-126 dropped). **FW-129** (boxes on what changed, `docs/mockups/marks.js`; every screen includes it). Next: the app part of
   **FW-128** (mockups ahead of the app: gear and filled avatar in the header and Ajustes), then FW-127.
 - **FW-124** checked on both phones (`apps/web/src/splash.css`; `npm run icons` also builds the cut icons from `public/icon-full.svg`).
 - **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,

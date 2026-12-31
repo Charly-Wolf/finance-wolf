@@ -18,6 +18,7 @@
     body:not(.daniela) figure:not([data-changed~='carlos']) .pair :is(.before, small), body.daniela figure:not([data-changed~='daniela']) .pair :is(.before, small) { display: none; }
     body:not(.daniela) figure[data-changed='daniela'] figcaption::after { content: ' · cambia en la vista de Daniela'; color: var(--warn); }
     body.daniela figure[data-changed='carlos'] figcaption::after { content: ' · cambia en la vista de Carlos'; color: var(--warn); }
+    .viewer button[hidden] { display: none; }
     iframe { display: block; }
     body.daniela figure:not([data-views], [data-daniela]) figcaption::after { content: ' · solo está dibujada la vista de Carlos'; color: var(--warn); }
     .viewer { display: flex; gap: 2px; margin-right: 12px; }
@@ -29,6 +30,7 @@
 <body>
 <nav>
   <span class="viewer" role="group" aria-label="Vista"><button type="button" data-view="carlos">Carlos</button><button type="button" data-view="daniela">Daniela</button></span>
+  <span class="viewer"><button type="button" data-boxes hidden>Ocultar cambios</button></span>
   <a href="#splash">Al abrir</a>
   <a href="#pulse">Resumen</a>
   <a href="#balances">Saldos</a>
