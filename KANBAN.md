@@ -15,12 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-130 (S) Filter movements by person** (mockup first)
-  - "¿De quién es?": C, D, CD (the initials of the rows), by their split; C and D leave out what is 50/50.
-  - Type and person have no "Todos": none chosen means all, and a second tap removes the chosen one, as with the period.
-  - Opening, transfers and settlements show only with no person chosen; with those types chosen the field is hidden.
-  - Check after deploy (Android): filter by C, D and CD, and remove the filter from its chip.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -46,6 +40,8 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 
 **Before starting, ask the owner:** which bills can go on direct debit (débito automático), from which account, and
 whether the app should expect those debits and ask to confirm the amount. Not decided yet (2026-12-29).
+Also ask where an uneven split (for example 70/30, possible when a bill is paid) goes in the filter by person of
+Movimientos: today it shows under none of C, D or CD.
 
 Start with one real Sierra bill from end to end: created, reminded, paid and reflected in Cuentas. Then the others.
 
