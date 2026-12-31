@@ -129,7 +129,13 @@ button {
 }
 
 .amount.in {
-  color: var(--ok);
+  display: inline-block;
+  /* The figure stays in line with the ones above and below. */
+  margin-right: calc(-1 * var(--space-s));
+  border-radius: var(--radius-pill);
+  background: var(--ok);
+  padding: var(--space-xs) var(--space-s);
+  color: var(--on-fill);
 }
 
 .effect {
@@ -150,6 +156,12 @@ button {
 .voided .cost {
   color: var(--muted);
   text-decoration: line-through;
+}
+
+.voided .amount.in {
+  margin-right: 0;
+  background: none;
+  padding: 0;
 }
 
 .pill {

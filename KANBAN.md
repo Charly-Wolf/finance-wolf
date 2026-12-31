@@ -15,6 +15,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-135 (S) Income highlighted in Movimientos** (owner, 2026-12-31): the amount of an income is white on a green
+  pill, not green text. To check on the phones after the deploy.
 - **FW-134 (S) Flying bills on a dollar purchase** (owner, 2026-12-31): the row of a purchase shows our own drawing of
   the 💸, the same on every phone. To check on the phones after the deploy.
 - **FW-132 (S) Fold months in Movimientos** (owner, 2026-12-31): a tap on the month title folds it; open by default,

@@ -347,7 +347,8 @@ details[open] > summary .chev { transform: rotate(-90deg); }
 /* Short movement rows. */
 a.item { color: inherit; }
 .item .effectcol { max-width: 48%; }
-.effectcol .in { color: var(--ok); }
+.effectcol .in { display: inline-block; margin-right: calc(-1 * var(--space-s)); border-radius: var(--radius-pill); background: var(--ok); padding: var(--space-xs) var(--space-s); color: var(--on-fill); }
+.item.voided .effectcol .in { margin-right: 0; background: none; padding: 0; color: var(--muted); }
 .debtline { font-size: var(--font-s); font-weight: 600; color: var(--muted); white-space: normal; margin-top: 2px; }
 .kv { display: flex; justify-content: space-between; gap: 12px; font-size: var(--font-m); }
 .kv span:first-child { color: var(--muted); }

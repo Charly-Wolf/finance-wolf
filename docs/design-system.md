@@ -66,6 +66,7 @@ Reuse these before drawing a new one.
 | Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
 | Avatar, filled or soft | Who is using the app (34 px in the header, with the gear; 52 px in Ajustes); soft 26 px: who attends to a bill | `components/PersonAvatar.vue` |
 | Amount with its flag | Every amount in a list; the flag tells pesos from dollars. A second amount (what dollars cost) goes under it in `--muted`, `--font-m` | `features/history/MoneyText.vue` |
+| Income amount | Money in, in a list of movements: `--on-fill` on a filled `--ok` pill; plain if voided | `features/history/HistoryRow.vue` |
 | Common pesos card | The one filled surface | `components/CommonTotal.vue` |
 | Own card | What is only one person's, in their colour | `components/OwnDollars.vue` |
 | Eye | Hides a money card with a blur | `components/EyeButton.vue` |
