@@ -35,6 +35,8 @@
 ## Slice workflow
 - One card in progress, at most three in Review; with three, ask the owner to check them first.
 - Failing test first, then implementation.
+- Before planning or changing anything visual, read `docs/design-system.md` and say in the plan which pieces and
+  tokens are reused, what has to be added or changed, and what contradicts the current system (or that nothing does).
 - `docs/mockups/` is the reference for how the app looks. If a card changes the design, update its mockup
   first and show it to the user for approval before coding. If the design changes during the card, update
   the mockup in the same card and tell the user what changed.
