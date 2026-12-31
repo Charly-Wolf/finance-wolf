@@ -10,9 +10,10 @@ import { useRowWording } from './useRowWording'
 const props = defineProps<{ row: HistoryRowModel }>()
 const emit = defineEmits<{ open: [event: Event] }>()
 const { t } = useI18n()
-const { purpose, amount, debtChanges, openingDebt } = useRowWording()
+const { purpose, amount, cost, debtChanges, openingDebt } = useRowWording()
 
 const what = computed(() => purpose(props.row))
+const paid = computed(() => cost(props.row))
 const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.row)])
 </script>
 
@@ -37,6 +38,7 @@ const effects = computed(() => [...openingDebt(props.row), ...debtChanges(props.
         <strong v-if="!row.isOpening" :class="['amount', { in: row.sign === 'in' }]">
           <MoneyText :text="amount(row)" />
         </strong>
+        <span v-if="paid" class="cost"><MoneyText :text="paid" /></span>
         <span v-for="effect in effects" :key="effect.text" :class="['effect', effect.tone]">
           {{ effect.text }}
         </span>
@@ -106,6 +108,7 @@ button {
 }
 
 .meta,
+.cost,
 .effect {
   display: block;
   margin-top: 4px;
@@ -143,7 +146,8 @@ button {
 
 .voided .description,
 .voided .amount,
-.voided .amount.in {
+.voided .amount.in,
+.voided .cost {
   color: var(--muted);
   text-decoration: line-through;
 }

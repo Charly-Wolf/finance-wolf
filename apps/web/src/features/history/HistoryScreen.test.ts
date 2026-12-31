@@ -6,6 +6,7 @@ import { createI18nInstance } from '../../i18n'
 import { accounts, entry, movementPage } from './fixtures'
 import { forgetMovements, movementMemory } from './movementMemory'
 import { euroDebt } from '../../lib/eurFixtures'
+import { usdAccounts } from '../../lib/usdFixtures'
 import HistoryScreen from './HistoryScreen.vue'
 
 import { person } from '../../composables/useSession'
@@ -478,6 +479,31 @@ describe('History', () => {
       'La deuda de Daniela sube AR$ 50,00',
     )
     expect(row.find('.tag').exists()).toBe(false)
+  })
+
+  it('puts under the dollars of a purchase what they cost in pesos (FW-133)', async () => {
+    const account = (code: string) => usdAccounts.find((found) => found.code === code)!.id
+    const purchase = entry(1, {
+      kind: 'fx',
+      fxRate: '1334.0000',
+      postings: [
+        { accountId: account('P:BancoNacion:ARS'), amountMinor: -13_340_000, currency: 'ARS' },
+        { accountId: account('FX:ARS'), amountMinor: 13_340_000, currency: 'ARS' },
+        { accountId: account('C:BancoNacion:USD:Carlos'), amountMinor: 10_000, currency: 'USD' },
+        { accountId: account('FX:USD'), amountMinor: -10_000, currency: 'USD' },
+      ],
+      allocations: [],
+    })
+    stubFetch((url) =>
+      Promise.resolve(Response.json(url === '/api/accounts' ? usdAccounts : [purchase])),
+    )
+    const wrapper = await mountScreen()
+    const row = wrapper.get('li')
+    const text = (selector: string) => row.get(selector).text().replace(/\s/g, ' ')
+
+    expect(text('.amount')).toBe('US$ 100,00')
+    expect(text('.cost')).toBe('AR$ 133.400,00')
+    expect(row.text()).not.toContain('1.334')
   })
 
   it('says next to the date what it was for', async () => {

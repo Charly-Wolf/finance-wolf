@@ -15,6 +15,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-133 (S) Pesos of a dollar purchase in its row** (owner, 2026-12-31): under the dollars, smaller and grey, struck
+  through when voided; the rate stays in the detail. Takes back that part of FW-082. To check on the phones.
+
 - **FW-132 (S) Fold months in Movimientos** (owner, 2026-12-31): a tap on the month title folds it; open by default,
   always open while searching or filtering, remembered until a reload. The month is a soft band and the
   date of a day stays under the search row. To check on the phones after the deploy.

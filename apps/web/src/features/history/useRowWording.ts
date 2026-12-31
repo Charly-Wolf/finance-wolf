@@ -25,9 +25,14 @@ export function useRowWording() {
     return row.amounts.map(({ minor, currency }) => `${sign}${formatMoney(minor, currency)}`)
   }
 
-  /** A purchase is known by its dollars; its detail says what they cost. */
+  /** A purchase is known by its dollars; what they cost goes apart. */
   function amount(row: HistoryRowModel): string {
     return row.isPurchase ? (figures(row)[0] ?? '') : figures(row).join(' · ')
+  }
+
+  /** What the dollars of a purchase cost, in pesos. */
+  function cost(row: HistoryRowModel): string | undefined {
+    return row.isPurchase ? figures(row)[1] : undefined
   }
 
   /** What it did to the debt. The opening states where the debt starts, so it changes none. */
@@ -52,5 +57,5 @@ export function useRowWording() {
     }))
   }
 
-  return { purpose, amount, debtChanges, openingDebt }
+  return { purpose, amount, cost, debtChanges, openingDebt }
 }
