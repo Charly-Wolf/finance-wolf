@@ -15,22 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-128 (S) The header button shows who and where**
-  - A gear replaces the menu lines next to the avatar, without shadow; it still opens Ajustes. The avatar is filled in
-    the person's colour with a white initial, as the initials in Movimientos.
-  - Mockups first; the app after the owner approves them.
-  - Mockups approved and done (2026-12-31); the app too. Pending: deploy and check on both phones.
-
-- **FW-129 (S) The mockups show where the change is**
-  - `npm run mockups` draws boxes on what differs between "Actual" and "Nuevo", with a switch to hide them
-    (`docs/mockups/marks.js`). What only moves or changes size is not boxed.
-  - Done; the owner looks at it with the next mockup change.
-
-- **FW-125 (M) Define the design system**
-  - One file with the colours, letters, corners and spaces; a page in the mockups to see it; `docs/design-system.md` to
-    follow. The app looks the same; the mockups take its real values, and a test stops them from drifting apart.
-  - Done; the owner looks at the page in `npm run mockups`.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

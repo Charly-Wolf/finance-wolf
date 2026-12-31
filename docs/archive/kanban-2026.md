@@ -289,3 +289,6 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **No card** Eye on the money cards and settings per person; editable category groups and who uses each category (migration `0012`); the add button closes a new movement (checked by the owner on the phones, 2026-12-31)
 - **FW-123** Official logos (ARBA, ARCA, Ezeiza, Monotributo) as category icons, in an "Organismos" theme (checked by the owner on the phone, 2026-12-31)
 - **FW-124** Opening animation and a new app icon (wolf and rising chart), also in Resumen's header, headed by the full day (checked by the owner on both phones, 2026-12-31)
+- **FW-125** Design system: one file with colours, letters, corners and spaces, a page in the mockups and `docs/design-system.md` (checked by the owner, 2026-12-31)
+- **FW-129** `npm run mockups` boxes what differs between "Actual" and "Nuevo", with a switch to hide it (checked by the owner, 2026-12-31)
+- **FW-128** A gear and a filled avatar open Ajustes, in the header and in Ajustes (closed by the owner, 2026-12-31)
