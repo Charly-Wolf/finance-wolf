@@ -15,6 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-132 (S) Fold months in Movimientos** (owner, 2026-12-31): a tap on the month title folds it; open by default,
+  always open while searching or filtering, remembered until a reload. The month is a soft band and the
+  date of a day stays under the search row. To check on the phones after the deploy.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

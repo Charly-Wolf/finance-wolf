@@ -5,8 +5,10 @@ export const movementMemory = {
   filter: {} as MovementFilter,
   pages: 1,
   scrollTop: 0,
+  /** Months closed by a tap on their title. */
+  folded: [] as string[],
 }
 
 export function forgetMovements() {
-  Object.assign(movementMemory, { filter: {}, pages: 1, scrollTop: 0 })
+  Object.assign(movementMemory, { filter: {}, pages: 1, scrollTop: 0, folded: [] })
 }

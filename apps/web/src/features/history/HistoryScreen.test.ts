@@ -120,6 +120,47 @@ describe('History', () => {
     expect(wrapper.find('[data-testid="history-more"]').exists()).toBe(false)
   })
 
+  it('folds a month on tapping its title, and remembers it (FW-132)', async () => {
+    stubList([entry(1), entry(2, { date: '2026-11-05' })])
+    const row = `[data-testid="row-${entry(1).id}"]`
+    const title = '[data-testid="month-2026-12"]'
+    let wrapper = await mountScreen()
+    expect(wrapper.get(title).attributes('aria-expanded')).toBe('true')
+
+    await wrapper.get(title).trigger('click')
+    expect(wrapper.get(title).attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find(row).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="row-${entry(2).id}"]`).exists()).toBe(true)
+
+    wrapper.unmount()
+    wrapper = await mountScreen()
+    expect(wrapper.find(row).exists()).toBe(false)
+
+    await wrapper.get(title).trigger('click')
+    expect(wrapper.find(row).exists()).toBe(true)
+  })
+
+  it('shows every month open while searching or filtering (FW-132)', async () => {
+    stubList([entry(1)])
+    movementMemory.folded = ['2026-12']
+    movementMemory.filter = { type: 'expense' }
+    const wrapper = await mountScreen()
+
+    expect(wrapper.find(`[data-testid="row-${entry(1).id}"]`).exists()).toBe(true)
+    expect(wrapper.find('[data-testid="month-2026-12"]').exists()).toBe(false)
+  })
+
+  it('opens the last month when "Ver más" adds to it (FW-132)', async () => {
+    stubList(many, 2)
+    const wrapper = await mountScreen()
+    await wrapper.get('[data-testid="month-2026-12"]').trigger('click')
+
+    await wrapper.get('[data-testid="history-more"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find(`[data-testid="row-${entry(3).id}"]`).exists()).toBe(true)
+  })
+
   it.each([
     ['2026-12', 'Movimiento guardado'],
     ['2026-11', 'Movimiento guardado en noviembre'],
@@ -869,6 +910,7 @@ describe('History editing', () => {
   it('says where the entry went when its month changes', async () => {
     stubEdit()
     const { wrapper, set, save } = await openSheet()
+    movementMemory.folded = ['2026-11']
     await set('quick-add-date', '2026-11-30')
     await save()
 
@@ -876,6 +918,7 @@ describe('History editing', () => {
       'Movimiento corregido. Ahora está en noviembre de 2026.',
     )
     expect(wrapper.text()).toContain('Diciembre 2026')
+    expect(movementMemory.folded).toEqual([])
   })
 
   it('asks for another account when the original one is archived', async () => {

@@ -209,3 +209,29 @@ test('keeps how old a bank check may be', async ({ page }) => {
   await page.getByTestId('open-settings').click()
   await expect(page.getByTestId('bank-check-age')).toContainText('30 días')
 })
+
+test('keeps the date in sight under the search row while its day scrolls', async ({ page }) => {
+  await page.goto('/')
+  for (const description of ['E2E sticky one', 'E2E sticky two']) {
+    await page.getByTestId('screen-quick-add').click()
+    await page.getByTestId('quick-add-amount').fill('1')
+    await page.getByTestId('quick-add-description').fill(description)
+    await chooseCategory(page)
+    await page.getByTestId('quick-add-date').fill('2026-12-28')
+    await page.getByTestId('quick-add-submit').click()
+    await expect(page.getByText('Movimiento guardado')).toBeVisible()
+  }
+  await page.setViewportSize({ width: 390, height: 320 })
+  const date = page.locator('.history h3').first()
+  // Past the start of the day, so the date has to stick.
+  await date.evaluate((heading) => {
+    const scroller = heading.closest('.screen-content')!
+    const day = heading.parentElement!
+    scroller.scrollTop += day.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+  })
+
+  const search = (await page.locator('.history .searchrow').boundingBox())!
+  const stuck = (await date.boundingBox())!
+  expect(Math.abs(stuck.y - (search.y + search.height))).toBeLessThan(1.5)
+  await page.screenshot({ path: 'test-results/sticky-date.png' })
+})

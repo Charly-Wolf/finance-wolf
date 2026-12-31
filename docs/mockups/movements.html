@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="area-money">
-<!-- States: #daniela, #saved, #saved-month, the filters (#filter, #filtered, #no-results), #end (nothing more to load), the detail (#detail, #detail-bill, #detail-opening, #no-opening), #void, #void-opening, #edit, #discard-edit, #loading, #load-error. -->
+<!-- States: #daniela, #saved, #saved-month, the filters (#filter, #filtered, #no-results), #end (nothing more to load), a folded month (#folded), the detail (#detail, #detail-bill, #detail-opening, #no-opening), #void, #void-opening, #edit, #discard-edit, #loading, #load-error. -->
 <div class="phone">
   <div class="areahead">
     <div class="statusbar"><span>22:54</span><span>5G ▮▮▮ 82%</span></div>
@@ -32,7 +32,8 @@
     <div class="small muted" data-show="loading" role="status" style="text-align:center;padding:32px 0">Cargando movimientos…</div>
     <div class="banner bad" data-show="load-error" role="alert"><span class="grow">No se pudieron cargar los movimientos</span><a class="btn" href="#">Reintentar</a></div>
     <div data-hide="no-results loading load-error" class="months">
-    <h2 class="month-title">Diciembre 2026</h2>
+    <h2 class="month-title"><a href="#folded" data-hide="folded filtered">Diciembre 2026 <svg class="i sm up"><use href="#down"/></svg></a><a href="#" data-show="folded">Diciembre 2026 <svg class="i sm"><use href="#down"/></svg></a><span data-show="filtered">Diciembre 2026</span></h2>
+    <div class="day" data-hide="folded">
     <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">28 de diciembre</div>
     <div class="card" style="padding:4px 14px">
@@ -106,7 +107,8 @@
       </div>
     </div>
     </div>
-    <h2 class="month-title" data-hide="filtered">Noviembre 2026</h2>
+    </div>
+    <h2 class="month-title" data-hide="filtered"><a href="#folded">Noviembre 2026 <svg class="i sm up"><use href="#down"/></svg></a></h2>
     <div class="day" data-hide="filtered">
     <div class="small muted bold" style="text-transform:uppercase">19 de noviembre</div>
     <div class="card" style="padding:4px 14px">

@@ -70,6 +70,8 @@ Reuse these before drawing a new one.
 | Bank flag | A balance that did not match, or was checked long ago | `components/BankFlag.vue` |
 | Category tile | The icon of a category in its tone | `components/categoryTones.css`, `AppIcon.vue` |
 | Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
+| Month band | The title of a month in a list; a tap folds it. `--area-soft` with `--text`, the same for every month | `features/history/HistoryScreen.vue` |
+| Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
 | "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |
 

@@ -126,6 +126,8 @@ async function loadMore() {
       nextCursor: page.nextCursor,
     }
     movementMemory.pages += 1
+    // The older entries may belong to a folded month.
+    unfold(list.movements.at(-1)?.date.slice(0, 7))
   } catch {
     if (loaded.value === list) moreFailed.value = true
   } finally {
@@ -165,6 +167,21 @@ const months = computed(() => {
 
 const chips = computed(() => activeFilters(t, filter.value, loaded.value ?? undefined))
 const narrowed = computed(() => Object.keys(filter.value).some((key) => key !== 'voided'))
+
+const folded = ref(movementMemory.folded)
+/** A search or a filter shows every month, so no result is hidden. */
+const isOpen = (month: string) => narrowed.value || !folded.value.includes(month)
+
+function unfold(month: string | undefined) {
+  folded.value = folded.value.filter((other) => other !== month)
+  movementMemory.folded = folded.value
+}
+
+function toggleMonth(month: string) {
+  if (!folded.value.includes(month)) folded.value = [...folded.value, month]
+  else return unfold(month)
+  movementMemory.folded = folded.value
+}
 
 function closeFilters() {
   filtering.value = false
@@ -367,6 +384,7 @@ async function submitEdit(values: MovementValues) {
       reversalRetry.reset()
       entryRetry.reset()
       const month = values.date.slice(0, 7)
+      unfold(month)
       if (month === row.date.slice(0, 7)) await finish('edited')
       // Spanish month names are lower case inside a sentence.
       else await finish('moved', monthLabel(month).toLocaleLowerCase('es-AR'))
@@ -443,8 +461,21 @@ async function submitEdit(values: MovementValues) {
     <template v-else>
       <template v-if="rows.length">
         <template v-for="group in months" :key="group.month">
-          <h2>{{ periodLabel(group.month) }}</h2>
-          <section v-for="day in group.days" :key="day.date" class="day">
+          <h2>
+            <span v-if="narrowed" class="month">{{ periodLabel(group.month) }}</span>
+            <button
+              v-else
+              type="button"
+              class="month"
+              :data-testid="`month-${group.month}`"
+              :aria-expanded="isOpen(group.month)"
+              @click="toggleMonth(group.month)"
+            >
+              {{ periodLabel(group.month) }}
+              <AppIcon name="chevron" />
+            </button>
+          </h2>
+          <section v-for="day in isOpen(group.month) ? group.days : []" :key="day.date" class="day">
             <h3>{{ dayLabel(day.date) }}</h3>
             <ul class="card">
               <HistoryRow
@@ -558,15 +589,13 @@ button {
   display: flex;
   gap: 8px;
   margin: -8px -16px;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  background: var(--bg);
   padding: 8px 16px;
 }
 
 /* A row reached with the keyboard must not end up behind it. */
 .history :deep(li button) {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 96px;
 }
 
 .search {
@@ -643,12 +672,43 @@ button {
 }
 
 h2 {
-  margin: 6px 4px -4px;
+  margin: 8px 0 0;
+  border-radius: var(--radius-control);
+  background: var(--area-soft);
   font-size: var(--font-xl);
 }
 
+.month {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  padding: 0 12px;
+  font: inherit;
+}
+
+.month .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--area);
+  transform: rotate(90deg);
+}
+
+.month[aria-expanded='true'] .icon {
+  transform: rotate(-90deg);
+}
+
+/* The date stays under the search row, which is 60px tall, while its day scrolls by. */
 h3 {
-  margin: 0 0 6px;
+  position: sticky;
+  z-index: 1;
+  top: 60px;
+  margin: 0 -16px;
+  background: var(--bg);
+  padding: 6px 16px;
   color: var(--muted);
   font-size: var(--font-s);
   font-weight: 700;
