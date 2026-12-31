@@ -47,7 +47,7 @@ const lines = computed(() => {
   flex-direction: column;
   gap: 3px;
   margin: 3px 0 0;
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-variant-numeric: tabular-nums;
 }
 

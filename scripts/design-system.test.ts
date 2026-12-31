@@ -50,22 +50,31 @@ describe('design system', () => {
     },
   )
 
-  it('no component writes by hand a colour that is already a token', () => {
-    const source = new URL('../apps/web/src/', import.meta.url)
-    // The token file itself, the category tones, the opening animation and the drawn flags.
-    const own = /(tokens\.css|categoryTones\.css|splash\.css|MoneyText\.vue)$/
-    const long = (hex: string) => hex.toLowerCase().replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3')
-    const taken = new Set(
-      [...values.values()].filter((value) => value.startsWith('#')).map((value) => long(value)),
-    )
-    const loose = readdirSync(source, { recursive: true, encoding: 'utf8' })
+  const source = new URL('../apps/web/src/', import.meta.url)
+  // The token file itself, the category tones, the opening animation and the drawn flags.
+  const own = /(tokens\.css|categoryTones\.css|splash\.css|MoneyText\.vue)$/
+  const written = (pattern: RegExp) =>
+    readdirSync(source, { recursive: true, encoding: 'utf8' })
       .filter((file) => /\.(vue|css)$/.test(file) && !own.test(file))
       .flatMap((file) =>
-        [...readFileSync(new URL(file, source), 'utf8').matchAll(/#(?:[\da-f]{6}|[\da-f]{3})\b/gi)]
-          .filter(([hex]) => taken.has(long(hex)))
-          .map(([hex]) => `${file}: ${hex}`),
+        [...readFileSync(new URL(file, source), 'utf8').matchAll(pattern)].map(
+          ([found]) => `${file}: ${found.trim()}`,
+        ),
       )
-    expect(loose).toEqual([])
+
+  it('no component writes a colour by hand', () => {
+    expect(written(/#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?)\(/gi)).toEqual([])
+  })
+
+  // 16 px keeps the iPhone from zooming into a field; 44 px is the amount being typed.
+  it('letter sizes come from the tokens', () => {
+    expect(written(/font-size:(?!\s*(?:var\(|inherit|16px|44px))[^;]+/g)).toEqual([])
+  })
+
+  // Besides the tokens: circles, the top of a sheet, the desktop frame and 1 px of a drawing.
+  it('corners come from the tokens', () => {
+    const allowed = /var\(|calc\(var|inherit|0\b|50%|1px|24px 24px 0 0|28px/.source
+    expect(written(new RegExp(`border-radius:(?!\\s*(?:${allowed}))[^;]+`, 'g'))).toEqual([])
   })
 
   it.each([

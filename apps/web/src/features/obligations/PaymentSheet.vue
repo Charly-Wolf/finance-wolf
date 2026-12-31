@@ -265,6 +265,7 @@ function submit() {
 </template>
 
 <style scoped src="./obligations.css"></style>
+<style scoped src="../../components/categoryTones.css"></style>
 
 <style scoped>
 .actions :deep(.icon) {
@@ -284,13 +285,13 @@ header div {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 header p,
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .close {
@@ -317,7 +318,7 @@ header p,
 
 .field span {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -325,25 +326,25 @@ header p,
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 9px 13px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .field input.amount {
-  font-size: 22px;
+  font-size: var(--font-title);
   font-weight: 700;
 }
 
 .submit {
   border-color: var(--brand);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--brand);
   padding: 14px;
   color: var(--on-fill);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 </style>

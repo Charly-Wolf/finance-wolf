@@ -318,7 +318,7 @@ function submit() {
 
 .heading h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .close {
@@ -344,7 +344,7 @@ function submit() {
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .field {
@@ -352,7 +352,7 @@ function submit() {
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -360,22 +360,22 @@ function submit() {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 9px 13px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .field input.amount {
-  font-size: 22px;
+  font-size: var(--font-title);
   font-weight: 700;
 }
 
 .submit {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   padding: 14px;
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 </style>

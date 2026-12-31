@@ -25,9 +25,9 @@
   height: 36px;
   flex: none;
   place-items: center;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--neutral-soft);
-  color: #475467;
+  color: var(--muted);
 }
 
 .ic .icon {
@@ -42,14 +42,14 @@
 
 .txt b {
   display: block;
-  font-size: 14.5px;
+  font-size: var(--font-l);
   font-weight: 600;
 }
 
 .txt small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   line-height: 1.35;
 }
 
@@ -57,5 +57,5 @@
   width: 16px;
   height: 16px;
   flex: none;
-  color: #98a2b3;
+  color: var(--muted);
 }

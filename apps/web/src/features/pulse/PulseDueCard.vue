@@ -36,7 +36,11 @@ async function copyReference(reference: string) {
     <ul v-else>
       <li v-for="(item, index) in items" :key="item.id">
         <div class="due-main">
-          <span :class="['icon-tile', item.status]"
+          <span
+            :class="[
+              'icon-tile',
+              { city: item.status === 'overdue', water: item.status === 'due-soon' },
+            ]"
             ><AppIcon :name="obligationIcon(item.label)"
           /></span>
           <div class="due-copy">
@@ -134,19 +138,9 @@ li + li {
   height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
-  color: #475467;
+  border-radius: var(--radius-control);
+  color: var(--muted);
   background: var(--neutral-soft);
-}
-
-li .icon-tile.overdue {
-  color: #5b50d6;
-  background: #ecebfd;
-}
-
-li .icon-tile.due-soon {
-  color: #1d6fd1;
-  background: #e3f1fd;
 }
 
 .due-copy {
@@ -158,11 +152,11 @@ li .icon-tile.due-soon {
 
 .due-copy span {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 .due-copy strong {
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .due-actions {
@@ -189,3 +183,5 @@ li .icon-tile.due-soon {
   font-weight: 700;
 }
 </style>
+
+<style scoped src="../../components/categoryTones.css"></style>

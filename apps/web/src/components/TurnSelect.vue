@@ -35,7 +35,7 @@ const options = ['C', 'D', 'none'] as const
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -43,12 +43,12 @@ select {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 12px;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 small {

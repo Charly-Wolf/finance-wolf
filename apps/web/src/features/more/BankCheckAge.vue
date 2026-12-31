@@ -137,12 +137,12 @@ p {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .value {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
   white-space: nowrap;
 }
 
@@ -166,30 +166,30 @@ h3 {
 
 .about {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .hint {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .error {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--bad-soft);
   padding: 10px 12px;
   color: var(--bad-text);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .primary {
   border: 1px solid var(--brand);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--brand);
   padding: 14px;
   color: var(--on-fill);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
   cursor: pointer;
 }

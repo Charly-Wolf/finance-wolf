@@ -169,7 +169,7 @@ p {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .heading {
@@ -207,7 +207,7 @@ label {
 legend,
 label {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -228,11 +228,11 @@ legend {
   align-items: center;
   gap: 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
   padding: 8px 14px;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -248,11 +248,11 @@ select {
   min-width: 0;
   min-height: 46px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 12px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 400;
 }
 
@@ -261,7 +261,7 @@ select {
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .check input {
@@ -273,11 +273,11 @@ select {
 .confirm,
 .plain {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--card);
   padding: 14px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 

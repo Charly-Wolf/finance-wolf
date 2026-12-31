@@ -11,7 +11,7 @@
     .bankrow .btn { flex: none; min-height: 40px; }
     .status { display: flex; gap: 5px; margin-top: 3px; align-items: flex-start; }
     .status .i { width: 13px; height: 13px; margin-top: 1px; }
-    .common .flag, .common .warnmark { color: #fff; }
+    .common .flag, .common .warnmark { color: var(--on-fill); }
     summary span:has(> .warnmark) { display: inline-flex; }
     .content { overflow-y: auto; }
   </style>
@@ -72,11 +72,11 @@
       <details class="theirs" data-open="open two over"><summary><span>Deuda en AR$ entre ustedes</span><svg class="i chev"><use href="#chevron"/></svg></summary>
       <div class="owed"><div><div class="small ok">Daniela te debe</div><div class="mid num ok">AR$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
       <div class="why"><h2>Por qué esta deuda <a class="btn ghost xs" href="movements.html" style="text-transform:none;min-height:32px">Ver todos</a></h2>
-      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol ok">+ AR$ 9.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol ok">+ AR$ 75.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol bad">− AR$ 26.680,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol bad">− AR$ 20.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol ok">+ AR$ 11.000,00</span></div>
+      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol ok">+ AR$ 9.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol ok">+ AR$ 75.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol bad">− AR$ 26.680,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol bad">− AR$ 20.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol ok">+ AR$ 11.000,00</span></div>
 </div>
       <div class="row between total"><span class="bold small ok">Daniela te debe</span><span class="bold num ok">AR$ 48.320,00</span></div></div>
       </details>
@@ -85,11 +85,11 @@
       <details class="theirs" data-open="open two over"><summary><span>Deuda en AR$ entre ustedes</span><svg class="i chev"><use href="#chevron"/></svg></summary>
       <div class="owed"><div><div class="small bad">Le debés a Carlos</div><div class="mid num bad">AR$ 48.320,00</div><div class="xs muted">Desde los saldos iniciales · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div>
       <div class="why"><h2>Por qué esta deuda <a class="btn ghost xs" href="movements.html" style="text-transform:none;min-height:32px">Ver todos</a></h2>
-      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol bad">− AR$ 9.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− AR$ 75.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol ok">+ AR$ 26.680,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol ok">+ AR$ 20.000,00</span></div>
-<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:14px">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol bad">− AR$ 11.000,00</span></div>
+      <div class="list"><div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#flame"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Gas Sierra</div><div class="meta">26 dic</div></div><span class="num bold small effectcol bad">− AR$ 9.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#plane"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Vuelo Daniela</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− AR$ 75.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#dollar"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Dólares diciembre</div><div class="meta">5 dic</div></div><span class="num bold small effectcol ok">+ AR$ 26.680,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#swap"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Pago entre Carlos y Daniela</div><div class="meta">2 dic</div></div><span class="num bold small effectcol ok">+ AR$ 20.000,00</span></div>
+<div class="item"><div class="icon-tile work" style="width:36px;height:36px"><svg class="i sm"><use href="#scale"/></svg></div><div class="grow"><div class="title" style="font-size:var(--font-l)">Deuda inicial</div><div class="meta">28 dic</div></div><span class="num bold small effectcol bad">− AR$ 11.000,00</span></div>
 </div>
       <div class="row between total"><span class="bold small bad">Le debés a Carlos</span><span class="bold num bad">AR$ 48.320,00</span></div></div>
       </details>
@@ -109,7 +109,7 @@
     <div class="card" data-show="two">
       <details class="theirs" data-open="open two over"><summary><span>Deuda en US$ entre ustedes</span><svg class="i chev"><use href="#chevron"/></svg></summary>
       <div class="owed"><div><div class="small bad">Le debés a Daniela</div><div class="mid num bad">US$ 50,00</div><div class="xs muted">Desde el 20 dic · ya incluida en los saldos</div></div><a class="btn primary" href="#settle">Saldar</a></div>
-      <div class="why"><h2>Por qué esta deuda</h2><div class="list"><div class="item"><div class="grow"><div class="title" style="font-size:14px">Compra USD 20-12-2026</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− US$ 50,00</span></div></div><div class="row between total"><span class="bold small bad">Le debés a Daniela</span><span class="bold num bad">US$ 50,00</span></div></div>
+      <div class="why"><h2>Por qué esta deuda</h2><div class="list"><div class="item"><div class="grow"><div class="title" style="font-size:var(--font-l)">Compra USD 20-12-2026</div><div class="meta">20 dic</div></div><span class="num bold small effectcol bad">− US$ 50,00</span></div></div><div class="row between total"><span class="bold small bad">Le debés a Daniela</span><span class="bold num bad">US$ 50,00</span></div></div>
       </details>
     </div>
     <div class="card" data-show="none"><h2>Deuda en AR$ entre ustedes</h2><div class="mid">Están al día</div><div class="xs muted">Según el Excel viejo · falta cargar los saldos correctos</div></div>
@@ -149,14 +149,14 @@
   </nav>
   <div class="scrim" data-show="settle before before-missing included forgotten unclear limit pool owes owes-pool check match diff more record"></div>
   <div class="sheet" data-show="settle before before-missing included forgotten unclear limit pool">
-    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:17px">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
+    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:var(--font-xl)">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
     <div class="small muted"><span data-hide="daniela">Daniela te debe AR$ 48.320,00.</span><span data-show="daniela">Le debés a Carlos AR$ 48.320,00.</span></div>
     <div class="field"><label>¿De dónde sale la plata?</label>
       <div class="options"><a class="option" data-hide="settle before before-missing included forgotten unclear limit" href="#settle"><span data-hide="daniela">Paga Daniela</span><span data-show="daniela">Pagás vos</span><span class="xs"><span data-hide="daniela">de su cuenta a la tuya</span><span data-show="daniela">de tu cuenta a la suya</span></span></a><a class="option on" data-show="settle before before-missing included forgotten unclear limit" href="#settle"><span data-hide="daniela">Paga Daniela</span><span data-show="daniela">Pagás vos</span><span class="xs"><span data-hide="daniela">de su cuenta a la tuya</span><span data-show="daniela">de tu cuenta a la suya</span></span></a><a class="option" data-hide="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a><a class="option on" data-show="pool" href="#pool">De la cuenta común<span class="xs">para Carlos</span></a></div>
     </div>
     <div class="field"><label data-hide="pool">Importe en pesos</label><label data-show="pool">Cuánto sale de la cuenta común, en pesos</label>
-      <a class="input" data-hide="limit" href="#limit"><span class="num bold" style="font-size:22px">AR$ 40.000,00</span></a>
-      <div class="input invalid" data-show="limit"><span class="num bold" style="font-size:22px">AR$ 60.000,00</span></div>
+      <a class="input" data-hide="limit" href="#limit"><span class="num bold" style="font-size:var(--font-title)">AR$ 40.000,00</span></a>
+      <div class="input invalid" data-show="limit"><span class="num bold" style="font-size:var(--font-title)">AR$ 60.000,00</span></div>
       <span class="err" data-show="limit">Como mucho AR$ 48.320,00, que es la deuda.</span>
       <span class="xs muted" data-show="pool">Como mucho AR$ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era <span data-hide="daniela">tuya</span><span data-show="daniela">de Carlos</span>.</span>
     </div>
@@ -182,13 +182,13 @@
     <span class="btn primary block" data-show="limit" style="opacity:.5">Guardar pago</span>
   </div>
   <div class="sheet" data-show="owes owes-pool">
-    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:17px">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
+    <div class="grabber"></div><div class="row between"><span class="bold" style="font-size:var(--font-xl)">Saldar deuda en pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i "><use href="#x"/></svg></a></div>
     <div class="small muted"><span data-hide="daniela">Le debés a Daniela AR$ 48.320,00.</span><span data-show="daniela">Carlos te debe AR$ 48.320,00.</span></div>
     <div class="field"><label>¿De dónde sale la plata?</label>
       <div class="options"><a class="option on" data-show="owes" href="#owes"><span data-hide="daniela">Pagás vos</span><span data-show="daniela">Paga Carlos</span><span class="xs"><span data-hide="daniela">de tu cuenta a la suya</span><span data-show="daniela">de su cuenta a la tuya</span></span></a><a class="option" data-hide="owes" href="#owes"><span data-hide="daniela">Pagás vos</span><span data-show="daniela">Paga Carlos</span><span class="xs"><span data-hide="daniela">de tu cuenta a la suya</span><span data-show="daniela">de su cuenta a la tuya</span></span></a><a class="option on" data-show="owes-pool" href="#owes-pool">De la cuenta común<span class="xs"><span data-hide="daniela">para Daniela</span><span data-show="daniela">para vos</span></span></a><a class="option" data-hide="owes-pool" href="#owes-pool">De la cuenta común<span class="xs"><span data-hide="daniela">para Daniela</span><span data-show="daniela">para vos</span></span></a></div>
     </div>
     <div class="field"><label data-show="owes">Importe en pesos</label><label data-show="owes-pool">Cuánto sale de la cuenta común, en pesos</label>
-      <div class="input"><span class="num bold" style="font-size:22px">AR$ 40.000,00</span></div>
+      <div class="input"><span class="num bold" style="font-size:var(--font-title)">AR$ 40.000,00</span></div>
       <span class="xs muted" data-show="owes-pool">Como mucho AR$ 96.640,00. La deuda baja la mitad de lo que sale, porque la otra mitad ya era <span data-hide="daniela">de Daniela</span><span data-show="daniela">tuya</span>.</span>
     </div>
     <div class="field"><label>Fecha</label><div class="input"><span>29/12/2026</span><svg class="i sm faint"><use href="#calendar"/></svg></div></div>
@@ -206,18 +206,18 @@
   </div>
   <div class="sheet" data-show="check">
     <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="row between"><span class="bold" style="font-size: var(--font-xl)">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 2.000,00</span></div>
     <div class="field">
       <label>Lo que muestra el banco (USD)</label>
-      <div class="input focus"><span class="num bold" style="font-size: 22px">1.980,00</span></div>
+      <div class="input focus"><span class="num bold" style="font-size: var(--font-title)">1.980,00</span></div>
     </div>
     <div class="xs muted">Guardar anota la verificación. No cambia los saldos.</div>
     <a class="btn primary block" href="#diff">Guardar</a>
   </div>
   <div class="sheet" data-show="match">
     <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Verificar pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="row between"><span class="bold" style="font-size: var(--font-xl)">Verificar pesos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="row between"><span class="small muted">Según la app</span><span class="bold num">AR$ 1.245.300,50</span></div>
     <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">AR$ 1.245.300,50</span></div>
     <div class="banner brand"><svg class="i"><use href="#check"/></svg><span>Coincide con el banco al 30/12/2026.</span></div>
@@ -225,7 +225,7 @@
   </div>
   <div class="sheet" data-show="diff">
     <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="row between"><span class="bold" style="font-size: var(--font-xl)">Verificar USD de Carlos</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 2.000,00</span></div>
     <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">US$ 1.980,00</span></div>
     <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay US$ 20,00 menos. No se cambió nada.</span></div>
@@ -234,7 +234,7 @@
   </div>
   <div class="sheet" data-show="more">
     <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Verificar USD de Daniela</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="row between"><span class="bold" style="font-size: var(--font-xl)">Verificar USD de Daniela</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
     <div class="row between"><span class="small muted">Según la app</span><span class="bold num">US$ 1.500,00</span></div>
     <div class="row between"><span class="small muted">El banco muestra</span><span class="bold num">US$ 1.505,00</span></div>
     <div class="banner warn"><svg class="i"><use href="#alert"/></svg><span>En el banco hay US$ 5,00 más. No se cambió nada. Revisá si falta anotar un movimiento.</span></div>
@@ -242,8 +242,8 @@
   </div>
   <div class="sheet" data-show="record">
     <div class="grabber"></div>
-    <div class="row between"><span class="bold" style="font-size: 17px">Registrar la diferencia</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
-    <div class="field"><label>Monto (USD)</label><div class="input"><span class="num bold" style="font-size: 22px">20,00</span></div></div>
+    <div class="row between"><span class="bold" style="font-size: var(--font-xl)">Registrar la diferencia</span><a href="#" aria-label="Cerrar" class="muted"><svg class="i"><use href="#x"/></svg></a></div>
+    <div class="field"><label>Monto (USD)</label><div class="input"><span class="num bold" style="font-size: var(--font-title)">20,00</span></div></div>
     <div class="field"><label>Descripción</label><div class="input">Diferencia con el banco</div></div>
     <div class="field"><label>Categoría</label><div class="input">Gastos bancarios</div></div>
     <div class="field"><label>Para quién</label><div class="input">Carlos</div></div>

@@ -534,14 +534,14 @@ async function submitEdit(values: MovementValues) {
   margin: 0;
   padding: 32px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
   text-align: center;
 }
 
 button {
   min-height: 40px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 8px 14px;
   color: var(--text);
@@ -574,7 +574,7 @@ button {
   align-items: center;
   gap: 8px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding-left: 12px;
   color: var(--muted);
@@ -593,7 +593,7 @@ button {
   outline: 0;
   background: transparent;
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--font-l);
   text-overflow: ellipsis;
 }
 
@@ -634,20 +634,20 @@ button {
 }
 
 .chip {
-  border-radius: 999px;
-  font-size: 13px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
 h2 {
   margin: 6px 4px -4px;
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 h3 {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -665,9 +665,9 @@ h3 {
 
 .message {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .voided,
@@ -682,8 +682,8 @@ h3 {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px dashed #d5d9e0;
-  background: #f7f8fa;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg);
   font-weight: 600;
 }
 
@@ -714,7 +714,7 @@ h3 {
 }
 
 .end {
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .nothing {
@@ -730,6 +730,6 @@ h3 {
 
 .nothing p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 </style>

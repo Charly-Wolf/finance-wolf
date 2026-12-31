@@ -8,7 +8,7 @@
   <style>
     .segmented a { display: block; }
     .segmented.kinds a { color: inherit; }
-    .segmented > span { font-size: 12.5px; white-space: nowrap; }
+    .segmented > span { font-size: var(--font-m); white-space: nowrap; }
     .segmented.kinds > span { position: relative; flex: 1 1 auto; padding: 10px 4px; }
     .segmented.kinds > span + span::before { content: ''; position: absolute; top: calc(50% - 8px); left: -1px; width: 2px; height: 16px; border-radius: 1px; background: #aab1bd; }
     .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
@@ -16,13 +16,13 @@
     .appbar .close { min-width: 44px; min-height: 44px; margin-left: -12px; display: grid; place-items: center; }
     .chips .chip { min-height: 44px; display: grid; place-items: center; padding: 7px 13px; color: var(--text); }
     .chips .chip.on { background: var(--brand-soft); border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); color: var(--text); }
-    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 10px; }
     .picker > * { flex-shrink: 0; }
     .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
     .icon-grid .icon-tile { width: 100%; height: 44px; }
     .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
-    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: #c3c8d1; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--radius-control); background: #c3c8d1; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); }
     .icon-grid .on { box-shadow: 0 0 0 2px var(--brand); }
   </style>
 </head>
@@ -34,7 +34,7 @@
 
   <div class="appbar entry">
     <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
-    <h1 style="font-size: 18px">Nuevo movimiento</h1>
+    <h1 style="font-size: var(--font-xl)">Nuevo movimiento</h1>
   </div>
 
   <div class="content" style="padding-bottom:230px;gap:10px">

@@ -93,7 +93,7 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
   height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--on-fill);
   background: var(--area);
 }
@@ -103,7 +103,7 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
 }
 
 .app-bar.tinted p {
-  color: #3f4753;
+  color: var(--text);
 }
 
 .brand {
@@ -126,7 +126,7 @@ p {
 
 h1 {
   overflow: hidden;
-  font-size: 22px;
+  font-size: var(--font-title);
   font-weight: 750;
   letter-spacing: -0.025em;
   text-overflow: ellipsis;
@@ -141,7 +141,7 @@ h1 {
   place-items: center;
   margin-left: -12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text);
 }
@@ -159,7 +159,7 @@ h1 {
   gap: 8px;
   padding: 4px 4px 4px 12px;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   color: var(--text);
   background: var(--card);
 }
@@ -167,7 +167,7 @@ h1 {
 /* The longest date, "30 septiembre 2026", must fit a narrow phone. */
 @media (max-width: 379px) {
   h1 {
-    font-size: 19px;
+    font-size: var(--font-xl);
   }
 }
 
@@ -176,12 +176,12 @@ h1 {
 }
 
 .closable h1 {
-  font-size: 18px;
+  font-size: var(--font-xl);
 }
 
 .app-bar p {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 </style>

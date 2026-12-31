@@ -75,7 +75,7 @@ button {
   height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 .entry {
@@ -85,17 +85,17 @@ button {
 }
 
 .description {
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .tag {
   display: inline-block;
   margin-left: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bills-soft);
   padding: 1px 7px;
   color: var(--bills);
-  font-size: 11px;
+  font-size: var(--font-xs);
   font-weight: 700;
   vertical-align: middle;
 }
@@ -110,7 +110,7 @@ button {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 .figures {
@@ -122,7 +122,7 @@ button {
 }
 
 .amount {
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .amount.in {
@@ -151,11 +151,11 @@ button {
 .pill {
   display: table;
   margin-top: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--neutral-soft);
   padding: 3px 9px;
-  color: #4b5563;
-  font-size: 12.5px;
+  color: var(--muted);
+  font-size: var(--font-m);
   font-weight: 600;
 }
 </style>

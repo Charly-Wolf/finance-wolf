@@ -70,11 +70,11 @@ p {
   justify-content: space-between;
   gap: 10px;
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 strong {
-  font-size: 17px;
+  font-size: var(--font-xl);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }

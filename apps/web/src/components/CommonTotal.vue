@@ -51,8 +51,8 @@ const { hidden, toggle } = useHiddenCard('pesos')
   border-radius: var(--radius);
   padding: 16px;
   color: var(--on-fill);
-  background: linear-gradient(135deg, var(--brand), #095a4e);
-  box-shadow: 0 8px 20px rgb(13 122 105 / 24%);
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--money) 75%, black));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--money) 24%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
@@ -67,7 +67,7 @@ h2 {
   align-items: center;
   gap: 8px;
   margin: 0 0 8px;
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -79,7 +79,7 @@ h2 {
 
 .total {
   display: block;
-  font-size: 28px;
+  font-size: var(--font-figure);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -90,8 +90,8 @@ h2 {
 
 .part {
   margin: 10px 0 0;
-  border-top: 1px solid rgb(255 255 255 / 25%);
-  font-size: 13px;
+  border-top: 1px solid color-mix(in srgb, var(--on-fill) 25%, transparent);
+  font-size: var(--font-m);
 }
 
 summary {
@@ -114,7 +114,7 @@ details:not([open]) {
 
 b {
   margin-left: auto;
-  font-size: 19px;
+  font-size: var(--font-xl);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }

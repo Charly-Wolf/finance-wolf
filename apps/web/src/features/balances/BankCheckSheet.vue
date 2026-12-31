@@ -295,7 +295,7 @@ p {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .heading,
@@ -307,7 +307,7 @@ h3 {
 }
 
 .figure {
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .figure span,
@@ -317,11 +317,11 @@ h3 {
 }
 
 .figure strong {
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .hint {
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .close {
@@ -339,7 +339,7 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -347,20 +347,20 @@ h3 {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 9px 13px;
   color: var(--text);
   font: inherit;
-  font-size: 22px;
+  font-size: var(--font-title);
   font-weight: 700;
 }
 
 .result,
 .error {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .result {
@@ -377,7 +377,7 @@ h3 {
 
 .match {
   background: var(--brand-soft);
-  color: #0b5d50;
+  color: var(--brand);
 }
 
 .differs {
@@ -393,12 +393,12 @@ h3 {
 .primary,
 .secondary {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--card);
   padding: 14px;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
   cursor: pointer;
 }

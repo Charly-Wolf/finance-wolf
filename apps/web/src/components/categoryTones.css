@@ -1,19 +1,23 @@
-.elec {
+.elec,
+.zap {
   background: #fef6dc;
   color: #b7791f;
 }
 
-.water {
+.water,
+.drop {
   background: #e3f1fd;
   color: #1d6fd1;
 }
 
-.city {
+.city,
+.building {
   background: #ecebfd;
   color: #5b50d6;
 }
 
-.tax {
+.tax,
+.landmark {
   background: #fde9e2;
   color: #c2410c;
 }
@@ -32,7 +36,8 @@
   height: 36px;
 }
 
-.work {
+.work,
+.briefcase {
   background: #eef0f3;
   color: #475467;
 }

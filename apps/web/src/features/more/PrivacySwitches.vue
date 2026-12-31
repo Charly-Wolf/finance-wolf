@@ -85,8 +85,8 @@ onMounted(loadSettings)
   width: 50px;
   height: 30px;
   flex: none;
-  border-radius: 999px;
-  background: #8a93a3;
+  border-radius: var(--radius-pill);
+  background: var(--muted);
 }
 
 .switch::after {
@@ -97,7 +97,7 @@ onMounted(loadSettings)
   height: 24px;
   border-radius: 50%;
   background: var(--card);
-  box-shadow: 0 1px 3px rgb(16 24 40 / 30%);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text) 30%, transparent);
   content: '';
   transition: left 0.15s;
 }
@@ -115,7 +115,7 @@ onMounted(loadSettings)
   background: var(--bad-soft);
   padding: 10px 14px;
   color: var(--bad-text);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .unread {
@@ -128,7 +128,7 @@ onMounted(loadSettings)
 .unread button {
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 6px 12px;
 }

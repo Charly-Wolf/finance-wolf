@@ -75,7 +75,7 @@ const { t } = useI18n()
   padding: 0 6px env(safe-area-inset-bottom);
   border-top: 1px solid var(--line);
   -webkit-backdrop-filter: blur(14px);
-  background: rgb(255 255 255 / 80%);
+  background: color-mix(in srgb, var(--card) 80%, transparent);
   backdrop-filter: blur(14px);
 }
 
@@ -88,10 +88,10 @@ const { t } = useI18n()
   flex-direction: column;
   gap: 3px;
   border: 0;
-  border-radius: 12px;
-  color: #5b6270;
+  border-radius: var(--radius-control);
+  color: var(--muted);
   background: transparent;
-  font-size: 11px;
+  font-size: var(--font-xs);
   font-weight: 600;
 }
 
@@ -106,10 +106,10 @@ const { t } = useI18n()
   height: 54px;
   flex: none;
   margin: -26px 6px 0;
-  border-radius: 18px;
+  border-radius: var(--radius);
   color: var(--on-fill);
   background: var(--brand);
-  box-shadow: 0 6px 16px rgb(13 122 105 / 35%);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 35%, transparent);
   transition:
     background-color 0.3s,
     box-shadow 0.3s;
@@ -123,8 +123,8 @@ const { t } = useI18n()
 
 /* The plus turns into an ×, no longer green. */
 .bottom-nav .quick-add-fab.closing {
-  background: #3f4753;
-  box-shadow: 0 6px 16px rgb(15 23 42 / 30%);
+  background: var(--text);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--text) 30%, transparent);
   animation: fab-morph 0.45s ease-out;
 }
 
@@ -146,7 +146,7 @@ const { t } = useI18n()
 
 @keyframes fab-morph {
   35% {
-    border-radius: 27px;
+    border-radius: 50%;
     transform: scale(0.86);
   }
 

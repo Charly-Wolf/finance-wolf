@@ -21,7 +21,7 @@ const { t } = useI18n()
   gap: 5px;
   margin-top: 4px;
   color: var(--warn-text);
-  font-size: 11.5px;
+  font-size: var(--font-s);
   font-weight: 600;
 }
 

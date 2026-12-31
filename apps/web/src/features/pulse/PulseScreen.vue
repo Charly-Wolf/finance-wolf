@@ -158,7 +158,7 @@ useResume(() => {
   gap: 8px;
   margin: 2px 4px -4px;
   color: var(--area);
-  font-size: 17px;
+  font-size: var(--font-xl);
   font-weight: 800;
 }
 
@@ -167,7 +167,7 @@ useResume(() => {
   width: 28px;
   height: 28px;
   place-items: center;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--on-fill);
   background: var(--area);
 }
@@ -187,7 +187,7 @@ useResume(() => {
 
 .status-count strong {
   color: var(--text);
-  font-size: 22px;
+  font-size: var(--font-title);
   font-weight: 750;
   letter-spacing: -0.02em;
 }
@@ -197,7 +197,7 @@ useResume(() => {
   height: 8px;
   margin: 8px 0 10px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--neutral-soft);
 }
 
@@ -206,7 +206,7 @@ useResume(() => {
 }
 
 .progress .soon {
-  background: #f5b54a;
+  background: var(--warn);
 }
 
 .progress .overdue {
@@ -223,9 +223,9 @@ useResume(() => {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 4px 9px;
-  font-size: 0.75rem;
+  font-size: var(--font-s);
   font-weight: 650;
 }
 
@@ -246,7 +246,7 @@ useResume(() => {
 
 .secondary {
   margin: 8px 0 0;
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .pulse-common {

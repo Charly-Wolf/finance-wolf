@@ -4,9 +4,9 @@ p {
 }
 
 .banner {
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   padding: 11px 13px;
-  font-size: 0.85rem;
+  font-size: var(--font-m);
 }
 
 .error {
@@ -15,8 +15,8 @@ p {
 }
 
 button {
-  border: 1px solid #dfe3e8;
-  border-radius: 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 8px 12px;
   font: inherit;

@@ -8,7 +8,7 @@
     'Segoe UI',
     sans-serif;
   color: var(--text);
-  background: #dfe2e7;
+  background: var(--line);
   font-synthesis: none;
 }
 
@@ -46,7 +46,7 @@ button {
 .field-error {
   margin: 0;
   color: var(--bad-text);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 600;
 }
 
@@ -56,7 +56,7 @@ button {
 
 .session-action {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px;
   color: var(--brand);
   background: var(--card);

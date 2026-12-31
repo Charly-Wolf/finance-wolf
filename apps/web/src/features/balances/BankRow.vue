@@ -82,7 +82,7 @@ const status = computed(() => {
   gap: 10px;
   border-bottom: 1px solid var(--line);
   padding: 10px 0;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .bank-row:last-child {
@@ -96,7 +96,7 @@ const status = computed(() => {
 }
 
 strong {
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .person-c {
@@ -112,7 +112,7 @@ strong {
   align-items: flex-start;
   gap: 5px;
   margin: 3px 0 0;
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .status :deep(.icon) {
@@ -142,7 +142,7 @@ button {
   flex: none;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 8px 12px;
   color: var(--text);

@@ -14,11 +14,11 @@ withDefaults(defineProps<{ icon?: 'repeat' | 'scale' }>(), { icon: 'repeat' })
   align-items: center;
   gap: 10px;
   margin: 0;
-  border: 1px dashed #d5d9e0;
-  border-radius: 14px;
-  background: #f7f8fa;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--bg);
   padding: 12px 13px;
-  font-size: 13.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 

@@ -298,8 +298,8 @@ function remove() {
 
 .tabs {
   display: flex;
-  border-radius: 12px;
-  background: #e9ebef;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft);
   padding: 3px;
 }
 
@@ -307,10 +307,10 @@ function remove() {
   flex: 1;
   min-height: 38px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: #4b5563;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -337,7 +337,7 @@ ul {
 h2 {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -369,7 +369,7 @@ li + li {
   height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 .name {
@@ -383,14 +383,14 @@ li + li {
 small,
 .hint {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 .new,
 .edit {
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 9px 13px;
   color: var(--text);
@@ -408,7 +408,7 @@ small,
 }
 
 .error {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--bad-soft);
   padding: 10px 12px;
   color: var(--bad-text);

@@ -131,7 +131,7 @@ dd {
 
 h3 {
   min-width: 0;
-  font-size: 17px;
+  font-size: var(--font-xl);
   overflow-wrap: anywhere;
 }
 
@@ -161,7 +161,7 @@ dl > div {
   gap: 12px;
   border-bottom: 1px solid var(--line);
   padding: 9px 0;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 dt {
@@ -176,7 +176,7 @@ dd {
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .up {
@@ -200,9 +200,9 @@ dd {
   justify-content: center;
   gap: 8px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 

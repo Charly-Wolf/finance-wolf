@@ -295,8 +295,8 @@ defineExpose({
 .kind {
   display: flex;
   padding: 3px;
-  border-radius: 12px;
-  background: #e9ebef;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft);
 }
 
 .kind button {
@@ -305,10 +305,10 @@ defineExpose({
   min-height: 38px;
   padding: 7px 4px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
-  color: #4b5563;
-  font-size: 12.5px;
+  color: var(--muted);
+  font-size: var(--font-m);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -322,7 +322,7 @@ defineExpose({
   width: 2px;
   height: 16px;
   border-radius: 1px;
-  background: #aab1bd;
+  background: var(--line-strong);
 }
 
 .kind button.selected {
@@ -338,7 +338,7 @@ defineExpose({
 
 button {
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--card);
   color: var(--text);
   font: inherit;
@@ -356,9 +356,9 @@ button:disabled {
 
 .message {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .error {
@@ -369,11 +369,11 @@ button:disabled {
 .submit {
   width: 100%;
   border-color: var(--brand);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--brand);
   padding: 14px;
   color: var(--on-fill);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 </style>

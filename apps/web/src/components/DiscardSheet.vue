@@ -32,21 +32,21 @@ p {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 button {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--card);
   padding: 14px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 

@@ -70,7 +70,7 @@ legend {
   margin-bottom: 6px;
   padding: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -86,12 +86,12 @@ button {
   flex-direction: column;
   gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 11px;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-m);
   text-align: left;
   cursor: pointer;
 }
@@ -104,6 +104,6 @@ button.selected {
 
 small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 </style>

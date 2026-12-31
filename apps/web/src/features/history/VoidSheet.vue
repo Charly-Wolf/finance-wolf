@@ -43,37 +43,37 @@ p {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .opening {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--warn-soft);
   padding: 10px 12px;
   color: var(--warn-text);
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .error {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--bad-soft);
   padding: 10px 12px;
   color: var(--bad-text);
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 button {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--card);
   padding: 14px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 

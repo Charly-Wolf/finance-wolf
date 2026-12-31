@@ -91,13 +91,13 @@ const { me, other } = useViewer()
 
 .profile b {
   display: block;
-  font-size: 20px;
+  font-size: var(--font-title);
   letter-spacing: -0.01em;
 }
 
 .profile small {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 .head {
@@ -110,7 +110,7 @@ const { me, other } = useViewer()
   align-items: center;
   gap: 7px;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .head .icon {
@@ -121,7 +121,7 @@ const { me, other } = useViewer()
 .head p {
   margin: 2px 0 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 .group {
@@ -156,7 +156,7 @@ const { me, other } = useViewer()
   gap: 7px;
   margin: 4px 0 12px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .status.bad {

@@ -28,7 +28,7 @@ summary {
   align-items: center;
   gap: 8px;
   margin: -6px 0;
-  font-size: 14px;
+  font-size: var(--font-l);
   font-weight: 600;
   cursor: pointer;
   list-style: none;

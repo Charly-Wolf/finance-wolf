@@ -387,12 +387,12 @@ h3 {
 }
 
 h3 {
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .card {
@@ -410,7 +410,7 @@ legend {
   margin-bottom: 8px;
   padding: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -421,7 +421,7 @@ legend {
   flex-direction: column;
   gap: 6px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -431,7 +431,7 @@ legend {
   align-items: center;
   gap: 8px;
   padding: 4px 0;
-  font-size: 14px;
+  font-size: var(--font-l);
   font-weight: 600;
 }
 
@@ -444,18 +444,18 @@ input,
 select {
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 9px 13px;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .detail {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 500;
 }
 
@@ -472,13 +472,13 @@ select {
 
 .currency {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 button {
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--card);
   padding: 10px 14px;
   color: var(--text);
@@ -525,7 +525,7 @@ li {
   justify-content: space-between;
   gap: 10px;
   padding: 7px 0;
-  font-size: 14px;
+  font-size: var(--font-l);
   font-variant-numeric: tabular-nums;
 }
 
@@ -538,14 +538,14 @@ li + li {
 }
 
 .message {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .done {
   background: var(--brand-soft);
-  color: #0b5d50;
+  color: var(--brand);
 }
 
 .warn {

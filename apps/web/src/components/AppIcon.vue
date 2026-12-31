@@ -205,7 +205,7 @@ const logo = computed(() =>
 }
 
 .logo-image {
-  border: 1px solid #e4e7ec;
-  border-radius: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
 }
 </style>

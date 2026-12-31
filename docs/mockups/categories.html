@@ -16,16 +16,16 @@
     #income-edit:target ~ .phone #income-sheet { display: block; }
     .segmented a { display: block; color: inherit; text-decoration: none; }
     .item .btn { min-height: 44px; }
-    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+    .picker { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-control); padding: 10px; }
     .picker > * { flex-shrink: 0; }
     .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
     .icon-grid .icon-tile { width: 100%; height: 44px; }
     .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-weight: 600; }
-    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px; background: #c3c8d1; }
-    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+    .switch { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--radius-control); background: #c3c8d1; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); }
     .icon-grid .on { box-shadow: 0 0 0 2px var(--brand); }
-    .icon-tile.logo { background: #fff; overflow: hidden; }
-    .icon-tile.logo img { width: 36px; height: 36px; box-sizing: border-box; border: 1px solid #e4e7ec; border-radius: 7px; }
+    .icon-tile.logo { background: var(--card); overflow: hidden; }
+    .icon-tile.logo img { width: 36px; height: 36px; box-sizing: border-box; border: 1px solid #e4e7ec; border-radius: var(--radius-control); }
   </style>
 </head>
 <body>

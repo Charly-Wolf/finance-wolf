@@ -20,7 +20,7 @@ Snapshot: 2026-12-31, on top of commit `100a49f`. Trust Git over this file. Keep
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
 - Nothing in Review: **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`), **FW-128** and **FW-129** (boxes on what changed, `docs/mockups/marks.js`; every screen includes it) are closed.
-- **FW-127** part A done, not deployed (exact token colours, `components/PersonAvatar.vue`). Next: part B, mockups first.
+- **FW-127** in Review (all values are tokens, a test refuses hand-written ones): pending deploy and a look on both phones.
 - **FW-124** checked on both phones (`apps/web/src/splash.css`; `npm run icons` also builds the cut icons from `public/icon-full.svg`).
 - **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,

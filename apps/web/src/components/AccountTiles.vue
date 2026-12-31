@@ -35,7 +35,7 @@ legend {
   margin-bottom: 6px;
   padding: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -48,11 +48,11 @@ legend {
   justify-content: center;
   gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 11px;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 600;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -88,7 +88,7 @@ fieldset.chips {
 }
 
 .chips .option {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 7px 13px;
 }
 </style>

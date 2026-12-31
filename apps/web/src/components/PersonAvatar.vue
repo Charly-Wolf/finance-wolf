@@ -24,7 +24,7 @@ withDefaults(
   border-radius: 50%;
   color: var(--on-fill);
   background: var(--person);
-  font-size: 14px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 
@@ -42,7 +42,7 @@ withDefaults(
 .large {
   width: 52px;
   height: 52px;
-  font-size: 20px;
+  font-size: var(--font-title);
 }
 
 .soft {

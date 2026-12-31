@@ -59,6 +59,7 @@ function statusLabel(item: ObligationListItem): string {
 </template>
 
 <style scoped src="./obligations.css"></style>
+<style scoped src="../../components/categoryTones.css"></style>
 
 <style scoped>
 li {
@@ -94,12 +95,12 @@ div.obligation {
 }
 
 .obligation__main strong {
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 .obligation small {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -108,9 +109,9 @@ div.obligation {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 4px 9px;
-  font-size: 12px;
+  font-size: var(--font-s);
   white-space: nowrap;
 }
 
@@ -137,7 +138,7 @@ div.obligation {
 .open,
 .skipped {
   background: var(--neutral-soft);
-  color: #596273;
+  color: var(--muted);
 }
 
 .skip {
@@ -148,6 +149,6 @@ div.obligation {
   background: transparent;
   padding: 4px 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
 }
 </style>

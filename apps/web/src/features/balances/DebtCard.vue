@@ -83,7 +83,7 @@ const since = computed(() =>
 h2 {
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -97,13 +97,13 @@ h2 {
 }
 
 .sentence {
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 strong {
   display: block;
   color: var(--ok);
-  font-size: 20px;
+  font-size: var(--font-title);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -121,19 +121,19 @@ small {
   display: block;
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 button {
   min-height: 44px;
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   padding: 10px 18px;
-  font-size: 15px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 
 .even {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--font-xl);
 }
 </style>

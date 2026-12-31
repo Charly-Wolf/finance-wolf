@@ -307,7 +307,7 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset, effect, showEr
   gap: 6px;
   min-width: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -315,12 +315,12 @@ defineExpose({ read, blocked, unanswered, askAgain: before.reset, effect, showEr
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 12px;
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 fieldset {
@@ -334,7 +334,7 @@ legend {
   margin-bottom: 6px;
   padding: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -350,12 +350,12 @@ button {
   flex-direction: column;
   gap: 2px;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 11px;
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--font-m);
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -369,21 +369,21 @@ button.selected {
 
 small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .note {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .missing {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--warn-soft);
   padding: 10px 12px;
   color: var(--warn-text);
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 </style>

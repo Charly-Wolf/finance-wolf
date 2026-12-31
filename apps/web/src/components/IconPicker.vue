@@ -48,7 +48,7 @@ onMounted(() => {
 
 .title {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -57,7 +57,7 @@ onMounted(() => {
   max-height: min(340px, 38dvh);
   overflow-y: auto;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 4px 10px 10px;
 }
 
@@ -73,7 +73,7 @@ fieldset {
 legend {
   padding: 8px 0 6px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
   font-weight: 700;
 }
 
@@ -82,7 +82,7 @@ legend {
   display: grid;
   height: 44px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
 }
 
 input {

@@ -77,7 +77,7 @@ h2 {
   margin: 0 0 8px;
   padding-right: 36px;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -89,7 +89,7 @@ h2 .icon {
 
 /* As big as the common pesos. */
 strong {
-  font-size: 28px;
+  font-size: var(--font-figure);
   letter-spacing: -0.02em;
 }
 
@@ -99,20 +99,20 @@ strong ~ h2 {
 
 small:not(.flag),
 .lines {
-  color: #565d69;
+  color: var(--muted);
 }
 
 small:not(.flag) {
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .person-c {
-  border-color: #c9d9fb;
+  border-color: color-mix(in srgb, var(--carlos) 22%, var(--carlos-soft));
   background: var(--carlos-soft);
 }
 
 .person-d {
-  border-color: #e2cbfa;
+  border-color: color-mix(in srgb, var(--dani) 22%, var(--dani-soft));
   background: var(--dani-soft);
 }
 

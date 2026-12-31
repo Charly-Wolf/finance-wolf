@@ -20,6 +20,7 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | Token | For | Not for |
 |-------|-----|---------|
 | `--bg`, `--card`, `--line` | Page, cards and sheets, borders | |
+| `--line-strong` | Dashed borders, sheet handle, unchecked box | Card borders |
 | `--neutral-soft` | Neutral tiles and pills | Disabled text |
 | `--text`, `--muted` | Text; secondary text | |
 | `--on-fill` | Text and icons on a filled colour | Backgrounds: use `--card` |
@@ -81,4 +82,6 @@ An initial never stands alone for a screen reader: it carries the person's name,
 - Motion lasts under half a second, except the opening animation, and is off with "reduce motion".
 - Light mode only. Dark mode is an idea in `KANBAN.md`.
 
-Older components still have values written by hand; FW-127 moves them to tokens.
+A test refuses a colour, a letter size or a corner written by hand. Exceptions: the category tones, the opening
+animation and the flags; 16 px in a field (below it the iPhone zooms) and the 44 px of the amount being typed;
+circles, the top of a sheet and tiny marks.

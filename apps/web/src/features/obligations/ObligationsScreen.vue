@@ -222,15 +222,15 @@ ul {
 
 .months {
   display: flex;
-  border-radius: 12px;
-  background: #e9ebef;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft);
   padding: 3px;
 }
 
 .months button {
   flex: 1;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--muted);
   min-height: 36px;
@@ -251,7 +251,7 @@ ul {
 }
 
 .chips button {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -266,16 +266,16 @@ ul {
   display: flex;
   align-items: center;
   gap: 10px;
-  border-radius: 14px;
+  border-radius: var(--radius-panel);
   background: var(--area-soft);
   padding: 10px 12px;
   color: var(--area);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 section > h3 {
   margin: 6px 4px 8px;
-  font-size: 14px;
+  font-size: var(--font-l);
   font-weight: 700;
 }
 

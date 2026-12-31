@@ -13,11 +13,11 @@ a {
   justify-content: center;
   gap: 6px;
   border: 1px solid var(--line);
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 8px 11px;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -29,32 +29,7 @@ a {
   height: 40px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
-}
-
-.zap {
-  background: #fef6dc;
-  color: #b7791f;
-}
-
-.drop {
-  background: #e3f1fd;
-  color: #1d6fd1;
-}
-
-.building {
-  background: #ecebfd;
-  color: #5b50d6;
-}
-
-.landmark {
-  background: #fde9e2;
-  color: #c2410c;
-}
-
-.briefcase {
-  background: var(--neutral-soft);
-  color: #475467;
+  border-radius: var(--radius-control);
 }
 
 .message {
@@ -62,9 +37,9 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 .error {

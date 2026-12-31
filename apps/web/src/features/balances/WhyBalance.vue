@@ -127,7 +127,7 @@ h2 {
   gap: 6px;
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -135,11 +135,11 @@ h2 {
 button {
   min-height: 40px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 6px 12px;
   color: var(--brand);
-  font-size: 12px;
+  font-size: var(--font-s);
   font-weight: 650;
 }
 
@@ -153,7 +153,7 @@ button {
   justify-content: space-between;
   gap: 8px;
   color: var(--bad);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 ul {
@@ -168,7 +168,7 @@ li {
   gap: 12px;
   border-bottom: 1px solid var(--line);
   padding: 11px 0;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 li:last-child {
@@ -181,9 +181,9 @@ li:last-child {
   height: 36px;
   flex: none;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--neutral-soft);
-  color: #475467;
+  color: var(--muted);
 }
 
 .entry {
@@ -194,12 +194,12 @@ li:last-child {
 
 .entry strong {
   display: block;
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 
 small {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
 }
 
 b {
@@ -223,7 +223,7 @@ b {
   border-top: 2px solid var(--line);
   margin: 0;
   padding-top: 11px;
-  font-size: 13px;
+  font-size: var(--font-m);
   font-weight: 700;
 }
 

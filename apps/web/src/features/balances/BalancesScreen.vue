@@ -467,7 +467,7 @@ onMounted(async () => {
 .loading {
   padding: 32px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
   text-align: center;
 }
 
@@ -490,8 +490,8 @@ onMounted(async () => {
 }
 
 .saved {
-  border: 1px dashed #d5d9e0;
-  background: #f7f8fa;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg);
   font-weight: 600;
 }
 
@@ -520,13 +520,13 @@ onMounted(async () => {
   gap: 6px;
   margin: 0 0 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--font-s);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .card h2 small {
-  font-size: 11.5px;
+  font-size: var(--font-s);
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -538,7 +538,7 @@ onMounted(async () => {
   gap: 12px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .balance-row:last-child {

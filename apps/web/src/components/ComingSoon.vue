@@ -28,13 +28,13 @@ const { t } = useI18n()
   width: 40px;
   height: 40px;
   place-items: center;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   color: var(--on-fill);
   background: var(--area);
 }
 
 .soon p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 </style>

@@ -155,7 +155,7 @@ onMounted(checkSession)
   flex-direction: column;
   border-radius: 28px;
   background: var(--bg);
-  box-shadow: 0 18px 50px rgb(15 23 42 / 18%);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 18%, transparent);
 }
 
 .screen-content {

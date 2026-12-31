@@ -967,8 +967,8 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
   width: 200px;
   gap: 0;
   padding: 3px;
-  border-radius: 12px;
-  background: #e9ebef;
+  border-radius: var(--radius-control);
+  background: var(--neutral-soft);
 }
 
 button,
@@ -979,7 +979,7 @@ select {
 
 button {
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: var(--radius-control);
   background: var(--card);
   color: var(--text);
   cursor: pointer;
@@ -988,11 +988,11 @@ button {
 .segmented button {
   flex: 1;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: transparent;
   padding: 7px 0;
-  color: #4b5563;
-  font-size: 13px;
+  color: var(--muted);
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -1008,7 +1008,7 @@ button {
   align-items: center;
   gap: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .amount-field__value {
@@ -1026,7 +1026,7 @@ button {
   min-width: 0;
   max-width: 100%;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   padding: 0;
   color: inherit;
@@ -1051,7 +1051,7 @@ button {
   gap: 6px;
   min-width: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -1060,11 +1060,11 @@ button {
   width: 100%;
   min-height: 46px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--card);
   padding: 10px 12px;
   color: var(--text);
-  font-size: 15px;
+  font-size: var(--font-l);
 }
 
 fieldset.presets {
@@ -1077,7 +1077,7 @@ fieldset.presets {
   margin-bottom: 6px;
   padding: 0;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--font-m);
   font-weight: 600;
 }
 
@@ -1094,7 +1094,7 @@ fieldset.presets {
   gap: 2px;
   padding: 10px 11px;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .preset-grid button.selected {
@@ -1105,21 +1105,21 @@ fieldset.presets {
 
 .preset-grid small {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: var(--font-s);
 }
 
 .note {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-m);
 }
 
 .hint {
   margin: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--warn-soft);
   padding: 10px 12px;
   color: var(--warn-text);
-  font-size: 14px;
+  font-size: var(--font-l);
 }
 </style>

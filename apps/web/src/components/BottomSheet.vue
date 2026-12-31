@@ -78,7 +78,7 @@ function trapFocus(event: KeyboardEvent) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: rgb(15 18 24 / 42%);
+  background: color-mix(in srgb, var(--text) 42%, transparent);
 }
 
 .sheet {
@@ -91,7 +91,7 @@ function trapFocus(event: KeyboardEvent) {
   background: var(--card);
   padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
   color: var(--text);
-  box-shadow: 0 -8px 30px rgb(0 0 0 / 12%);
+  box-shadow: 0 -8px 30px color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .sheet > :slotted(*) {
