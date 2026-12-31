@@ -10,20 +10,19 @@ First time: the local login settings are in [docs/deploy.md](docs/deploy.md#clou
 
 ```bash
 npm install
-npm run db:migrate:local -w @finance-wolf/api   # also after pulling a new migration
-npm run build -w @finance-wolf/web
-npm run dev -w @finance-wolf/api                # http://localhost:8787 (user picker: /api/dev)
-npm run dev -w @finance-wolf/web                # second terminal: hot reload
+npm run db:copy-prod    # 🟡 exports the cloud D1 into the local database (needs `npx wrangler login`)
+npm run dev             # http://localhost:8787 (built app) and http://localhost:5173 (hot reload)
 ```
 
-## Production copy
+`npm run dev` applies the pending migrations to the local database and builds the web app. Ctrl-C stops both
+servers. `:8787` shows web changes only after a restart. User picker: `/api/dev`.
 
-Stop `dev` first. Details: [docs/deploy.md](docs/deploy.md#local-copy-of-the-production-data).
+Run `npm run db:copy-prod` again for fresh data, with `dev` running or not: it replaces what you changed
+locally. The copy is real data in plaintext. Details:
+[docs/deploy.md](docs/deploy.md#local-copy-of-the-production-data).
 
 ```bash
-npm run db:copy-prod    # 🟡 exports the cloud D1 into a local copy
-npm run dev:prod-copy   # serves the copy on :8787
-rm -rf apps/api/.wrangler/prod-copy   # when done: it is real data in plaintext
+rm -rf apps/api/.wrangler/prod-copy   # deletes the copy; stop dev first
 ```
 
 ## Backup

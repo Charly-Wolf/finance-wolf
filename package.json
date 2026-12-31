@@ -18,8 +18,8 @@
     "backup:export": "mkdir -p backups && npx wrangler d1 export finance-wolf --remote --output backups/finance-wolf.sql --config apps/api/wrangler.jsonc",
     "backup:drill": "node scripts/restore-drill.ts backups/finance-wolf.sql",
     "mockups": "node scripts/mockups.ts",
+    "dev": "node scripts/dev.ts",
     "db:copy-prod": "node scripts/copy-prod.ts",
-    "dev:prod-copy": "{ test -d apps/api/.wrangler/prod-copy || { echo 'Run npm run db:copy-prod first'; exit 1; }; } && npm run build -w @finance-wolf/web && npm run db:migrate:local -w @finance-wolf/api -- --persist-to .wrangler/prod-copy && npm run dev -w @finance-wolf/api -- --persist-to .wrangler/prod-copy",
     "deploy": "npm run lint && npm run typecheck && npm test && npm run build -w @finance-wolf/web && npm run db:migrate:remote -w @finance-wolf/api && npm run deploy -w @finance-wolf/api"
   },
   "devDependencies": {

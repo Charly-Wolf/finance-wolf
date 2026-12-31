@@ -7,6 +7,13 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["import-excel.ts", "import", "copy-prod.ts", "restore-drill.ts", "mockups.ts"],
+  "include": [
+    "import-excel.ts",
+    "import",
+    "copy-prod.ts",
+    "dev.ts",
+    "restore-drill.ts",
+    "mockups.ts"
+  ],
   "references": [{ "path": "../packages/shared" }]
 }

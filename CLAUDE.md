@@ -47,8 +47,7 @@
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
 - List deploy, migration, seed, backup ("Backup on demand") and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
 - When a change adds a migration (`apps/api/drizzle`), remind the user in that reply, without being asked,
-  to apply it locally before looking at the app, with the commands to copy and paste (`README.md`, "Run it
-  locally"). The user runs them.
+  to restart `npm run dev` before looking at the app: it applies the pending migrations to the local copy.
 
 ## Commits, CI and deploy
 - The user commits, pushes and deploys, with `./ship` (see "Proposing a commit").
@@ -133,8 +132,9 @@ and read the code yourself before changing it. Ask before using any other subage
   balances and entries, and quote the figures in the chat. Production is read with `d1_studio`, `SELECT` only.
   Never write to production. Figures from production never go into the repo (files or commit messages).
   This does not open `backups/` or `apps/api/.wrangler/prod-copy*`.
-- Prefer local D1 through Wrangler for development and debugging.
-- Playwright (repo dependency or connector): local app and mockups only.
+- The local database is a copy of production (`npm run db:copy-prod`, `npm run dev`; the user runs both).
+  Check the app only on the fictional e2e database (:8788), never on `:8787` or `:5173`: they show real data.
+- Playwright (repo dependency or connector): the e2e app and mockups only.
 - Production check: only after the user says a deploy is done and asks for it. The user signs in;
   never handle the login code. Look only: no form submit, pay, skip or settle. Do not save screenshots
   in the repo, because production shows real data.

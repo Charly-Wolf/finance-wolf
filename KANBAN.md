@@ -15,6 +15,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-131 (M) One local database (production copy) and one command** (done 2026-12-31, for the owner to check)
+  - `npm run db:copy-prod` with `npm run dev` running: reload `:8787` and `:5173`, the figures match production.
+  - Ctrl-C stops both servers. `dev:prod-copy` and `db:seed:local` are gone; `.wrangler/state` is unused, not deleted.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

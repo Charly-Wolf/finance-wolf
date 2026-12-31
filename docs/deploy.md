@@ -95,21 +95,27 @@ and a local `MEMBERS` mapping in the ignored `apps/api/.dev.vars` file. `DEV_AUT
 unless `ENVIRONMENT` is exactly `development` and is never deployed.
 
 To try the app as either sibling, also set `DEV_USER_PICKER=true` there, with both `C` and `D` in
-`MEMBERS`. After building the web app and starting the API, open `http://localhost:8787/api/dev`:
+`MEMBERS`. With `npm run dev` running, open `http://localhost:8787/api/dev`:
 `carlos.localhost` and `daniela.localhost` sign in as that person, and other local hosts keep
 `DEV_AUTH_EMAIL`. It works through the Vite dev server too.
 
 ## Local copy of the production data
 
+The local app has one database: a copy of production, in `apps/api/.wrangler/prod-copy`.
+
 ```bash
-npm run db:copy-prod    # reads production: exports the cloud D1 and loads it in apps/api/.wrangler/prod-copy
-npm run dev:prod-copy   # builds the web app, applies new migrations to the copy and serves it on :8787
+npm run db:copy-prod    # reads production: exports the cloud D1 and loads it in the local copy
+npm run dev             # migrates the copy, builds the web app, serves :8787 (built) and :5173 (hot reload)
 ```
 
-Needs `wrangler login`; the database may not answer for a few seconds while it is exported. It uses the
-same `.dev.vars` as `npm run dev`, so stop that one first; stop `dev:prod-copy` too before copying again. The normal local database and the e2e one are
-not touched, and documents (R2) are not copied. The copy is real data in plaintext: delete the
-`prod-copy` folder when you are done.
+`db:copy-prod` needs `wrangler login`; the database may not answer for a few seconds while it is exported.
+It works with `dev` running or stopped: the new data is loaded and migrated apart, and then replaces the
+contents of the copy in one transaction, so a failure or Ctrl-C keeps the old copy. Reload the page to see the
+new data. Changes made locally are lost. Only row counts are printed.
+
+`dev` fails without a copy or with a busy port. The e2e database is separate and fictional, and documents (R2)
+are not copied. The copy is real data in plaintext: to delete it, stop `dev` and remove the `prod-copy`
+folder. `apps/api/.wrangler/state`, the local database used before, is no longer used.
 
 ## Calendar feed (ICS)
 

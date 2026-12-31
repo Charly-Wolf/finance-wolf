@@ -19,9 +19,9 @@ Snapshot: 2026-12-31, on top of commit `140b67c`. Trust Git over this file. Keep
   BalanceSum,FoldSection}.vue`; the sums come from `people` (`poolMinor`, `ownMinor`). **FW-071C** done and checked on both phones: failed bank checks
   come from `lib/failedChecks.ts` through `part` in `GET /api/bank-checks`; **FW-122** done and checked on both phones: the days until a
   match is old are chosen in Ajustes (`GET`/`PUT /api/settings`).
-- **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`), **FW-128** and **FW-129** (boxes on what changed, `docs/mockups/marks.js`; every screen includes it) are closed.
-- **FW-127** done, deployed and checked on both phones: values only in the tokens (a test enforces it). 
-- **FW-130** (filter Movimientos by person; `splitOf` in `packages/shared/src/movements.ts`) checked by the owner and archived. Nothing in progress or Review.
+- **FW-125** (design system: `apps/web/src/tokens.css`, `docs/design-system.md`), **FW-128** and **FW-129** (boxes on what changed, `docs/mockups/marks.js`; every screen includes it) and **FW-127** (values only in the tokens; a test enforces it) are closed.
+- **FW-130** (filter Movimientos by person; `splitOf` in `packages/shared/src/movements.ts`) checked by the owner and archived.
+- **FW-131** in Review: one local database, the production copy (`scripts/{dev,copy-prod}.ts`). Agents check the app only on the e2e database.
 - **FW-124** (`apps/web/src/splash.css`; `npm run icons` cuts from `public/icon-full.svg`), **FW-123** and the other phase 1 cards are checked. Money cards have an eye; settings are per person (`app_meta` `settings:C|D`,
   `composables/{useSettings,useHiddenCard}.ts`); the eye lasts until the app is left. Debt: `features/balances/DebtCard.vue`,
   `packages/shared/src/debt-change.ts`. Closing phase 1 needs its exit criteria and the owner's confirmation.

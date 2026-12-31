@@ -9,7 +9,6 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply finance-wolf --local",
     "db:migrate:remote": "wrangler d1 migrations apply finance-wolf --remote",
-    "db:seed:local": "wrangler d1 execute finance-wolf --local --file ../../docs/private/seed.sql",
     "deploy": "wrangler deploy"
   },
   "dependencies": {
