@@ -66,7 +66,8 @@ export function servers(root: string): Command[] {
   return [
     {
       file: bin(root, 'wrangler'),
-      args: ['dev', '--port', String(API_PORT), '--persist-to', TARGET],
+      // Workers AI would need a remote session, which Cloudflare Access refuses here: no transcription.
+      args: ['dev', '--local', '--port', String(API_PORT), '--persist-to', TARGET],
       cwd: join(root, 'apps/api'),
     },
     {

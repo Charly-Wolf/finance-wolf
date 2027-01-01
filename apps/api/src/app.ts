@@ -18,6 +18,7 @@ import { pulseRoutes } from './pulse'
 import { settingsRoutes } from './settings'
 import { apiHeaders, refuseCrossSiteWrites } from './request-origin'
 import { transactionRoutes } from './transactions'
+import { transcriptionRoutes } from './transcriptions'
 
 type AppBindings = Env & AuthBindings & { CALENDAR_TOKEN?: string }
 
@@ -31,6 +32,7 @@ app.route('/', categoryRoutes)
 app.route('/', incomeConceptRoutes)
 app.route('/', movementRoutes)
 app.route('/', transactionRoutes)
+app.route('/', transcriptionRoutes)
 app.route('/', obligationRoutes)
 app.route('/', openingRoutes)
 app.route('/', pulseRoutes)

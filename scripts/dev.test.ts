@@ -79,7 +79,7 @@ describe('servers', () => {
   it('serves the copy, on fixed ports', () => {
     const [api, web] = servers('/repo')
 
-    expect(api!.args.join(' ')).toBe('dev --port 8787 --persist-to .wrangler/prod-copy')
+    expect(api!.args.join(' ')).toBe('dev --local --port 8787 --persist-to .wrangler/prod-copy')
     expect(web!.args.join(' ')).toBe('--port 5173 --strictPort')
   })
 })

@@ -14,11 +14,10 @@
     .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
     .stars-button { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--logo-violet); font-size: var(--font-xs); font-weight: 700; }
     .stars { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); position: relative; }
-    .stars .i { grid-area: 1 / 1; opacity: 0; animation: 5s infinite; }
-    .stars .i:nth-of-type(1) { animation-name: icon-first; }
-    .stars .i:nth-of-type(2) { animation-name: icon-second; }
-    @keyframes icon-first { 0%, 75% { opacity: 1; transform: none; } 80%, 95% { opacity: 0; transform: scale(.4) rotate(40deg); } 100% { opacity: 1; transform: none; } }
-    @keyframes icon-second { 0%, 75%, 100% { opacity: 0; transform: scale(.4) rotate(-40deg); } 80%, 95% { opacity: 1; transform: none; } }
+    .stars .i { grid-area: 1 / 1; opacity: 0; animation: icon-turn 6s infinite; }
+    .stars .i:nth-of-type(2) { animation-delay: -4s; }
+    .stars .i:nth-of-type(3) { animation-delay: -2s; }
+    @keyframes icon-turn { 0%, 28% { opacity: 1; transform: none; } 33% { opacity: 0; transform: scale(.4) rotate(40deg); } 95% { opacity: 0; transform: scale(.4) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .stars .i { animation: none; } .stars .i:nth-of-type(1) { opacity: 1; } }
     .beta { position: absolute; left: -14px; top: -5px; padding: 1px 6px; border: 1px solid var(--warn); border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn-text); font-size: var(--font-xs); font-weight: 700; }
     .center { text-align: center; }
@@ -59,7 +58,7 @@
   <div class="appbar entry">
     <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
     <h1 style="font-size: var(--font-xl)">Nuevo movimiento</h1>
-    <a class="stars-button" href="#paste" aria-label="Autocompletado: decilo en una frase, beta"><span class="stars"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><span class="beta">BETA</span></span>Autocompletado</a>
+    <a class="stars-button" href="#paste" aria-label="Autocompletado: decilo en una frase, beta"><span class="stars"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><svg class="i"><use href="#mic"/></svg><span class="beta">BETA</span></span>Autocompletado</a>
   </div>
 
   <div class="content" data-hide="from-message" style="padding-bottom:230px;gap:10px">
@@ -185,12 +184,12 @@
       <a class="btn primary block" href="#from-message" data-show="paste paste-filled">Completar</a>
       <a class="btn primary block" href="#paste-unread" data-show="paste-unread">Completar</a>
       <div class="xs muted bold" data-show="paste-examples">Tocá uno y se escribe arriba</div>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Gasto de los dos</b><div class="small muted">Pagué 20000 pesos de luz hoy con la cuenta común, para los dos</div></div><span class="small muted">Copiar</span></a>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Gasto mío</b><div class="small muted">Pagué 15000 pesos de luz ayer con <span data-hide="daniela">Mercado Pago</span><span data-show="daniela">Galicia</span>, para mí</div></div><span class="small muted">Copiar</span></a>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Alquiler</b><div class="small muted">Ayer cobramos el alquiler, 450000 pesos</div></div><span class="small muted">Copiar</span></a>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Pensión</b><div class="small muted">Hoy cobramos la pensión, 600000 pesos</div></div><span class="small muted">Copiar</span></a>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Compra de dólares</b><div class="small muted">Compré 100 dólares a 1500 ayer, para mí</div></div><span class="small muted">Copiar</span></a>
-      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Transferencia</b><div class="small muted">Saqué 50000 pesos de la cuenta común hoy, para Daniela</div></div><span class="small muted">Copiar</span></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Gasto de los dos</b><div class="small muted">Pagué 20000 pesos de luz hoy con la cuenta común, para los dos</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Gasto mío</b><div class="small muted">Pagué 15000 pesos de luz ayer con <span data-hide="daniela">Mercado Pago</span><span data-show="daniela">Galicia</span>, para mí</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Alquiler</b><div class="small muted">Ayer cobramos el alquiler, 450000 pesos</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Pensión</b><div class="small muted">Hoy cobramos la pensión, 600000 pesos</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Compra de dólares</b><div class="small muted">Compré 100 dólares a 1500 ayer, para mí</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
+      <a class="input" data-show="paste-examples" href="#paste-filled"><div class="grow"><b class="small">Transferencia</b><div class="small muted">Saqué 50000 pesos de la cuenta común hoy, para Daniela</div></div><svg class="i sm" style="color:var(--brand)"><use href="#insert"/></svg></a>
       <a class="btn block" href="#paste" data-show="paste-examples">Ocultar ejemplos ▴</a>
     </div>
   </div>

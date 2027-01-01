@@ -421,3 +421,13 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Plan (approved 2027-01-01): `packages/shared/src/parse-movement.ts`, given the text, today, who writes, the accounts
     and the categories; it returns what it understood, what is missing and what is doubtful. No screen, API, migration
     or local e2e.
+
+- **FW-158 (S) Category said by its first word**
+  - Type: App
+  - Summary: "Cobramos el alquiler" picks Alquiler Ezeiza without naming the place.
+  - Acceptance: a name said in full still wins; otherwise its first word is enough. Two that fit leave it to be asked.
+
+- **FW-159 (S) Tap an example to fill the message** (does not block closing the phase)
+  - Type: App
+  - Summary: Common cases behind "Ver ejemplos"; a tap writes one in the field.
+  - Acceptance: as `quick-add.html#paste-examples`; each keeps "Copiar", and the parser reads all six whole.

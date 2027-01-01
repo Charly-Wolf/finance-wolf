@@ -10,5 +10,5 @@ export const e2eServer = [
   `rm -rf apps/api/${state}`,
   `npm run db:migrate:local -w @finance-wolf/api -- --persist-to ${state}`,
   `npm exec -w @finance-wolf/api -- wrangler d1 execute finance-wolf --local --persist-to ${state} --file ../../e2e/seed.sql`,
-  `npm run dev -w @finance-wolf/api -- --port ${port} --persist-to ${state} --var ENVIRONMENT:development --var DEV_AUTH_EMAIL:e2e@example.test --var 'MEMBERS:{"e2e@example.test":"C"}'`,
+  `npm run dev -w @finance-wolf/api -- --local --port ${port} --persist-to ${state} --var ENVIRONMENT:development --var DEV_AUTH_EMAIL:e2e@example.test --var 'MEMBERS:{"e2e@example.test":"C"}'`,
 ].join(' && ')

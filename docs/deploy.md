@@ -111,6 +111,7 @@ npm run db:copy-prod    # reads production: exports the cloud D1 and loads it in
 npm run dev             # migrates the copy, builds the web app, serves :8787 (built) and :5173 (hot reload)
 ```
 
+`npm run dev` runs with `--local`: Workers AI is off, so transcribing answers an error there.
 `db:copy-prod` needs `wrangler login`; the database may not answer for a few seconds while it is exported.
 It works with `dev` running or stopped: the new data is loaded and migrated apart, and then replaces the
 contents of the copy in one transaction, so a failure or Ctrl-C keeps the old copy. Reload the page to see the

@@ -246,6 +246,7 @@ Notes:
 | `GET /api/me`                               | email + person (C/D)                                          | FW-018 |
 | `GET /api/login`                            | redirects to `/`; lets Access ask for the code outside the cached app | FW-045 |
 | `GET /api/accounts`                         | chart of accounts, including archived status, sorted by code | FW-021 |
+| `POST /api/transcriptions`                  | base64 audio → `{ text }` (Whisper on Workers AI); stores and logs nothing; 429 without quota, 503 on failure | FW-160 |
 | `POST /api/transactions`                    | create (postings + allocation, or a preset)                   | FW-021 |
 | `GET /api/categories`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename, move or archive (409 if a bill uses it), delete (409 if used) | FW-064 |
 | `GET /api/income-concepts`, `POST`, `PATCH /:id`, `DELETE /:id` | list, create, rename or archive, delete (409 if used) | FW-097 |
