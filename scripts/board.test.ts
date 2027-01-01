@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { readBoard, renderBoard, type Sources } from './board.ts'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { request, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { createBoardServer, readBoard, renderBoard, type Sources } from './board.ts'
 
 const sources: Sources = {
   roadmap: `# Roadmap
@@ -137,5 +142,51 @@ describe('renderBoard', () => {
   it('warns about a missing section', () => {
     const page = renderBoard(readBoard({ ...sources, handoff: '' }))
     expect(page).toContain('CLAUDE_HANDOFF.md: Now')
+  })
+})
+
+describe('createBoardServer', () => {
+  const root = mkdtempSync(join(tmpdir(), 'board-'))
+  const write = (path: string, text: string) => writeFileSync(join(root, path), text)
+  let server: Server
+
+  beforeAll(async () => {
+    mkdirSync(join(root, 'docs'))
+    write('docs/ROADMAP.md', sources.roadmap)
+    write('docs/ideas.md', sources.ideas)
+    write('KANBAN.md', sources.kanban)
+    write('CLAUDE_HANDOFF.md', sources.handoff)
+    server = createBoardServer(root)
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+  })
+
+  afterAll(() => {
+    server.close()
+    rmSync(root, { recursive: true })
+  })
+
+  const get = (path: string, host?: string) =>
+    new Promise<{ status: number | undefined; body: string }>((done, fail) => {
+      const { port } = server.address() as AddressInfo
+      const headers = host ? { host } : {}
+      request({ host: '127.0.0.1', port, path, headers }, (response) => {
+        let body = ''
+        response.on('data', (chunk) => (body += String(chunk)))
+        response.on('end', () => done({ status: response.statusCode, body }))
+      })
+        .on('error', fail)
+        .end()
+    })
+
+  it('reads the files again on each visit, and says when they changed', async () => {
+    const before = (await get('/version')).body
+    expect((await get('/version')).body).toBe(before)
+    write('docs/ideas.md', '- Bird net: over the berries.\n')
+    expect((await get('/version')).body).not.toBe(before)
+    expect((await get('/')).body).toContain('Bird net')
+  })
+
+  it('answers only to this computer by name', async () => {
+    expect((await get('/', 'example.com')).status).toBe(403)
   })
 })

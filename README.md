@@ -81,7 +81,8 @@ npm run shot -- "movements.html#no-results" "app:screen-balances>screen-history"
 ## Board
 
 The current phase, what is pending, the Kanban and the ideas on one page, read from the `.md` files.
-Run it again to refresh.
+It keeps running, and the page follows the changes in those files.
+Stop it with Ctrl+C.
 
 ```bash
 npm run board

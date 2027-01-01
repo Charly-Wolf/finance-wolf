@@ -1,7 +1,10 @@
 // `npm run board`: the phase, the pending tasks, the Kanban and the ideas on one page, read from the
-// .md files, which stay the only source and are never written.
+// .md files, which stay the only source and are never written. It keeps running, and the open page
+// follows their changes.
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -139,6 +142,7 @@ h2{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08
 .empty{border:1px dashed var(--line);border-radius:10px;padding:18px;margin-top:8px;text-align:center;color:var(--muted)}
 details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}details details{margin:0;padding:8px 0;border-top:1px solid var(--line)}details details summary{font-weight:400}
 .warning{border-color:var(--amber);margin-top:16px}
+.offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){body{display:block}nav{display:none}.bento,.cols{grid-template-columns:1fr}main{padding:18px}}
 `
 
@@ -156,10 +160,41 @@ const column = (name: string, colour: string, cards: Card[]) =>
     cards.map(task).join('') || '<div class="empty">Nada por acá</div>'
   }</div>`
 
-const fold = (title: string, body: string, kind = ' class="card"') =>
-  `<details${kind}><summary>${title}</summary>${body}</details>`
+const fold = (key: string, title: string, body: string, kind = ' class="card"') =>
+  `<details${kind} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
 
-export function renderBoard({ phase, pending, next, doing, review, later, ideas, missing }: Board) {
+/** Asks every second whether the files changed and, if so, redraws keeping the open folds. */
+const follow = (version: string) => `<script>
+let version = '${version}'
+// A failed answer leaves the page as it is; the next turn tries again.
+const ask = async (path) => {
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(path)
+  return response.text()
+}
+const draw = async () => {
+  try {
+    if ((await ask('/version')) !== version) {
+      const page = new DOMParser().parseFromString(await ask('/'), 'text/html')
+      const open = [...document.querySelectorAll('details[open]')].map((fold) => fold.dataset.key)
+      for (const fold of page.querySelectorAll('details')) fold.open = open.includes(fold.dataset.key)
+      for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
+      version = page.body.dataset.version
+      document.body.dataset.version = version
+    }
+    document.body.classList.remove('stopped')
+  } catch {
+    document.body.classList.add('stopped')
+  }
+  setTimeout(draw, 1000)
+}
+setTimeout(draw, 1000)
+</script>`
+
+export function renderBoard(
+  { phase, pending, next, doing, review, later, ideas, missing }: Board,
+  version = '',
+) {
   const open = next.length + doing.length + review.length
   return `<!doctype html>
 <html lang="es-AR">
@@ -167,6 +202,7 @@ export function renderBoard({ phase, pending, next, doing, review, later, ideas,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero · Finance Wolf</title>
 <style>${style}</style>
+<body data-version="${version}">
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
 <a href="#phase">Resumen</a>
@@ -176,7 +212,8 @@ export function renderBoard({ phase, pending, next, doing, review, later, ideas,
 </nav>
 <main>
 <h1>Finance Wolf</h1>
-<div class="muted">Leído de los .md; para actualizar, corré <code>npm run board</code> de nuevo</div>
+<div class="muted live">Leído de los .md; se actualiza solo</div>
+<div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
 ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map(escape).join(' · ')}</div>` : ''}
 <div class="bento">
 <section class="card hero" id="phase">
@@ -199,16 +236,18 @@ ${column('En curso', 'amber', doing)}
 ${column('En revisión', 'violet', review)}
 </div>
 <h2>Otras fases</h2>
-${later.map(({ name, cards }) => fold(`${inline(name)} <span class="muted">${cards.length}</span>`, cards.map(task).join(''))).join('')}
+${later.map(({ name, cards }) => fold(name, `${inline(name)} <span class="muted">${cards.length}</span>`, cards.map(task).join(''))).join('')}
 <h2 id="ideas">Ideas</h2>
-<div class="card">${ideas.map(({ title, text }) => fold(inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>
+<div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>
 </main>
+${version ? follow(version) : ''}
+</body>
 </html>
 `
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const root = fileURLToPath(new URL('../', import.meta.url))
+/** The board as the files are now, and a mark that changes with them. */
+function page(root: string) {
   const read = (path: string) => readFileSync(join(root, path), 'utf8')
   const board = readBoard({
     roadmap: read('docs/ROADMAP.md'),
@@ -216,10 +255,44 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     ideas: read('docs/ideas.md'),
     handoff: read('CLAUDE_HANDOFF.md'),
   })
-  const folder = join(root, 'node_modules/.cache')
-  const page = join(folder, 'board.html')
-  mkdirSync(folder, { recursive: true })
-  writeFileSync(page, renderBoard(board))
-  const opened = process.platform === 'darwin' && spawnSync('open', [page]).status === 0
-  console.log(opened ? `Tablero abierto: ${page}` : `Abrí este archivo: ${page}`)
+  const version = createHash('sha1').update(JSON.stringify(board)).digest('hex')
+  return { version, html: renderBoard(board, version) }
+}
+
+export const createBoardServer = (root: string) =>
+  createServer((request, response) => {
+    // Another site's name pointing here must not read the files.
+    if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.host ?? '')) {
+      response.writeHead(403).end()
+      return
+    }
+    try {
+      const { version, html } = page(root)
+      const asked = request.url === '/version'
+      response.writeHead(200, {
+        'content-type': `text/${asked ? 'plain' : 'html'}; charset=utf-8`,
+        'cache-control': 'no-store',
+      })
+      response.end(asked ? version : html)
+    } catch (error) {
+      // A file can be missing for a moment, while it is saved or Git switches branch.
+      response.writeHead(500).end(String(error))
+    }
+  })
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const root = fileURLToPath(new URL('../', import.meta.url))
+  const port = 4400
+  const url = `http://localhost:${port}`
+  const open = () => process.platform === 'darwin' && spawnSync('open', [url]).status === 0
+  createBoardServer(root)
+    .on('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRINUSE') throw error
+      console.log(`El puerto ${port} está ocupado; si es el tablero, ya está en ${url}`)
+      open()
+    })
+    .listen(port, '127.0.0.1', () => {
+      console.log(`Tablero en ${url} (se actualiza solo; Ctrl+C para cerrarlo)`)
+      if (!open()) console.log('Abrilo en el navegador.')
+    })
 }

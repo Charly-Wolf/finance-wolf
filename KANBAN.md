@@ -21,8 +21,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 - **FW-142 (M) Project dashboard**
   - Why: see the status at a glance, without reading the .md files.
   - Acceptance: `npm run board` opens a page with the current phase, the owner's pending tasks, the Kanban and the
-    ideas, all read from the .md files, which are never written.
-  - Out of scope: editing from the page, reloading by itself, and the app for several projects.
+    ideas, all read from the .md files, which are never written. The open page follows their changes by itself.
+  - Out of scope: editing from the page, starting with the computer, and the app for several projects.
 
 ## Phase 1: Cuentas (current), in order
 
