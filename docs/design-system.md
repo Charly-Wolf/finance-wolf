@@ -14,6 +14,8 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 1. Each colour has one job: an area says where you are, a person says whose it is, the brand says what to tap.
 2. Figures come first: plain surfaces behind numbers, one filled card per screen at most.
 3. Colour never says something alone: a word, a sign or an icon goes with it.
+4. Show before telling: when designing or changing a screen, look for the visual form first (an icon, a colour, a
+   short animation), always with its text.
 
 ## Colours
 

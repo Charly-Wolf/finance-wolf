@@ -14,6 +14,7 @@
 - Be brief: result first, no restating the request, no repeated summaries.
 - The owner is very visual and does not like to read much: prefer a small table, icons (✅ ⚠️ ❌) or a few bullets
   to paragraphs.
+- Explaining a concept or code: a diagram or a concrete example first, then as little text as it needs.
 - After any visual change, take the pictures with `npm run shot` and open them in Preview with `open`, without being
   asked: the terminal shows no images.
 - Never cut what the user needs to decide or act: proposed changes, failures, manual steps,
