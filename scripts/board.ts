@@ -16,8 +16,22 @@ export type Sources = {
   handoff: string
   archive: string
 }
-export type Card = { id: string; size: string; title: string; details: string[] }
-export type Archived = { id: string; title: string; text: string; details: string[] }
+export type Card = {
+  id: string
+  size: string
+  title: string
+  details: string[]
+  type?: string
+  summary?: string
+}
+export type Archived = {
+  id: string
+  title: string
+  text: string
+  details: string[]
+  type?: string
+  summary?: string
+}
 export type Phase = {
   name: string
   goal: string
@@ -57,6 +71,19 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
 const bulletsOf = (text: string) =>
   [...text.matchAll(/^- (.*(?:\n[ \t]+\S.*)*)/gm)].map(([, item = '']) => oneLine(item))
 
+/** The `Type:` and `Summary:` lines of a card, apart from the rest of its description. */
+const describedBy = (bullets: string[]) => {
+  const value = (label: string) =>
+    bullets.find((bullet) => bullet.startsWith(`${label}: `))?.slice(label.length + 2)
+  const type = value('Type')
+  const summary = value('Summary')
+  return {
+    details: bullets.filter((bullet) => !/^(Type|Summary): /.test(bullet)),
+    ...(type && { type }),
+    ...(summary && { summary }),
+  }
+}
+
 /** The cards of a section, each with the bullets indented under it. */
 const cardsOf = (body = ''): Card[] =>
   [...body.matchAll(/^- \*\*(\S+) \((S|M|L)\) ([^*]+)\*\*.*((?:\n(?:[ \t]+.*)?)*)/gm)].map(
@@ -64,7 +91,7 @@ const cardsOf = (body = ''): Card[] =>
       id,
       size,
       title: oneLine(title),
-      details: bulletsOf(under.replace(/^ {2}/gm, '')),
+      ...describedBy(bulletsOf(under.replace(/^ {2}/gm, ''))),
     }),
   )
 
@@ -77,8 +104,8 @@ const archivedOf = (markdown: string): Archived[] =>
     .flatMap(([, item = '', under = '']) => {
       const [, id = '', name, rest = ''] =
         /^\*\*([A-Z]+-\d+[A-Z]?)(?: — ([^*]+))?\*\*\s*(?:→\s*)?(.*)$/.exec(oneLine(item)) ?? []
-      const details = bulletsOf(under.replace(/^ {2}/gm, ''))
-      return id ? [{ id, title: name ?? rest, text: name ? rest : '', details }] : []
+      const about = describedBy(bulletsOf(under.replace(/^ {2}/gm, '')))
+      return id ? [{ id, title: name ?? rest, text: name ? rest : '', ...about }] : []
     })
 
 /** The paragraph that starts with this label, without it. */
@@ -230,6 +257,10 @@ input{font:inherit;width:100%;margin:12px 0;padding:8px 10px;color:var(--text);b
 dialog{width:min(640px,92vw);max-height:85vh;padding:0;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px}
 dialog::backdrop{background:#000a}dialog>div{padding:18px 20px}dialog form{float:right}dialog h3{margin:8px 0 12px;font-size:17px}
 dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;color:var(--c)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.filters [aria-pressed=true]{color:var(--text);border-color:var(--accent)}
+.task[hidden]{display:none}.tag.stage{display:inline-block;margin-top:8px}.filters{align-items:center;color:var(--muted)}.gist{display:block;margin-top:8px;font-size:13px;font-weight:400;color:var(--muted)}
+.kind{display:inline-block;margin-right:6px;padding:2px 10px;border-radius:6px;font:700 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--bg);background:var(--c)}
+.task[data-type=App]{border-left:8px solid var(--blue)}.task[data-type=Tools]{border-left:8px solid var(--amber)}.task[data-type=Security]{border-left:8px solid var(--red)}.task[data-type=Docs]{border-left:8px solid var(--violet)}
 .warning{border-color:var(--amber);margin-top:16px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}
@@ -304,14 +335,41 @@ const holds = (groups: [string, string[]][]) =>
     })
     .join('')
 
-const task = ({ id, size, title, details }: Card) => {
-  const head = `<small><span class="id">${escape(id)}</span>${tag(size, sizeColour[size])}</small>${inline(title)}`
-  if (!details.length) return `<div class="task">${head}</div>`
+const types: Record<string, { emoji: string; colour: string }> = {
+  App: { emoji: '📱', colour: 'blue' },
+  Tools: { emoji: '🔧', colour: 'amber' },
+  Security: { emoji: '🔒', colour: 'red' },
+  Docs: { emoji: '📄', colour: 'violet' },
+}
+
+const typeTag = (type = '') => {
+  const found = types[type]
+  return found
+    ? `<span class="kind" style="--c:var(--${found.colour})">${found.emoji} ${type}</span>`
+    : ''
+}
+
+const gist = (summary?: string) =>
+  summary ? `<span class="gist">💬 ${inline(summary)}</span>` : ''
+
+const filters = (cards: Card[]) => {
+  const buttons = Object.entries(types).map(([type, { emoji }]) => {
+    const count = cards.filter((card) => card.type === type).length
+    return `<button type="button" data-filter="${type}">${emoji} ${type} ${count}</button>`
+  })
+  return `<div class="filters">Tipo <button type="button" data-filter="">Todas</button>${buttons.join('')}</div>`
+}
+
+/** `phase` is where the card is; `label` is said only of the phases that are not the current one. */
+const task = ({ id, size, title, details, type, summary }: Card, phase: string, label = '') => {
+  const head = `<small><span>${typeTag(type)} <span class="id">${escape(id)}</span></span>${tag(size, sizeColour[size])}</small>${inline(title)}${gist(summary)}${label ? `<span class="tag stage">${escape(label)}</span>` : ''}`
+  const kind = `${type ? ` data-type="${escape(type)}"` : ''} data-phase="${phase}"`
+  if (!details.length) return `<div class="task"${kind}>${head}</div>`
   return fold(
     `card:${id}`,
     `${head}<span class="holds">${holds(groupsOf(details))}</span>`,
     `<div class="about">${aboutOf(details)}</div>`,
-    ' class="task"',
+    ` class="task"${kind}`,
   )
 }
 
@@ -337,13 +395,15 @@ const sheets = ({ next, doing, review, later, archived }: Board) => {
     ...later,
   ]
   for (const { name, cards } of open) {
-    for (const { id, size, title, details } of cards) {
-      add(id, `${tag(size, sizeColour[size])} ${tag(name)}`, title, aboutOf(details))
+    for (const { id, size, title, details, type, summary } of cards) {
+      const state = `${typeTag(type)} ${tag(size, sizeColour[size])} ${tag(name)}`
+      add(id, state, title, gist(summary) + aboutOf(details))
     }
   }
-  for (const { id, title, text, details } of archived) {
-    const summary = text ? `<p>${inline(text)}</p>` : ''
-    add(id, tag('Archivada', 'accent'), title, summary + aboutOf(details))
+  for (const { id, title, text, details, type, summary } of archived) {
+    const done = text ? `<p>${inline(text)}</p>` : ''
+    const state = `${typeTag(type)} ${tag('Archivada', 'accent')}`
+    add(id, state, title, gist(summary) + done + aboutOf(details))
   }
   return found
 }
@@ -369,10 +429,8 @@ const archive = (cards: Archived[]) => {
   )
 }
 
-const column = (id: string, name: string, colour: string, cards: Card[]) =>
-  `<div class="col" id="${id}" style="--c:var(--${colour})"><header><span class="dot"></span>${name} <span class="muted">${cards.length}</span></header>${
-    cards.map(task).join('') || '<div class="empty">Nada por acá</div>'
-  }</div>`
+const column = (id: string, name: string, colour: string, cards: string[]) =>
+  `<div class="col" id="${id}" style="--c:var(--${colour})"><header><span class="dot"></span>${name} <span class="muted">${cards.length}</span></header>${cards.join('')}<div class="empty"${cards.length ? ' hidden' : ''}>Nada por acá</div></div>`
 
 const number = (href: string, label: string, value: number, under: string, kind = '') =>
   `<a class="number${kind}" href="#${href}"><span>${label}</span><strong>${value}</strong><small>${escape(under)}</small></a>`
@@ -395,16 +453,16 @@ ${number('next', 'Próximas', next.length, ids(next))}
 /** `Phase 2: Compost` is `phase-2`: where its cards are on the page. */
 const anchor = (name: string) => (name.split(':')[0] ?? name).toLowerCase().replace(/\s+/g, '-')
 
+/** `Phase 2: Compost` is said `Phase 2`; the one without a number, `Sin fase`. */
+const shortName = (name: string) => /^Phase [^:]+/.exec(name)?.[0] ?? 'Sin fase'
+
 const timeline = (phases: Phase[], later: Board['later']) => {
-  const sections = new Set(later.map(({ name }) => anchor(name)))
+  const filled = new Set(later.filter(({ cards }) => cards.length).map(({ name }) => anchor(name)))
   const current = phases.find((phase) => phase.current)
   const steps = phases.map(({ name, current, cards }) => {
     const text = `${inline(name)} · ${cards}`
-    if (!current && !sections.has(anchor(name))) return `<span class="step">${text}</span>`
-    const link = current
-      ? 'class="step current" href="#kanban"'
-      : `class="step" href="#${anchor(name)}" data-open="${anchor(name)}"`
-    return `<a ${link}>${text}</a>`
+    if (!current && !filled.has(anchor(name))) return `<span class="step">${text}</span>`
+    return `<a class="step${current ? ' current' : ''}" href="#kanban" data-pick="${anchor(name)}">${text}</a>`
   })
   const criteria = current?.criteria.map((text) => `<li>${inline(text)}</li>`).join('')
   return `<section id="phases">
@@ -412,6 +470,16 @@ const timeline = (phases: Phase[], later: Board['later']) => {
 ${current ? `<p class="goal">${inline(current.goal)}</p>` : ''}
 ${criteria ? fold('criteria', 'Criterios de salida', `<ul>${criteria}</ul>`, '') : ''}
 </section>`
+}
+
+const stages = (current: string, later: Board['later']) => {
+  const button = (phase: string, text: string) =>
+    `<button type="button" data-stage="${phase}">${escape(text)}</button>`
+  const others = later
+    .filter(({ cards }) => cards.length)
+    .map(({ name }) => button(anchor(name), shortName(name).replace('Phase ', '')))
+  const number = current.replace('phase-', '')
+  return `<div class="filters" data-current="${current}">Fase ${button('', 'Todas')}${button(current, `${number} · actual`)}${others.join('')}</div>`
 }
 
 const waitingTask = ({ kind, text }: { kind: string; text: string }) =>
@@ -432,6 +500,28 @@ const ask = async (path) => {
   return response.text()
 }
 const modal = document.getElementById('modal')
+let only = ''
+// Empty means every phase; it starts on the current one.
+let stage = document.querySelector('[data-current]').dataset.current
+const filter = () => {
+  const cards = [...document.querySelectorAll('.task')]
+  const inStage = (card) => stage === '' || card.dataset.phase === stage
+  for (const card of cards) card.hidden = !inStage(card) || (only !== '' && card.dataset.type !== only)
+  for (const button of document.querySelectorAll('[data-stage]'))
+    button.setAttribute('aria-pressed', button.dataset.stage === stage)
+  for (const button of document.querySelectorAll('[data-filter]')) {
+    const type = button.dataset.filter
+    button.setAttribute('aria-pressed', type === only)
+    const count = cards.filter((card) => inStage(card) && card.dataset.type === type).length
+    if (type) button.textContent = button.textContent.replace(/[0-9]+$/, count)
+  }
+  for (const column of document.querySelectorAll('.col')) {
+    const shown = column.querySelectorAll('.task:not([hidden])').length
+    column.querySelector('header .muted').textContent = String(shown)
+    column.querySelector('.empty').hidden = shown > 0
+  }
+}
+filter()
 const search = () => {
   const words = document.getElementById('search').value.trim().toLowerCase()
   for (const row of document.querySelectorAll('.archive li')) row.hidden = !row.dataset.text.includes(words)
@@ -453,6 +543,7 @@ const draw = async () => {
       for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
       document.getElementById('search').value = words
       search()
+      filter()
       if (modal.open) show(modal.dataset.id)
       version = page.body.dataset.version
       document.body.dataset.version = version
@@ -480,8 +571,19 @@ document.addEventListener('click', (event) => {
   if (target === modal) return modal.close()
   const link = target.closest('[data-open]')
   if (link) document.getElementById(link.dataset.open).open = true
+  const chosen = target.closest('[data-filter]')
+  if (chosen) {
+    only = chosen.dataset.filter
+    return filter()
+  }
+  // The buttons and the line of phases pick the same; the line keeps its jump to the Kanban.
+  const picked = target.closest('[data-stage], [data-pick]')
+  if (picked) {
+    stage = picked.dataset.stage ?? picked.dataset.pick
+    return filter()
+  }
   if (!target.closest('#all')) return
-  const cards = [...document.querySelectorAll('details.task')]
+  const cards = [...document.querySelectorAll('details.task:not([hidden])')]
   const open = !cards.every((card) => card.open)
   for (const card of cards) card.open = open
 })
@@ -494,6 +596,11 @@ export function renderBoard(board: Board, version = '') {
   const templates = [...known]
     .map(([id, sheet]) => `<template id="card-${escape(id)}">${sheet}</template>`)
     .join('')
+  const current = anchor(phases.find((phase) => phase.current)?.name ?? '')
+  const here = (cards: Card[]) => cards.map((card) => task(card, current))
+  const elsewhere = later.flatMap(({ name, cards }) =>
+    cards.map((card) => task(card, anchor(name), shortName(name))),
+  )
   const main = `
 <h1>Finance Wolf</h1>
 <div class="muted live">Leído de los .md; se actualiza solo</div>
@@ -502,13 +609,13 @@ ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map
 ${numbers(board)}
 ${timeline(phases, later)}
 <h2 id="kanban" class="bar">Kanban <button id="all" type="button">Abrir / cerrar todas</button></h2>
+${stages(current, later)}
+${filters([...next, ...doing, ...review, ...later.flatMap(({ cards }) => cards)])}
 <div class="cols">
-${column('next', 'Próximas', 'muted', next)}
-${column('doing', 'En curso', 'amber', doing)}
-${column('review', 'En revisión', 'violet', review)}
+${column('next', 'Próximas', 'muted', [...here(next), ...elsewhere])}
+${column('doing', 'En curso', 'amber', here(doing))}
+${column('review', 'En revisión', 'violet', here(review))}
 </div>
-<h2>Otras fases</h2>
-${later.map(({ name, cards }) => fold(name, `${inline(name)} <span class="muted">${cards.length}</span>`, cards.map(task).join(''), ` class="card" id="${anchor(name)}"`)).join('')}
 <h2 id="pending">Tus pendientes</h2>
 <div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>
 <h2 id="ideas">Ideas</h2>

@@ -3,6 +3,7 @@ import { request, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Window } from 'happy-dom'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createBoardServer, readBoard, renderBoard, type Sources } from './board.ts'
 
@@ -195,7 +196,7 @@ describe('renderBoard', () => {
       '- **HU-020 (L) Compost bin**\n  - Why: `a<b`.\n',
     )
     expect(page).toMatch(
-      /<details class="task" data-key="card:HU-011"><summary><small><span class="id">HU-011.*?<\/small>List of plants<span class="holds">/,
+      /<details class="task" data-phase="phase-1" data-key="card:HU-011"><summary><small><span>.*?<span class="id">HU-011.*?<\/small>List of plants<span class="holds">/,
     )
     expect(page).toContain(
       '<div class="part why"><h4>💡 Why</h4><ul><li><code>a&lt;b</code>.</li></ul></div>',
@@ -254,19 +255,22 @@ describe('renderBoard', () => {
     expect(page).toContain('<a class="number bad" href="#review">')
   })
 
-  it('links each phase to its cards', () => {
+  it('makes each phase with cards a filter of the one Kanban', () => {
     const page = renderBoard(readBoard(sources))
-    expect(page).toContain('<a class="step current" href="#kanban">')
-    expect(page).toContain('<a class="step" href="#phase-2" data-open="phase-2">')
-    expect(page).toContain('<details class="card" id="phase-2" data-key="Phase 2: Compost">')
-    expect(page).toContain('<a class="step" href="#no-phase-yet" data-open="no-phase-yet">')
+    expect(page).toContain('<a class="step current" href="#kanban" data-pick="phase-1">')
+    expect(page).toContain('<a class="step" href="#kanban" data-pick="phase-2">')
+    expect(page).toContain('<a class="step" href="#kanban" data-pick="no-phase-yet">')
+    expect(page).toContain('data-stage="phase-1">1 · actual</button>')
+    expect(page).toContain('data-stage="phase-2">2</button>')
+    expect(page).toContain('data-stage="no-phase-yet">Sin fase</button>')
+    expect(page).not.toContain('Otras fases')
   })
 
   it('does not link a phase that has no cards section', () => {
     const roadmap = `${sources.roadmap}\n## Phase 3: Greenhouse\n`
     const page = renderBoard(readBoard({ ...sources, roadmap }))
     expect(page).toContain('<span class="step">Phase 3: Greenhouse · 0</span>')
-    expect(page).not.toContain('data-open="phase-3"')
+    expect(page).not.toContain('phase-3"')
   })
 
   it('does not cut a point at an abbreviation', () => {
@@ -334,6 +338,90 @@ describe('archived cards and card links', () => {
     expect(page).toContain('<small>HU-011</small></a>')
     expect(page).toContain('<span class="id">HU-011</span>')
     expect(page).not.toMatch(/="[^"]*<a class="ref"/)
+  })
+})
+
+describe('card type and summary', () => {
+  const kanban = sources.kanban.replace(
+    '  - Acceptance: listed.\n',
+    '  - Type: Tools\n  - Summary: Know what to\n    water.\n  - Acceptance: listed.\n',
+  )
+  const board = readBoard({ ...sources, kanban })
+  const page = renderBoard(board)
+
+  it('reads them apart from the description', () => {
+    expect(board.doing[0]).toMatchObject({
+      type: 'Tools',
+      summary: 'Know what to water.',
+      details: ['Acceptance: listed.'],
+    })
+  })
+
+  it('shows them on the closed card', () => {
+    expect(page).toMatch(
+      /<details class="task" data-type="Tools" data-phase="phase-1" data-key="card:HU-011">/,
+    )
+    expect(page).toContain('<span class="kind" style="--c:var(--amber)">🔧 Tools</span>')
+    expect(page).toContain('<span class="gist">💬 Know what to water.</span>')
+  })
+
+  it('offers to filter the Kanban by each type', () => {
+    expect(page).toContain('<button type="button" data-filter="">Todas</button>')
+    for (const type of ['App', 'Tools', 'Security', 'Docs']) {
+      expect(page).toContain(`data-filter="${type}"`)
+    }
+    expect(page).toContain('data-filter="Tools">🔧 Tools 1</button>')
+  })
+})
+
+describe('the Kanban filters in the browser', () => {
+  const kanban = sources.kanban
+    .replace('  - Acceptance: listed.\n', '  - Type: App\n')
+    .replace('- **HU-020 (L) Compost bin**\n', '- **HU-020 (L) Compost bin**\n  - Type: Tools\n')
+
+  const open = () => {
+    const [markup = '', code = ''] = renderBoard(readBoard({ ...sources, kanban }), 'v').split(
+      /<script>|<\/script>/,
+    )
+    const { document } = new Window()
+    document.write(markup)
+    // The page's own script, without its once a second question.
+    new Function('document', 'setTimeout', code)(document, () => 0)
+    const one = (selector: string) =>
+      document.querySelector(selector) as unknown as HTMLDetailsElement
+    const click = (selector: string) => one(selector).click()
+    return {
+      one,
+      choose: (type: string) => click(`[data-filter="${type}"]`),
+      stage: (phase: string) => click(`[data-stage="${phase}"]`),
+      visible: () =>
+        [...document.querySelectorAll('.task:not([hidden])')].map(
+          (card) => card.querySelector('.id')?.textContent,
+        ),
+    }
+  }
+
+  it('starts on the current phase', () => {
+    expect(open().visible()).toEqual(['HU-012', 'HU-011'])
+  })
+
+  it('shows every phase together, each card of another one saying which', () => {
+    const { one, stage, visible } = open()
+    stage('')
+    expect(visible()).toEqual(['HU-012', 'HU-020', 'HU-030', 'HU-011'])
+    expect(one('#next header .muted').textContent).toBe('3')
+    expect(one('#next [data-phase="phase-2"] .stage').textContent).toBe('Phase 2')
+  })
+
+  it('combines phase and type, and counts what shows', () => {
+    const { one, stage, choose, visible } = open()
+    stage('phase-2')
+    choose('Tools')
+    expect(visible()).toEqual(['HU-020'])
+    expect(one('#doing header .muted').textContent).toBe('0')
+    expect(one('#doing .empty').hidden).toBe(false)
+    expect(one('[data-filter="Tools"]').textContent).toBe('🔧 Tools 1')
+    expect(one('[data-filter="App"]').textContent).toBe('📱 App 0')
   })
 })
 

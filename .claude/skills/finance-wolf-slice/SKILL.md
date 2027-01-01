@@ -28,6 +28,8 @@ description: Plan and deliver one Finance Wolf KANBAN card with TDD, validation 
 Follow the card rule in "Rules" of `KANBAN.md`, with only these fields:
 
 - **FW-xxx (S|M|L) Title**
+  - Type: App, Tools, Security or Docs.
+  - Summary: one line in plain English that does not repeat the title.
   - Why: one line, only if the title does not explain it.
   - Acceptance: what can be checked when it is done.
   - Out of scope: only if something is easy to confuse.

@@ -8,6 +8,10 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-147** Archived cards and card links on `npm run board` (checked by the owner, 2027-01-01)
+  - Acceptance: the archived cards, folded at the end, with a search box.
+  - Acceptance: a card ID anywhere on the page is a link that opens that card in a modal, without losing the place.
+  - Out of scope: a modal on the cards of the columns; they keep opening in place.
 - **FW-146** `npm run board` readable at a glance (checked by the owner, 2027-01-01)
   - Acceptance: numbers on top (Te toca a vos, En curso, En revisión, Próximas, with IDs), each a link to its section; amber
     with something pending, red with 3 in Review. Then phases, Kanban, pending tasks and ideas.
