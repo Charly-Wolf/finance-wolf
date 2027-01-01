@@ -380,3 +380,16 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Summary: The button on the board brings new data, or says why it cannot.
   - Acceptance: tapping it asks GitHub even if the kept answer is recent or few requests are left, keeping the last
     5 in reserve; with only those left it says when they come back; the automatic refresh stays as it was.
+- **FW-155 (M) Warn about a possible duplicate** (mockup first; does not block closing the phase)
+  - Type: App
+  - Summary: Ask before saving something that looks already entered.
+  - Why: both siblings may enter the same movement.
+  - Acceptance: saving a new expense, income, transfer or dollar purchase with the same kind, amount, currency and
+    account as another one dated up to 3 days before or after asks first, showing that one. A different category still asks.
+  - Acceptance: "Cancelar, ya estaba cargado" stores nothing and keeps the form; "Es otro, guardar igual" saves it once.
+  - Acceptance: voided entries do not count, nor does a retry of the same save. If the check fails, it saves as usual.
+  - Acceptance: nothing private to the other person is shown or hinted at.
+  - Out of scope: corrections of a movement, bill payments, and reading a pasted or dictated message.
+  - Plan: a pure rule in `packages/shared`, over the list of `GET /api/transactions` (already filtered by
+    `privacy.ts`); a sheet in `features/quick-add`, called before `saver.save`. No migration, API change or dependency.
+  - Plan: mockup `quick-add.html#duplicate`. Full e2e, because a new save step touches every form.

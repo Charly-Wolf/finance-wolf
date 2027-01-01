@@ -19,20 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-155 (M) Warn about a possible duplicate** (mockup first; does not block closing the phase)
-  - Type: App
-  - Summary: Ask before saving something that looks already entered.
-  - Why: both siblings may enter the same movement.
-  - Acceptance: saving a new expense, income, transfer or dollar purchase with the same kind, amount, currency and
-    account as another one dated up to 3 days before or after asks first, showing that one. A different category still asks.
-  - Acceptance: "Cancelar, ya estaba cargado" stores nothing and keeps the form; "Es otro, guardar igual" saves it once.
-  - Acceptance: voided entries do not count, nor does a retry of the same save. If the check fails, it saves as usual.
-  - Acceptance: nothing private to the other person is shown or hinted at.
-  - Out of scope: corrections of a movement, bill payments, and reading a pasted or dictated message.
-  - Plan: a pure rule in `packages/shared`, over the list of `GET /api/transactions` (already filtered by
-    `privacy.ts`); a sheet in `features/quick-add`, called before `saver.save`. No migration, API change or dependency.
-  - Plan: mockup `quick-add.html#duplicate`. Full e2e, because a new save step touches every form.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -57,6 +43,9 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - Acceptance: a text it does not understand gives no movement. One movement per message.
   - Plan: a pure function in `packages/shared` with fixed rules: no AI, dependency or network. Test it with many ways of
     saying the same, all with invented amounts.
+  - Plan (approved 2027-01-01): `packages/shared/src/parse-movement.ts`, given the text, today, who writes, the accounts
+    and the categories; it returns what it understood, what is missing and what is doubtful. No screen, API, migration
+    or local e2e.
   - Questions: 3 or 4 real messages and dictations from the owner, with invented amounts, before coding.
 - **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
   - Type: App
