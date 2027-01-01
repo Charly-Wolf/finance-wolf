@@ -115,21 +115,38 @@ const timeOf = (part: Part) => {
 
 const line = (part: Part) => `${mark(part)} ${escape(part.name)} ${timeOf(part)}`
 
-const jobOf = (run: Run, job: Job) => {
+const jobOf = (run: Run, job: Job, name = job.name) => {
   const done = job.steps.filter((step) => !isRunning(step)).length
   const failed = ['failure', 'timed_out', 'startup_failure', 'cancelled'].includes(
     job.conclusion ?? '',
   )
   const progress =
     job.status === 'in_progress' && job.steps.length
-      ? ` <progress max="${job.steps.length}" value="${done}"></progress> ${done}/${job.steps.length} pasos`
+      ? `<progress max="${job.steps.length}" value="${done}"></progress>`
       : ''
   const steps = job.steps.map((step) => `<li>${line(step)}</li>`).join('')
   const errors = job.annotations.map((text) => `<pre>${escape(text)}</pre>`).join('')
-  const open = job.status === 'in_progress' || failed ? ' open' : ''
-  // The status is part of the key, so that a job that starts or breaks opens by itself.
+  // The status is part of the key, so that a job that breaks opens by itself.
   const key = escape(`ci:${run.id}:${job.name}:${job.status}`)
-  return `<details class="job" data-key="${key}"${open}><summary>${line(job)}${progress}</summary><ul>${steps}</ul>${errors}</details>`
+  return `<details class="job" data-key="${key}"${failed ? ' open' : ''}><summary>${line({ ...job, name })}${progress}</summary><ul>${steps}</ul>${errors}</details>`
+}
+
+/** The jobs as they run: the checks side by side, the e2e ones in one frame, and then the deploy. */
+const pipeOf = (run: Run) => {
+  if (!run.jobs.length) return ''
+  const matrix = run.jobs.filter((job) => job.name.startsWith('e2e ('))
+  const alone = run.jobs.filter((job) => !matrix.includes(job) && job.name !== 'deploy')
+  const deploy = run.jobs.find((job) => job.name === 'deploy')
+  const done = matrix.filter((job) => !isRunning(job)).length
+  const group = matrix.length
+    ? `<div class="group"><small>e2e · ${done}/${matrix.length}</small>${matrix
+        .map((job) => jobOf(run, job, /^e2e \(([^,)]+)/.exec(job.name)?.[1] ?? job.name))
+        .join('')}</div>`
+    : ''
+  const after = deploy
+    ? `<div class="join"></div><div class="lane">${jobOf(run, deploy)}</div>`
+    : ''
+  return `<div class="pipe"><div class="lane">${alone.map((job) => jobOf(run, job)).join('')}${group}</div>${after}</div>`
 }
 
 /** The commit as the title of its run, the card it belongs to in front. */
@@ -153,7 +170,7 @@ const runOf = (run: Run) => {
     ? `<a href="${escape(run.url)}" target="_blank" rel="noreferrer">ver en GitHub</a>`
     : ''
   const head = `<div class="run">${titleOf(run.title)}${mark(run)} <b>${escape(run.name)}</b> · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left} ${link}</div>`
-  return head + run.jobs.map((job) => jobOf(run, job)).join('')
+  return head + pipeOf(run)
 }
 
 /** One run in a line or two, for the side of the page: the one running, or else the newest CI one. */
@@ -176,6 +193,13 @@ export function renderCi({ report, error }: CiView) {
     .filter((note) => note !== undefined)
     .map((note) => `<p class="note">⚠️ ${escape(note)}</p>`)
     .join('')
-  const runs = report?.runs.map(runOf).join('') ?? ''
+  const all = report?.runs ?? []
+  // The ones with jobs are the ones to watch; the rest only take room.
+  const watched = all.filter((run, index) => index === 0 || run.jobs.length)
+  const older = all.filter((run) => !watched.includes(run))
+  const fold = older.length
+    ? `<details data-key="ci:older"><summary>Anteriores · ${older.length}</summary>${older.map(runOf).join('')}</details>`
+    : ''
+  const runs = watched.map(runOf).join('') + fold
   return `<template class="mini">${miniOf(report?.runs ?? [])}</template><div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${notes}${runs}`
 }

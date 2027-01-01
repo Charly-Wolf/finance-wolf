@@ -264,7 +264,10 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .task[data-type=App]{border-left:8px solid var(--blue)}.task[data-type=Tools]{border-left:8px solid var(--amber)}.task[data-type=Security]{border-left:8px solid var(--red)}.task[data-type=Docs]{border-left:8px solid var(--violet)}
 .warning{border-color:var(--amber);margin-top:16px}
 .bar .muted{font-size:13px}#ci .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}#ci .run{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}#ci a{color:var(--accent);margin-left:8px}
-.job{margin:0 0 0 18px}.job summary{font-weight:400}.job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
+.pipe{display:flex;align-items:center;margin:10px 0}.lane{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;max-width:420px}.join{width:32px;border-top:2px solid var(--line)}
+.group{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}.group small{color:var(--muted);font-weight:600}
+#ci .job{margin:0;padding:8px 12px;background:var(--raised);border:1px solid var(--line);border-radius:10px}.job summary{font-weight:400}#ci .job summary{font-weight:500}
+.job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
 #ci-mini{display:block;background:var(--panel);border:1px solid var(--line);margin:4px 0;font-size:12px}#ci-mini .title{font-weight:400;font-size:12px}
 #ci .title{font-size:15px;font-weight:650;margin-bottom:2px}.chip{font:600 12px ui-monospace,monospace;padding:1px 8px;border-radius:6px;color:var(--bg);background:var(--violet)}
 progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}

@@ -141,10 +141,42 @@ describe('renderCi', () => {
     expect(marked).toContain('&lt;i&gt;</div>')
   })
 
-  it('opens only the job that runs or failed, with its progress and errors', () => {
+  it('keeps each job closed until it is touched, unless it failed, with its progress', () => {
     expect(html).toMatch(/data-key="ci:1:checks:completed">/)
-    expect(html).toMatch(/data-key="ci:1:e2e:in_progress" open>/)
-    expect(html).toContain('<progress max="2" value="1"></progress> 1/2 pasos')
+    expect(html).toMatch(/data-key="ci:1:e2e:in_progress">/)
+    expect(html).toContain('<progress max="2" value="1"></progress>')
+    const broken = { ...step('checks', 'completed', 'failure'), id: 1, steps: [], annotations: [] }
+    expect(renderCi({ report: report(run({ jobs: [broken] })), error: undefined })).toMatch(
+      /data-key="ci:1:checks:completed" open>/,
+    )
+  })
+
+  it('draws the jobs that run side by side together, and then the deploy', () => {
+    const job = (name: string, status: string) => ({
+      ...step(name, status, status === 'completed' ? 'success' : null),
+      id: 1,
+      steps: [],
+      annotations: [],
+    })
+    const all = [
+      job('checks', 'completed'),
+      job('e2e (desktop, chromium)', 'completed'),
+      job('e2e (iphone, webkit)', 'in_progress'),
+      job('deploy', 'queued'),
+    ]
+    const drawn = renderCi({ report: report(run({ jobs: all })), error: undefined })
+    expect(drawn).toContain('e2e · 1/2')
+    expect(drawn).toContain('</span> desktop ')
+    expect(drawn.indexOf('class="join"')).toBeGreaterThan(drawn.indexOf('e2e · 1/2'))
+    expect(drawn.indexOf('deploy')).toBeGreaterThan(drawn.indexOf('class="join"'))
+  })
+
+  it('folds the runs without jobs', () => {
+    const two = renderCi({
+      report: report({ ...running, jobs }, run({ id: 2 })),
+      error: undefined,
+    })
+    expect(two).toMatch(/data-key="ci:older"><summary>Anteriores · 1<\/summary>/)
   })
 
   it('does not let text from GitHub become markup, nor link elsewhere', () => {
