@@ -265,6 +265,7 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .warning{border-color:var(--amber);margin-top:16px}
 .bar .muted{font-size:13px}#ci .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}#ci .run{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}#ci a{color:var(--accent);margin-left:8px}
 .job{margin:0 0 0 18px}.job summary{font-weight:400}.job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
+#ci .title{font-size:15px;font-weight:650;margin-bottom:2px}.chip{font:600 12px ui-monospace,monospace;padding:1px 8px;border-radius:6px;color:var(--bg);background:var(--violet)}
 progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}

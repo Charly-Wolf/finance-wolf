@@ -27,6 +27,8 @@ type ApiJob = Timed & { id: number; steps?: Timed[] }
 type ApiRun = {
   id: number
   name: string
+  /** The first line of the commit, on a push. */
+  display_title?: string | undefined
   status: string
   conclusion: string | null
   event: string
@@ -48,6 +50,7 @@ export type Part = {
 export type Job = Part & { steps: Part[]; annotations: string[] }
 export type Run = Part & {
   id: number
+  title: string
   event: string
   started: string
   branch: string
@@ -221,6 +224,7 @@ export async function readCi({
           workflow_runs: workflow_runs.map((run) => ({
             id: run.id,
             name: run.name,
+            display_title: run.display_title,
             status: run.status,
             conclusion: run.conclusion,
             event: run.event,
@@ -291,6 +295,7 @@ export async function readCi({
     runs.push({
       id: run.id,
       name: clean(run.name),
+      title: clean(run.display_title ?? ''),
       event: run.event,
       started: run.run_started_at,
       status: run.status,

@@ -5,6 +5,7 @@ import type { CiReport, Run } from './ci.ts'
 const run = (over: Partial<Run> = {}): Run => ({
   id: 1,
   name: 'CI',
+  title: 'feat: filter the board (FW-148)',
   status: 'completed',
   conclusion: 'success',
   event: 'push',
@@ -120,6 +121,12 @@ describe('renderCi', () => {
     expect(html).toContain('href="https://github.com/me/app/actions/runs/1"')
     expect(html).toContain('quedan 48 consultas')
     expect(html).toContain('data-refresh>Actualizar</button>')
+  })
+
+  it('names each run by its commit, with the card apart', () => {
+    expect(html).toContain('<span class="chip">FW-148</span> feat: filter the board</div>')
+    const marked = renderCi({ report: report(run({ title: '<i>' })), error: undefined })
+    expect(marked).toContain('&lt;i&gt;</div>')
   })
 
   it('opens only the job that runs or failed, with its progress and errors', () => {

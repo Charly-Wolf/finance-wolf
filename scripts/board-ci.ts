@@ -132,6 +132,13 @@ const jobOf = (run: Run, job: Job) => {
   return `<details class="job" data-key="${key}"${open}><summary>${line(job)}${progress}</summary><ul>${steps}</ul>${errors}</details>`
 }
 
+/** The commit as the title of its run, the card it belongs to in front. */
+const titleOf = (title: string) => {
+  const [, text = title, card] = /^(.*?)\s*\(([A-Z]+-\d+[A-Z]?)\)$/.exec(title) ?? []
+  const chip = card ? `<span class="chip">${card}</span> ` : ''
+  return title ? `<div class="title">${chip}${escape(text)}</div>` : ''
+}
+
 const runOf = (run: Run) => {
   const left = !isRunning(run)
     ? ''
@@ -145,7 +152,7 @@ const runOf = (run: Run) => {
   const link = run.url.startsWith('https://github.com/')
     ? `<a href="${escape(run.url)}" target="_blank" rel="noreferrer">ver en GitHub</a>`
     : ''
-  const head = `<div class="run">${mark(run)} <b>${escape(run.name)}</b> · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left} ${link}</div>`
+  const head = `<div class="run">${titleOf(run.title)}${mark(run)} <b>${escape(run.name)}</b> · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left} ${link}</div>`
   return head + run.jobs.map((job) => jobOf(run, job)).join('')
 }
 
