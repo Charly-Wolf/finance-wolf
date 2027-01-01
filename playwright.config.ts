@@ -5,6 +5,8 @@ const mobileSpecs = /(accessibility|core-flow|security)\.spec\.ts/
 
 export default defineConfig({
   testDir: 'e2e',
+  // On CI a failed test annotates the run, which `npm run ci` can read without signing in.
+  ...(process.env.CI && { reporter: [['dot'], ['github']] }),
   use: { baseURL: e2eUrl },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

@@ -11,6 +11,7 @@
     "import-excel.ts",
     "import",
     "board.ts",
+    "ci.ts",
     "copy-prod.ts",
     "dev.ts",
     "restore-drill.ts",

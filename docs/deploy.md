@@ -13,6 +13,9 @@ npx wrangler r2 bucket create finance-wolf-docs
 
 ### From GitHub Actions (the normal way)
 
+`npm run ci` shows the runs, their jobs, the failed step with its messages and the time left. It needs no
+token; full logs are only on GitHub, signed in.
+
 Either of:
 
 - `./ship --deploy`: commits, pushes and pushes a `deploy-<date>-<time>` tag. With nothing to commit it deploys

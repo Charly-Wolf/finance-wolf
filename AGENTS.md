@@ -82,6 +82,7 @@ npm run format      # prettier --write
 npm run typecheck   # tsc -b
 npm run db:copy-prod                 # owner only: replaces the local database with a copy of production (real data)
 npm run board                        # phase, pending tasks, Kanban and ideas on one page, read from the .md files and kept up to date (:4400, Ctrl+C stops it)
+npm run ci                           # the GitHub Actions runs in text, no token (shared cache, 60 requests an hour); exit 0 green, 1 failed, 2 running or unknown
 npm run dev                          # owner only: migrates that copy, builds web, serves :8787 (built) and :5173 (hot reload)
 npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in apps/api/drizzle after editing src/db/schema.ts

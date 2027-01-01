@@ -18,6 +18,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-143 (M) `npm run ci`: the GitHub Actions runs in text**
+  - Acceptance: last CI and Backup runs; for the newest and those running, jobs and steps with durations, the failed
+    step, its annotations and the time left estimated from earlier successful runs. No token nor `gh`.
+  - Acceptance: a shared cache keeps within 60 anonymous requests an hour and shows how old the data is. Exit code:
+    0 green, 1 failed, 2 running or unknown. A failed e2e annotates the test in CI.
+  - Out of scope: full logs, re-running or cancelling, the view in `npm run board` (FW-144).
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -41,7 +48,12 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 
 ### Part D: tools the owner runs
 
-It does not block closing the phase. All its cards are done.
+It does not block closing the phase.
+
+- **FW-144 (S) The runs on `npm run board`** (after FW-143)
+  - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
+    while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
+  - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
 
 ## Phase 2: Sierra bills
 

@@ -80,7 +80,7 @@ CI always runs the full suite on the three devices, and a deploy needs it green.
 - A push never deploys. A deploy is `./ship --deploy` (a `deploy-*` tag) or Actions → CI → Run workflow with
   "deploy" ticked. It runs the checks again and then migrates the cloud D1 and publishes the Worker, only for
   the newest code of `main` (later commits with only the files above do not stop it).
-- To see a run, use the anonymous GitHub API. Setup, secrets and failures: `docs/deploy.md`.
+- To see a run, use `npm run ci` (anonymous API, cached; not `npm ci`). Setup, secrets and failures: `docs/deploy.md`.
 
 ## Proposing a commit
 The user commits, pushes and deploys with `./ship`, the script at the repo root. Never run it, and never
