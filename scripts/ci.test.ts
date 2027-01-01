@@ -66,9 +66,15 @@ const github = (answers: Record<string, unknown>) => async (url: string | URL | 
 const list = 'actions/runs?per_page=30'
 const jobsOf = (id: number) => `actions/runs/${id}/attempts/1/jobs`
 
-const read = (answers: Record<string, unknown>, seconds = 0, covers?: (sha: string) => boolean) =>
+const read = (
+  answers: Record<string, unknown>,
+  seconds = 0,
+  covers?: (sha: string) => boolean,
+  asking?: boolean,
+) =>
   readCi({
     covers,
+    asking,
     repo: 'me/app',
     cacheFile: join(dir, 'ci.json'),
     fetch: github(answers),
@@ -180,6 +186,24 @@ describe('npm run ci', () => {
     expect(report.age).toBe(900)
     expect(report.note).toContain('Quedan 5')
     expect(formatReport(report)).toContain('hace 15:00')
+  })
+
+  it('asks when told to, however recent the answer or few the requests', async () => {
+    remaining = 15
+    // After the earlier run ended, so that its jobs are final.
+    await read(running, 101)
+    asked = []
+    await read(running, 102, undefined, true)
+    expect(asked).toEqual([list, jobsOf(3)])
+  })
+
+  it('keeps the last 5 requests even when told to ask, and says so', async () => {
+    remaining = 6
+    await read({ [list]: { workflow_runs: [] } })
+    asked = []
+    const report = await read(running, 1, undefined, true)
+    expect(asked).toEqual([])
+    expect(report.note).toMatch(/vuelven a las/)
   })
 
   it('does not call green what it could not refresh', async () => {

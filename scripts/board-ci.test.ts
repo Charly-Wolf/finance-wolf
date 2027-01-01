@@ -45,6 +45,20 @@ describe('when GitHub is asked', () => {
     expect(state.asked).toBe(2)
   })
 
+  it('tells the reader when the question was asked for', async () => {
+    const told: (boolean | undefined)[] = []
+    const get = createCiWatch({
+      read: (asking) => {
+        told.push(asking)
+        return Promise.resolve(report(running))
+      },
+      refs: () => 'a',
+    })
+    await get()
+    await Promise.all([get(), get(true)])
+    expect(told).toEqual([false, false, true])
+  })
+
   it('goes on asking while a run is in progress', async () => {
     const { state, get } = watch()
     state.answer = report(running)

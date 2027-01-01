@@ -19,6 +19,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-154 (S) "Actualizar" really asks GitHub**
+  - Type: Tools.
+  - Summary: The button on the board brings new data, or says why it cannot.
+  - Acceptance: tapping it asks GitHub even if the kept answer is recent or few requests are left, keeping the last
+    5 in reserve; with only those left it says when they come back; the automatic refresh stays as it was.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

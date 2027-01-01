@@ -18,7 +18,7 @@ export function createCiWatch({
   refs,
   now = Date.now,
 }: {
-  read: () => Promise<CiReport>
+  read: (asked: boolean) => Promise<CiReport>
   refs: () => string
   now?: () => number
 }) {
@@ -29,9 +29,9 @@ export function createCiWatch({
   let known = new Set<number>()
   let asking: Promise<void> | undefined
 
-  const ask = async () => {
+  const ask = async (asked: boolean) => {
     try {
-      const report = await read()
+      const report = await read(asked)
       view = { report, error: undefined }
       if (report.runs.some((run) => !known.has(run.id))) until = 0
     } catch (error) {
@@ -54,7 +54,9 @@ export function createCiWatch({
     seen = current
     const running = view?.report?.runs.some((run) => run.status !== 'completed')
     if (asked || !view || running || view.report?.behind || now() < until) {
-      asking ??= ask().finally(() => (asking = undefined))
+      // A question already on its way may answer with what was kept.
+      if (asked) await asking
+      asking ??= ask(asked).finally(() => (asking = undefined))
       await asking
     }
     const { report, error } = view!
@@ -68,7 +70,7 @@ export function createCiWatch({
 
 export const watchGitCi = (root: string) =>
   createCiWatch({
-    read: () => readGitCi(root),
+    read: (asked) => readGitCi(root, asked),
     refs: () =>
       execFileSync('git', ['for-each-ref', '--format=%(refname) %(objectname)'], {
         cwd: root,

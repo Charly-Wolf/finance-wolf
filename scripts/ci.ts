@@ -191,6 +191,7 @@ export async function readCi({
   fetch: ask = fetch,
   now: time = Date.now,
   covers,
+  asking = false,
 }: {
   repo: string
   cacheFile: string
@@ -198,6 +199,8 @@ export async function readCi({
   now?: () => number
   /** Whether a run of this commit checked the code that is pushed now. */
   covers?: ((sha: string) => boolean) | undefined
+  /** Someone wants new data now: only the reserve holds a request back. */
+  asking?: boolean | undefined
 }): Promise<CiReport> {
   const now = time()
   const cache = load(cacheFile)
@@ -212,7 +215,7 @@ export async function readCi({
   ): Promise<Body | undefined> {
     const kept = cache.entries[path]
     const body = kept?.body as Body | undefined
-    if (kept && (final(body as Body, kept.at) || now - kept.at < FRESH)) return body
+    if (kept && (final(body as Body, kept.at) || (!asking && now - kept.at < FRESH))) return body
     const quota = cache.reset !== undefined && now < cache.reset ? cache.remaining : undefined
     const spare = quota === undefined ? undefined : quota - RESERVE
     if (spare !== undefined && spare <= 0) {
@@ -223,7 +226,7 @@ export async function readCi({
       spare !== undefined && spare < LOW
         ? Math.max(FRESH, (((cache.reset ?? now) - now) * (1 + running)) / spare)
         : FRESH
-    if (kept && now - kept.at < wait) return body
+    if (!asking && kept && now - kept.at < wait) return body
     try {
       const response = await ask(`https://api.github.com/repos/${repo}/${path}`, {
         headers: { accept: 'application/vnd.github+json', 'user-agent': 'ci-status' },
@@ -425,12 +428,13 @@ export function formatReport({ runs, age, remaining, note }: CiReport, plain = t
 }
 
 /** The runs of the repository in `root`, through the cache of this computer. */
-export async function readGitCi(root: string) {
+export async function readGitCi(root: string, asking = false) {
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' })
   // The same files that `paths-ignore` of the workflow skips: a push of only those starts no run.
   const unchecked = ['KANBAN.md', 'CLAUDE_HANDOFF.md', 'CLAUDE.md', 'AGENTS.md', 'docs', '.claude']
   return readCi({
+    asking,
     repo: repoOf(git('remote', 'get-url', 'origin')),
     cacheFile: join(root, 'node_modules/.cache/finance-wolf/ci.json'),
     covers: (sha) => {
