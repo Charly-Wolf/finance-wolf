@@ -18,6 +18,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-142 (M) Project dashboard**
+  - Why: see the status at a glance, without reading the .md files.
+  - Acceptance: `npm run board` opens a page with the current phase, the owner's pending tasks, the Kanban and the
+    ideas, all read from the .md files, which are never written.
+  - Out of scope: editing from the page, reloading by itself, and the app for several projects.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -41,7 +47,7 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 
 ### Part D: tools the owner runs
 
-It does not block closing the phase. All its cards are done.
+It does not block closing the phase. FW-142 is in Review.
 
 ## Phase 2: Sierra bills
 

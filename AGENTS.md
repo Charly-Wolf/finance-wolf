@@ -81,6 +81,7 @@ npm run lint        # eslint + prettier --check
 npm run format      # prettier --write
 npm run typecheck   # tsc -b
 npm run db:copy-prod                 # owner only: replaces the local database with a copy of production (real data)
+npm run board                        # phase, pending tasks, Kanban and ideas on one page, read from the .md files
 npm run dev                          # owner only: migrates that copy, builds web, serves :8787 (built) and :5173 (hot reload)
 npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts after editing wrangler.jsonc
 npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in apps/api/drizzle after editing src/db/schema.ts

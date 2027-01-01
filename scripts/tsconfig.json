@@ -10,6 +10,7 @@
   "include": [
     "import-excel.ts",
     "import",
+    "board.ts",
     "copy-prod.ts",
     "dev.ts",
     "restore-drill.ts",

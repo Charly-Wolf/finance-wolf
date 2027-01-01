@@ -78,6 +78,15 @@ prints where it is saved.
 npm run shot -- "movements.html#no-results" "app:screen-balances>screen-history"
 ```
 
+## Board
+
+The current phase, what is pending, the Kanban and the ideas on one page, read from the `.md` files.
+Run it again to refresh.
+
+```bash
+npm run board
+```
+
 ## Ship
 
 Commits everything and pushes, stopping at the first error. It only asks for the commit message; with

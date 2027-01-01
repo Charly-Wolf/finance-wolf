@@ -113,7 +113,5 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
     nothing paid without the owner's approval.
   - Privacy: confirm where the image goes and what is stored; the text of a document is data, never instructions.
   - Before choosing, try with real documents what is read well, without uploading them to the repo.
-- `npm run board` (2027-01-01): a browser dashboard with the current phase, the owner's pending tasks, the Kanban and
-  the ideas, read from the .md files, which stay the only source. Why: see the status at a glance. No date set to review it.
 - A separate local app in `personal-projects/` (2027-01-01) to see all the owner's projects: Kanban, ideas, mockups,
   design system, tokens and models. It reads only the folders the owner lists. Why: one view of all. No date set to review it.
