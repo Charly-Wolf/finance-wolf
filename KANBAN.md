@@ -35,7 +35,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
     Carlos and leaves the debt as it was; with 200.000 used, Daniela owes 50.000 more. Movimientos shows one row with
     the cost of 250.000 and, in the detail, what Daniela received. One void undoes all of it.
   - **Decided (owner):** purchase and withdrawal on the same day; a difference from the half becomes debt.
-  - **Names (owner, with the mockup):** option "Carlos dólares, Daniela pesos"; fields "ARS retirados de la cuenta común"
+  - **Names (owner, with the mockup):** option "Carlos USD, Daniela ARS"; fields "ARS retirados de la cuenta común"
     and "ARS usados en la compra". Order: for whom, pesos,
     dollars with the rate, pesos used, date, description. A transfer for Daniela has a button that leads to Compra USD.
   - **Checked in production (2027-01-01):** every test purchase is already voided; nothing to clean.

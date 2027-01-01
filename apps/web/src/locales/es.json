@@ -126,8 +126,8 @@
       "halfEach": "{amount} para cada uno. El saldo entre ustedes no cambia.",
       "halfUneven": "{amount} para Carlos y {other} para Daniela. El saldo entre ustedes no cambia.",
       "owners": {
-        "split": "Carlos dólares, Daniela pesos",
-        "half": "Mitad cada uno"
+        "split": "Carlos USD, Daniela ARS",
+        "half": "Mitad exacta cada uno"
       },
       "ownerDetails": {
         "split": "Cada uno su parte",

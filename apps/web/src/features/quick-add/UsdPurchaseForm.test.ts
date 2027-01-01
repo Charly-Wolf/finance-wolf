@@ -216,7 +216,7 @@ describe('dollars for Carlos and the rest for Daniela', () => {
       'false',
       'false',
     ])
-    expect(options[0]?.text()).toBe('Carlos dólares, Daniela pesosCada uno su parte')
+    expect(options[0]?.text()).toBe('Carlos USD, Daniela ARSCada uno su parte')
     expect(wrapper.findAll('.field > label > span').map((label) => label.text())).toEqual([
       'ARS retirados de la cuenta común',
       'USD comprados',
