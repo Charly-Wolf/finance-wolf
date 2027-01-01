@@ -223,7 +223,7 @@ h2{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08
 .step{flex:1;border-top:3px solid var(--line);padding:10px 10px 8px 0;color:var(--muted);text-decoration:none}
 .step.current{flex:2;border-color:var(--accent);color:var(--text);font-weight:600}
 .goal{margin:6px 0 10px;max-width:75ch}
-h2.bar{display:flex;justify-content:space-between;align-items:center}
+.section>summary{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 button{font:inherit;color:var(--muted);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
 .row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
@@ -279,6 +279,10 @@ const tag = (text: string, colour = 'violet') =>
 
 const fold = (key: string, title: string, body: string, attributes = ' class="card"') =>
   `<details${attributes} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
+
+/** A part of the page that folds by its title; open until the owner closes it. */
+const section = (id: string, title: string, body: string) =>
+  fold(`section:${id}`, title, body, ` class="section" id="${id}" open`)
 
 const labelled = /^(Why|Acceptance|Out of scope|Questions): /
 
@@ -604,6 +608,10 @@ document.addEventListener('click', (event) => {
   }
   // Only the backdrop is the dialog itself: its content fills it.
   if (target === modal) return modal.close()
+  // A link to a closed section, or to something inside it, opens it.
+  const anchor = target.closest('a[href^="#"]')?.getAttribute('href').slice(1)
+  for (let at = anchor && document.getElementById(anchor); at; at = at.parentElement)
+    if (at.tagName === 'DETAILS') at.open = true
   const link = target.closest('[data-open]')
   if (link) document.getElementById(link.dataset.open).open = true
   const chosen = target.closest('[data-filter]')
@@ -642,21 +650,22 @@ export function renderBoard(board: Board, version = '') {
 <div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
 ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map(escape).join(' · ')}</div>` : ''}
 ${numbers(board)}
-<h2>CI</h2>
-<div class="card" id="ci"><span class="muted">Consultando…</span></div>
+${section('ci-section', 'CI', '<div class="card" id="ci"><span class="muted">Consultando…</span></div>')}
 ${timeline(phases, later)}
-<h2 id="kanban" class="bar">Kanban <button id="all" type="button">Abrir / cerrar todas</button></h2>
+${section(
+  'kanban',
+  'Kanban',
+  `<div class="filters"><button id="all" type="button">Abrir / cerrar todas</button></div>
 ${stages(current, later)}
 ${filters([...next, ...doing, ...review, ...later.flatMap(({ cards }) => cards)])}
 <div class="cols">
 ${column('next', 'Próximas', 'muted', [...here(next), ...elsewhere])}
 ${column('doing', 'En curso', 'amber', here(doing))}
 ${column('review', 'En revisión', 'violet', here(review))}
-</div>
-<h2 id="pending">Tus pendientes</h2>
-<div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>
-<h2 id="ideas">Ideas</h2>
-<div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>
+</div>`,
+)}
+${section('pending', 'Tus pendientes', `<div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>`)}
+${section('ideas', 'Ideas', `<div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>`)}
 ${archive(archived)}
 ${templates}`
   return `<!doctype html>
@@ -669,7 +678,7 @@ ${templates}`
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
 <a href="#numbers">Resumen</a>
-<a href="#ci">CI</a>
+<a href="#ci-section">CI</a>
 <a href="#kanban">Kanban <span>${open}</span></a>
 <a href="#pending">Pendientes <span>${pending.length}</span></a>
 <a href="#ideas">Ideas <span>${ideas.length}</span></a>
