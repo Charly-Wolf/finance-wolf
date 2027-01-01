@@ -361,3 +361,11 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
     while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
   - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
+- **FW-152** Edit a dollar purchase from Movimientos (checked by the owner on the phone, 2027-01-01)
+  - Type: App.
+  - Summary: A wrong dollar purchase is corrected in its own form instead of being voided and typed again.
+  - Acceptance: every purchase the form can show has "Editar" and opens filled, including one from part of a
+    withdrawal (FW-137); saving writes a reversal and a new entry in one batch; balances, debt and "my part" in ARS
+    and USD are as if entered right the first time; both can edit; voided ones cannot; one marked as before the
+    opening needs a live opening; one with common dollars is only voided.
+  - Out of scope: settlements stay void and enter again.

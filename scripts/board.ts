@@ -9,7 +9,7 @@ import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createBackup } from './board-backup.ts'
-import { actionsOf, renderCi, watchGitCi } from './board-ci.ts'
+import { renderCi, watchGitCi } from './board-ci.ts'
 
 export type Sources = {
   roadmap: string
@@ -202,7 +202,7 @@ const inline = (text: string) =>
 
 // Its own dark look, on purpose not the app's tokens.
 const style = `
-:root{color-scheme:dark;--bg:#08090b;--panel:#101216;--raised:#171a20;--line:#ffffff14;--text:#edeef0;--muted:#8b909c;--accent:#2dd4a7;--violet:#8b7cf6;--amber:#f5b544;--blue:#5aa2ff;--red:#f8716f}
+:root{color-scheme:dark;--bg:#08090b;--panel:#101216;--raised:#171a20;--line:#ffffff14;--text:#edeef0;--muted:#8b909c;--accent:#2dd4a7;--violet:#8b7cf6;--amber:#f5b544;--blue:#5aa2ff;--red:#f8716f;--pink:#f472b6}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:220px minmax(0,1fr)}
 nav{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:20px 12px}
@@ -273,6 +273,8 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
 #ci-mini{display:block;background:var(--panel);border:1px solid var(--line);margin:4px 0;font-size:12px}#ci-mini .title{font-weight:400;font-size:12px}
 #ci .title{font-size:15px;font-weight:650;margin-bottom:2px}.chip{font:600 12px ui-monospace,monospace;padding:1px 8px;border-radius:6px;color:var(--bg);background:var(--violet)}
+#ci .chip,#ci-mini .chip{color:var(--muted);background:none;border:1px solid var(--line)}
+.wf{display:inline-block;padding:1px 10px;border-radius:7px;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--bg);background:var(--blue)}.wf.deploy{background:var(--pink)}.wf.backup{background:var(--violet)}#ci a.wf{margin:0 4px 0 2px;color:var(--bg);text-decoration:none}
 .said{margin:10px 0 0}.said:empty{display:none}.said pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin:6px 0 0}
 progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
@@ -759,7 +761,6 @@ export const createBoardServer = (
   ci = watchGitCi(root),
   backup = createBackup(root),
 ) => {
-  const actions = actionsOf(root)
   const token = randomBytes(16).toString('hex')
   return createServer((request, response) => {
     // Another site's name pointing here must not read the files.
@@ -797,7 +798,7 @@ export const createBoardServer = (
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store',
         })
-        response.end(renderCi(view, actions))
+        response.end(renderCi(view))
       })
       return
     }

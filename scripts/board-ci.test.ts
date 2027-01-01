@@ -209,13 +209,20 @@ describe('renderCi', () => {
     expect(done).toMatch(/<template class="mini">.*✔.*FW-148.*<\/template>/)
   })
 
-  it('links to the Actions pages, also without data', () => {
-    const drawn = renderCi(
-      { report: undefined, error: 'sin git' },
-      'https://github.com/me/app/actions',
+  it('labels each run by its kind, and the label opens it', () => {
+    const drawn = (over: Partial<Run>) => renderCi({ report: report(run(over)), error: undefined })
+    const label = (kind: string, text: string) =>
+      `<a class="wf ${kind}" href="https://github.com/me/app/actions/runs/1" target="_blank" rel="noreferrer">${text} ↗</a>`
+    expect(drawn({})).toContain(label('ci', 'CI'))
+    expect(drawn({ branch: 'deploy-20300101' })).toContain(label('deploy', 'DEPLOY'))
+    expect(drawn({ event: 'workflow_dispatch' })).toContain(label('deploy', 'DEPLOY'))
+    expect(drawn({ name: 'Backup', branch: 'backup-20300101' })).toContain(
+      label('backup', 'BACKUP'),
     )
-    expect(drawn).toContain('href="https://github.com/me/app/actions/workflows/ci.yml"')
-    expect(drawn).toContain('href="https://github.com/me/app/actions/workflows/backup.yml"')
+    expect(drawn({})).not.toContain('ver en GitHub')
+    expect(drawn({})).not.toContain('/actions/workflows/')
+    const side = /<template class="mini">(.*?)<\/template>/.exec(drawn({ branch: 'deploy-1' }))?.[1]
+    expect(side).toContain('<span class="wf deploy">DEPLOY</span>')
   })
 
   it('offers to retry a failed run, and warns when that may deploy', () => {
