@@ -77,12 +77,18 @@ Rule: not a bullet.
 describe('readBoard', () => {
   const board = readBoard(sources)
 
-  it('reads the current phase, its goal and its exit criteria', () => {
-    expect(board.phase).toEqual({
-      name: 'Phase 1: Garden',
-      goal: 'everyone knows what to water.',
-      criteria: ['Both see the same calendar.', 'Nobody forgets a plant.'],
-    })
+  it('reads every phase, with the goal, the open cards and the exit criteria', () => {
+    expect(board.phases).toEqual([
+      {
+        name: 'Phase 1: Garden',
+        goal: 'everyone knows what to water.',
+        criteria: ['Both see the same calendar.', 'Nobody forgets a plant.'],
+        current: true,
+        cards: 1,
+      },
+      { name: 'Phase 2: Compost', goal: '', criteria: [], current: false, cards: 1 },
+      { name: 'No phase yet', goal: '', criteria: [], current: false, cards: 1 },
+    ])
   })
 
   it('reads what the owner has pending', () => {
@@ -154,17 +160,38 @@ describe('renderBoard', () => {
     expect(page).toContain('<b>bold</b>')
   })
 
-  it('folds the description of a card, in the columns and in the other phases', () => {
-    const kanban = sources.kanban.replace(
+  const withKanban = (from: string, to: string) =>
+    renderBoard(readBoard({ ...sources, kanban: sources.kanban.replace(from, to) }))
+
+  it('makes the whole card open its description, in the columns and in the other phases', () => {
+    const page = withKanban(
       '- **HU-020 (L) Compost bin**\n',
       '- **HU-020 (L) Compost bin**\n  - Why: `a<b`.\n',
     )
-    const page = renderBoard(readBoard({ ...sources, kanban }))
-    expect(page).toContain(
-      '<details class="about" data-key="card:HU-011"><summary>List of plants</summary><p>Acceptance: listed.</p></details>',
+    expect(page).toMatch(
+      /<details class="task" data-key="card:HU-011"><summary><small><span class="id">HU-011.*?<\/small>List of plants<span class="holds">/,
     )
     expect(page).toContain(
-      '<details class="about" data-key="card:HU-020"><summary>Compost bin</summary><p>Why: <code>a&lt;b</code>.</p></details>',
+      '<div class="part why"><h4>💡 Why</h4><ul><li><code>a&lt;b</code>.</li></ul></div>',
+    )
+  })
+
+  it('labels the description and cuts it into short bullets', () => {
+    const page = withKanban(
+      '  - Acceptance: listed.\n',
+      '  - Acceptance: listed; sorted (by bed; by name). Shows `a; b`.\n  - Acceptance: printed.\n  - Out of scope: photos.\n  - A loose note.\n',
+    )
+    expect(page).toContain(
+      '<div class="part acceptance"><h4>✅ Acceptance</h4><ul><li>listed</li><li>sorted (by bed; by name).</li><li>Shows <code>a; b</code>.</li><li>printed.</li></ul></div>' +
+        '<div class="part scope"><h4>🚫 Out of scope</h4><ul><li>photos.</li></ul></div>' +
+        '<div class="part"><ul><li>A loose note.</li></ul></div>',
+    )
+  })
+
+  it('says on a closed card what its description holds', () => {
+    const page = renderBoard(readBoard(sources))
+    expect(page).toContain(
+      'List of plants<span class="holds"><span class="acceptance">✅ 1</span></span></summary>',
     )
   })
 
@@ -172,6 +199,60 @@ describe('renderBoard', () => {
     const page = renderBoard(readBoard(sources))
     expect(page).toContain('</small>Watering calendar</div>')
     expect(page).not.toContain('data-key="card:HU-012"')
+  })
+
+  it('puts numbers, phases, Kanban, pending tasks and ideas in that order', () => {
+    const page = renderBoard(readBoard(sources))
+    const places = ['numbers', 'phases', 'kanban', 'pending', 'ideas'].map((id) =>
+      page.indexOf(`id="${id}"`),
+    )
+    expect(places).not.toContain(-1)
+    expect(places).toEqual([...places].sort((a, b) => a - b))
+  })
+
+  it('counts what waits for the owner, without the questions of later phases', () => {
+    const page = renderBoard(readBoard(sources))
+    expect(page).toContain(
+      '<a class="number you warn" href="#pending"><span>Te toca a vos</span><strong>2</strong><small>1 pendiente · 1 por verificar</small></a>',
+    )
+    expect(page).toContain(
+      '<a class="number" href="#doing"><span>En curso</span><strong>1</strong><small>HU-011</small></a>',
+    )
+    expect(page).toContain('<a class="number" href="#review">')
+    expect(page).toContain('<a class="number" href="#next">')
+  })
+
+  it('turns the review number red at three cards', () => {
+    const cards = [1, 2, 3].map((n) => `- **HU-04${n} (S) Card**`).join('\n')
+    const page = withKanban('## Review\n', `## Review\n\n${cards}\n`)
+    expect(page).toContain('<a class="number bad" href="#review">')
+  })
+
+  it('links each phase to its cards', () => {
+    const page = renderBoard(readBoard(sources))
+    expect(page).toContain('<a class="step current" href="#kanban">')
+    expect(page).toContain('<a class="step" href="#phase-2" data-open="phase-2">')
+    expect(page).toContain('<details class="card" id="phase-2" data-key="Phase 2: Compost">')
+    expect(page).toContain('<a class="step" href="#no-phase-yet" data-open="no-phase-yet">')
+  })
+
+  it('does not link a phase that has no cards section', () => {
+    const roadmap = `${sources.roadmap}\n## Phase 3: Greenhouse\n`
+    const page = renderBoard(readBoard({ ...sources, roadmap }))
+    expect(page).toContain('<span class="step">Phase 3: Greenhouse · 0</span>')
+    expect(page).not.toContain('data-open="phase-3"')
+  })
+
+  it('does not cut a point at an abbreviation', () => {
+    const page = withKanban('Acceptance: listed.', 'Acceptance: by bed, e.g. `A1`, vs. Name order.')
+    expect(page).toContain('<li>by bed, e.g. <code>A1</code>, vs. Name order.</li>')
+  })
+
+  it('folds the exit criteria and each pending task', () => {
+    const page = renderBoard(readBoard(sources))
+    expect(page).toContain('data-key="criteria"><summary>Criterios de salida</summary>')
+    expect(page).toContain('<details class="clamp" data-key="pending:try the reminder.">')
+    expect(page).not.toContain('○')
   })
 
   it('warns about a missing section', () => {

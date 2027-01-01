@@ -29,6 +29,16 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Acceptance: a card's sub-bullets, folded; a click opens them and they stay open when the board updates itself.
   - Acceptance: the same in the three columns and in "Otras fases"; a card without sub-bullets looks as before.
 
+- **FW-146 (M) `npm run board` readable at a glance**
+  - Acceptance: numbers on top (Te toca a vos, En curso, En revisión, Próximas, with IDs), each a link to its section; amber
+    with something pending, red with 3 in Review. Then phases, Kanban, pending tasks and ideas.
+  - Acceptance: a line of the roadmap phases (current with its goal, later ones dimmed, card count, click to its
+    cards) and the exit criteria folded, without ticks or percentage.
+  - Acceptance: card descriptions with labels and short bullets; the whole card opens it, plus "abrir/cerrar todas";
+    pending tasks cut to 2 lines; what is open stays open when the board updates itself.
+  - Acceptance: each label of a card has its colour and emoji, and a closed card shows which ones it holds.
+  - Out of scope: the GitHub runs (FW-144).
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -53,6 +63,19 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 ### Part D: tools the owner runs
 
 It does not block closing the phase.
+
+- **FW-147 (M) Archived cards and card links on `npm run board`** (before FW-144)
+  - Acceptance: the archived cards, folded at the end, with a search box.
+  - Acceptance: a card ID anywhere on the page is a link that opens that card in a modal, without losing the place.
+  - Out of scope: a modal on the cards of the columns; they keep opening in place.
+
+- **FW-148 (M) Card summary and type on `npm run board`** (after FW-147)
+  - Why: to know what a card is about without opening it.
+  - Acceptance: each open card has a one-line `Summary` in plain English, shown with 💬 on the closed card and not
+    repeating the title; the card rule in "Rules" and the `finance-wolf-slice` skill include it.
+  - Acceptance: each open card has one type (App, Tools, Security or Docs), with its colour and emoji, and the Kanban
+    can be filtered by it.
+  - Out of scope: epics; the phases already group the cards.
 
 - **FW-144 (S) The runs on `npm run board`** (after FW-143)
   - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only

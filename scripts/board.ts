@@ -1,4 +1,4 @@
-// `npm run board`: the phase, the pending tasks, the Kanban and the ideas on one page, read from the
+// `npm run board`: the numbers, the phases, the Kanban, the pending tasks and the ideas on one page, read from the
 // .md files, which stay the only source and are never written. It keeps running, and the open page
 // follows their changes.
 import { spawnSync } from 'node:child_process'
@@ -10,8 +10,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export type Sources = { roadmap: string; kanban: string; ideas: string; handoff: string }
 export type Card = { id: string; size: string; title: string; details: string[] }
+export type Phase = {
+  name: string
+  goal: string
+  criteria: string[]
+  current: boolean
+  cards: number
+}
 export type Board = {
-  phase: { name: string; goal: string; criteria: string[] } | undefined
+  phases: Phase[]
   pending: { kind: string; text: string }[]
   next: Card[]
   doing: Card[]
@@ -66,9 +73,8 @@ export function readBoard({ roadmap, kanban, ideas, handoff }: Sources): Board {
     return found?.body ?? ''
   }
 
-  const current = sectionsOf(roadmap).find(({ name }) => name.includes('(current)'))
-  if (!current) missing.push('docs/ROADMAP.md: current phase')
-  const criteria = current?.body.split('**Exit criteria**')[1]?.split(/^\*\*/m)[0] ?? ''
+  const planned = sectionsOf(roadmap).filter(({ name }) => name.startsWith('Phase '))
+  if (!planned.some(isCurrent)) missing.push('docs/ROADMAP.md: current phase')
 
   const sections = sectionsOf(kanban)
   const doing = cardsOf(find(sections, 'In Progress', 'KANBAN.md: In Progress'))
@@ -84,12 +90,34 @@ export function readBoard({ roadmap, kanban, ideas, handoff }: Sources): Board {
     .filter((item) => item.startsWith('**Pending:**'))
     .map((item) => ({ kind: 'Pendiente', text: item.replace('**Pending:**', '').trim() }))
 
+  const later = other.map(({ name, body }) => ({ name, cards: cardsOf(body) }))
+  const phases = planned.map((section) => {
+    const { name, body } = section
+    const current = isCurrent(section)
+    const number = name.split(':')[0]
+    const criteria = body.split('**Exit criteria**')[1]?.split(/^\*\*/m)[0] ?? ''
+    return {
+      name: name.replace(' (current)', ''),
+      goal: after(body, '**Goal:**'),
+      criteria: current ? bulletsOf(criteria) : [],
+      current,
+      cards: current
+        ? next.length
+        : (later.find((found) => found.name.split(':')[0] === number)?.cards.length ?? 0),
+    }
+  })
+  const loose = later
+    .filter(({ name }) => name.startsWith('No phase'))
+    .map(({ name, cards }) => ({
+      name,
+      goal: '',
+      criteria: [],
+      current: false,
+      cards: cards.length,
+    }))
+
   return {
-    phase: current && {
-      name: current.name.replace(' (current)', ''),
-      goal: after(current.body, '**Goal:**'),
-      criteria: bulletsOf(criteria),
-    },
+    phases: [...phases, ...loose],
     pending: [
       ...waiting,
       ...verify.map((text) => ({ kind: 'Verificar', text })),
@@ -101,7 +129,7 @@ export function readBoard({ roadmap, kanban, ideas, handoff }: Sources): Board {
     next,
     doing,
     review,
-    later: other.map(({ name, body }) => ({ name, cards: cardsOf(body) })),
+    later,
     ideas: bulletsOf(ideas).map((text) => ({
       title: (text.split(/ \(20\d\d|: |\. /)[0] ?? text).replace(/[:.]$/, ''),
       text,
@@ -122,7 +150,7 @@ const inline = (text: string) =>
 
 // Its own dark look, on purpose not the app's tokens.
 const style = `
-:root{color-scheme:dark;--bg:#08090b;--panel:#101216;--raised:#171a20;--line:#ffffff14;--text:#edeef0;--muted:#8b909c;--accent:#2dd4a7;--violet:#8b7cf6;--amber:#f5b544;--blue:#5aa2ff}
+:root{color-scheme:dark;--bg:#08090b;--panel:#101216;--raised:#171a20;--line:#ffffff14;--text:#edeef0;--muted:#8b909c;--accent:#2dd4a7;--violet:#8b7cf6;--amber:#f5b544;--blue:#5aa2ff;--red:#f8716f}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:220px minmax(0,1fr)}
 nav{position:sticky;top:0;height:100vh;border-right:1px solid var(--line);padding:20px 12px}
@@ -134,9 +162,19 @@ main{padding:28px 36px 60px;max-width:1200px;width:100%}
 h1{margin:0;font-size:26px;letter-spacing:-.02em}
 h2{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .muted{color:var(--muted)}code{font-size:.9em;color:var(--accent)}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;align-items:start}
+.numbers{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:14px;margin-top:22px}
+.number{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px;color:inherit;text-decoration:none}
+.number:hover,a.step:hover{background:var(--raised)}
+.number span,.number small{color:var(--muted)}.number strong{font-size:32px;line-height:1.2}
+.you strong{font-size:52px}.warn{border-color:var(--amber)}.warn strong{color:var(--amber)}
+.bad{border-color:var(--red)}.bad strong{color:var(--red)}
+.line{display:flex;margin-top:22px}
+.step{flex:1;border-top:3px solid var(--line);padding:10px 10px 8px 0;color:var(--muted);text-decoration:none}
+.step.current{flex:2;border-color:var(--accent);color:var(--text);font-weight:600}
+.goal{margin:6px 0 10px;max-width:75ch}
+h2.bar{display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;color:var(--muted);background:var(--raised);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-.hero{background:radial-gradient(500px 220px at 0 0,#2dd4a722,transparent),var(--panel)}
 .row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
 .tag{font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--c,var(--muted))}
 .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -144,13 +182,28 @@ h2{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08
 .col header{display:flex;gap:8px;align-items:center;padding:4px 6px;font-weight:600}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .task{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
-.task small{display:flex;justify-content:space-between;color:var(--muted);font:11px ui-monospace,monospace;margin-bottom:6px}
-.task .about{margin:0;padding:0;border:0}.task summary{font-weight:400}.task p{margin:8px 0 0;color:var(--muted);overflow-wrap:anywhere}
+.task{border-left:4px solid var(--c,var(--line));font-size:15px;font-weight:600}
+.task small{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.id{font:12px ui-monospace,monospace;color:var(--muted)}
+.task .tag{background:color-mix(in srgb,var(--c) 18%,transparent);border-color:var(--c)}
+details.task{padding:0;margin-bottom:0}.task summary{list-style:none;padding:14px}
+.task summary::-webkit-details-marker{display:none}
+.holds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px}
+.holds::after{content:'▾ ver';margin-left:auto;color:var(--muted);font-weight:400}.task[open] .holds::after{content:'▴ cerrar'}
+.holds span{padding:1px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent)}
+.task[open] .holds span{display:none}
+.task .about{padding:0 10px 12px;font-size:13.5px;font-weight:400;overflow-wrap:anywhere}
+.part{margin-top:10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c,var(--muted)) 10%,transparent)}
+.task h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--c)}
+.task ul{margin:0;padding-left:16px}.task li+li{margin-top:8px}.task li::marker{color:var(--c,var(--muted))}
+.why{--c:var(--amber)}.acceptance{--c:var(--accent)}.scope{--c:var(--red)}.questions{--c:var(--blue)}
+.clamp{margin:0;padding:10px 0;border-top:1px solid var(--line)}.clamp summary{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.clamp:not([open]) .text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:18px;margin-top:8px;text-align:center;color:var(--muted)}
-details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}details details{margin:0;padding:8px 0;border-top:1px solid var(--line)}details details summary{font-weight:400}
+details{margin-bottom:8px;scroll-margin-top:16px}summary{cursor:pointer;font-weight:600}details details{margin:0;padding:8px 0;border-top:1px solid var(--line)}details details summary{font-weight:400}
 .warning{border-color:var(--amber);margin-top:16px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
-@media (max-width:800px){body{display:block}nav{display:none}.bento,.cols{grid-template-columns:1fr}main{padding:18px}}
+@media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}
 `
 
 const sizeColour: Record<string, string> = { S: 'accent', M: 'amber', L: 'violet' }
@@ -159,19 +212,134 @@ const kindColour: Record<string, string> = { Pendiente: 'amber', Verificar: 'blu
 const tag = (text: string, colour = 'violet') =>
   `<span class="tag" style="--c:var(--${colour})">${escape(text)}</span>`
 
-const fold = (key: string, title: string, body: string, kind = ' class="card"') =>
-  `<details${kind} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
+const fold = (key: string, title: string, body: string, attributes = ' class="card"') =>
+  `<details${attributes} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
 
-const task = ({ id, size, title, details }: Card) => {
-  const text = details.map((detail) => `<p>${inline(detail)}</p>`).join('')
-  const about = text ? fold(`card:${id}`, inline(title), text, ' class="about"') : inline(title)
-  return `<div class="task"><small>${escape(id)}${tag(size, sizeColour[size])}</small>${about}</div>`
+const labelled = /^(Why|Acceptance|Out of scope|Questions): /
+
+// Each label has its own emoji and colour (the class), to be found without reading.
+const parts: Record<string, { emoji: string; kind: string }> = {
+  Why: { emoji: '💡', kind: 'why' },
+  Acceptance: { emoji: '✅', kind: 'acceptance' },
+  'Out of scope': { emoji: '🚫', kind: 'scope' },
+  Questions: { emoji: '❓', kind: 'questions' },
 }
 
-const column = (name: string, colour: string, cards: Card[]) =>
-  `<div class="col"><header style="--c:var(--${colour})"><span class="dot"></span>${name} <span class="muted">${cards.length}</span></header>${
+/** The sentences and `;` clauses of a text, without cutting code, bold or parentheses. */
+const pointsOf = (text: string) => {
+  const points: string[] = []
+  let code = false
+  let bold = false
+  let depth = 0
+  let start = 0
+  for (const { 0: mark, index } of text.matchAll(
+    /`|\*\*|\(|\)|;\s+|(?<!\b(?:e\.g|i\.e|vs))\.\s+(?=[A-Z`])/g,
+  )) {
+    if (mark === '`') code = !code
+    else if (code) continue
+    else if (mark === '**') bold = !bold
+    else if (mark === '(') depth++
+    else if (mark === ')') depth--
+    else if (!bold && depth <= 0) {
+      points.push(text.slice(start, mark.startsWith('.') ? index + 1 : index))
+      start = index + mark.length
+    }
+  }
+  return [...points, text.slice(start)].filter(Boolean)
+}
+
+/** The sub-bullets of a card as short points, together under their label. */
+const groupsOf = (details: string[]) => {
+  const groups = new Map<string, string[]>()
+  for (const detail of details) {
+    const label = labelled.exec(detail)?.[1] ?? ''
+    const points = groups.get(label) ?? []
+    groups.set(label, [...points, ...pointsOf(detail.replace(labelled, ''))])
+  }
+  return [...groups]
+}
+
+const describe = (label: string, points: string[]) => {
+  const part = parts[label]
+  const heading = part ? `<h4>${part.emoji} ${label}</h4>` : ''
+  const items = points.map((point) => `<li>${inline(point)}</li>`).join('')
+  return `<div class="part${part ? ` ${part.kind}` : ''}">${heading}<ul>${items}</ul></div>`
+}
+
+/** What a closed card says it holds: each label with its number of points. */
+const holds = (groups: [string, string[]][]) =>
+  groups
+    .map(([label, points]) => {
+      const part = parts[label]
+      return part ? `<span class="${part.kind}">${part.emoji} ${points.length}</span>` : ''
+    })
+    .join('')
+
+const task = ({ id, size, title, details }: Card) => {
+  const head = `<small><span class="id">${escape(id)}</span>${tag(size, sizeColour[size])}</small>${inline(title)}`
+  if (!details.length) return `<div class="task">${head}</div>`
+  const groups = groupsOf(details)
+  const about = groups.map(([label, points]) => describe(label, points)).join('')
+  return fold(
+    `card:${id}`,
+    `${head}<span class="holds">${holds(groups)}</span>`,
+    `<div class="about">${about}</div>`,
+    ' class="task"',
+  )
+}
+
+const column = (id: string, name: string, colour: string, cards: Card[]) =>
+  `<div class="col" id="${id}" style="--c:var(--${colour})"><header><span class="dot"></span>${name} <span class="muted">${cards.length}</span></header>${
     cards.map(task).join('') || '<div class="empty">Nada por acá</div>'
   }</div>`
+
+const number = (href: string, label: string, value: number, under: string, kind = '') =>
+  `<a class="number${kind}" href="#${href}"><span>${label}</span><strong>${value}</strong><small>${escape(under)}</small></a>`
+
+const numbers = ({ pending, next, doing, review }: Board) => {
+  const count = (kind: string) => pending.filter((task) => task.kind === kind).length
+  const waiting = count('Pendiente')
+  const verify = count('Verificar')
+  const mine = waiting + verify
+  const ids = (cards: Card[]) => cards.map(({ id }) => id).join(' · ') || '—'
+  const under = `${waiting} pendiente${waiting === 1 ? '' : 's'} · ${verify} por verificar`
+  return `<div class="numbers" id="numbers">
+${number('pending', 'Te toca a vos', mine, under, mine ? ' you warn' : ' you')}
+${number('doing', 'En curso', doing.length, ids(doing))}
+${number('review', 'En revisión', review.length, ids(review), review.length >= 3 ? ' bad' : '')}
+${number('next', 'Próximas', next.length, ids(next))}
+</div>`
+}
+
+/** `Phase 2: Compost` is `phase-2`: where its cards are on the page. */
+const anchor = (name: string) => (name.split(':')[0] ?? name).toLowerCase().replace(/\s+/g, '-')
+
+const timeline = (phases: Phase[], later: Board['later']) => {
+  const sections = new Set(later.map(({ name }) => anchor(name)))
+  const current = phases.find((phase) => phase.current)
+  const steps = phases.map(({ name, current, cards }) => {
+    const text = `${inline(name)} · ${cards}`
+    if (!current && !sections.has(anchor(name))) return `<span class="step">${text}</span>`
+    const link = current
+      ? 'class="step current" href="#kanban"'
+      : `class="step" href="#${anchor(name)}" data-open="${anchor(name)}"`
+    return `<a ${link}>${text}</a>`
+  })
+  const criteria = current?.criteria.map((text) => `<li>${inline(text)}</li>`).join('')
+  return `<section id="phases">
+<div class="line">${steps.join('')}</div>
+${current ? `<p class="goal">${inline(current.goal)}</p>` : ''}
+${criteria ? fold('criteria', 'Criterios de salida', `<ul>${criteria}</ul>`, '') : ''}
+</section>`
+}
+
+const waitingTask = ({ kind, text }: { kind: string; text: string }) =>
+  fold(
+    `pending:${text}`,
+    `${tag(kind, kindColour[kind])}<span class="text">${inline(text)}</span>`,
+    '',
+    ' class="clamp"',
+  )
 
 /** Asks every second whether the files changed and, if so, redraws keeping the open folds. */
 const follow = (version: string) => `<script>
@@ -199,12 +367,19 @@ const draw = async () => {
   setTimeout(draw, 1000)
 }
 setTimeout(draw, 1000)
+// On the document, so they still work after a redraw.
+document.addEventListener('click', ({ target }) => {
+  const link = target.closest('[data-open]')
+  if (link) document.getElementById(link.dataset.open).open = true
+  if (!target.closest('#all')) return
+  const cards = [...document.querySelectorAll('details.task')]
+  const open = !cards.every((card) => card.open)
+  for (const card of cards) card.open = open
+})
 </script>`
 
-export function renderBoard(
-  { phase, pending, next, doing, review, later, ideas, missing }: Board,
-  version = '',
-) {
+export function renderBoard(board: Board, version = '') {
+  const { phases, pending, next, doing, review, later, ideas, missing } = board
   const open = next.length + doing.length + review.length
   return `<!doctype html>
 <html lang="es-AR">
@@ -215,9 +390,9 @@ export function renderBoard(
 <body data-version="${version}">
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
-<a href="#phase">Resumen</a>
-<a href="#pending">Pendientes <span>${pending.length}</span></a>
+<a href="#numbers">Resumen</a>
 <a href="#kanban">Kanban <span>${open}</span></a>
+<a href="#pending">Pendientes <span>${pending.length}</span></a>
 <a href="#ideas">Ideas <span>${ideas.length}</span></a>
 </nav>
 <main>
@@ -225,28 +400,18 @@ export function renderBoard(
 <div class="muted live">Leído de los .md; se actualiza solo</div>
 <div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
 ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map(escape).join(' · ')}</div>` : ''}
-<div class="bento">
-<section class="card hero" id="phase">
-${tag('Fase actual', 'accent')}
-${
-  phase
-    ? `<h3>${inline(phase.name)}</h3><div class="muted">${inline(phase.goal)}</div><h2>Para cerrarla</h2>${phase.criteria.map((text) => `<div class="row">○ <span>${inline(text)}</span></div>`).join('')}`
-    : '<p>Sin fase actual</p>'
-}
-</section>
-<section class="card" id="pending">
-<strong>Tus pendientes</strong>
-${pending.map(({ kind, text }) => `<div class="row">${tag(kind, kindColour[kind])}<span>${inline(text)}</span></div>`).join('') || '<p class="muted">Nada pendiente</p>'}
-</section>
-</div>
-<h2 id="kanban">Kanban</h2>
+${numbers(board)}
+${timeline(phases, later)}
+<h2 id="kanban" class="bar">Kanban <button id="all" type="button">Abrir / cerrar todas</button></h2>
 <div class="cols">
-${column('Próximas', 'muted', next)}
-${column('En curso', 'amber', doing)}
-${column('En revisión', 'violet', review)}
+${column('next', 'Próximas', 'muted', next)}
+${column('doing', 'En curso', 'amber', doing)}
+${column('review', 'En revisión', 'violet', review)}
 </div>
 <h2>Otras fases</h2>
-${later.map(({ name, cards }) => fold(name, `${inline(name)} <span class="muted">${cards.length}</span>`, cards.map(task).join(''))).join('')}
+${later.map(({ name, cards }) => fold(name, `${inline(name)} <span class="muted">${cards.length}</span>`, cards.map(task).join(''), ` class="card" id="${anchor(name)}"`)).join('')}
+<h2 id="pending">Tus pendientes</h2>
+<div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>
 <h2 id="ideas">Ideas</h2>
 <div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>
 </main>
