@@ -69,6 +69,18 @@ describe('when GitHub is asked', () => {
     expect(state.asked).toBe(4)
   })
 
+  it('goes on asking until it has the run of the pushed code', async () => {
+    const { state, get } = watch()
+    state.answer = { ...report(run()), behind: true }
+    await get()
+    state.now = 600_000
+    await get()
+    state.answer = report(run())
+    await get()
+    await get()
+    expect(state.asked).toBe(3)
+  })
+
   it('gives up two minutes after the refs changed', async () => {
     const { state, get } = watch()
     await get()
@@ -144,6 +156,12 @@ describe('renderCi', () => {
       error: undefined,
     })
     expect(other).not.toContain('href=')
+  })
+
+  it('sums up the running run, or else the newest CI one, for the side', () => {
+    expect(html).toMatch(/<template class="mini">.*CI.*faltan ~<time data-down="220">/)
+    const done = renderCi({ report: report(run()), error: undefined })
+    expect(done).toMatch(/<template class="mini">.*✔.*FW-148.*<\/template>/)
   })
 
   it('says what is wrong', () => {

@@ -67,6 +67,8 @@ export type CiReport = {
   remaining: number | undefined
   /** Why the data could not be refreshed. */
   note: string | undefined
+  /** The run of the pushed code is not listed yet. */
+  behind?: boolean
 }
 
 type Entry = { at: number; body: unknown }
@@ -309,8 +311,8 @@ export async function readCi({
     })
   }
 
-  if (newest && covers && !covers(newest.head_sha))
-    note ??= 'Todavía no hay un run del último código de origin/main'
+  const behind = !!newest && !!covers && !covers(newest.head_sha)
+  if (behind) note ??= 'Todavía no hay un run del último código de origin/main'
   save(cacheFile, cache)
   const listed = cache.entries[listPath]
   return {
@@ -318,6 +320,7 @@ export async function readCi({
     age: listed && Math.round((now - listed.at) / 1000),
     remaining: cache.remaining,
     note,
+    behind,
   }
 }
 

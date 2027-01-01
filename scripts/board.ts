@@ -265,10 +265,11 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .warning{border-color:var(--amber);margin-top:16px}
 .bar .muted{font-size:13px}#ci .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}#ci .run{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}#ci a{color:var(--accent);margin-left:8px}
 .job{margin:0 0 0 18px}.job summary{font-weight:400}.job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
+#ci-mini{display:block;background:var(--panel);border:1px solid var(--line);margin:4px 0;font-size:12px}#ci-mini .title{font-weight:400;font-size:12px}
 #ci .title{font-size:15px;font-weight:650;margin-bottom:2px}.chip{font:600 12px ui-monospace,monospace;padding:1px 8px;border-radius:6px;color:var(--bg);background:var(--violet)}
 progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
-@media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}
+@media (max-width:800px){.line{flex-direction:column}body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:18px}}
 `
 
 const sizeColour: Record<string, string> = { S: 'accent', M: 'amber', L: 'violet' }
@@ -465,7 +466,8 @@ const anchor = (name: string) => (name.split(':')[0] ?? name).toLowerCase().repl
 /** `Phase 2: Compost` is said `Phase 2`; the one without a number, `Sin fase`. */
 const shortName = (name: string) => /^Phase [^:]+/.exec(name)?.[0] ?? 'Sin fase'
 
-const timeline = (phases: Phase[], later: Board['later']) => {
+/** The line of phases, the goal of the current one and, folded, what closes it. */
+const phaseOf = (phases: Phase[], later: Board['later']) => {
   const filled = new Set(later.filter(({ cards }) => cards.length).map(({ name }) => anchor(name)))
   const current = phases.find((phase) => phase.current)
   const steps = phases.map(({ name, current, cards }) => {
@@ -474,11 +476,9 @@ const timeline = (phases: Phase[], later: Board['later']) => {
     return `<a class="step${current ? ' current' : ''}" href="#kanban" data-pick="${anchor(name)}">${text}</a>`
   })
   const criteria = current?.criteria.map((text) => `<li>${inline(text)}</li>`).join('')
-  return `<section id="phases">
-<div class="line">${steps.join('')}</div>
+  return `<div class="line">${steps.join('')}</div>
 ${current ? `<p class="goal">${inline(current.goal)}</p>` : ''}
-${criteria ? fold('criteria', 'Criterios de salida', `<ul>${criteria}</ul>`, '') : ''}
-</section>`
+${criteria ? fold('criteria', 'Criterios de salida', `<ul>${criteria}</ul>`, '') : ''}`
 }
 
 const stages = (current: string, later: Board['later']) => {
@@ -550,8 +550,10 @@ const draw = async () => {
       for (const fold of page.querySelectorAll('details')) fold.open = open.includes(fold.dataset.key)
       const words = document.getElementById('search').value
       const ci = document.getElementById('ci')
+      const mini = document.getElementById('ci-mini')
       for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
       document.getElementById('ci').replaceWith(ci)
+      document.getElementById('ci-mini').replaceWith(mini)
       document.getElementById('search').value = words
       search()
       filter()
@@ -573,6 +575,8 @@ const runs = async (path) => {
     const section = document.getElementById('ci')
     const before = new Map([...section.querySelectorAll('details')].map((fold) => [fold.dataset.key, fold.open]))
     section.innerHTML = html
+    const mini = section.querySelector('template.mini')
+    if (mini) document.getElementById('ci-mini').innerHTML = mini.innerHTML
     for (const fold of section.querySelectorAll('details')) fold.open = before.get(fold.dataset.key) ?? fold.open
   } catch {
     // The warning of a stopped board is enough.
@@ -650,12 +654,11 @@ export function renderBoard(board: Board, version = '') {
 <div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
 ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map(escape).join(' · ')}</div>` : ''}
 ${numbers(board)}
-${section('ci-section', 'CI', '<div class="card" id="ci"><span class="muted">Consultando…</span></div>')}
-${timeline(phases, later)}
 ${section(
   'kanban',
   'Kanban',
-  `<div class="filters"><button id="all" type="button">Abrir / cerrar todas</button></div>
+  `${phaseOf(phases, later)}
+<div class="filters"><button id="all" type="button">Abrir / cerrar todas</button></div>
 ${stages(current, later)}
 ${filters([...next, ...doing, ...review, ...later.flatMap(({ cards }) => cards)])}
 <div class="cols">
@@ -665,6 +668,7 @@ ${column('review', 'En revisión', 'violet', here(review))}
 </div>`,
 )}
 ${section('pending', 'Tus pendientes', `<div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>`)}
+${section('ci-section', 'CI', '<div class="card" id="ci"><span class="muted">Consultando…</span></div>')}
 ${section('ideas', 'Ideas', `<div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>`)}
 ${archive(archived)}
 ${templates}`
@@ -678,7 +682,8 @@ ${templates}`
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
 <a href="#numbers">Resumen</a>
-<a href="#ci-section">CI</a>
+<a id="ci-mini" href="#ci-section">CI · consultando…</a>
+${current ? `<a href="#kanban" data-pick="${current}">Fase ${current.replace('phase-', '')} · actual</a>` : ''}
 <a href="#kanban">Kanban <span>${open}</span></a>
 <a href="#pending">Pendientes <span>${pending.length}</span></a>
 <a href="#ideas">Ideas <span>${ideas.length}</span></a>

@@ -53,7 +53,7 @@ export function createCiWatch({
     }
     seen = current
     const running = view?.report?.runs.some((run) => run.status !== 'completed')
-    if (asked || !view || running || now() < until) {
+    if (asked || !view || running || view.report?.behind || now() < until) {
       asking ??= ask().finally(() => (asking = undefined))
       await asking
     }
@@ -156,6 +156,16 @@ const runOf = (run: Run) => {
   return head + run.jobs.map((job) => jobOf(run, job)).join('')
 }
 
+/** One run in a line or two, for the side of the page: the one running, or else the newest CI one. */
+const miniOf = (runs: Run[]) => {
+  const run = runs.find(isRunning) ?? runs.find((one) => one.name === 'CI')
+  if (!run) return 'CI · sin datos'
+  const left =
+    isRunning(run) && run.left !== undefined ? ` · faltan ~${ticking('down', run.left)}` : ''
+  const time = !left && run.seconds !== undefined ? ` · ${duration(run.seconds)}` : ''
+  return `<div>${mark(run)} <b>${escape(run.name)}</b>${left}${time}</div>${titleOf(run.title)}`
+}
+
 /** What goes inside the CI section. */
 export function renderCi({ report, error }: CiView) {
   const age =
@@ -167,5 +177,5 @@ export function renderCi({ report, error }: CiView) {
     .map((note) => `<p class="note">⚠️ ${escape(note)}</p>`)
     .join('')
   const runs = report?.runs.map(runOf).join('') ?? ''
-  return `<div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${notes}${runs}`
+  return `<template class="mini">${miniOf(report?.runs ?? [])}</template><div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${notes}${runs}`
 }

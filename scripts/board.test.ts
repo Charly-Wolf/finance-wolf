@@ -228,9 +228,9 @@ describe('renderBoard', () => {
     expect(page).not.toContain('data-key="card:HU-012"')
   })
 
-  it('puts numbers, phases, Kanban, pending tasks and ideas in that order', () => {
+  it('puts numbers, Kanban, pending tasks, CI and ideas in that order', () => {
     const page = renderBoard(readBoard(sources))
-    const places = ['numbers', 'phases', 'kanban', 'pending', 'ideas'].map((id) =>
+    const places = ['numbers', 'kanban', 'pending', 'ci-section', 'ideas'].map((id) =>
       page.indexOf(`id="${id}"`),
     )
     expect(places).not.toContain(-1)
@@ -255,22 +255,14 @@ describe('renderBoard', () => {
     expect(page).toContain('<a class="number bad" href="#review">')
   })
 
-  it('makes each phase with cards a filter of the one Kanban', () => {
+  it('filters the one Kanban by each phase with cards, and links the current one aside', () => {
     const page = renderBoard(readBoard(sources))
+    expect(page).toContain('<a href="#kanban" data-pick="phase-1">Fase 1 · actual</a>')
     expect(page).toContain('<a class="step current" href="#kanban" data-pick="phase-1">')
-    expect(page).toContain('<a class="step" href="#kanban" data-pick="phase-2">')
-    expect(page).toContain('<a class="step" href="#kanban" data-pick="no-phase-yet">')
     expect(page).toContain('data-stage="phase-1">1 · actual</button>')
     expect(page).toContain('data-stage="phase-2">2</button>')
     expect(page).toContain('data-stage="no-phase-yet">Sin fase</button>')
-    expect(page).not.toContain('Otras fases')
-  })
-
-  it('does not link a phase that has no cards section', () => {
-    const roadmap = `${sources.roadmap}\n## Phase 3: Greenhouse\n`
-    const page = renderBoard(readBoard({ ...sources, roadmap }))
-    expect(page).toContain('<span class="step">Phase 3: Greenhouse · 0</span>')
-    expect(page).not.toContain('phase-3"')
+    expect(page).toContain('<a id="ci-mini" href="#ci-section">')
   })
 
   it('does not cut a point at an abbreviation', () => {
