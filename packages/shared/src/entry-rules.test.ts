@@ -60,6 +60,18 @@ const purchase = {
   fxUsdAccountId: 'fxUsd',
 } as const
 
+const withdrawal = {
+  preset: 'usd-carlos-rest-daniela',
+  withdrawnMinor: 280_000,
+  arsMinor: 140_000,
+  usdMinor: 100,
+  poolArsAccountId: 'pool',
+  danielaArsAccountId: 'daniela',
+  carlosUsdAccountId: 'carlosUsd',
+  fxArsAccountId: 'fxArs',
+  fxUsdAccountId: 'fxUsd',
+} as const
+
 const check = (input: TransactionPresetInput, fxRate?: string) =>
   presetProblem(input, fxRate, accounts)
 
@@ -71,6 +83,7 @@ describe('presetProblem', () => {
       check({ ...settlement, fromAccountId: 'daniela', toAccountId: 'carlos' }),
     ).toBeUndefined()
     expect(check(purchase, '1400')).toBeUndefined()
+    expect(check(withdrawal, '1400')).toBeUndefined()
   })
 
   it('accepts a settlement from the pool to either of them', () => {
@@ -91,6 +104,16 @@ describe('presetProblem', () => {
     )
   })
 
+  it.each([0, -140_000])('refuses a withdrawal that used %i pesos', (arsMinor) => {
+    expect(check({ ...withdrawal, arsMinor }, '1400')).toBe('Amounts must be greater than zero')
+  })
+
+  it.each([140_000, 139_999, 0])('refuses 140000 used out of %i withdrawn', (withdrawnMinor) => {
+    expect(check({ ...withdrawal, withdrawnMinor }, '1400')).toBe(
+      'The pesos used must be less than the pesos withdrawn',
+    )
+  })
+
   it('refuses a rate that does not match the two amounts', () => {
     expect(check(purchase, '1500')).toBe('The FX rate does not match the amounts')
   })
@@ -107,6 +130,10 @@ describe('presetProblem', () => {
     ['a settlement with oneself', { ...settlement, toAccountId: 'carlos' }],
     ['dollars paid from own pesos', { ...purchase, poolArsAccountId: 'carlos' }],
     ['dollars to the wrong person', { ...purchase, carlosUsdAccountId: 'danielaUsd' }],
+    ['a withdrawal not from the pool', { ...withdrawal, poolArsAccountId: 'daniela' }],
+    ['a withdrawal whose rest goes to Carlos', { ...withdrawal, danielaArsAccountId: 'carlos' }],
+    ['a withdrawal with dollars for Daniela', { ...withdrawal, carlosUsdAccountId: 'danielaUsd' }],
+    ['a withdrawal without its FX account', { ...withdrawal, fxUsdAccountId: 'water' }],
     ['a purchase without its FX account', { ...purchase, fxArsAccountId: 'water' }],
   ])('refuses %s', (_, input) => {
     expect(check(input, '1400')).toBe('The accounts do not match the preset')

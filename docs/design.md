@@ -135,6 +135,7 @@ shared ½/½).
 | USD purchase, half each with pool ARS | `C:…:USD:Carlos +Y/2`, `D:…:USD:Daniela +Y/2 USD / P:BancoNacion:ARS −X ARS` | 0 |
 | Carlos-only USD purchase with pool ARS | `C:BancoNacion:USD:Carlos +Y USD / P:BancoNacion:ARS −X ARS`           | −X/2 ARS (Carlos owes) |
 | Daniela-only USD purchase with pool ARS| `D:BancoNacion:USD:Daniela +Y USD / P:BancoNacion:ARS −X ARS`          | +X/2 ARS (Daniela owes)|
+| Withdrawal X from the pool: U buys dollars for Carlos, the rest stays with Daniela | `C:BancoNacion:USD:Carlos +Y USD`, `D:Unreconciled:ARS +(X−U) ARS / P:BancoNacion:ARS −X ARS` | X/2 − U ARS (0 when U is half) |
 | Settlement                            | `C:… +N / D:… −N` (type = settlement)                                 | resets                 |
 
 Rules:

@@ -149,6 +149,19 @@ const presetTransactionSchema = z.discriminatedUnion('preset', [
       fxUsdAccountId: accountIdSchema,
     })
     .strict(),
+  presetBase
+    .extend({
+      preset: z.literal('usd-carlos-rest-daniela'),
+      withdrawnMinor: safeIntegerSchema,
+      arsMinor: safeIntegerSchema,
+      usdMinor: safeIntegerSchema,
+      poolArsAccountId: accountIdSchema,
+      danielaArsAccountId: accountIdSchema,
+      carlosUsdAccountId: accountIdSchema,
+      fxArsAccountId: accountIdSchema,
+      fxUsdAccountId: accountIdSchema,
+    })
+    .strict(),
 ])
 
 export type PresetTransactionRequest = z.infer<typeof presetTransactionSchema>

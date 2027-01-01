@@ -31,13 +31,13 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | `--area`, `--area-soft` | The colour of the area around it: set `area-money` or `area-bills` on the parent | |
 | `--carlos`, `--carlos-soft` | Carlos: avatar, name, own dollars | Links, information |
 | `--dani`, `--dani-soft` | Daniela: the same | Decoration |
-| `--ok`, `--ok-soft` | Money in, up to date | Cuentas |
+| `--ok`, `--ok-soft` | Money in, up to date; the icon of Ingreso in a new movement | Cuentas |
 | `--warn`, `--warn-soft`, `--warn-text` | Needs attention: icon, background, text on it | Errors |
-| `--bad`, `--bad-soft`, `--bad-text` | Error, overdue, below zero: border and icon, background, text on it; the month's count of expenses | Every money out in a list |
+| `--bad`, `--bad-soft`, `--bad-text` | Error, overdue, below zero: border and icon, background, text on it; the month's count of expenses and the icon of Gasto in a new movement (`--bad-text`) | Every money out in a list |
 
 Category tiles have their own tones, in `apps/web/src/components/categoryTones.css`.
 
-The flying bills of a dollar purchase (`apps/web/public/logos/usd-purchase.svg`, 36 px in its tile) are our one drawing
+The flying bills of a dollar purchase (`apps/web/public/logos/usd-purchase.svg`, 36 px in its tile, 24 px in the tabs of a new movement) are our one drawing
 in colour. Its colours live in the file, like a flag's, and are not for anything else. Other icons stay line icons.
 
 The owner compared ten palettes and kept these colours (2026-12-31): do not propose another one unless asked. `--brand`
@@ -77,6 +77,7 @@ Reuse these before drawing a new one.
 | Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
 | Month band | The title of a month in a list; a tap folds it. `--area-soft` with `--text`, the same for every month | `features/history/HistoryScreen.vue` |
 | Month counts | Under the month title: an icon and a number per type, none for zero. Expenses `--bad-text` on `--bad-soft` with a falling line, income `--on-fill` on `--ok` with a rising one, dollar purchases the flying bills, the rest three dots; the last two on `--card` | `features/history/MonthPills.vue` |
+| Kind of movement | The tabs of a new movement: over each name, the icon that kind has in Movimientos. Gasto a falling line in `--bad-text`, Ingreso a rising one in `--ok`, Compra USD the flying bills (24 px), Transferencia the two arrows in the colour of its name | `features/quick-add/QuickAddScreen.vue` |
 | Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
 | "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |

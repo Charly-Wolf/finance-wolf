@@ -368,7 +368,7 @@ describe('QuickAddScreen', () => {
       return { wrapper, save }
     }
     const expense = { 'quick-add-amount': '10', 'quick-add-description': 'Compra' }
-    const purchase = { 'usd-ars': '53360', 'usd-usd': '100' }
+    const purchase = { 'usd-withdrawn': '53360', 'usd-usd': '100' }
 
     it.each([
       ['an entry', expense, undefined, [...accounts]],
@@ -528,6 +528,7 @@ describe('QuickAddScreen buying dollars', () => {
     const set = (testId: string, value: string) =>
       wrapper.get(`[data-testid="${testId}"]`).setValue(value)
     const fill = async () => {
+      await wrapper.get('[data-testid="usd-owner-half"]').trigger('click')
       await set('usd-ars', '53360')
       await set('usd-usd', '100')
       await set('usd-description', 'Dólares diciembre')
@@ -543,6 +544,21 @@ describe('QuickAddScreen buying dollars', () => {
     fetchMock.mock.calls
       .filter(([url]) => String(url) === '/api/transactions')
       .map(([, init]) => JSON.parse(String(init?.body)) as Record<string, unknown>)
+
+  it('shows on each tab the icon that kind has in Movimientos, only as decoration', async () => {
+    stubUsdApi()
+    const { wrapper } = await openDollars()
+    const tabs = wrapper.findAll('.kind button')
+
+    expect(tabs.map((tab) => tab.text())).toEqual([
+      'Gasto',
+      'Ingreso',
+      'Compra USD',
+      'Transferencia',
+    ])
+    expect(tabs.map((tab) => tab.find('.icon, .drawing').exists())).toEqual(Array(4).fill(true))
+    expect(tabs[2]!.get('img').attributes('alt')).toBe('')
+  })
 
   it('names the tab after the purchase', async () => {
     stubUsdApi()
@@ -572,6 +588,45 @@ describe('QuickAddScreen buying dollars', () => {
       fxSource: 'Banco Nación',
     })
     expect(wrapper.emitted('saved')).toHaveLength(1)
+  })
+
+  it('records dollars for Carlos out of a withdrawal', async () => {
+    const fetchMock = stubUsdApi()
+    const { wrapper, set, submit } = await openDollars()
+    await set('usd-usd', '200')
+    await set('usd-withdrawn', '500000')
+    await submit()
+
+    expect(posted(fetchMock)[0]).toMatchObject({
+      preset: 'usd-carlos-rest-daniela',
+      withdrawnMinor: 50_000_000,
+      arsMinor: 25_000_000,
+      usdMinor: 20_000,
+      danielaArsAccountId: usdAccounts[6]!.id,
+      fxRate: '1250',
+    })
+    expect(wrapper.emitted('saved')).toHaveLength(1)
+  })
+
+  it("leads from Daniela's transfer to the dollar purchase", async () => {
+    stubUsdApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    const link = () => wrapper.find('[data-testid="go-to-usd"]')
+    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
+    expect(link().exists()).toBe(false)
+    await wrapper.get('[data-testid="kind-draw"]').trigger('click')
+    await wrapper.get('[data-testid="preset-pool-to-me"]').trigger('click')
+    expect(link().exists()).toBe(false)
+
+    await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
+    expect(link().text()).toContain('Ir a Compra USD')
+    await link().trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-testid="kind-usd"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('[data-testid="usd-owner-split"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('[data-testid="usd-withdrawn"]').exists()).toBe(true)
   })
 
   it('keeps what was typed on each side of the switch', async () => {
@@ -813,18 +868,22 @@ describe('QuickAddScreen save bar', () => {
     expect(fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(0)
   })
 
-  it('names what a dollar purchase is missing', async () => {
+  it.each([
+    ['split', 'Escribí los pesos retirados.'],
+    ['half', 'Escribí los pesos pagados.'],
+  ])('names what a dollar purchase (%s) is missing', async (owner, pesos) => {
     stubApi(201, {}, usdAccounts)
     const wrapper = mountForm()
     await flushPromises()
     await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    await wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
 
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
     expect(wrapper.findAll('.field-error').map((error) => error.text())).toEqual([
+      pesos,
       'Escribí los dólares comprados.',
-      'Escribí los pesos pagados.',
     ])
   })
 })

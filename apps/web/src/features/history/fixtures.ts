@@ -72,6 +72,30 @@ export const transfer: Partial<ListedTransaction> = {
   allocations: [],
 }
 
+/** Dollars for Carlos with half of a withdrawal; the rest is Daniela's. */
+export function withdrawalPurchase(number: number, known: Account[]): ListedTransaction {
+  const of = (code: string) => known.find((account) => account.code === code)!.id
+  return entry(number, {
+    kind: 'fx',
+    description: 'Dollars',
+    fxRate: '1250',
+    fxSource: 'Banco Nación',
+    postings: [
+      { accountId: of('P:BancoNacion:ARS'), amountMinor: -50_000_000, currency: 'ARS' },
+      { accountId: of('FX:ARS'), amountMinor: 25_000_000, currency: 'ARS' },
+      { accountId: of('D:Unreconciled:ARS'), amountMinor: 25_000_000, currency: 'ARS' },
+      { accountId: of('C:BancoNacion:USD:Carlos'), amountMinor: 20_000, currency: 'USD' },
+      { accountId: of('FX:USD'), amountMinor: -20_000, currency: 'USD' },
+    ],
+    allocations: [
+      { currency: 'ARS', person: 'C', shareMinor: 25_000_000 },
+      { currency: 'ARS', person: 'D', shareMinor: 0 },
+      { currency: 'USD', person: 'C', shareMinor: -20_000 },
+      { currency: 'USD', person: 'D', shareMinor: 0 },
+    ],
+  })
+}
+
 /** The entries with the debt the API puts beside each. */
 export function withDebt(transactions: ListedTransaction[], known: Account[]): ListedMovement[] {
   const deltaOf = (transaction: ListedTransaction) => transactionIouDeltas(transaction, known)

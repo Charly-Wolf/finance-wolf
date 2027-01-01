@@ -681,6 +681,58 @@ describe('USD purchases from the pool', () => {
     expect(await change()).toEqual([0, 0, 0, 0])
   })
 
+  // 14501 used: half of 29002 leaves the debt alone.
+  it.each([
+    [29_002, 0],
+    [35_000, 2_999],
+  ])('records and voids a purchase out of %i withdrawn', async (withdrawnMinor, owedArs) => {
+    const before = await snapshot(carlosUsd)
+    const hers = async () => {
+      const response = await app.request('/api/balances', {}, testBindings)
+      const { accounts } = (await response.json()) as { accounts: (Money & { code: string })[] }
+      return accounts.find((item) => item.code === 'D:Unreconciled:ARS')?.minor ?? 0
+    }
+    const hersBefore = await hers()
+    const change = async () => [
+      ...(await snapshot(carlosUsd)).map((minor, i) => minor - before[i]!),
+      (await hers()) - hersBefore,
+    ]
+    const body = {
+      ...(await purchase('usd-carlos-rest-daniela', {
+        carlosUsdAccountId: carlosUsd,
+        danielaArsAccountId: 'D:Unreconciled:ARS',
+      })),
+      withdrawnMinor,
+    }
+    const saved = [-withdrawnMinor, 11, owedArs, 0, withdrawnMinor - 14_501]
+
+    const response = await createTransaction(body)
+    expect(response.status).toBe(201)
+    expect(await response.json()).toMatchObject({ kind: 'fx', fxRate: '1318.2727' })
+    expect(await change()).toEqual(saved)
+
+    expect((await createTransaction(body)).status).toBe(200)
+    const changed = { ...body, withdrawnMinor: withdrawnMinor + 1 }
+    expect((await createTransaction(changed)).status).toBe(409)
+    expect(await change()).toEqual(saved)
+
+    const reversal = await post(`/api/transactions/${body.id}/reverse`, {
+      id: crypto.randomUUID(),
+      date: body.date,
+    })
+    expect(reversal.status).toBe(201)
+    expect(await change()).toEqual([0, 0, 0, 0, 0])
+  })
+
+  it('refuses to use all the pesos withdrawn', async () => {
+    const body = await purchase('usd-carlos-rest-daniela', {
+      carlosUsdAccountId: carlosUsd,
+      danielaArsAccountId: 'D:Unreconciled:ARS',
+    })
+
+    expect((await createTransaction({ ...body, withdrawnMinor: 14_501 })).status).toBe(400)
+  })
+
   it('refuses a new entry on common dollars', async () => {
     const response = await createTransaction({
       id: crypto.randomUUID(),

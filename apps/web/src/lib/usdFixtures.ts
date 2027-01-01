@@ -22,4 +22,5 @@ export const usdAccounts: Account[] = [
   account(4, 'D:BancoNacion:USD:Daniela', 'asset', 'D', 'USD'),
   account(5, 'FX:ARS', 'fx', null, 'ARS'),
   account(6, 'FX:USD', 'fx', null, 'USD'),
+  account(7, 'D:Unreconciled:ARS', 'asset', 'D', 'ARS'),
 ]

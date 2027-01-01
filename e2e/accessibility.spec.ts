@@ -117,9 +117,12 @@ test('Quick add asking about an earlier date has no accessibility violations', a
 test('Quick add buying dollars has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-usd').click()
-  await page.getByTestId('usd-ars').fill('53360')
   await page.getByTestId('usd-usd').fill('100')
+  await page.getByTestId('usd-withdrawn').fill('106720')
+  await expect(page.getByTestId('usd-effect')).toBeVisible()
+  await expectNoViolations(page)
   await page.getByTestId('usd-owner-daniela').click()
+  await page.getByTestId('usd-ars').fill('53360')
   await expect(page.getByTestId('usd-effect')).toBeVisible()
   await expectNoViolations(page)
 })

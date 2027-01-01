@@ -66,6 +66,14 @@ function accountsMatch(
         isKind(input.fxArsAccountId, 'fx') &&
         isKind(input.fxUsdAccountId, 'fx')
       )
+    case 'usd-carlos-rest-daniela':
+      return (
+        owner(input.poolArsAccountId) === 'P' &&
+        owner(input.danielaArsAccountId) === 'D' &&
+        owner(input.carlosUsdAccountId) === 'C' &&
+        isKind(input.fxArsAccountId, 'fx') &&
+        isKind(input.fxUsdAccountId, 'fx')
+      )
   }
 }
 
@@ -77,6 +85,9 @@ export function presetProblem(
 ): string | undefined {
   const amounts = 'amountMinor' in input ? [input.amountMinor] : [input.arsMinor, input.usdMinor]
   if (!amounts.every((minor) => minor > 0)) return 'Amounts must be greater than zero'
+  if ('withdrawnMinor' in input && input.arsMinor >= input.withdrawnMinor) {
+    return 'The pesos used must be less than the pesos withdrawn'
+  }
   if ('arsMinor' in input && fxRate !== deriveFxRate(input.arsMinor, input.usdMinor)) {
     return 'The FX rate does not match the amounts'
   }

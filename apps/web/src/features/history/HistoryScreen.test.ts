@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { createI18nInstance } from '../../i18n'
-import { accounts, entry, movementPage } from './fixtures'
+import { accounts, entry, movementPage, withdrawalPurchase } from './fixtures'
 import { forgetMovements, movementMemory } from './movementMemory'
 import { euroDebt } from '../../lib/eurFixtures'
 import { usdAccounts } from '../../lib/usdFixtures'
@@ -586,6 +586,25 @@ describe('History', () => {
     expect(detailText(wrapper)).toContain('La deuda de Daniela sube AR$ 50,00.')
     await wrapper.get('[data-testid="detail-close"]').trigger('click')
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('shows what was withdrawn and what Daniela kept in a purchase', async () => {
+    const listed = withdrawalPurchase(1, usdAccounts)
+    stubFetch(
+      vi.fn((url: string) =>
+        Promise.resolve(Response.json(url === '/api/accounts' ? usdAccounts : [listed])),
+      ),
+    )
+    const wrapper = await mountScreen()
+    const row = wrapper.get(`[data-testid="row-${listed.id}"]`).text().replace(/\s/g, ' ')
+    expect(row).toContain('AR$ 250.000,00')
+    expect(row).not.toContain('500.000,00')
+
+    await openRow(wrapper)
+    expect(detailText(wrapper)).toContain('Pesos pagadosAR$ 250.000,00')
+    expect(detailText(wrapper)).toContain('AUSD de CarlosPesos retiradosAR$ 500.000,00')
+    expect(detailText(wrapper)).toContain('Pesos para DanielaAR$ 250.000,00')
+    expect(wrapper.find(`[data-testid="edit-${listed.id}"]`).exists()).toBe(false)
   })
 
   it('says a bill payment is one, and only lets it be voided', async () => {

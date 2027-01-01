@@ -48,6 +48,8 @@ export type HistoryRowModel = {
   /** Pesos per dollar of a purchase. */
   rate: string | undefined
   amounts: Money[]
+  /** Pesos of the withdrawal that bought no dollars and stayed with Daniela. */
+  restMinor: number | undefined
   /** What the opening says each account had; empty for any other entry. */
   balances: (Money & { code: string })[]
   /** Codes of the asset accounts that paid and that received. */
@@ -153,6 +155,21 @@ function toRow(
       accounts.some((account) => account.id === accountId && account.kind === 'asset'),
   )
   const isPurchase = transaction.kind === 'fx' && amounts.has('ARS') && bought
+  const received = transaction.postings.filter(
+    ({ accountId, amountMinor, currency }) =>
+      isPurchase &&
+      currency === 'ARS' &&
+      amountMinor > 0 &&
+      accounts.some((account) => account.id === accountId && account.kind === 'asset'),
+  )
+  const restMinor = received.reduce((total, { amountMinor }) => total + amountMinor, 0)
+  if (restMinor > 0) {
+    // Those pesos are neither what the dollars cost nor where they went.
+    amounts.set('ARS', (amounts.get('ARS') ?? 0) - restMinor)
+    for (const { accountId } of received) {
+      to.delete(accounts.find((account) => account.id === accountId)?.code ?? '')
+    }
+  }
   const listed = [...amounts].map(([currency, minor]) => ({ currency, minor }))
   // What was bought comes first.
   if (isPurchase) listed.sort((a, b) => Number(b.currency === 'USD') - Number(a.currency === 'USD'))
@@ -182,6 +199,7 @@ function toRow(
     look: lookOf(transaction, accounts, isPurchase),
     rate: isPurchase ? (transaction.fxRate ?? undefined) : undefined,
     amounts: listed,
+    restMinor: restMinor || undefined,
     balances:
       transaction.kind === 'opening'
         ? transaction.postings.flatMap(({ accountId, amountMinor, currency }) => {

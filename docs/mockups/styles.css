@@ -143,6 +143,13 @@ body {
 .segmented > span { flex: 1; text-align: center; padding: 7px 0; border-radius: calc(var(--radius-control) - 3px); font-size: var(--font-m); font-weight: 600; color: var(--muted); }
 .segmented > span.on { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
 
+/* The kind of a new movement, with the icon it has in Movimientos. */
+.kinds .kind { display: grid; height: 20px; margin-bottom: 2px; place-items: center; }
+.kinds .kind .i { width: 18px; height: 18px; }
+.kinds .kind img { width: 24px; height: 24px; }
+.kinds .expense { color: var(--bad-text); }
+.kinds .income { color: var(--ok); }
+
 .banner {
   display: flex; gap: 10px; align-items: center;
   border-radius: var(--radius-panel); padding: 10px 12px; font-size: var(--font-m);
@@ -357,8 +364,8 @@ a.item { color: inherit; }
 .item.voided .effectcol .in { margin-right: 0; background: none; padding: 0; color: var(--muted); }
 .debtline { font-size: var(--font-s); font-weight: 600; color: var(--muted); white-space: normal; margin-top: 2px; }
 .kv { display: flex; justify-content: space-between; gap: 12px; font-size: var(--font-m); }
-.kv span:first-child { color: var(--muted); }
-.kv span:last-child { text-align: right; }
+.kv > span:first-child { color: var(--muted); }
+.kv > span:last-child { text-align: right; }
 
 /* Entry form: Guardar stays above the navigation. */
 .savebar { position: absolute; left: 0; right: 0; bottom: 76px; padding: 8px 16px 10px; background: var(--bg); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
@@ -368,6 +375,8 @@ a.item { color: inherit; }
 .banner.bad { background: var(--bad-soft); color: var(--bad-text); }
 .sheet { max-height: 92%; overflow-y: auto; }
 .sheet > * { flex-shrink: 0; }
+/* Over the sticky search row and day headers of Movimientos. */
+.scrim, .sheet { z-index: 3; }
 .btn.block:not(.primary) { border-top: 1px solid var(--line); }
 .segmented a { white-space: nowrap; }
 .debtline .ok { color: var(--ok); }

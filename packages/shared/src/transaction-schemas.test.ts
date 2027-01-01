@@ -93,6 +93,33 @@ describe('createTransactionRequestSchema', () => {
     expect(accepts({ ...request, danielaUsdAccountId: undefined })).toBe(false)
   })
 
+  it('accepts a purchase with part of a withdrawal and requires all its fields', () => {
+    const request = {
+      id: uuid(),
+      date: '2026-12-28',
+      description: 'USD purchase',
+      preset: 'usd-carlos-rest-daniela',
+      withdrawnMinor: 2000,
+      arsMinor: 1000,
+      usdMinor: 10,
+      poolArsAccountId: uuid(),
+      danielaArsAccountId: uuid(),
+      carlosUsdAccountId: uuid(),
+      fxArsAccountId: uuid(),
+      fxUsdAccountId: uuid(),
+      fxRate: '100',
+      fxSource: 'Banco Nación',
+    }
+    const accepts = (value: unknown) => createTransactionRequestSchema.safeParse(value).success
+
+    expect(accepts(request)).toBe(true)
+    for (const field of ['withdrawnMinor', 'danielaArsAccountId', 'fxRate', 'fxSource']) {
+      expect(accepts({ ...request, [field]: undefined })).toBe(false)
+    }
+    expect(accepts({ ...request, withdrawnMinor: 2000.5 })).toBe(false)
+    expect(accepts({ ...request, preset: 'usd-carlos' })).toBe(false)
+  })
+
   it('accepts a shared income preset without FX metadata', () => {
     const request = {
       id: uuid(),

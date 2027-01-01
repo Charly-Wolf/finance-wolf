@@ -15,6 +15,37 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-137 (M) Buy Carlos's dollars with half of a withdrawal** (owner, 2027-01-01, priority; mockup first)
+  - **Why:** Daniela moves common pesos to her bank, buys dollars for Carlos with half and keeps the other half. Entered
+    today as a transfer of the whole plus a purchase, the half of the purchase leaves the common account twice.
+  - **Scope:** a fourth option in "¿Para quién son?", chosen by default: dollars for Carlos, the rest in pesos for
+    Daniela. One entry, one date. Asks for the pesos withdrawn, the dollars, and the pesos used (half, editable).
+    The other three options stay. Out: two dates, the mirror case for Daniela, what she does with her pesos.
+  - **Ledger:** withdrawn W, used U, dollars Y, with 0 < U < W. Kind `fx`; postings `P:BancoNacion:ARS −W`, `FX:ARS +U`,
+    `D:Unreconciled:ARS +(W−U)`, `C:BancoNacion:USD:Carlos +Y`, `FX:USD −Y`; shares all Carlos's (ARS U, USD −Y).
+    ΔIOU ARS = half of W − U; USD 0. Rate = U / Y. By default U is Carlos's half of W (he takes the odd centavo).
+    No migration expected.
+  - **Files:** mockups `quick-add.html`, `movements.html`; `packages/shared/src/{ledger,entry-rules,transaction-schemas}.ts`;
+    `apps/api/src/transactions.ts`; in `apps/web/src`: `features/quick-add/UsdPurchaseForm.vue`, `lib/quickAdd.ts`,
+    `features/history/{history.ts,DetailSheet.vue}`, `locales/es.json`; `docs/design.md` §6, `docs/technical-plan.md` §1.2.
+  - **Tests first:** shared: exact half, odd centavo, U below and above half, reversal, U = 0 or U ≥ W refused, wrong
+    accounts refused. API: save, same-ID replay, changed payload 409, void. Web: the half follows W until it is edited,
+    rate from U, debt line for both viewers, row and detail (cost is U, not W). Full e2e: API and Zod change.
+  - **Accepted when:** AR$ 500.000 withdrawn with 250.000 used lowers the common pesos by 500.000, adds the dollars to
+    Carlos and leaves the debt as it was; with 200.000 used, Daniela owes 50.000 more. Movimientos shows one row with
+    the cost of 250.000 and, in the detail, what Daniela received. One void undoes all of it.
+  - **Decided (owner):** purchase and withdrawal on the same day; a difference from the half becomes debt.
+  - **Names (owner, with the mockup):** option "Carlos dólares, Daniela pesos"; fields "ARS retirados de la cuenta común"
+    and "ARS usados en la compra". Order: for whom, pesos,
+    dollars with the rate, pesos used, date, description. A transfer for Daniela has a button that leads to Compra USD.
+  - **Checked in production (2027-01-01):** every test purchase is already voided; nothing to clean.
+  - **Pending:** the owner checks it on the phone after the deploy.
+- **FW-138 (S) Icons on the tabs of a new movement** (owner, 2027-01-01)
+  - **Why:** the owner is very visual: each kind is recognised without reading.
+  - **Scope:** over each name, the icon that kind has in Movimientos, with its colour (Gasto red, Ingreso green). The
+    name stays. In the mockup, `docs/design-system.md` and its page.
+  - **Pending:** the owner checks it on the phone after the deploy.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -29,7 +60,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-All its cards are done.
+All its other cards are done; FW-137 and FW-138 are in Review.
 
 ### Part C: design system
 

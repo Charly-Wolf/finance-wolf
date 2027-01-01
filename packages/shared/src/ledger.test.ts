@@ -443,6 +443,30 @@ describe('buildPreset', () => {
         [...split('ARS', 0, 100), ...split('USD', 0, -10)],
       ),
     },
+    {
+      name: 'usd-carlos-rest-daniela',
+      input: {
+        preset: 'usd-carlos-rest-daniela',
+        withdrawnMinor: 300,
+        arsMinor: 100,
+        usdMinor: 10,
+        poolArsAccountId: 'pool-ars',
+        danielaArsAccountId: 'd-ars',
+        carlosUsdAccountId: 'c-usd',
+        fxArsAccountId: 'fx-ars',
+        fxUsdAccountId: 'fx-usd',
+      },
+      expected: transaction(
+        [
+          posting('pool-ars', -300),
+          posting('fx-ars', 100),
+          posting('d-ars', 200),
+          posting('c-usd', 10, 'USD'),
+          posting('fx-usd', -10, 'USD'),
+        ],
+        [...split('ARS', 100, 0), ...split('USD', -10, 0)],
+      ),
+    },
   ]
 
   it.each(cases)('expands the $name preset', ({ input, expected }) => {
@@ -484,6 +508,35 @@ describe('buildPreset', () => {
       expect(calculateIouDeltas(entry, accounts)).toEqual(iou(change))
       expect(calculateIouDeltas(reversal, accounts)).toEqual(iou(change === 0 ? 0 : -change))
     })
+  })
+})
+
+describe('dollars for Carlos with part of a withdrawal', () => {
+  // Carlos's half of the withdrawal takes the odd centavo; positive means Daniela owes Carlos.
+  it.each([
+    ['exactly half', 50_000_000, 25_000_000, 0],
+    ['the bigger half of an odd amount', 101, 51, 0],
+    ['the smaller half of an odd amount', 101, 50, 1],
+    ['less than half', 50_000_000, 20_000_000, 5_000_000],
+    ['more than half', 50_000_000, 30_000_000, -5_000_000],
+  ])('changes the debt by the difference from %s', (_, withdrawnMinor, arsMinor, change) => {
+    const entry = buildPreset({
+      preset: 'usd-carlos-rest-daniela',
+      withdrawnMinor,
+      arsMinor,
+      usdMinor: 11,
+      poolArsAccountId: 'pool-ars',
+      danielaArsAccountId: 'd-ars',
+      carlosUsdAccountId: 'c-usd',
+      fxArsAccountId: 'fx-ars',
+      fxUsdAccountId: 'fx-usd',
+    })
+    const reversal = reverseTransaction(entry)
+
+    validateTransaction(entry, accounts)
+    validateTransaction(reversal, accounts)
+    expect(calculateIouDeltas(entry, accounts)).toEqual(iou(change))
+    expect(calculateIouDeltas(reversal, accounts)).toEqual(iou(0 - change))
   })
 })
 

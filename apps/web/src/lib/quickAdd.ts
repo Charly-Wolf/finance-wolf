@@ -84,13 +84,14 @@ export function buildQuickAddPreset(input: QuickAddPresetInput): PresetTransacti
   }
 }
 
-export type UsdOwner = 'half' | 'carlos' | 'daniela'
+/** `split`: dollars for Carlos with part of a withdrawal, and the rest in pesos for Daniela. */
+export type UsdOwner = 'split' | 'half' | 'carlos' | 'daniela'
 
 export type UsdPurchaseInput = OpeningAnswer & {
   id: string
   date: string
   description: string
-  owner: UsdOwner
+  /** The pesos that bought the dollars. */
   arsMinor: number
   usdMinor: number
   poolArsAccountId: string
@@ -100,10 +101,13 @@ export type UsdPurchaseInput = OpeningAnswer & {
   fxArsAccountId: string
   fxUsdAccountId: string
   fxRate: string
-}
+} & (
+    | { owner: Exclude<UsdOwner, 'split'> }
+    | { owner: 'split'; withdrawnMinor: number; danielaArsAccountId: string }
+  )
 
 /** What the dollar form reads: a purchase still without its ID. */
-export type UsdPurchaseValues = Omit<UsdPurchaseInput, 'id'>
+export type UsdPurchaseValues = WithoutId<UsdPurchaseInput>
 
 export function buildUsdPurchase(input: UsdPurchaseInput) {
   const common = {
@@ -121,6 +125,15 @@ export function buildUsdPurchase(input: UsdPurchaseInput) {
     fxSource: 'Banco Nación',
   }
   const { carlosUsdAccountId, danielaUsdAccountId } = input
+  if (input.owner === 'split') {
+    return {
+      ...common,
+      preset: 'usd-carlos-rest-daniela' as const,
+      withdrawnMinor: input.withdrawnMinor,
+      danielaArsAccountId: input.danielaArsAccountId,
+      carlosUsdAccountId,
+    }
+  }
   if (input.owner === 'half') {
     return { ...common, preset: 'usd-half' as const, carlosUsdAccountId, danielaUsdAccountId }
   }

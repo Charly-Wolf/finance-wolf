@@ -5,7 +5,7 @@ import { presetIouDelta } from './iouEffect'
 import { formatRate } from './money'
 import { usdAccounts } from './usdFixtures'
 
-const [poolArs, , carlosUsd, danielaUsd, fxArs, fxUsd] = usdAccounts.map(({ id }) => id)
+const [poolArs, , carlosUsd, danielaUsd, fxArs, fxUsd, danielaArs] = usdAccounts.map(({ id }) => id)
 
 const input = (owner: 'half' | 'carlos' | 'daniela') => ({
   id: '00000000-0000-4000-8000-000000000100',
@@ -32,6 +32,30 @@ describe('USD purchase', () => {
 
     expect(createTransactionRequestSchema.parse(request)).toEqual(request)
     expect(request).toMatchObject({ preset, [field]: usd, fxSource: 'Banco Nación' })
+    expect(presetIouDelta(request, usdAccounts)).toBe(delta)
+  })
+})
+
+describe('USD purchase with part of a withdrawal', () => {
+  it.each([
+    [10_672_002, 0],
+    [12_000_000, 663_999],
+  ])('builds the request for %i withdrawn and its peso effect', (withdrawnMinor, delta) => {
+    const request = buildUsdPurchase({
+      ...input('carlos'),
+      owner: 'split',
+      withdrawnMinor,
+      danielaArsAccountId: danielaArs!,
+    })
+
+    expect(createTransactionRequestSchema.parse(request)).toEqual(request)
+    expect(request).toMatchObject({
+      preset: 'usd-carlos-rest-daniela',
+      withdrawnMinor,
+      arsMinor: 5_336_001,
+      danielaArsAccountId: danielaArs,
+      carlosUsdAccountId: carlosUsd,
+    })
     expect(presetIouDelta(request, usdAccounts)).toBe(delta)
   })
 })

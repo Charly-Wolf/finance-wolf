@@ -1,9 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2027-01-01, on top of commit `23b854b`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
+Snapshot: 2027-01-01, on top of commit `3d7ff54`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`): every card is done, nothing in Review. Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
+- Phase 1, Cuentas (`docs/ROADMAP.md`): only FW-137 and FW-138 are left, in Review until the owner checks them on the phone after the deploy. Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
 - **Pending:** Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).
 - Decided: transfers and settlements also ask about the opening; with no live opening a marked entry is only voided; dollar purchases and settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt; Carlos alone checks Galicia and Mercado Pago.

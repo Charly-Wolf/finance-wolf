@@ -253,6 +253,7 @@ function presetKind(preset: PresetTransactionRequest['preset']): TransactionRow[
     case 'usd-half':
     case 'usd-carlos':
     case 'usd-daniela':
+    case 'usd-carlos-rest-daniela':
       return 'fx'
   }
 }
@@ -322,6 +323,18 @@ function toPresetInput(request: PresetTransactionRequest): TransactionPresetInpu
         usdMinor: request.usdMinor,
         poolArsAccountId: request.poolArsAccountId,
         danielaUsdAccountId: request.danielaUsdAccountId,
+        fxArsAccountId: request.fxArsAccountId,
+        fxUsdAccountId: request.fxUsdAccountId,
+      }
+    case 'usd-carlos-rest-daniela':
+      return {
+        preset: request.preset,
+        withdrawnMinor: request.withdrawnMinor,
+        arsMinor: request.arsMinor,
+        usdMinor: request.usdMinor,
+        poolArsAccountId: request.poolArsAccountId,
+        danielaArsAccountId: request.danielaArsAccountId,
+        carlosUsdAccountId: request.carlosUsdAccountId,
         fxArsAccountId: request.fxArsAccountId,
         fxUsdAccountId: request.fxUsdAccountId,
       }

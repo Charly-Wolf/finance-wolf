@@ -2,6 +2,7 @@
 import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AppIcon from '../../components/AppIcon.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import MovementForm from '../../components/MovementForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
@@ -19,9 +20,17 @@ import UsdPurchaseForm from './UsdPurchaseForm.vue'
 const emit = defineEmits<{ saved: [date: string] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
+const root = ref<HTMLElement | null>(null)
 const accounts = ref<Account[]>([])
 const opening = ref<LiveOpening | null>(null)
 const kinds = ['expense', 'income', 'usd', 'draw'] as const
+/** The icon each kind has in Movimientos. */
+const icons = {
+  expense: 'trendDown',
+  income: 'trendUp',
+  usd: 'usd-purchase',
+  draw: 'swap',
+} as const
 const kind = ref<(typeof kinds)[number]>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
@@ -106,6 +115,13 @@ function show(next: (typeof kinds)[number]) {
   formError.value = null
 }
 
+/** The button that was tapped goes away, so the focus moves to the tab it led to. */
+async function goToPurchase() {
+  show('usd')
+  await nextTick()
+  root.value?.querySelector<HTMLElement>('[data-testid="kind-usd"]')?.focus()
+}
+
 /** The form on screen, and how to build its request once it has an ID. */
 function reading() {
   if (kind.value === 'usd') {
@@ -187,7 +203,7 @@ defineExpose({
 </script>
 
 <template>
-  <section class="quick-add" :aria-busy="loadingAccounts">
+  <section ref="root" class="quick-add" :aria-busy="loadingAccounts">
     <form class="quick-add__form" novalidate @submit.prevent="submit">
       <div class="kind" role="group" :aria-label="t('quickAdd.kind.label')">
         <button
@@ -195,11 +211,12 @@ defineExpose({
           :key="option"
           type="button"
           :data-testid="`kind-${option}`"
-          :class="{ selected: kind === option }"
+          :class="[option, { selected: kind === option }]"
           :aria-pressed="kind === option"
           :disabled="submitting"
           @click="show(option)"
         >
+          <AppIcon :name="icons[option]" />
           {{ t(`quickAdd.kind.${option}`) }}
         </button>
       </div>
@@ -224,6 +241,7 @@ defineExpose({
           :opening="opening"
           :debt="debt"
           @dirty="movementDirty = $event"
+          @buy-dollars="goToPurchase"
         />
       </KeepAlive>
       <div class="savebar">
@@ -301,7 +319,11 @@ defineExpose({
 
 .kind button {
   position: relative;
+  display: flex;
   flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   min-height: 38px;
   padding: 7px 4px;
   border: 0;
@@ -311,6 +333,27 @@ defineExpose({
   font-size: var(--font-m);
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* All the same height, so that the names line up. */
+.kind .icon {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0;
+}
+
+.kind .drawing {
+  width: 24px;
+  height: 24px;
+  margin: -2px 0;
+}
+
+.kind .expense .icon {
+  color: var(--bad-text);
+}
+
+.kind .income .icon {
+  color: var(--ok);
 }
 
 /* A short rule between neighbours; the chosen one is set apart by its own white. */

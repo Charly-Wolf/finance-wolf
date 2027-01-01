@@ -17,14 +17,23 @@ function mountForm(accounts: Account[] = usdAccounts) {
     const found = wrapper.find(`[data-testid="${testId}"]`)
     return found.exists() ? found.text().replace(/\s/g, ' ') : undefined
   }
+  /** A purchase with all the pesos, the dollars half each. */
   const fill = async (ars = '53360', usd = '100') => {
+    await choose('half')
     await set('usd-ars', ars)
     await set('usd-usd', usd)
     await set('usd-description', ' Dólares diciembre ')
   }
   const choose = (owner: string) =>
     wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
-  return { wrapper, set, text, fill, choose }
+  /** Dollars for Carlos out of a withdrawal. */
+  const withdraw = async (withdrawn = '500000', usd = '200') => {
+    await set('usd-usd', usd)
+    await set('usd-withdrawn', withdrawn)
+  }
+  const value = (testId: string) =>
+    wrapper.get<HTMLInputElement>(`[data-testid="${testId}"]`).element.value
+  return { wrapper, set, text, fill, choose, withdraw, value }
 }
 
 const account = (code: string) => usdAccounts.find((candidate) => candidate.code === code)!.id
@@ -64,17 +73,18 @@ describe('UsdPurchaseForm', () => {
     expect(wrapper.vm.read()).toMatchObject({ owner, [`${owner}UsdAccountId`]: account(code) })
   })
 
-  it('asks for the dollars first, then for the pesos paid', () => {
-    const { wrapper } = mountForm()
+  it('asks for the pesos paid first, then for the dollars', async () => {
+    const { wrapper, choose } = mountForm()
+    await choose('half')
     const fields = wrapper.findAll('.field').slice(0, 2)
 
     expect(fields.map((field) => field.get('span').text())).toEqual([
-      'USD comprados',
       'ARS pagados (con impuestos y comisiones)',
+      'USD comprados',
     ])
     expect(fields.map((field) => field.get('input').attributes('data-testid'))).toEqual([
-      'usd-usd',
       'usd-ars',
+      'usd-usd',
     ])
   })
 
@@ -91,7 +101,7 @@ describe('UsdPurchaseForm', () => {
     // A suggestion is nothing to lose by leaving.
     expect(wrapper.emitted('dirty')).toBeUndefined()
 
-    await set('usd-ars', '53360')
+    await set('usd-withdrawn', '500000')
     await set('usd-usd', '100')
     expect(wrapper.vm.read()).toMatchObject({ description: 'Compra USD 30-11-2026' })
   })
@@ -177,6 +187,7 @@ describe('UsdPurchaseForm', () => {
     )
     const { wrapper, choose } = mountForm(archived)
 
+    await choose('half')
     expect(wrapper.vm.blocked).toBe(true)
     await choose('carlos')
     expect(wrapper.vm.blocked).toBe(false)
@@ -192,6 +203,109 @@ describe('UsdPurchaseForm', () => {
   })
 })
 
+describe('dollars for Carlos and the rest for Daniela', () => {
+  const debtOf = (text: string | undefined) => text?.replace(/\s/g, ' ')
+
+  it('is the first option and the one chosen', () => {
+    const { wrapper } = mountForm()
+    const options = wrapper.findAll('[data-testid^="usd-owner-"]')
+
+    expect(options.map((option) => option.attributes('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+    ])
+    expect(options[0]?.text()).toBe('Carlos dólares, Daniela pesosCada uno su parte')
+    expect(wrapper.findAll('.field > label > span').map((label) => label.text())).toEqual([
+      'ARS retirados de la cuenta común',
+      'USD comprados',
+      'ARS usados en la compra (con impuestos y comisiones)',
+      'Fecha',
+      'Descripción',
+    ])
+  })
+
+  it('reads the withdrawal, with half of it used', async () => {
+    const { wrapper, withdraw, text } = mountForm()
+    await withdraw()
+
+    expect(wrapper.vm.read()).toMatchObject({
+      owner: 'split',
+      withdrawnMinor: 50_000_000,
+      arsMinor: 25_000_000,
+      usdMinor: 20_000,
+      fxRate: '1250',
+      danielaArsAccountId: account('D:Unreconciled:ARS'),
+      carlosUsdAccountId: account('C:BancoNacion:USD:Carlos'),
+    })
+    expect(text('usd-rate')).toBe('Cotización: AR$ 1.250,00 por dólar')
+    expect(text('usd-owner-split')).toContain('US$ 200,00 y AR$ 250.000,00')
+    expect(debtOf(text('usd-effect'))).toBe('No cambia la deuda entre ustedes.')
+  })
+
+  it('follows half of the withdrawal until the pesos used are edited', async () => {
+    const { set, value, withdraw, wrapper } = mountForm()
+    await withdraw('100,01')
+    // Carlos takes the odd centavo, so the debt stays as it was.
+    expect(value('usd-used')).toBe('50,01')
+    expect(wrapper.text()).toContain('La mitad de lo retirado')
+    await set('usd-withdrawn', '500000')
+    expect(value('usd-used')).toBe('250.000,00')
+
+    await set('usd-used', '200000')
+    await set('usd-withdrawn', '600000')
+    expect(value('usd-used')).toBe('200.000')
+    expect(wrapper.text()).not.toContain('La mitad de lo retirado')
+  })
+
+  it.each([
+    ['C', '200000', 'La deuda de Daniela sube AR$ 50.000,00'],
+    ['D', '200000', 'Tu deuda sube AR$ 50.000,00'],
+    ['C', '300000', 'Tu deuda sube AR$ 50.000,00'],
+    ['D', '300000', 'La deuda de Carlos sube AR$ 50.000,00'],
+  ] as const)('tells %s what using %s does to the debt', async (viewer, used, message) => {
+    person.value = viewer
+    const { set, text, withdraw } = mountForm()
+    await withdraw()
+    await set('usd-used', used)
+
+    expect(debtOf(text('usd-effect'))).toContain(message)
+    person.value = undefined
+  })
+
+  it.each([
+    ['500000', 'Tiene que ser menos que lo retirado.'],
+    ['600000', 'Tiene que ser menos que lo retirado.'],
+    ['', 'Escribí los pesos usados.'],
+  ])('refuses "%s" used out of 500000', async (used, message) => {
+    const { wrapper, set, text, withdraw } = mountForm()
+    await withdraw()
+    await set('usd-used', used)
+
+    expect(wrapper.vm.read()).toBeUndefined()
+    expect(text('usd-rate')).toBeUndefined()
+    expect(wrapper.vm.showErrors()).toBe(true)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('#purchase-used-error').text()).toBe(message)
+  })
+
+  it('asks for the pesos withdrawn', async () => {
+    const { wrapper, withdraw } = mountForm()
+    await withdraw('')
+    wrapper.vm.showErrors()
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.get('#purchase-withdrawn-error').text()).toBe('Escribí los pesos retirados.')
+  })
+
+  it("is blocked while Daniela's pesos have no account", () => {
+    const without = usdAccounts.filter((candidate) => candidate.code !== 'D:Unreconciled:ARS')
+
+    expect(mountForm(without).wrapper.vm.blocked).toBe(true)
+  })
+})
+
 describe('signed in as Daniela', () => {
   beforeEach(() => {
     person.value = 'D'
@@ -204,12 +318,13 @@ describe('signed in as Daniela', () => {
     const owners = wrapper.findAll('[data-testid^="usd-owner-"]')
 
     expect(owners.map((owner) => owner.attributes('data-testid'))).toEqual([
+      'usd-owner-split',
       'usd-owner-half',
       'usd-owner-daniela',
       'usd-owner-carlos',
     ])
-    expect(owners[1]?.text()).toBe('Daniela100%')
-    expect(owners[2]?.text()).toBe('Carlos100%')
+    expect(owners[2]?.text()).toBe('Daniela100%')
+    expect(owners[3]?.text()).toBe('Carlos100%')
   })
 })
 

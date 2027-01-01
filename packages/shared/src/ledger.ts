@@ -96,6 +96,19 @@ export type TransactionPresetInput =
       readonly fxArsAccountId: string
       readonly fxUsdAccountId: string
     }
+  | {
+      /** Dollars for Carlos with part of the pesos withdrawn; the rest are Daniela's. */
+      readonly preset: 'usd-carlos-rest-daniela'
+      readonly withdrawnMinor: number
+      /** The pesos used to buy the dollars. */
+      readonly arsMinor: number
+      readonly usdMinor: number
+      readonly poolArsAccountId: string
+      readonly danielaArsAccountId: string
+      readonly carlosUsdAccountId: string
+      readonly fxArsAccountId: string
+      readonly fxUsdAccountId: string
+    }
 
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
 const people: Person[] = ['C', 'D']
@@ -486,6 +499,28 @@ export function buildPreset(input: TransactionPresetInput): LedgerTransaction {
       return onePersonPurchase(input, input.carlosUsdAccountId, 'C')
     case 'usd-daniela':
       return onePersonPurchase(input, input.danielaUsdAccountId, 'D')
+    case 'usd-carlos-rest-daniela':
+      return {
+        postings: [
+          {
+            accountId: input.poolArsAccountId,
+            amountMinor: -input.withdrawnMinor,
+            currency: 'ARS',
+          },
+          { accountId: input.fxArsAccountId, amountMinor: input.arsMinor, currency: 'ARS' },
+          {
+            accountId: input.danielaArsAccountId,
+            amountMinor: input.withdrawnMinor - input.arsMinor,
+            currency: 'ARS',
+          },
+          { accountId: input.carlosUsdAccountId, amountMinor: input.usdMinor, currency: 'USD' },
+          { accountId: input.fxUsdAccountId, amountMinor: -input.usdMinor, currency: 'USD' },
+        ],
+        allocations: [
+          ...splitAllocations('ARS', input.arsMinor, 0),
+          ...splitAllocations('USD', -input.usdMinor, 0),
+        ],
+      }
   }
 }
 

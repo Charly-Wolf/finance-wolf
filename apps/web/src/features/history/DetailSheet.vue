@@ -44,6 +44,7 @@ const lines = computed(() => {
   }
 
   const cost = row.isPurchase ? row.amounts[1] : undefined
+  const rest = row.restMinor
   const from = names(row.from)
   const to = names(row.to)
   return [
@@ -56,6 +57,8 @@ const lines = computed(() => {
     ...line('split', row.split),
     ...line(row.sign === 'out' || row.isPurchase ? 'paidFrom' : 'from', from),
     ...line(row.sign === 'in' ? 'receivedIn' : 'to', to),
+    ...line('withdrawn', rest && cost ? formatMoney(cost.minor + rest, 'ARS') : undefined),
+    ...line('rest', rest ? formatMoney(rest, 'ARS') : undefined),
     ...line(
       'opening',
       row.beforeOpening ? t(`history.beforeOpeningTag.${row.beforeOpening}`) : undefined,

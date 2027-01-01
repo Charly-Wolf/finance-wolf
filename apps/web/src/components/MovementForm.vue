@@ -25,6 +25,7 @@ import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import { suggestedDescription } from '../lib/suggestedDescription'
 import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
+import AppIcon from './AppIcon.vue'
 import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
@@ -47,7 +48,7 @@ const props = defineProps<{
   /** The parent shows the debt line, from `effect`. */
   effectOutside?: boolean
 }>()
-const emit = defineEmits<{ dirty: [value: boolean] }>()
+const emit = defineEmits<{ dirty: [value: boolean]; buyDollars: [] }>()
 const { t } = useI18n()
 const { me, otherName } = useViewer()
 const currencies: Currency[] = ['ARS', 'USD', 'EUR']
@@ -885,6 +886,21 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
       </div>
     </fieldset>
 
+    <!-- Entered as a transfer and a purchase, those pesos would leave the common account twice. -->
+    <button
+      v-if="kind === 'draw' && preset === 'pool-to-her'"
+      type="button"
+      class="to-purchase"
+      data-testid="go-to-usd"
+      @click="emit('buyDollars')"
+    >
+      <AppIcon name="swap" />
+      <span
+        >{{ t('quickAdd.drawDollars') }}<strong>{{ t('quickAdd.goToUsd') }}</strong></span
+      >
+      <AppIcon name="chevron" />
+    </button>
+
     <AccountTiles
       v-if="!isPoolTransfer && !isIncome"
       :model-value="fundingAccountId"
@@ -1101,6 +1117,27 @@ fieldset.presets {
   border-color: var(--brand);
   background: var(--brand-soft);
   box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.to-purchase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-color: transparent;
+  border-radius: var(--radius-panel);
+  background: var(--brand-soft);
+  padding: 10px 12px;
+  color: var(--brand);
+  font-size: var(--font-m);
+  text-align: left;
+}
+
+.to-purchase span {
+  flex: 1;
+}
+
+.to-purchase strong {
+  display: block;
 }
 
 .preset-grid small {

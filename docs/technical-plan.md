@@ -40,6 +40,8 @@ plus half of every pool posting):
 | Settlement: Carlos sends her N          | −N     | 0       | +N     |
 | Carlos-only USD with pool ARS X (ARS)   | −X/2   | X       | −X/2   |
 | same, USD leg Y                         | +Y     | −Y      | 0      |
+| Carlos's USD with U of X withdrawn (ARS) | −X/2   | U       | X/2 − U |
+| same, USD leg Y                         | +Y     | −Y      | 0      |
 | Daniela-only USD with pool ARS X (ARS)  | −X/2   | 0       | +X/2   |
 | same, USD leg Y                         | 0      | 0       | 0      |
 
@@ -290,7 +292,8 @@ contains at most the next three unresolved instances ordered by due date across 
 overdue items.
 
 Presets (`POST /api/transactions` with `preset`): `mine`, `hers`, `shared`, `pool-to-me`,
-`pool-to-her`, `shared-income`, `settlement`, `usd-half`, `usd-carlos`, `usd-daniela`. Presets are pure functions in
+`pool-to-her`, `shared-income`, `settlement`, `usd-half`, `usd-carlos`, `usd-daniela`,
+`usd-carlos-rest-daniela`. Presets are pure functions in
 `packages/shared` that expand to postings + allocation; the server validates the result the same way
 as any transaction. The same client ID and payload replays the existing result; reusing an
 ID with a different payload returns 409. A reversal negates the original postings and allocations;

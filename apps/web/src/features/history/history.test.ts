@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Account } from '../../lib/api'
-import { accounts, entry, transfer, withDebt } from './fixtures'
+import { accounts, entry, transfer, withDebt, withdrawalPurchase } from './fixtures'
 import { usdAccounts } from '../../lib/usdFixtures'
 import { historyRows as rowsOf } from './history'
 
@@ -298,6 +298,22 @@ describe('historyRows with a USD purchase', () => {
       effects,
       editable: undefined,
     })
+  })
+})
+
+it('counts only the pesos used as the cost of a purchase out of a withdrawal', () => {
+  expect(historyRows([withdrawalPurchase(1, usdAccounts)], usdAccounts)[0]).toMatchObject({
+    isPurchase: true,
+    amounts: [
+      { currency: 'USD', minor: 20_000 },
+      { currency: 'ARS', minor: 25_000_000 },
+    ],
+    restMinor: 25_000_000,
+    from: ['P:BancoNacion:ARS'],
+    to: ['C:BancoNacion:USD:Carlos'],
+    split: 'carlos',
+    effects: [],
+    editable: undefined,
   })
 })
 

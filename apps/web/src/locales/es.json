@@ -115,6 +115,9 @@
     "usd": {
       "ars": "ARS pagados (con impuestos y comisiones)",
       "usd": "USD comprados",
+      "withdrawn": "ARS retirados de la cuenta común",
+      "used": "ARS usados en la compra (con impuestos y comisiones)",
+      "usedHint": "La mitad de lo retirado. Cambialo si se usó otro importe.",
       "suggestedDescription": "Compra USD {date}",
       "rate": "Cotización: {rate} por dólar",
       "forWhom": "¿Para quién son?",
@@ -123,20 +126,25 @@
       "halfEach": "{amount} para cada uno. El saldo entre ustedes no cambia.",
       "halfUneven": "{amount} para Carlos y {other} para Daniela. El saldo entre ustedes no cambia.",
       "owners": {
+        "split": "Carlos dólares, Daniela pesos",
         "half": "Mitad cada uno"
       },
       "ownerDetails": {
+        "split": "Cada uno su parte",
         "half": "50 / 50",
         "carlos": "100%",
         "daniela": "100%"
       },
       "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.",
+      "splitHint": "Carlos recibe los dólares y Daniela se queda con los pesos que no se usaron.",
       "missingAccount": "Falta una cuenta para registrar esta compra."
     },
     "concept": "Concepto",
     "receiving": "¿Dónde entró?",
     "receivingDollars": "¿Quién recibió los dólares?",
     "drawAccount": "¿A qué cuenta?",
+    "drawDollars": "¿Con una parte se compraron dólares para Carlos? Cargá todo junto.",
+    "goToUsd": "Ir a Compra USD",
     "drawSource": "Pasa pesos de la cuenta común a una cuenta propia, por ejemplo mi Galicia o Deel.",
     "incomeSplit": "Se reparte 50 / 50.",
     "amount": "Importe",
@@ -204,6 +212,9 @@
       "turn": "Elegí el turno.",
       "usd": "Escribí los dólares comprados.",
       "ars": "Escribí los pesos pagados.",
+      "withdrawn": "Escribí los pesos retirados.",
+      "used": "Escribí los pesos usados.",
+      "usedTooMuch": "Tiene que ser menos que lo retirado.",
       "before": "Elegí una de las dos opciones."
     }
   },
@@ -534,6 +545,8 @@
       "from": "Desde",
       "receivedIn": "Entró en",
       "to": "A",
+      "withdrawn": "Pesos retirados",
+      "rest": "Pesos para Daniela",
       "opening": "Saldos iniciales"
     },
     "opening": {

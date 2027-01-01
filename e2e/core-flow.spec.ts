@@ -191,10 +191,10 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-usd').click()
+  await page.getByTestId('usd-owner-carlos').click()
   await page.getByTestId('usd-ars').fill('53360')
   await page.getByTestId('usd-usd').fill('100')
   await page.getByTestId('usd-description').fill(description)
-  await page.getByTestId('usd-owner-carlos').click()
   await expect(page.getByTestId('usd-rate')).toContainText('533,60 por dólar')
   await expect(page.getByTestId('usd-effect')).toContainText(/deuda|deberle/)
   await page.getByTestId('quick-add-submit').click()
@@ -209,6 +209,40 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await expect(detail).toContainText('USD de Carlos')
   await expect(detail).toContainText('533,60 por dólar')
   await expect(detail.getByRole('button', { name: 'Editar' })).toHaveCount(0)
+})
+
+test('records dollars for Carlos out of a withdrawal and voids them at once', async ({
+  page,
+}, testInfo) => {
+  const description = `E2E withdrawal ${testInfo.project.name} ${testInfo.retry}`
+
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-draw').click()
+  await page.getByTestId('preset-pool-to-her').click()
+  await page.getByTestId('go-to-usd').click()
+  await expect(page.getByTestId('kind-usd')).toBeFocused()
+  await page.getByTestId('usd-usd').fill('200')
+  await page.getByTestId('usd-withdrawn').fill('500000')
+  await expect(page.getByTestId('usd-used')).toHaveValue('250.000,00')
+  await page.getByTestId('usd-description').fill(description)
+  await expect(page.getByTestId('usd-effect')).toContainText('No cambia la deuda')
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await page.getByTestId('screen-history').click()
+  const row = page.getByRole('listitem').filter({ hasText: description })
+  await expect(row).toContainText('250.000,00')
+  await expect(row).not.toContainText('500.000,00')
+  await row.getByRole('button').click()
+  const detail = page.getByRole('dialog')
+  await expect(detail).toContainText('Pesos retirados')
+  await expect(detail).toContainText('500.000,00')
+  await expect(detail).toContainText('Pesos para Daniela')
+  await detail.getByRole('button', { name: 'Anular' }).click()
+  await page.getByRole('button', { name: 'Confirmar anulación' }).click()
+  await expect(page.getByText('Movimiento anulado')).toBeVisible()
+  await expect(row).toHaveCount(0)
 })
 
 test.describe('with a lost answer', () => {
