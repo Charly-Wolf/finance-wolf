@@ -29,6 +29,7 @@ case "$1" in
   branch) echo '${branch}' ;;
   status) ${changes ? "echo ' M file'" : ':'} ;;
   log) echo '${lastMessage}' ;;
+  rev-parse) echo 'abc1234' ;;
   *) echo "$*" >> '${join(folder, 'calls')}'; [[ "$1" != '${failOn}' ]] ;;
 esac
 `,
@@ -49,25 +50,25 @@ afterEach(() => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 
-const committed = ['add -A', 'commit -m feat: something']
+const committed = ['add -A', 'commit -q -m feat: something']
 const tag = expect.stringMatching(/^tag deploy-\d{8}-\d{6}$/)
-const pushedTag = expect.stringMatching(/^push origin deploy-\d{8}-\d{6}$/)
+const pushedTag = expect.stringMatching(/^push -q origin deploy-\d{8}-\d{6}$/)
 
 describe('ship', () => {
   it('commits and pushes without deploying', () => {
-    expect(ship([])).toMatchObject({ status: 0, calls: [...committed, 'push'] })
+    expect(ship([])).toMatchObject({ status: 0, calls: [...committed, 'push -q'] })
   })
 
   it('pushes a deploy tag after the branch with --deploy', () => {
-    expect(ship(['--deploy']).calls).toEqual([...committed, 'push', tag, pushedTag])
+    expect(ship(['--deploy']).calls).toEqual([...committed, 'push -q', tag, pushedTag])
   })
 
   it('deploys what is already there when nothing changed', () => {
-    expect(ship(['--deploy'], { changes: false }).calls).toEqual(['push', tag, pushedTag])
+    expect(ship(['--deploy'], { changes: false }).calls).toEqual(['push -q', tag, pushedTag])
   })
 
   it('does not tag a branch other than main', () => {
-    expect(ship(['--deploy'], { branch: 'other' }).calls).toEqual([...committed, 'push'])
+    expect(ship(['--deploy'], { branch: 'other' }).calls).toEqual([...committed, 'push -q'])
   })
 
   it('refuses a deploy that GitHub would skip', () => {
@@ -85,8 +86,8 @@ describe('ship', () => {
     }
     expect(ship([], { input: `${message}\ny\n` }).calls).toEqual([
       'add -A',
-      `commit -m ${message}`,
-      'push',
+      `commit -q -m ${message}`,
+      'push -q',
     ])
   })
 
@@ -102,7 +103,7 @@ describe('ship', () => {
     const { output } = ship(['--deploy'])
 
     for (const text of ['1/3 Commit', '2/3 Push', '3/3 Deploy tag']) expect(output).toContain(text)
-    expect(output).toContain('✔ committed · pushed · deploy requested')
+    expect(output).toContain('✔ committed abc1234 · pushed · deploy requested')
     expect(output).not.toContain(String.fromCharCode(27))
   })
 

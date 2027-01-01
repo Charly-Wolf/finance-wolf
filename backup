@@ -36,7 +36,7 @@ trap 'code=$?; if [[ $code != 0 && -n "$current" ]]; then echo "${red}✖$off St
 echo "${bold}💾 Backup${off}"
 total=3
 step 'Read GitHub'
-git fetch origin main
+git fetch -q origin main
 
 # GitHub runs nothing for a commit carrying one of these, not even for its tag.
 case "$(git log -1 --format=%B origin/main)" in
@@ -50,7 +50,7 @@ step 'Tag'
 tag="backup-$(date -u +%Y%m%d-%H%M%S)"
 git tag "$tag" origin/main
 step 'Push'
-git push origin "$tag"
+git push -q origin "$tag"
 echo
 echo "${green}✔$off Backup requested, not finished yet"
 echo "${green}➜$off Follow it at $actions"

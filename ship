@@ -103,12 +103,12 @@ total=$(((${#changes} > 0) + push + deploy))
 if [[ -n "$changes" ]]; then
   step 'Commit'
   git add -A
-  git commit -m "$message"
-  done_so_far+=('committed')
+  git commit -q -m "$message"
+  done_so_far+=("committed $(git rev-parse --short HEAD)")
 fi
 if [[ $push == 1 ]]; then
   step 'Push'
-  git push
+  git push -q
   done_so_far+=('pushed')
 fi
 # After the branch, so the tagged commit is already on main.
@@ -116,7 +116,7 @@ if [[ $deploy == 1 ]]; then
   step 'Deploy tag'
   tag="deploy-$(date -u +%Y%m%d-%H%M%S)"
   git tag "$tag"
-  git push origin "$tag"
+  git push -q origin "$tag"
   done_so_far+=('deploy requested')
 fi
 
@@ -127,4 +127,8 @@ fi
 summary="$(printf ' · %s' "${done_so_far[@]}")"
 echo
 echo "${green}✔$off ${summary# · }"
-if [[ $deploy == 1 ]]; then echo "${green}➜$off Follow the deploy at $actions"; fi
+if [[ $deploy == 1 ]]; then
+  echo "${green}➜$off Follow the deploy at $actions"
+elif [[ $push == 1 ]]; then
+  echo "${green}➜$off $branch is up to date on GitHub"
+fi

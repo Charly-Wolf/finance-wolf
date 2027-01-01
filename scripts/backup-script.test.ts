@@ -42,9 +42,9 @@ describe('backup script', () => {
     expect(backup([])).toMatchObject({
       status: 0,
       calls: [
-        'fetch origin main',
+        'fetch -q origin main',
         expect.stringMatching(/^tag backup-\d{8}-\d{6} origin\/main$/),
-        expect.stringMatching(/^push origin backup-\d{8}-\d{6}$/),
+        expect.stringMatching(/^push -q origin backup-\d{8}-\d{6}$/),
       ],
     })
   })
@@ -61,14 +61,14 @@ describe('backup script', () => {
     const run = backup([], { failFetch: true })
 
     expect(run.status).not.toBe(0)
-    expect(run.calls).toEqual(['fetch origin main'])
+    expect(run.calls).toEqual(['fetch -q origin main'])
     expect(run.output).toContain('✖ Stopped at: Read GitHub')
   })
 
   it('refuses a commit that GitHub would skip', () => {
     expect(backup([], { lastMessage: 'docs: note [skip ci]' })).toMatchObject({
       status: 1,
-      calls: ['fetch origin main'],
+      calls: ['fetch -q origin main'],
     })
   })
 
