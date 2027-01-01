@@ -19,6 +19,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-158 (S) Category said by its first word**
+  - Type: App
+  - Summary: "Cobramos el alquiler" picks Alquiler Ezeiza without naming the place.
+  - Acceptance: a name said in full still wins; otherwise its first word is enough. Two that fit leave it to be asked.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -37,6 +42,23 @@ screen updates it in the same card. `A..` below are findings of that audit.
 
 Inspired by the icon, without a redesign. It does not block closing the phase. The owner compared other palettes and kept
 the current colours, so FW-126 (indigo) was dropped (2026-12-31).
+
+- **FW-159 (S) Tap an example to fill the message** (does not block closing the phase)
+  - Type: App
+  - Summary: Common cases behind "Ver ejemplos"; a tap writes one in the field.
+  - Acceptance: as `quick-add.html#paste-examples`; each keeps "Copiar", and the parser reads all six whole.
+
+- **FW-160 (M) Turn a recording into text** (does not block closing the phase)
+  - Type: App
+  - Summary: A signed-in route sends the audio to Whisper on Workers AI and returns the words.
+  - Acceptance: the phone sends base64; the audio is not stored or logged; no quota or a failure gives a clear error.
+  - Acceptance: the route only returns text and knows nothing of movements, so other screens can use it.
+
+- **FW-161 (M) Record a movement with an own microphone** (after FW-160; does not block closing the phase)
+  - Type: App
+  - Summary: Voice first in the message sheet, up to one minute.
+  - Acceptance: as `quick-add.html#paste`, `#paste-recording` and `#paste-ending`; stops by itself at 1:00; checked on both phones.
+  - Acceptance: the microphone is a piece of `components/` that takes the voice and gives back text; it does no action.
 
 ### Part D: tools the owner runs
 

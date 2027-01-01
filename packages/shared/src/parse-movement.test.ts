@@ -84,6 +84,27 @@ describe('the messages of the owner', () => {
   })
 })
 
+describe('a category said by its first word', () => {
+  it('is enough when only one starts that way', () => {
+    expect(parse('Ayer cobramos el alquiler, 450000 pesos')).toMatchObject({
+      categoryAccountId: 'Rent',
+      missing: [],
+      doubtful: [],
+    })
+  })
+
+  it('is left to be asked when two start that way', () => {
+    const flat = account('Flat', 'income', null, 'ARS', 'Alquiler departamento')
+    const result = parseMovement('cobramos el alquiler, 450000 pesos', {
+      today: '2027-01-02',
+      author: 'C',
+      accounts: [...accounts, flat],
+    })
+    expect(result?.categoryAccountId).toBeUndefined()
+    expect(result?.doubtful).toEqual(['category'])
+  })
+})
+
 describe('other ways of saying it', () => {
   it.each([
     'compré 100 dólares a 1500 ayer',

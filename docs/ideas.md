@@ -48,6 +48,9 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
 - Dark mode (2026-12-31), once every component uses the tokens (after FW-127).
 - Pull to refresh in Movimientos (2026-12-30): dragging down at the top of the list reads it again, to see whether
   there are new movements, as current apps do.
+- Voice and autocomplete in other actions (2027-01-02): pay a bill, void a movement and more, each with its own
+  fixed-rule reader over the text of the FW-161 microphone; one button that guesses the intent only with two or three
+  actions. Paying and voiding always show what was understood and ask to confirm: voice never acts by itself.
 - Feedback from the app, voice first (2026-12-31): Carlos and Daniela note a bug or an idea on the spot, from the
   phone and in the street, in a few seconds; Claude reads the comments when asked and turns them into proposals.
   - Flow: "Contar algo" in Ajustes; choose "Error" or "Idea"; a big microphone button to record and stop, or type;

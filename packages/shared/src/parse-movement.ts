@@ -205,20 +205,28 @@ function actorIn(text: string, author: Person): Person | undefined {
   return /\b(pague|gaste|compre|cambie|saque|retire)\b/.test(text) ? author : undefined
 }
 
-/** The categories or concepts whose every word is in the text. */
+/** The categories or concepts said in the text: in full, or else by their first word. */
 function named(
   accounts: readonly MessageAccount[],
   kind: 'expense' | 'income',
   currency: Currency,
   said: Set<string>,
 ): MessageAccount[] {
-  return accounts.filter((account) => {
-    if (account.archived || account.kind !== kind || account.currency !== currency) return false
-    const parts = plain(account.name ?? '')
-      .split(/[^a-z0-9]+/)
-      .filter((part) => part.length > 2 && part !== 'del')
-    return parts.length > 0 && parts.every((part) => said.has(part) || said.has(`${part}s`))
-  })
+  const candidates = accounts
+    .filter(
+      (account) => !account.archived && account.kind === kind && account.currency === currency,
+    )
+    .map((account) => ({
+      account,
+      parts: plain(account.name ?? '')
+        .split(/[^a-z0-9]+/)
+        .filter((part) => part.length > 2 && part !== 'del'),
+    }))
+    .filter(({ parts }) => parts.length > 0)
+  const isSaid = (part: string) => said.has(part) || said.has(`${part}s`)
+  const inFull = candidates.filter(({ parts }) => parts.every(isSaid))
+  const matches = inFull.length ? inFull : candidates.filter(({ parts }) => isSaid(parts[0]!))
+  return matches.map(({ account }) => account)
 }
 
 /** The account the money moved in: the one named, or the one the owner's rules give. */
