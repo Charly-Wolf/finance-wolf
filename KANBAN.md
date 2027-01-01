@@ -9,7 +9,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 - One card in progress, at most three in Review.
 - Only cards of the current phase start. Later phases are reviewed with the owner first.
 - One card = one testable change = one commit by the user. Sizes: S, M, L. Split an L when planning it.
-- A finished card moves to the archive as one line.
+- A finished card moves to the archive: its line and, under it, its bullets.
 - A card always has an ID, size (S/M/L), title and acceptance criteria. Only if needed: **Why** (one line, when the
   title does not explain it), **Out of scope** (something easy to confuse) and **Questions** (a missing rule; removed
   once decided). No other fields. Old cards are adjusted when their phase is reviewed.
@@ -18,26 +18,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-143 (M) `npm run ci`: the GitHub Actions runs in text**
-  - Acceptance: last CI and Backup runs; for the newest and those running, jobs and steps with durations, the failed
-    step, its annotations and the time left estimated from earlier successful runs. No token nor `gh`.
-  - Acceptance: a shared cache keeps within 60 anonymous requests an hour and shows how old the data is. Exit code:
-    0 green, 1 failed, 2 running or unknown. A failed e2e annotates the test in CI.
-  - Out of scope: full logs, re-running or cancelling, the view in `npm run board` (FW-144).
-
-- **FW-145 (S) Card descriptions on `npm run board`**
-  - Acceptance: a card's sub-bullets, folded; a click opens them and they stay open when the board updates itself.
-  - Acceptance: the same in the three columns and in "Otras fases"; a card without sub-bullets looks as before.
-
-- **FW-146 (M) `npm run board` readable at a glance**
-  - Acceptance: numbers on top (Te toca a vos, En curso, En revisión, Próximas, with IDs), each a link to its section; amber
-    with something pending, red with 3 in Review. Then phases, Kanban, pending tasks and ideas.
-  - Acceptance: a line of the roadmap phases (current with its goal, later ones dimmed, card count, click to its
-    cards) and the exit criteria folded, without ticks or percentage.
-  - Acceptance: card descriptions with labels and short bullets; the whole card opens it, plus "abrir/cerrar todas";
-    pending tasks cut to 2 lines; what is open stays open when the board updates itself.
-  - Acceptance: each label of a card has its colour and emoji, and a closed card shows which ones it holds.
-  - Out of scope: the GitHub runs (FW-144).
+- **FW-147 (M) Archived cards and card links on `npm run board`** (before FW-144)
+  - Acceptance: the archived cards, folded at the end, with a search box.
+  - Acceptance: a card ID anywhere on the page is a link that opens that card in a modal, without losing the place.
+  - Out of scope: a modal on the cards of the columns; they keep opening in place.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -63,11 +47,6 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 ### Part D: tools the owner runs
 
 It does not block closing the phase.
-
-- **FW-147 (M) Archived cards and card links on `npm run board`** (before FW-144)
-  - Acceptance: the archived cards, folded at the end, with a search box.
-  - Acceptance: a card ID anywhere on the page is a link that opens that card in a modal, without losing the place.
-  - Out of scope: a modal on the cards of the columns; they keep opening in place.
 
 - **FW-148 (M) Card summary and type on `npm run board`** (after FW-147)
   - Why: to know what a card is about without opening it.

@@ -6,8 +6,26 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 # Finished since 2026-12-29
 
-One line per card, newest first.
+Newest first: a line per card and, under it, its bullets.
 
+- **FW-146** `npm run board` readable at a glance (checked by the owner, 2027-01-01)
+  - Acceptance: numbers on top (Te toca a vos, En curso, En revisión, Próximas, with IDs), each a link to its section; amber
+    with something pending, red with 3 in Review. Then phases, Kanban, pending tasks and ideas.
+  - Acceptance: a line of the roadmap phases (current with its goal, later ones dimmed, card count, click to its
+    cards) and the exit criteria folded, without ticks or percentage.
+  - Acceptance: card descriptions with labels and short bullets; the whole card opens it, plus "abrir/cerrar todas";
+    pending tasks cut to 2 lines; what is open stays open when the board updates itself.
+  - Acceptance: each label of a card has its colour and emoji, and a closed card shows which ones it holds.
+  - Out of scope: the GitHub runs (FW-144).
+- **FW-145** Card descriptions on `npm run board` (checked by the owner, 2027-01-01)
+  - Acceptance: a card's sub-bullets, folded; a click opens them and they stay open when the board updates itself.
+  - Acceptance: the same in the three columns and in "Otras fases"; a card without sub-bullets looks as before.
+- **FW-143** `npm run ci`: the GitHub Actions runs in text (checked by the owner, 2027-01-01)
+  - Acceptance: last CI and Backup runs; for the newest and those running, jobs and steps with durations, the failed
+    step, its annotations and the time left estimated from earlier successful runs. No token nor `gh`.
+  - Acceptance: a shared cache keeps within 60 anonymous requests an hour and shows how old the data is. Exit code:
+    0 green, 1 failed, 2 running or unknown. A failed e2e annotates the test in CI.
+  - Out of scope: full logs, re-running or cancelling, the view in `npm run board` (FW-144).
 - **FW-131** One local database, the production copy, and one command (`npm run dev`, `db:copy-prod`)
 - **FW-089** The public backup log no longer shows the D1 download link
 - **FW-086** Local copy of the production data (`db:copy-prod`, `dev:prod-copy`)

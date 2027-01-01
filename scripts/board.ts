@@ -1,4 +1,5 @@
-// `npm run board`: the numbers, the phases, the Kanban, the pending tasks and the ideas on one page, read from the
+// `npm run board`: the numbers, the phases, the Kanban, the pending tasks, the ideas and the archived
+// cards on one page, read from the
 // .md files, which stay the only source and are never written. It keeps running, and the open page
 // follows their changes.
 import { spawnSync } from 'node:child_process'
@@ -8,8 +9,15 @@ import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-export type Sources = { roadmap: string; kanban: string; ideas: string; handoff: string }
+export type Sources = {
+  roadmap: string
+  kanban: string
+  ideas: string
+  handoff: string
+  archive: string
+}
 export type Card = { id: string; size: string; title: string; details: string[] }
+export type Archived = { id: string; title: string; text: string; details: string[] }
 export type Phase = {
   name: string
   goal: string
@@ -25,6 +33,7 @@ export type Board = {
   review: Card[]
   later: { name: string; cards: Card[] }[]
   ideas: { title: string; text: string }[]
+  archived: Archived[]
   missing: string[]
 }
 
@@ -59,13 +68,26 @@ const cardsOf = (body = ''): Card[] =>
     }),
   )
 
+/** The finished cards of the archive: `**ID** title` or `**ID — title** → text`, with their sub-bullets. */
+const archivedOf = (markdown: string): Archived[] =>
+  markdown
+    .split(/^(?=##? )/m)
+    .filter((part) => /^(# Finished|## Done|## Phase )/.test(part))
+    .flatMap((part) => [...part.matchAll(/^- (.*(?:\n[ \t]+(?!- )\S.*)*)((?:\n(?:[ \t]+.*)?)*)/gm)])
+    .flatMap(([, item = '', under = '']) => {
+      const [, id = '', name, rest = ''] =
+        /^\*\*([A-Z]+-\d+[A-Z]?)(?: — ([^*]+))?\*\*\s*(?:→\s*)?(.*)$/.exec(oneLine(item)) ?? []
+      const details = bulletsOf(under.replace(/^ {2}/gm, ''))
+      return id ? [{ id, title: name ?? rest, text: name ? rest : '', details }] : []
+    })
+
 /** The paragraph that starts with this label, without it. */
 const after = (body: string, label: string) => {
   const at = body.indexOf(label)
   return at < 0 ? '' : oneLine(body.slice(at + label.length).split(/\n\s*\n/)[0] ?? '')
 }
 
-export function readBoard({ roadmap, kanban, ideas, handoff }: Sources): Board {
+export function readBoard({ roadmap, kanban, ideas, handoff, archive }: Sources): Board {
   const missing: string[] = []
   const find = (sections: Section[], name: string, label: string) => {
     const found = sections.find((section) => section.name.startsWith(name))
@@ -130,6 +152,7 @@ export function readBoard({ roadmap, kanban, ideas, handoff }: Sources): Board {
     doing,
     review,
     later,
+    archived: archivedOf(archive),
     ideas: bulletsOf(ideas).map((text) => ({
       title: (text.split(/ \(20\d\d|: |\. /)[0] ?? text).replace(/[:.]$/, ''),
       text,
@@ -201,6 +224,12 @@ details.task{padding:0;margin-bottom:0}.task summary{list-style:none;padding:14p
 .clamp:not([open]) .text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:18px;margin-top:8px;text-align:center;color:var(--muted)}
 details{margin-bottom:8px;scroll-margin-top:16px}summary{cursor:pointer;font-weight:600}details details{margin:0;padding:8px 0;border-top:1px solid var(--line)}details details summary{font-weight:400}
+.ref{color:var(--accent)}
+input{font:inherit;width:100%;margin:12px 0;padding:8px 10px;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:8px}
+.archive{list-style:none;margin:0;padding:0}.archive li{padding:8px 0;border-top:1px solid var(--line)}
+dialog{width:min(640px,92vw);max-height:85vh;padding:0;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px}
+dialog::backdrop{background:#000a}dialog>div{padding:18px 20px}dialog form{float:right}dialog h3{margin:8px 0 12px;font-size:17px}
+dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;color:var(--c)}
 .warning{border-color:var(--amber);margin-top:16px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}
@@ -278,13 +307,65 @@ const holds = (groups: [string, string[]][]) =>
 const task = ({ id, size, title, details }: Card) => {
   const head = `<small><span class="id">${escape(id)}</span>${tag(size, sizeColour[size])}</small>${inline(title)}`
   if (!details.length) return `<div class="task">${head}</div>`
-  const groups = groupsOf(details)
-  const about = groups.map(([label, points]) => describe(label, points)).join('')
   return fold(
     `card:${id}`,
-    `${head}<span class="holds">${holds(groups)}</span>`,
-    `<div class="about">${about}</div>`,
+    `${head}<span class="holds">${holds(groupsOf(details))}</span>`,
+    `<div class="about">${aboutOf(details)}</div>`,
     ' class="task"',
+  )
+}
+
+const aboutOf = (details: string[]) =>
+  groupsOf(details)
+    .map(([label, points]) => describe(label, points))
+    .join('')
+
+/** What the modal shows of each card, by ID; an open card wins over an archived line with its ID. */
+const sheets = ({ next, doing, review, later, archived }: Board) => {
+  const found = new Map<string, string>()
+  const add = (id: string, state: string, title: string, about: string) => {
+    if (found.has(id)) return
+    found.set(
+      id,
+      `<p><span class="id">${escape(id)}</span> ${state}</p><h3>${inline(title)}</h3>${about}`,
+    )
+  }
+  const open = [
+    { name: 'En curso', cards: doing },
+    { name: 'En revisión', cards: review },
+    { name: 'Próxima', cards: next },
+    ...later,
+  ]
+  for (const { name, cards } of open) {
+    for (const { id, size, title, details } of cards) {
+      add(id, `${tag(size, sizeColour[size])} ${tag(name)}`, title, aboutOf(details))
+    }
+  }
+  for (const { id, title, text, details } of archived) {
+    const summary = text ? `<p>${inline(text)}</p>` : ''
+    add(id, tag('Archivada', 'accent'), title, summary + aboutOf(details))
+  }
+  return found
+}
+
+/** Each known card ID in the text becomes a link; tags, links and a card's own ID stay as they are. */
+const linkIds = (html: string, known: Map<string, string>) =>
+  html.replace(
+    /(<a [^>]*>.*?<\/a>|<span class="id">[^<]*<\/span>|<[^>]+>)|\b([A-Z]+-\d+[A-Z]?)\b/gs,
+    (found, markup: string | undefined, id: string) =>
+      markup || !known.has(id) ? found : `<a class="ref" href="#" data-card="${id}">${id}</a>`,
+  )
+
+const archive = (cards: Archived[]) => {
+  const rows = cards.map(({ id, title, text }) => {
+    const words = escape(`${id} ${title} ${text}`.trim().toLowerCase())
+    return `<li data-text="${words}"><a class="ref" href="#" data-card="${escape(id)}">${escape(id)}</a> ${inline(title)}</li>`
+  })
+  return fold(
+    'archive',
+    `Archivadas <span class="muted">${cards.length}</span>`,
+    `<input id="search" type="search" placeholder="Buscar por ID o texto" aria-label="Buscar en las archivadas"><ul class="archive">${rows.join('')}</ul>`,
+    ' class="card" id="archive"',
   )
 }
 
@@ -350,13 +431,29 @@ const ask = async (path) => {
   if (!response.ok) throw new Error(path)
   return response.text()
 }
+const modal = document.getElementById('modal')
+const search = () => {
+  const words = document.getElementById('search').value.trim().toLowerCase()
+  for (const row of document.querySelectorAll('.archive li')) row.hidden = !row.dataset.text.includes(words)
+}
+const show = (id) => {
+  const sheet = document.getElementById('card-' + id)
+  if (!sheet) return modal.close()
+  modal.dataset.id = id
+  modal.querySelector('.sheet').replaceChildren(sheet.content.cloneNode(true))
+  if (!modal.open) modal.showModal()
+}
 const draw = async () => {
   try {
     if ((await ask('/version')) !== version) {
       const page = new DOMParser().parseFromString(await ask('/'), 'text/html')
       const open = [...document.querySelectorAll('details[open]')].map((fold) => fold.dataset.key)
       for (const fold of page.querySelectorAll('details')) fold.open = open.includes(fold.dataset.key)
+      const words = document.getElementById('search').value
       for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
+      document.getElementById('search').value = words
+      search()
+      if (modal.open) show(modal.dataset.id)
       version = page.body.dataset.version
       document.body.dataset.version = version
     }
@@ -368,7 +465,19 @@ const draw = async () => {
 }
 setTimeout(draw, 1000)
 // On the document, so they still work after a redraw.
-document.addEventListener('click', ({ target }) => {
+document.addEventListener('input', ({ target }) => {
+  if (target.id === 'search') search()
+})
+document.addEventListener('click', (event) => {
+  const { target } = event
+  const ref = target.closest('[data-card]')
+  if (ref) {
+    // Neither moves the page nor folds the card that holds the link.
+    event.preventDefault()
+    return show(ref.dataset.card)
+  }
+  // Only the backdrop is the dialog itself: its content fills it.
+  if (target === modal) return modal.close()
   const link = target.closest('[data-open]')
   if (link) document.getElementById(link.dataset.open).open = true
   if (!target.closest('#all')) return
@@ -379,23 +488,13 @@ document.addEventListener('click', ({ target }) => {
 </script>`
 
 export function renderBoard(board: Board, version = '') {
-  const { phases, pending, next, doing, review, later, ideas, missing } = board
+  const { phases, pending, next, doing, review, later, ideas, archived, missing } = board
   const open = next.length + doing.length + review.length
-  return `<!doctype html>
-<html lang="es-AR">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tablero · Finance Wolf</title>
-<style>${style}</style>
-<body data-version="${version}">
-<nav>
-<div class="brand"><span class="logo"></span>Tablero</div>
-<a href="#numbers">Resumen</a>
-<a href="#kanban">Kanban <span>${open}</span></a>
-<a href="#pending">Pendientes <span>${pending.length}</span></a>
-<a href="#ideas">Ideas <span>${ideas.length}</span></a>
-</nav>
-<main>
+  const known = sheets(board)
+  const templates = [...known]
+    .map(([id, sheet]) => `<template id="card-${escape(id)}">${sheet}</template>`)
+    .join('')
+  const main = `
 <h1>Finance Wolf</h1>
 <div class="muted live">Leído de los .md; se actualiza solo</div>
 <div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
@@ -414,7 +513,26 @@ ${later.map(({ name, cards }) => fold(name, `${inline(name)} <span class="muted"
 <div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>
 <h2 id="ideas">Ideas</h2>
 <div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>
+${archive(archived)}
+${templates}`
+  return `<!doctype html>
+<html lang="es-AR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero · Finance Wolf</title>
+<style>${style}</style>
+<body data-version="${version}">
+<nav>
+<div class="brand"><span class="logo"></span>Tablero</div>
+<a href="#numbers">Resumen</a>
+<a href="#kanban">Kanban <span>${open}</span></a>
+<a href="#pending">Pendientes <span>${pending.length}</span></a>
+<a href="#ideas">Ideas <span>${ideas.length}</span></a>
+<a href="#archive" data-open="archive">Archivadas <span>${archived.length}</span></a>
+</nav>
+<main>${linkIds(main, known)}
 </main>
+<dialog id="modal"><div><form method="dialog"><button aria-label="Cerrar">✕</button></form><div class="sheet"></div></div></dialog>
 ${version ? follow(version) : ''}
 </body>
 </html>
@@ -429,6 +547,7 @@ function page(root: string) {
     kanban: read('KANBAN.md'),
     ideas: read('docs/ideas.md'),
     handoff: read('CLAUDE_HANDOFF.md'),
+    archive: read('docs/archive/kanban-2026.md'),
   })
   const version = createHash('sha1').update(JSON.stringify(board)).digest('hex')
   return { version, html: renderBoard(board, version) }

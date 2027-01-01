@@ -53,7 +53,7 @@
 - To look at screens use `npm run shot`, with all of them in one picture. Do not write another screenshot script.
 - An idea outside the card goes to `docs/ideas.md` with `/atajo`, and the card goes on.
 - E2E starts its own Worker on :8788; stop a stale one that you started there.
-- Move a finished card to `docs/archive/kanban-2026.md` as one line.
+- Move a finished card to `docs/archive/kanban-2026.md`: its line and, under it, its sub-bullets.
 - Keep `CLAUDE_HANDOFF.md` under 4,000 characters, with "Now" in at most 8 lines: what is pending or decided, never
   finished cards. Replace old text, do not append history.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".

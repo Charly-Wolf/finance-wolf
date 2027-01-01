@@ -115,3 +115,5 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
   - Before choosing, try with real documents what is read well, without uploading them to the repo.
 - A separate local app in `personal-projects/` (2027-01-01) to see all the owner's projects: Kanban, ideas, mockups,
   design system, tokens and models. It reads only the folders the owner lists. Why: one view of all. No date set to review it.
+- `npm run ci | head` crashes (2027-01-01): it ends with an EPIPE error when the output is cut. Why: a pipe should
+  end quietly. Found while checking FW-143. No date set to review it.

@@ -1,9 +1,9 @@
 # Finance Wolf: handoff
 
-Snapshot: 2027-01-01, on top of commit `02f65aa`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
+Snapshot: 2027-01-01, on top of commit `8d20df7`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-143, FW-145 and FW-146 (board redesign) in Review (full: the owner checks them first), then FW-147, FW-148 and FW-144 (all about `npm run board`). Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
+- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-147 (archived cards and card links on `npm run board`) in Review, then FW-148 and FW-144. Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
 - **Pending:** Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - FW-144: no token nor `gh` (decided); reuse `readCi` and its cache from `scripts/ci.ts`; ask GitHub only while a run is in progress.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).

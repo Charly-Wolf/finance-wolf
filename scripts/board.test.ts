@@ -72,6 +72,32 @@ Rule: not a bullet.
 - Phase 1.
 - **Pending:** try the reminder.
 `,
+  archive: `# Archive
+
+# Finished since yesterday
+
+- **HU-009** Hose \`holder\` (after HU-005)
+  - Acceptance: it hangs
+    by the door.
+- **No card** A tidy shed.
+
+# Board as of before
+
+## Backlog
+
+- **HU-099** Never built
+
+## Done
+
+- **HU-005 — Seed box** → labelled
+  by month.
+
+# Delivery plan as of before
+
+### Sheds
+
+- **HU-098** Planned only
+`,
 }
 
 describe('readBoard', () => {
@@ -137,7 +163,7 @@ describe('readBoard', () => {
   })
 
   it('names the sections it cannot find', () => {
-    const empty = readBoard({ roadmap: '', kanban: '', ideas: '', handoff: '' })
+    const empty = readBoard({ roadmap: '', kanban: '', ideas: '', handoff: '', archive: '' })
     expect(empty.missing).toEqual([
       'docs/ROADMAP.md: current phase',
       'KANBAN.md: In Progress',
@@ -261,13 +287,64 @@ describe('renderBoard', () => {
   })
 })
 
+describe('archived cards and card links', () => {
+  const board = readBoard(sources)
+  const page = renderBoard(board)
+
+  it('reads the finished cards, in both formats, and no unfinished list', () => {
+    expect(board.archived).toEqual([
+      {
+        id: 'HU-009',
+        title: 'Hose `holder` (after HU-005)',
+        text: '',
+        details: ['Acceptance: it hangs by the door.'],
+      },
+      { id: 'HU-005', title: 'Seed box', text: 'labelled by month.', details: [] },
+    ])
+  })
+
+  it('folds them at the end, with a search box', () => {
+    expect(page.indexOf('id="archive"')).toBeGreaterThan(page.indexOf('id="ideas"'))
+    expect(page).toContain('<summary>Archivadas <span class="muted">2</span></summary>')
+    expect(page).toContain('<input id="search" type="search"')
+    expect(page).toContain('data-text="hu-005 seed box labelled by month."')
+  })
+
+  it('turns each known card ID into a link, also inside code', () => {
+    const linked = renderBoard(
+      readBoard({ ...sources, ideas: '- After `HU-012` and HU-005, not HU-777.\n' }),
+    )
+    expect(linked).toContain('<code><a class="ref" href="#" data-card="HU-012">HU-012</a></code>')
+    expect(linked).toContain(
+      'and <a class="ref" href="#" data-card="HU-005">HU-005</a>, not HU-777.',
+    )
+  })
+
+  it('has the content of each card ready for the modal', () => {
+    expect(page).toMatch(/<template id="card-HU-011">.*?En curso.*?List of plants.*?listed\./)
+    expect(page).toMatch(/<template id="card-HU-005">.*?Archivada.*?Seed box.*?labelled by month\./)
+    expect(page).toContain('<dialog id="modal">')
+  })
+
+  it('shows the criteria of an archived card in the modal', () => {
+    expect(page).toMatch(/<template id="card-HU-009">.*?✅ Acceptance.*?it hangs by the door\./)
+  })
+
+  it('links nothing inside a link, an attribute or the ID of the card itself', () => {
+    expect(page).toContain('<small>HU-011</small></a>')
+    expect(page).toContain('<span class="id">HU-011</span>')
+    expect(page).not.toMatch(/="[^"]*<a class="ref"/)
+  })
+})
+
 describe('createBoardServer', () => {
   const root = mkdtempSync(join(tmpdir(), 'board-'))
   const write = (path: string, text: string) => writeFileSync(join(root, path), text)
   let server: Server
 
   beforeAll(async () => {
-    mkdirSync(join(root, 'docs'))
+    mkdirSync(join(root, 'docs/archive'), { recursive: true })
+    write('docs/archive/kanban-2026.md', sources.archive)
     write('docs/ROADMAP.md', sources.roadmap)
     write('docs/ideas.md', sources.ideas)
     write('KANBAN.md', sources.kanban)
