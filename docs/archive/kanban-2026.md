@@ -8,6 +8,17 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-150** Warn about a slow CI step on the board (checked by the owner, 2027-01-01)
+  - Type: Tools
+  - Summary: See on the board that a run may be hanging.
+  - Acceptance: a running step that takes more than twice its usual time, and at least 30 s over, is marked ⚠️.
+    The usual time comes from the earlier successful runs, without extra questions to GitHub.
+- **FW-149** Links to GitHub on `npm run board` (checked by the owner, 2027-01-01)
+  - Type: Tools
+  - Summary: Open Actions, or retry what failed, in one click.
+  - Acceptance: the CI section links to the CI and Backup pages of Actions, also without data from GitHub.
+  - Acceptance: a failed run says "Reintentar en GitHub", and warns when retrying it may deploy again.
+  - Out of scope: re-running from the board, a token or `gh`.
 - **FW-148** Card summary and type on `npm run board` (checked by the owner, 2027-01-01)
   - Type: Tools
   - Summary: See what each card is for and show only one kind of work.

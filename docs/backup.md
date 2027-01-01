@@ -42,6 +42,9 @@ Worth running:
 Not needed for docs, tests or a deploy without a migration: the nightly run covers those. Agents never run
 it; they tell the owner when.
 
+The same can be asked with "Backup ahora" in the CI section of `npm run board`: it confirms, runs
+`./backup` and shows what it printed. The run then appears there. Only the board's own page can ask.
+
 ## Nightly encrypted backup (FW-016)
 
 `.github/workflows/backup.yml` runs daily at 03:00 UTC (and on demand: `./backup`, or Actions → Backup → Run workflow). It exports D1, encrypts with `age`, commits `finance-wolf-YYYY-MM-DD-HHMM.sql.age` to the private repo `Charly-Wolf/finance-wolf-backups` and then runs the restore drill. A failure emails you. If only the drill failed, that night's copy is stored anyway: do not trust it, and keep the earlier ones.

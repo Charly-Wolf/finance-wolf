@@ -421,6 +421,7 @@ describe('createBoardServer', () => {
   const root = mkdtempSync(join(tmpdir(), 'board-'))
   const write = (path: string, text: string) => writeFileSync(join(root, path), text)
   let server: Server
+  let asked = 0
 
   beforeAll(async () => {
     mkdirSync(join(root, 'docs/archive'), { recursive: true })
@@ -429,7 +430,14 @@ describe('createBoardServer', () => {
     write('docs/ideas.md', sources.ideas)
     write('KANBAN.md', sources.kanban)
     write('CLAUDE_HANDOFF.md', sources.handoff)
-    server = createBoardServer(root, () => Promise.resolve({ report: undefined, error: undefined }))
+    server = createBoardServer(
+      root,
+      () => Promise.resolve({ report: undefined, error: undefined }),
+      () => {
+        asked++
+        return Promise.resolve({ ok: true, output: 'requested' })
+      },
+    )
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   })
 
@@ -467,5 +475,122 @@ describe('createBoardServer', () => {
 
   it('answers only to this computer by name', async () => {
     expect((await get('/', 'example.com')).status).toBe(403)
+  })
+
+  const ask = async (headers: Record<string, string> = {}, method = 'POST') => {
+    const { port } = server.address() as AddressInfo
+    const own = `127.0.0.1:${port}`
+    const token = /data-token="([0-9a-f]+)"/.exec((await get('/')).body)?.[1] ?? ''
+    return new Promise<{ status: number | undefined; body: string }>((done, fail) => {
+      const sent = { origin: `http://${own}`, 'x-board-token': token, ...headers }
+      request({ host: '127.0.0.1', port, path: '/backup', method, headers: sent }, (response) => {
+        let body = ''
+        response.on('data', (chunk) => (body += String(chunk)))
+        response.on('end', () => done({ status: response.statusCode, body }))
+      })
+        .on('error', fail)
+        .end()
+    })
+  }
+
+  it('runs the backup asked from its own page', async () => {
+    asked = 0
+    const { status, body } = await ask()
+
+    expect(status).toBe(200)
+    expect(JSON.parse(body)).toEqual({ ok: true, output: 'requested' })
+    expect(asked).toBe(1)
+  })
+
+  it.each([
+    ['another site', { origin: 'https://example.com' }],
+    ['another local port', { origin: 'http://127.0.0.1:5173' }],
+    ['no origin', { origin: '' }],
+    ['a wrong token', { 'x-board-token': 'guess' }],
+    ['no token', { 'x-board-token': '' }],
+    ['another name for this computer', { host: 'example.com' }],
+  ])('refuses a backup asked with %s', async (_, headers) => {
+    asked = 0
+
+    expect((await ask(headers)).status).toBe(403)
+    expect(asked).toBe(0)
+  })
+
+  it('runs no backup for a visit to its address', async () => {
+    asked = 0
+
+    expect((await ask({}, 'GET')).status).toBe(405)
+    expect(asked).toBe(0)
+  })
+
+  it('cannot be put inside another page', async () => {
+    const { port } = server.address() as AddressInfo
+    const { headers } = await fetch(`http://127.0.0.1:${port}/`)
+
+    expect(headers.get('x-frame-options')).toBe('DENY')
+    expect(headers.get('content-security-policy')).toBe("frame-ancestors 'none'")
+  })
+})
+
+describe('the backup button in the browser', () => {
+  const open = (answer: boolean, reply: { status: number; body: unknown }) => {
+    const [markup = '', code = ''] = renderBoard(readBoard(sources), 'v', 'secret').split(
+      /<script>|<\/script>/,
+    )
+    const { document } = new Window()
+    document.write(markup)
+    const calls: [string, RequestInit | undefined][] = []
+    const fetched = (path: string, init?: RequestInit) => {
+      if (path !== '/backup') return Promise.reject(new Error(path))
+      calls.push([path, init])
+      return Promise.resolve({
+        ok: reply.status === 200,
+        status: reply.status,
+        json: () => Promise.resolve(reply.body),
+      })
+    }
+    new Function('document', 'setTimeout', 'confirm', 'fetch', code)(
+      document,
+      () => 0,
+      () => answer,
+      fetched,
+    )
+    const one = (selector: string) =>
+      document.querySelector(selector) as unknown as HTMLButtonElement
+    const press = async () => {
+      one('[data-backup]').click()
+      await new Promise((done) => setImmediate(done))
+    }
+    return {
+      calls,
+      press,
+      said: () => one('#backup').textContent,
+      button: () => one('[data-backup]'),
+    }
+  }
+
+  it('asks first, and does nothing on no', async () => {
+    const page = open(false, { status: 200, body: {} })
+    await page.press()
+
+    expect(page.calls).toEqual([])
+  })
+
+  it.each([
+    [200, { ok: true, output: 'requested' }, 'Backup pedido'],
+    [200, { ok: false, output: 'Stopped at: Push' }, 'Falló'],
+    [200, { ok: false, unknown: true, output: 'Push' }, 'No sé si'],
+    [403, undefined, 'Recargá'],
+    [409, undefined, 'Ya hay uno'],
+  ])('says how it ended with %s %o', async (status, body, text) => {
+    const page = open(true, { status, body })
+    await page.press()
+
+    expect(page.calls).toEqual([
+      ['/backup', { method: 'POST', headers: { 'x-board-token': 'secret' } }],
+    ])
+    expect(page.said()).toContain(text)
+    if (body) expect(page.said()).toContain(body.output)
+    expect(page.button().disabled).toBe(false)
   })
 })

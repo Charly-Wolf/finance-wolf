@@ -106,8 +106,10 @@ Each proposal has, in this order:
 ## Backup on demand
 - `./backup` (repo root) asks GitHub Actions to back up production now: it pushes a `backup-*` tag, commits
   nothing and does not deploy. The nightly run stays. Details: `docs/backup.md`.
+- The board (`npm run board`) has a "Backup ahora" button that runs it: remind the user of that button, not of
+  the command. Never press it or call its address.
 - The user runs it; never run it yourself. Check `./backup -h` first: the script is the source of truth.
-- Tell the user to run it, as a manual step with its place in the order: before a deploy with a migration
+- Tell the user to press it, as a manual step with its place in the order: before a deploy with a migration
   (wait for green, then `./ship --deploy`), before changing production data by hand, after entering figures
   that are hard to type again, and after a change to `backup.yml` or `restore-drill.ts` (once pushed).
 

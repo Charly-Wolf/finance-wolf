@@ -3,11 +3,12 @@
 // .md files, which stay the only source and are never written. It keeps running, and the open page
 // follows their changes.
 import { spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { createBackup } from './board-backup.ts'
 import { actionsOf, renderCi, watchGitCi } from './board-ci.ts'
 
 export type Sources = {
@@ -272,6 +273,7 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
 #ci-mini{display:block;background:var(--panel);border:1px solid var(--line);margin:4px 0;font-size:12px}#ci-mini .title{font-weight:400;font-size:12px}
 #ci .title{font-size:15px;font-weight:650;margin-bottom:2px}.chip{font:600 12px ui-monospace,monospace;padding:1px 8px;border-radius:6px;color:var(--bg);background:var(--violet)}
+.said{margin:10px 0 0}.said:empty{display:none}.said pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--muted);margin:6px 0 0}
 progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){.line{flex-direction:column}body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:18px}}
@@ -556,9 +558,11 @@ const draw = async () => {
       const words = document.getElementById('search').value
       const ci = document.getElementById('ci')
       const mini = document.getElementById('ci-mini')
+      const backupCard = document.getElementById('backup')
       for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
       document.getElementById('ci').replaceWith(ci)
       document.getElementById('ci-mini').replaceWith(mini)
+      document.getElementById('backup').replaceWith(backupCard)
       document.getElementById('search').value = words
       search()
       filter()
@@ -602,6 +606,37 @@ const tick = () => {
   setTimeout(tick, 1000)
 }
 setTimeout(tick, 1000)
+// Only this page knows the token, so no other one can ask for a backup.
+const backup = async (button) => {
+  if (!confirm('¿Pedir ahora un backup de producción?')) return
+  const said = document.querySelector('#backup .said')
+  const say = (text, output = '') => {
+    said.textContent = text
+    if (!output) return
+    const pre = document.createElement('pre')
+    pre.textContent = output
+    said.append(pre)
+  }
+  button.disabled = true
+  say('Pidiendo el backup…')
+  try {
+    const response = await fetch('/backup', {
+      method: 'POST',
+      headers: { 'x-board-token': document.body.dataset.token },
+    })
+    if (response.status === 403) say('⚠️ Recargá la página e intentá de nuevo')
+    else if (response.status === 409) say('⚠️ Ya hay uno pidiéndose')
+    else {
+      const { ok, unknown, output } = await response.json()
+      const failed = unknown ? '⚠️ No sé si el pedido llegó: mirá en CI' : '✖ Falló el pedido del backup'
+      say(ok ? '✔ Backup pedido: está hecho cuando el run "Backup" quede en verde' : failed, output)
+      runs('/ci?asked')
+    }
+  } catch {
+    say('✖ El tablero no contestó: mirá en CI si el backup salió')
+  }
+  button.disabled = false
+}
 // On the document, so they still work after a redraw.
 document.addEventListener('input', ({ target }) => {
   if (target.id === 'search') search()
@@ -609,6 +644,8 @@ document.addEventListener('input', ({ target }) => {
 document.addEventListener('click', (event) => {
   const { target } = event
   if (target.closest('[data-refresh]')) return runs('/ci?asked')
+  const asked = target.closest('[data-backup]')
+  if (asked) return backup(asked)
   const ref = target.closest('[data-card]')
   if (ref) {
     // Neither moves the page nor folds the card that holds the link.
@@ -641,7 +678,7 @@ document.addEventListener('click', (event) => {
 })
 </script>`
 
-export function renderBoard(board: Board, version = '') {
+export function renderBoard(board: Board, version = '', token = '') {
   const { phases, pending, next, doing, review, later, ideas, archived, missing } = board
   const open = next.length + doing.length + review.length
   const known = sheets(board)
@@ -673,7 +710,7 @@ ${column('review', 'En revisión', 'violet', here(review))}
 </div>`,
 )}
 ${section('pending', 'Tus pendientes', `<div class="card">${pending.map(waitingTask).join('') || '<p class="muted">Nada pendiente</p>'}</div>`)}
-${section('ci-section', 'CI', '<div class="card" id="ci"><span class="muted">Consultando…</span></div>')}
+${section('ci-section', 'CI', '<div class="card" id="backup"><button type="button" data-backup>💾 Backup ahora</button><div class="said" role="status"></div></div><div class="card" id="ci"><span class="muted">Consultando…</span></div>')}
 ${section('ideas', 'Ideas', `<div class="card">${ideas.map(({ title, text }) => fold(title, inline(title), `<p class="muted">${inline(text)}</p>`, '')).join('')}</div>`)}
 ${archive(archived)}
 ${templates}`
@@ -683,7 +720,7 @@ ${templates}`
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tablero · Finance Wolf</title>
 <style>${style}</style>
-<body data-version="${version}">
+<body data-version="${version}" data-token="${token}">
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
 <a href="#numbers">Resumen</a>
@@ -704,7 +741,7 @@ ${version ? follow(version) : ''}
 }
 
 /** The board as the files are now, and a mark that changes with them. */
-function page(root: string) {
+function page(root: string, token: string) {
   const read = (path: string) => readFileSync(join(root, path), 'utf8')
   const board = readBoard({
     roadmap: read('docs/ROADMAP.md'),
@@ -714,15 +751,44 @@ function page(root: string) {
     archive: read('docs/archive/kanban-2026.md'),
   })
   const version = createHash('sha1').update(JSON.stringify(board)).digest('hex')
-  return { version, html: renderBoard(board, version) }
+  return { version, html: renderBoard(board, version, token) }
 }
 
-export const createBoardServer = (root: string, ci = watchGitCi(root)) => {
+export const createBoardServer = (
+  root: string,
+  ci = watchGitCi(root),
+  backup = createBackup(root),
+) => {
   const actions = actionsOf(root)
+  const token = randomBytes(16).toString('hex')
   return createServer((request, response) => {
     // Another site's name pointing here must not read the files.
     if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.host ?? '')) {
       response.writeHead(403).end()
+      return
+    }
+    if (request.url === '/backup') {
+      if (request.method !== 'POST') {
+        response.writeHead(405).end()
+        return
+      }
+      // A page of another site, or of another port here, sends its own origin and cannot read the token.
+      if (
+        request.headers.origin !== `http://${request.headers.host}` ||
+        request.headers['x-board-token'] !== token
+      ) {
+        response.writeHead(403).end()
+        return
+      }
+      const asked = backup()
+      if (!asked) {
+        response.writeHead(409).end()
+        return
+      }
+      void asked.then((result) => {
+        response.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+        response.end(JSON.stringify(result))
+      })
       return
     }
     if (request.url === '/ci' || request.url === '/ci?asked') {
@@ -736,11 +802,14 @@ export const createBoardServer = (root: string, ci = watchGitCi(root)) => {
       return
     }
     try {
-      const { version, html } = page(root)
+      const { version, html } = page(root, token)
       const asked = request.url === '/version'
       response.writeHead(200, {
         'content-type': `text/${asked ? 'plain' : 'html'}; charset=utf-8`,
         'cache-control': 'no-store',
+        // Nobody can show the board inside their page to get the button clicked.
+        'x-frame-options': 'DENY',
+        'content-security-policy': "frame-ancestors 'none'",
       })
       response.end(asked ? version : html)
     } catch (error) {
