@@ -196,6 +196,26 @@ describe('renderCi', () => {
     expect(done).toMatch(/<template class="mini">.*✔.*FW-148.*<\/template>/)
   })
 
+  it('links to the Actions pages, also without data', () => {
+    const drawn = renderCi(
+      { report: undefined, error: 'sin git' },
+      'https://github.com/me/app/actions',
+    )
+    expect(drawn).toContain('href="https://github.com/me/app/actions/workflows/ci.yml"')
+    expect(drawn).toContain('href="https://github.com/me/app/actions/workflows/backup.yml"')
+  })
+
+  it('offers to retry a failed run, and warns when that may deploy', () => {
+    const drawn = (over: Partial<Run>) => renderCi({ report: report(run(over)), error: undefined })
+    expect(drawn({})).not.toContain('Reintentar')
+    const failed = drawn({ conclusion: 'failure' })
+    expect(failed).toContain('Reintentar en GitHub</a>')
+    expect(failed).not.toContain('deployar')
+    for (const over of [{ branch: 'deploy-20300101' }, { event: 'workflow_dispatch' }]) {
+      expect(drawn({ conclusion: 'failure', ...over })).toContain('puede volver a deployar')
+    }
+  })
+
   it('says what is wrong', () => {
     const noted = { ...report(), age: undefined, note: 'GitHub respondió 500' }
     expect(renderCi({ report: noted, error: undefined })).toContain('⚠️ GitHub respondió 500')

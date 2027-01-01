@@ -19,6 +19,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-149 (S) Links to GitHub on `npm run board`**
+  - Type: Tools
+  - Summary: Open Actions, or retry what failed, in one click.
+  - Acceptance: the CI section links to the CI and Backup pages of Actions, also without data from GitHub.
+  - Acceptance: a failed run says "Reintentar en GitHub", and warns when retrying it may deploy again.
+  - Out of scope: re-running from the board, a token or `gh`.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -43,6 +50,20 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 ### Part D: tools the owner runs
 
 It does not block closing the phase.
+
+- **FW-150 (S) Warn about a slow CI step** (after FW-149)
+  - Type: Tools
+  - Summary: See on the board that a run may be hanging.
+  - Acceptance: a running step that takes more than twice its usual time, and at least 30 s over, is marked ⚠️.
+    The usual time comes from the earlier successful runs, without extra questions to GitHub.
+
+- **FW-151 (M) "Backup ahora" on the board** (after FW-150)
+  - Type: Tools
+  - Summary: Back up production without opening a terminal.
+  - Acceptance: the button asks to confirm, runs `./backup` and shows how it ended.
+  - Acceptance: another page open in the browser cannot start it.
+  - Acceptance: `CLAUDE.md` says to remind the owner of the button instead of the command; agents never press it.
+  - Out of scope: deploying from the board.
 
 ## Phase 2: Sierra bills
 

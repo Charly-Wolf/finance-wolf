@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { renderCi, watchGitCi } from './board-ci.ts'
+import { actionsOf, renderCi, watchGitCi } from './board-ci.ts'
 
 export type Sources = {
   roadmap: string
@@ -717,8 +717,9 @@ function page(root: string) {
   return { version, html: renderBoard(board, version) }
 }
 
-export const createBoardServer = (root: string, ci = watchGitCi(root)) =>
-  createServer((request, response) => {
+export const createBoardServer = (root: string, ci = watchGitCi(root)) => {
+  const actions = actionsOf(root)
+  return createServer((request, response) => {
     // Another site's name pointing here must not read the files.
     if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.host ?? '')) {
       response.writeHead(403).end()
@@ -730,7 +731,7 @@ export const createBoardServer = (root: string, ci = watchGitCi(root)) =>
           'content-type': 'text/html; charset=utf-8',
           'cache-control': 'no-store',
         })
-        response.end(renderCi(view))
+        response.end(renderCi(view, actions))
       })
       return
     }
@@ -747,6 +748,7 @@ export const createBoardServer = (root: string, ci = watchGitCi(root)) =>
       response.writeHead(500).end(String(error))
     }
   })
+}
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = fileURLToPath(new URL('../', import.meta.url))

@@ -1,7 +1,7 @@
 // The CI section of `npm run board`: when GitHub is asked and how the runs look. The asking itself,
 // with its cache and budget, is the one of `npm run ci`.
 import { execFileSync } from 'node:child_process'
-import { readGitCi, type CiReport, type Job, type Part, type Run } from './ci.ts'
+import { readGitCi, repoOf, type CiReport, type Job, type Part, type Run } from './ci.ts'
 import { messageOf } from './terminal.ts'
 
 /** How long after a push GitHub may take to list its run. */
@@ -76,6 +76,20 @@ export const watchGitCi = (root: string) =>
         stdio: 'pipe',
       }),
   })
+
+/** The Actions pages of the repository in `root`, if it says which one it is. */
+export function actionsOf(root: string) {
+  try {
+    const remote = execFileSync('git', ['remote', 'get-url', 'origin'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: 'pipe',
+    })
+    return `https://github.com/${repoOf(remote)}/actions`
+  } catch {
+    return undefined
+  }
+}
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -158,6 +172,9 @@ const titleOf = (title: string) => {
   return title ? `<div class="title">${chip}${escape(text)}</div>` : ''
 }
 
+const outside = (url: string, text: string) =>
+  `<a href="${escape(url)}" target="_blank" rel="noreferrer">${text}</a>`
+
 const runOf = (run: Run) => {
   const left = !isRunning(run)
     ? ''
@@ -165,8 +182,15 @@ const runOf = (run: Run) => {
       ? ' · sin estimación'
       : ` · faltan ~${ticking('down', run.left)}`
   const time = run.seconds === undefined ? '' : ` ${took(run.seconds, isRunning(run))}`
+  const failed = ['failure', 'timed_out', 'startup_failure', 'cancelled'].includes(
+    run.conclusion ?? '',
+  )
+  // A deploy is asked for with a tag or from "Run workflow", and retrying the run asks again.
+  const deploys =
+    run.name === 'CI' && (run.branch.startsWith('deploy-') || run.event === 'workflow_dispatch')
+  const warning = failed && deploys ? ' <span class="muted">⚠️ puede volver a deployar</span>' : ''
   const link = run.url.startsWith('https://github.com/')
-    ? `<a href="${escape(run.url)}" target="_blank" rel="noreferrer">ver en GitHub</a>`
+    ? `${outside(run.url, failed ? 'Reintentar en GitHub' : 'ver en GitHub')}${warning}`
     : ''
   const head = `<div class="run">${titleOf(run.title)}${mark(run)} <b>${escape(run.name)}</b> · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left} ${link}</div>`
   return head + pipeOf(run)
@@ -183,7 +207,10 @@ const miniOf = (runs: Run[]) => {
 }
 
 /** What goes inside the CI section. */
-export function renderCi({ report, error }: CiView) {
+export function renderCi({ report, error }: CiView, actions?: string) {
+  const pages = actions
+    ? `<p>${outside(`${actions}/workflows/ci.yml`, 'CI en GitHub')} · ${outside(`${actions}/workflows/backup.yml`, 'Backup en GitHub')}</p>`
+    : ''
   const age =
     report?.age === undefined
       ? 'Sin datos'
@@ -200,5 +227,5 @@ export function renderCi({ report, error }: CiView) {
     ? `<details data-key="ci:older"><summary>Anteriores · ${older.length}</summary>${older.map(runOf).join('')}</details>`
     : ''
   const runs = watched.map(runOf).join('') + fold
-  return `<template class="mini">${miniOf(report?.runs ?? [])}</template><div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${notes}${runs}`
+  return `<template class="mini">${miniOf(report?.runs ?? [])}</template><div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${pages}${notes}${runs}`
 }

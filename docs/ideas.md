@@ -117,11 +117,5 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
   design system, tokens and models. It reads only the folders the owner lists. Why: one view of all. No date set to review it.
 - `npm run ci | head` crashes (2027-01-01): it ends with an EPIPE error when the output is cut. Why: a pipe should
   end quietly. Found while checking FW-143. No date set to review it.
-- Board: links to the CI and Backup pages of GitHub Actions, and "Reintentar en GitHub" on a failed run (2027-01-01).
-  Why: one click from the board; only links (each run already has "ver en GitHub"). Review: next board card.
-- Board: a "Backup ahora" button that runs `./backup`, with confirmation and protected from other browser pages
-  (2027-01-01). Then CLAUDE.md says to remind the owner of the button, not the command. Review: next board card.
-- Board: warn when a CI step takes much longer than usual (2027-01-01).
-  Why: see a hang early; `ci.ts` already reads earlier successful runs. Review: next board card.
 - CI: "Install the browser" must not hang (2027-01-01). Since 2026-12-30 it already retries once after 90 s, within
   5 minutes. Why: still wanted. Review: when it hangs or fails again.
