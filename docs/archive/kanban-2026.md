@@ -300,3 +300,6 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-134** A dollar purchase shows our own drawing of the flying bills (checked by the owner, 2026-12-31)
 - **FW-135** The amount of an income is on a green pill in Movimientos (checked by the owner, 2026-12-31)
 - **FW-136** Each month of Movimientos shows its counts of expenses, income, dollar purchases and the rest (checked by the owner, 2026-12-31)
+- **FW-137** A withdrawal from the common account buys Carlos's dollars with part of it and leaves the rest in pesos to Daniela (checked by the owner on both phones, 2027-01-01)
+- **FW-138** The tabs of a new movement have the icon and colour of their kind (checked by the owner on both phones, 2027-01-01)
+- **FW-139** The amount of a movement looks like a field (checked by the owner on both phones, 2027-01-01)
