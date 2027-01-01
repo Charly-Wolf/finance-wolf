@@ -108,6 +108,36 @@ describe('npm run ci', () => {
     expect(exitCodeOf(report)).toBe(2)
   })
 
+  // The running run has one step, and the earlier successful one says it takes `usual` seconds.
+  const stepAfter = async (usual: number, seconds: number, later = seconds) => {
+    const answers = { ...running, [jobsOf(2)]: { jobs: [job(21, 'checks', 'success', usual)] } }
+    await read(answers, seconds)
+    return (await read(answers, later)).runs[0]?.jobs[0]?.steps[0]?.usual
+  }
+
+  it.each([
+    ['more than twice its usual time', 80, 161, 80],
+    ['just twice its usual time', 80, 160, undefined],
+    ['at least 30 s over', 10, 40, 10],
+    ['less than 30 s over', 10, 39, undefined],
+  ])('flags a running step, or not: %s', async (_, usual, seconds, flagged) => {
+    expect(await stepAfter(usual, seconds)).toBe(flagged)
+  })
+
+  it('does not flag a step for the time since GitHub was last asked', async () => {
+    expect(await stepAfter(10, 5, 44)).toBeUndefined()
+    expect(asked).toHaveLength(3)
+  })
+
+  it('flags no step that has no earlier successful time', async () => {
+    const report = await read(
+      { ...running, [list]: { workflow_runs: [run(3, 'in_progress', null)] } },
+      900,
+    )
+
+    expect(report.runs[0]?.jobs[0]?.steps[0]?.usual).toBeUndefined()
+  })
+
   it('says which step failed and why, without the generic annotation', async () => {
     const report = await read(failed)
     const text = formatReport(report)

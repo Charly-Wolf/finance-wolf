@@ -14,6 +14,8 @@ const RESERVE = 5
 const LOW = 20
 const HISTORY = 5
 const SHOWN = 5
+/** A running step is slow past twice its usual seconds, and at least this much over. */
+const SLOW_BY = 30
 const FAILED = ['failure', 'timed_out', 'startup_failure']
 
 type Timed = {
@@ -46,6 +48,8 @@ export type Part = {
   status: string
   conclusion: string | null
   seconds: number | undefined
+  /** The usual seconds of a running step, only when it takes far longer. */
+  usual?: number
 }
 export type Job = Part & { steps: Part[]; annotations: string[] }
 export type Run = Part & {
@@ -134,6 +138,29 @@ function timeLeft(jobs: Job[], history: ApiJob[][]) {
     else checks = Math.max(checks, left)
   }
   return checks + deploy
+}
+
+/**
+ * Marks the running steps that may be hanging. Their time counts only up to `asked`, when GitHub said
+ * they were running: since then they may have ended.
+ */
+function markSlow(jobs: Job[], raw: ApiJob[], history: ApiJob[][], asked: number) {
+  for (const [index, job] of jobs.entries())
+    for (const [position, step] of job.steps.entries()) {
+      const started = raw[index]?.steps?.[position]?.started_at ?? null
+      const elapsed = secondsBetween(started, asked)
+      if (step.status !== 'in_progress' || elapsed === undefined) continue
+      const past = history
+        .flat()
+        .filter((one) => one.name === job.name)
+        .flatMap((one) => one.steps ?? [])
+        .filter((one) => one.name === step.name && one.conclusion === 'success')
+        .map((one) => secondsBetween(one.started_at, one.completed_at))
+        .filter((seconds) => seconds !== undefined)
+      if (!past.length) continue
+      const usual = median(past)
+      if (elapsed > 2 * usual && elapsed - usual >= SLOW_BY) step.usual = usual
+    }
 }
 
 const load = (file: string): Cache => {
@@ -243,10 +270,11 @@ export async function readCi({
     )?.workflow_runs ?? []
   running = list.filter(isRunning).length
 
+  const jobsPath = (run: ApiRun) => `actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`
   const jobsOf = async (run: ApiRun) =>
     (
       await get<{ jobs: ApiJob[] }>(
-        `actions/runs/${run.id}/attempts/${run.run_attempt}/jobs`,
+        jobsPath(run),
         (body) => body,
         // Final if read after the run ended: before that, `deploy` may not be listed yet.
         (body, at) =>
@@ -276,8 +304,10 @@ export async function readCi({
   for (const [index, run] of list.entries()) {
     if (index >= SHOWN && !isRunning(run) && run !== newest && run !== backup) continue
     const jobs: Job[] = []
+    let raw: ApiJob[] = []
     if (isOurs(run) && (run === newest || isRunning(run))) {
-      for (const job of await jobsOf(run))
+      raw = await jobsOf(run)
+      for (const job of raw)
         jobs.push({
           ...partOf(job, now),
           steps: (job.steps ?? []).map((step) => partOf(step, now)),
@@ -293,6 +323,7 @@ export async function readCi({
       const same = list.filter((one) => one.conclusion === 'success' && kindOf(one) === kindOf(run))
       for (const past of same.slice(0, HISTORY)) history.push(await jobsOf(past))
       left = timeLeft(jobs, history)
+      markSlow(jobs, raw, history, cache.entries[jobsPath(run)]?.at ?? now)
     }
     runs.push({
       id: run.id,

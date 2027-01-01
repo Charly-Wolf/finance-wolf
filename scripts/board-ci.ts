@@ -129,7 +129,13 @@ const took = (seconds: number, running: boolean) =>
 const timeOf = (part: Part) =>
   part.seconds === undefined ? '' : took(part.seconds, part.status === 'in_progress')
 
-const line = (part: Part) => `${mark(part)} ${escape(part.name)} ${timeOf(part)}`
+const line = (part: Part) => {
+  const slow =
+    part.usual === undefined
+      ? ''
+      : ` <span style="color:var(--amber)">⚠️ suele tardar ${duration(part.usual)}</span>`
+  return `${mark(part)} ${escape(part.name)} ${timeOf(part)}${slow}`
+}
 
 const jobOf = (run: Run, job: Job, name = job.name) => {
   const done = job.steps.filter((step) => !isRunning(step)).length
@@ -141,10 +147,11 @@ const jobOf = (run: Run, job: Job, name = job.name) => {
       ? `<progress max="${job.steps.length}" value="${done}"></progress>`
       : ''
   const steps = job.steps.map((step) => `<li>${line(step)}</li>`).join('')
+  const slow = job.steps.some((step) => step.usual !== undefined) ? ' ⚠️' : ''
   const errors = job.annotations.map((text) => `<pre>${escape(text)}</pre>`).join('')
   // The status is part of the key, so that a job that breaks opens by itself.
   const key = escape(`ci:${run.id}:${job.name}:${job.status}`)
-  return `<details class="job" data-key="${key}"${failed ? ' open' : ''}><summary>${line({ ...job, name })}${progress}</summary><ul>${steps}</ul>${errors}</details>`
+  return `<details class="job" data-key="${key}"${failed ? ' open' : ''}><summary>${line({ ...job, name })}${slow}${progress}</summary><ul>${steps}</ul>${errors}</details>`
 }
 
 /** The jobs as they run: the checks side by side, the e2e ones in one frame, and then the deploy. */

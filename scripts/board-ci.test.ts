@@ -171,6 +171,19 @@ describe('renderCi', () => {
     expect(drawn.indexOf('deploy')).toBeGreaterThan(drawn.indexOf('class="join"'))
   })
 
+  it('warns about a slow step, also on its folded job', () => {
+    expect(html).not.toContain('suele tardar')
+    const slow = {
+      ...step('e2e', 'in_progress', null),
+      id: 1,
+      steps: [{ ...step('test', 'in_progress', null), usual: 80 }],
+      annotations: [],
+    }
+    const drawn = renderCi({ report: report({ ...running, jobs: [slow] }), error: undefined })
+    expect(drawn).toMatch(/<summary>[^\n]*e2e[^\n]*⚠️[^\n]*<\/summary>/)
+    expect(drawn).toContain('⚠️ suele tardar 1:20</span></li>')
+  })
+
   it('folds the runs without jobs', () => {
     const two = renderCi({
       report: report({ ...running, jobs }, run({ id: 2 })),

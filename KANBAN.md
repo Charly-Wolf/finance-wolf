@@ -25,6 +25,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Acceptance: the CI section links to the CI and Backup pages of Actions, also without data from GitHub.
   - Acceptance: a failed run says "Reintentar en GitHub", and warns when retrying it may deploy again.
   - Out of scope: re-running from the board, a token or `gh`.
+- **FW-150 (S) Warn about a slow CI step**
+  - Type: Tools
+  - Summary: See on the board that a run may be hanging.
+  - Acceptance: a running step that takes more than twice its usual time, and at least 30 s over, is marked ⚠️.
+    The usual time comes from the earlier successful runs, without extra questions to GitHub.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -50,12 +55,6 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 ### Part D: tools the owner runs
 
 It does not block closing the phase.
-
-- **FW-150 (S) Warn about a slow CI step** (after FW-149)
-  - Type: Tools
-  - Summary: See on the board that a run may be hanging.
-  - Acceptance: a running step that takes more than twice its usual time, and at least 30 s over, is marked ⚠️.
-    The usual time comes from the earlier successful runs, without extra questions to GitHub.
 
 - **FW-151 (M) "Backup ahora" on the board** (after FW-150)
   - Type: Tools
