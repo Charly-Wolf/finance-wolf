@@ -393,3 +393,31 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Plan: a pure rule in `packages/shared`, over the list of `GET /api/transactions` (already filtered by
     `privacy.ts`); a sheet in `features/quick-add`, called before `saver.save`. No migration, API change or dependency.
   - Plan: mockup `quick-add.html#duplicate`. Full e2e, because a new save step touches every form.
+
+- **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
+  - Type: App
+  - Summary: Say it in one sentence and only check the form.
+  - Acceptance: in a new movement, a button with two little stars opens a sheet to paste, type or dictate with the
+    microphone of the phone keyboard. "+" still opens the usual form, with no extra step.
+  - Acceptance: it fills the current forms, marks what came from the message and what is missing, and saves nothing by
+    itself. A text it does not understand is kept, and the form can be filled by hand.
+  - Acceptance: a "Pegar" button reads the clipboard only when tapped; if the phone refuses, pasting in the field still works.
+  - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
+  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the button carries a "BETA" tag, says "Autocompletado" under it and
+    alternates stars and pencil, the stars longest; only still stars with "reduce motion".
+  - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
+  - Built (2027-01-01): full e2e green. Phone checks OK (owner, 2027-01-01).
+
+- **FW-156 (M) Understand a movement written in plain words** (after FW-155; does not block closing the phase)
+  - Type: App
+  - Summary: Turn a sentence like "compré 100 dólares a 1500 ayer" into the data of a movement.
+  - Acceptance: reads the kind, amounts, currency, rate, date, person, account and category of an expense, income, transfer or
+    dollar purchase, in any order, with or without accents, also as dictated ("cien dólares a mil quinientos", "500 mil").
+  - Acceptance: what is missing or doubtful (two possible amounts, "para mí", which is whoever wrote it) is reported as
+    such, never guessed: above all, who it is for and who paid.
+  - Acceptance: a text it does not understand gives no movement. One movement per message.
+  - Plan: a pure function in `packages/shared` with fixed rules: no AI, dependency or network. Test it with many ways of
+    saying the same, all with invented amounts.
+  - Plan (approved 2027-01-01): `packages/shared/src/parse-movement.ts`, given the text, today, who writes, the accounts
+    and the categories; it returns what it understood, what is missing and what is doubtful. No screen, API, migration
+    or local e2e.
