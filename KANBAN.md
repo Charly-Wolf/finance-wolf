@@ -25,6 +25,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Acceptance: the phone sends base64; the audio is not stored or logged; no quota or a failure gives a clear error.
   - Acceptance: the route only returns text and knows nothing of movements, so other screens can use it.
 
+- **FW-162 (S) Microphone in the stars button and a clearer example row** (does not block closing the phase)
+  - Type: App
+  - Summary: Stars, pencil and microphone take equal turns; an example shows it fills the field, with no "Copiar".
+  - Acceptance: as `quick-add.html#paste` and `#paste-examples`; 2 s each; only the stars with reduced motion.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -49,11 +54,6 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
   - Summary: Voice first in the message sheet, up to one minute.
   - Acceptance: as `quick-add.html#paste`, `#paste-recording` and `#paste-ending`; stops by itself at 1:00; checked on both phones.
   - Acceptance: the microphone is a piece of `components/` that takes the voice and gives back text; it does no action.
-
-- **FW-162 (S) Microphone in the stars button and a clearer example row** (does not block closing the phase)
-  - Type: App
-  - Summary: Stars, pencil and microphone take equal turns; an example shows it fills the field, with no "Copiar".
-  - Acceptance: as `quick-add.html#paste` and `#paste-examples`; 2 s each; only the stars with reduced motion.
 
 ### Part D: tools the owner runs
 

@@ -66,6 +66,7 @@ const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
       <span class="stars__circle">
         <AppIcon name="stars" />
         <AppIcon name="pencil" />
+        <AppIcon name="mic" />
       </span>
       <span v-if="starsCaption" class="stars__caption">{{ starsCaption }}</span>
     </button>
@@ -194,7 +195,7 @@ h1 {
   color: var(--on-fill);
 }
 
-/* One icon at a time, the stars for most of each turn. */
+/* One icon at a time. */
 .stars .icon {
   grid-area: 1 / 1;
   opacity: 0;
@@ -204,7 +205,6 @@ h1 {
   opacity: 1;
 }
 
-/* Drawn here, not written in the button: its name already says "beta". */
 .stars__circle::after {
   content: 'BETA';
   position: absolute;
@@ -220,48 +220,39 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* In longhands: the build drops the duration of `animation: 5s infinite`. */
+  /* In longhands: the build drops the duration of `animation: 6s infinite`. */
   .stars .icon {
-    animation-duration: 5s;
+    animation-name: icon-turn;
+    animation-duration: 6s;
     animation-iteration-count: infinite;
   }
 
-  .stars .icon:nth-of-type(1) {
-    animation-name: icon-first;
+  /* 2 s each: a negative delay starts the others further into the loop. */
+  .stars .icon:nth-of-type(2) {
+    animation-delay: -4s;
   }
 
-  .stars .icon:nth-of-type(2) {
-    animation-name: icon-second;
+  .stars .icon:nth-of-type(3) {
+    animation-delay: -2s;
   }
 }
 
-@keyframes icon-first {
+@keyframes icon-turn {
   0%,
-  75%,
+  28%,
   100% {
     opacity: 1;
     transform: none;
   }
 
-  80%,
-  95% {
+  33% {
     opacity: 0;
     transform: scale(0.4) rotate(40deg);
   }
-}
 
-@keyframes icon-second {
-  0%,
-  75%,
-  100% {
+  95% {
     opacity: 0;
     transform: scale(0.4) rotate(-40deg);
-  }
-
-  80%,
-  95% {
-    opacity: 1;
-    transform: none;
   }
 }
 

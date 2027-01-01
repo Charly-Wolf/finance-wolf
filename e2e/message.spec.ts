@@ -5,7 +5,7 @@ test('fills a movement from a message and saves nothing by itself', async ({ pag
   await page.getByTestId('screen-quick-add').click()
   // Measured on the built app: the build once dropped the duration.
   const stars = page.getByTestId('open-message').locator('.icon').first()
-  await expect(stars).toHaveCSS('animation-duration', '5s')
+  await expect(stars).toHaveCSS('animation-duration', '6s')
   await page.getByTestId('open-message').click()
   await page.getByTestId('message-examples').click()
   await page.getByTestId('example-rent').click()

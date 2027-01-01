@@ -879,8 +879,6 @@
     "showExamples": "Ver ejemplos",
     "hideExamples": "Ocultar ejemplos",
     "examplesHint": "Tocá uno y se escribe arriba",
-    "copy": "Copiar",
-    "copied": "Copiado",
     "examples": {
       "sharedExpense": {
         "title": "Gasto de los dos",

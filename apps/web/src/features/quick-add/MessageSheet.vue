@@ -19,7 +19,6 @@ const field = ref<HTMLTextAreaElement | null>(null)
 const { me } = useViewer()
 const showExamples = ref(false)
 const pasteFailed = ref(false)
-const copied = ref<ExampleKey>()
 
 // After the sheet takes the focus for itself.
 onMounted(() => nextTick(() => field.value?.focus()))
@@ -45,15 +44,6 @@ function write(example: ExampleKey) {
   text.value = exampleText(example)
   showExamples.value = false
   pasteFailed.value = false
-}
-
-async function copy(example: ExampleKey) {
-  try {
-    await navigator.clipboard.writeText(exampleText(example))
-    copied.value = example
-  } catch {
-    copied.value = undefined
-  }
 }
 
 function submit() {
@@ -83,20 +73,20 @@ function submit() {
     </button>
     <template v-else>
       <h3>{{ t('message.examplesHint') }}</h3>
-      <div v-for="example in exampleKeys" :key="example" class="example">
-        <button
-          type="button"
-          class="write"
-          :data-testid="`example-${example}`"
-          @click="write(example)"
-        >
+      <button
+        v-for="example in exampleKeys"
+        :key="example"
+        type="button"
+        class="example"
+        :data-testid="`example-${example}`"
+        @click="write(example)"
+      >
+        <span class="example__words">
           <b>{{ t(`message.examples.${example}.title`) }}</b>
           <span>{{ exampleText(example) }}</span>
-        </button>
-        <button type="button" class="copy" :data-testid="`copy-${example}`" @click="copy(example)">
-          {{ copied === example ? t('message.copied') : t('message.copy') }}
-        </button>
-      </div>
+        </span>
+        <AppIcon name="insert" />
+      </button>
     </template>
     <button
       type="button"
@@ -119,8 +109,7 @@ function submit() {
 </template>
 
 <style scoped>
-.head,
-.example {
+.head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -197,30 +186,26 @@ button:disabled {
 }
 
 .example {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  padding-right: 4px;
+  justify-content: space-between;
+  padding: 8px 12px;
   font-size: var(--font-m);
-}
-
-.write {
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  border: 0;
-  padding: 8px 0 8px 12px;
-  text-align: left;
   font-weight: 400;
+  text-align: left;
 }
 
-.write span {
+.example__words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.example__words span {
   color: var(--muted);
 }
 
-.copy {
+.example .icon {
   flex: none;
-  border: 0;
-  color: var(--muted);
+  color: var(--brand);
 }
 </style>

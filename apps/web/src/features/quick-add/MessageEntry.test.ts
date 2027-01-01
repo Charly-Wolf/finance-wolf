@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import AppIcon from '../../components/AppIcon.vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import { forgetKeptSavers } from '../../lib/entrySaver'
@@ -147,18 +148,15 @@ describe('a movement from a message', () => {
     expect(wrapper.find('[data-testid="message-complete"]').exists()).toBe(true)
   })
 
-  it('copies an example without writing it', async () => {
+  it('shows one button per example, with an arrow and no copy', async () => {
     const { wrapper } = await open('nos vemos el 5')
-    const writeText = vi.fn(() => Promise.resolve())
-    vi.stubGlobal('navigator', { clipboard: { writeText } })
 
     await wrapper.get('[data-testid="message-examples"]').trigger('click')
-    await wrapper.get('[data-testid="copy-rent"]').trigger('click')
-    await flushPromises()
+    const row = wrapper.get('[data-testid="example-rent"]')
 
-    expect(writeText).toHaveBeenCalledWith('Ayer cobramos el alquiler, 450000 pesos')
-    expect(value(wrapper, 'message-text')).toBe('nos vemos el 5')
-    expect(wrapper.find('[data-testid="example-rent"]').exists()).toBe(true)
+    expect(row.getComponent(AppIcon).props('name')).toBe('insert')
+    expect(wrapper.find('[data-testid="copy-rent"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Copiar')
   })
 
   it('keeps a text it does not understand', async () => {

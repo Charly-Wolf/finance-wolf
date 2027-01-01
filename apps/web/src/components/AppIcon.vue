@@ -46,6 +46,8 @@ const props = defineProps<{
     | 'search'
     | 'sliders'
     | 'stars'
+    | 'mic'
+    | 'insert'
     | keyof typeof categoryGlyphs
     | (typeof logos)[number]
     | (typeof drawings)[number]
@@ -173,6 +175,11 @@ const logo = computed(() =>
     <template v-else-if="name === 'pencil'">
       <path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
     </template>
+    <template v-else-if="name === 'mic'">
+      <rect width="6" height="12" x="9" y="2" rx="3" />
+      <path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4" />
+    </template>
+    <path v-else-if="name === 'insert'" d="M17 17 7 7M7 17V7h10" />
     <template v-else-if="name === 'ban'">
       <circle cx="12" cy="12" r="9" />
       <path d="m5.6 5.6 12.8 12.8" />
