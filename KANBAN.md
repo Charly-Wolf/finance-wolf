@@ -19,17 +19,12 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-148 (M) Card summary and type on `npm run board`** (after FW-147)
+- **FW-144 (S) The runs on `npm run board`** (after FW-143)
   - Type: Tools
-  - Summary: See what each card is for and show only one kind of work.
-  - Why: to know what a card is about without opening it.
-  - Acceptance: each open card has a one-line `Summary` in plain English, shown with 💬 on the closed card and not
-    repeating the title; the card rule in "Rules" and the `finance-wolf-slice` skill include it.
-  - Acceptance: each open card has one type (App, Tools, Security or Docs), with its colour and emoji, and the Kanban
-    can be filtered by it.
-  - Acceptance: one Kanban with every phase, filtered by phase (the current one at first) and by type together; it
-    replaces "Otras fases".
-  - Out of scope: epics; the phases already group the cards.
+  - Summary: Watch a CI run without leaving the board.
+  - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
+    while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
+  - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -55,13 +50,6 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 ### Part D: tools the owner runs
 
 It does not block closing the phase.
-
-- **FW-144 (S) The runs on `npm run board`** (after FW-143)
-  - Type: Tools
-  - Summary: Watch a CI run without leaving the board.
-  - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
-    while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
-  - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
 
 ## Phase 2: Sierra bills
 

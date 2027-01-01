@@ -1,0 +1,164 @@
+// The CI section of `npm run board`: when GitHub is asked and how the runs look. The asking itself,
+// with its cache and budget, is the one of `npm run ci`.
+import { execFileSync } from 'node:child_process'
+import { readGitCi, type CiReport, type Job, type Part, type Run } from './ci.ts'
+import { messageOf } from './terminal.ts'
+
+/** How long after a push GitHub may take to list its run. */
+const LISTING = 120_000
+
+export type CiView = { report: CiReport | undefined; error: string | undefined }
+
+/**
+ * Asks on request (the page opening, "Actualizar"), while a run is in progress and, after the local
+ * refs change, until a new run shows up. Otherwise it keeps the last answer.
+ */
+export function createCiWatch({
+  read,
+  refs,
+  now = Date.now,
+}: {
+  read: () => Promise<CiReport>
+  refs: () => string
+  now?: () => number
+}) {
+  let view: CiView | undefined
+  let readAt = 0
+  let seen: string | undefined
+  let until = 0
+  let known = new Set<number>()
+  let asking: Promise<void> | undefined
+
+  const ask = async () => {
+    try {
+      const report = await read()
+      view = { report, error: undefined }
+      if (report.runs.some((run) => !known.has(run.id))) until = 0
+    } catch (error) {
+      view = { report: view?.report, error: messageOf(error) }
+    }
+    readAt = now()
+  }
+
+  return async (asked = false): Promise<CiView> => {
+    let current = seen
+    try {
+      current = refs()
+    } catch {
+      // Without Git there is nothing to follow; `read` says what is wrong.
+    }
+    if (seen !== undefined && current !== seen) {
+      until = now() + LISTING
+      known = new Set(view?.report?.runs.map((run) => run.id))
+    }
+    seen = current
+    const running = view?.report?.runs.some((run) => run.status !== 'completed')
+    if (asked || !view || running || now() < until) {
+      asking ??= ask().finally(() => (asking = undefined))
+      await asking
+    }
+    const { report, error } = view!
+    const passed = Math.round((now() - readAt) / 1000)
+    return {
+      report: report?.age === undefined ? report : { ...report, age: report.age + passed },
+      error,
+    }
+  }
+}
+
+export const watchGitCi = (root: string) =>
+  createCiWatch({
+    read: () => readGitCi(root),
+    refs: () =>
+      execFileSync('git', ['for-each-ref', '--format=%(refname) %(objectname)'], {
+        cwd: root,
+        encoding: 'utf8',
+        stdio: 'pipe',
+      }),
+  })
+
+const escape = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+const duration = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+
+/** A time that the page counts up or down by itself. */
+const ticking = (way: 'up' | 'down', seconds: number) =>
+  `<time data-${way}="${seconds}">${duration(seconds)}</time>`
+
+const marks: Record<string, [string, string]> = {
+  success: ['✔', 'accent'],
+  failure: ['✖', 'red'],
+  timed_out: ['✖', 'red'],
+  startup_failure: ['✖', 'red'],
+  cancelled: ['⊘', 'amber'],
+  skipped: ['–', 'muted'],
+}
+
+const isRunning = ({ status }: Part) => status !== 'completed'
+
+const mark = ({ status, conclusion }: Part) => {
+  const [icon, colour] =
+    status === 'completed'
+      ? (marks[conclusion ?? ''] ?? ['?', 'amber'])
+      : status === 'in_progress'
+        ? ['●', 'amber']
+        : ['○', 'muted']
+  return `<span class="mark" style="color:var(--${colour})">${icon}</span>`
+}
+
+const timeOf = (part: Part) => {
+  if (part.seconds === undefined) return ''
+  return part.status === 'in_progress' ? ticking('up', part.seconds) : duration(part.seconds)
+}
+
+const line = (part: Part) => `${mark(part)} ${escape(part.name)} ${timeOf(part)}`
+
+const jobOf = (run: Run, job: Job) => {
+  const done = job.steps.filter((step) => !isRunning(step)).length
+  const failed = ['failure', 'timed_out', 'startup_failure', 'cancelled'].includes(
+    job.conclusion ?? '',
+  )
+  const progress =
+    job.status === 'in_progress' && job.steps.length
+      ? ` <progress max="${job.steps.length}" value="${done}"></progress> ${done}/${job.steps.length} pasos`
+      : ''
+  const steps = job.steps.map((step) => `<li>${line(step)}</li>`).join('')
+  const errors = job.annotations.map((text) => `<pre>${escape(text)}</pre>`).join('')
+  const open = job.status === 'in_progress' || failed ? ' open' : ''
+  // The status is part of the key, so that a job that starts or breaks opens by itself.
+  const key = escape(`ci:${run.id}:${job.name}:${job.status}`)
+  return `<details class="job" data-key="${key}"${open}><summary>${line(job)}${progress}</summary><ul>${steps}</ul>${errors}</details>`
+}
+
+const runOf = (run: Run) => {
+  const left = !isRunning(run)
+    ? ''
+    : run.left === undefined
+      ? ' · sin estimación'
+      : ` · faltan ~${ticking('down', run.left)}`
+  const time =
+    run.seconds === undefined
+      ? ''
+      : ` · ${isRunning(run) ? ticking('up', run.seconds) : duration(run.seconds)}`
+  const link = run.url.startsWith('https://github.com/')
+    ? `<a href="${escape(run.url)}" target="_blank" rel="noreferrer">ver en GitHub</a>`
+    : ''
+  const head = `<div class="run">${mark(run)} <b>${escape(run.name)}</b> · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left} ${link}</div>`
+  return head + run.jobs.map((job) => jobOf(run, job)).join('')
+}
+
+/** What goes inside the CI section. */
+export function renderCi({ report, error }: CiView) {
+  const age =
+    report?.age === undefined
+      ? 'Sin datos'
+      : `Datos de hace ${ticking('up', report.age)} · quedan ${report.remaining ?? '?'} consultas`
+  const notes = [error, report?.note]
+    .filter((note) => note !== undefined)
+    .map((note) => `<p class="note">⚠️ ${escape(note)}</p>`)
+    .join('')
+  const runs = report?.runs.map(runOf).join('') ?? ''
+  return `<div class="bar"><span class="muted">${age}</span><button type="button" data-refresh>Actualizar</button></div>${notes}${runs}`
+}

@@ -81,7 +81,8 @@ npm run shot -- "movements.html#no-results" "app:screen-balances>screen-history"
 ## Board
 
 The current phase, what is pending, the Kanban and the ideas on one page, read from the `.md` files.
-It keeps running, and the page follows the changes in those files.
+It keeps running, and the page follows the changes in those files. Its CI section shows the GitHub
+Actions runs, with the same cache and quota as `npm run ci`.
 Stop it with Ctrl+C.
 
 ```bash

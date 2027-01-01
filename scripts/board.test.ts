@@ -437,7 +437,7 @@ describe('createBoardServer', () => {
     write('docs/ideas.md', sources.ideas)
     write('KANBAN.md', sources.kanban)
     write('CLAUDE_HANDOFF.md', sources.handoff)
-    server = createBoardServer(root)
+    server = createBoardServer(root, () => Promise.resolve({ report: undefined, error: undefined }))
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   })
 
@@ -465,6 +465,12 @@ describe('createBoardServer', () => {
     write('docs/ideas.md', '- Bird net: over the berries.\n')
     expect((await get('/version')).body).not.toBe(before)
     expect((await get('/')).body).toContain('Bird net')
+  })
+
+  it('answers the runs apart from the files', async () => {
+    const { body, status } = await get('/ci')
+    expect(status).toBe(200)
+    expect(body).toContain('data-refresh')
   })
 
   it('answers only to this computer by name', async () => {

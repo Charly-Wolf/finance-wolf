@@ -2,7 +2,7 @@
 // hour to this whole computer, so every answer is kept in a cache shared by whoever reads it.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createTerminal, isPlain, messageOf, type Style } from './terminal.ts'
 
@@ -385,15 +385,15 @@ export function formatReport({ runs, age, remaining, note }: CiReport, plain = t
   return text
 }
 
-async function main() {
-  const root = fileURLToPath(new URL('../', import.meta.url))
+/** The runs of the repository in `root`, through the cache of this computer. */
+export async function readGitCi(root: string) {
   const git = (...args: string[]) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' })
   // The same files that `paths-ignore` of the workflow skips: a push of only those starts no run.
   const unchecked = ['KANBAN.md', 'CLAUDE_HANDOFF.md', 'CLAUDE.md', 'AGENTS.md', 'docs', '.claude']
-  const report = await readCi({
+  return readCi({
     repo: repoOf(git('remote', 'get-url', 'origin')),
-    cacheFile: `${root}node_modules/.cache/finance-wolf/ci.json`,
+    cacheFile: join(root, 'node_modules/.cache/finance-wolf/ci.json'),
     covers: (sha) => {
       try {
         git('diff', '--quiet', sha, 'origin/main', '--', '.', ...unchecked.map((p) => `:!${p}`))
@@ -403,6 +403,10 @@ async function main() {
       }
     },
   })
+}
+
+async function main() {
+  const report = await readGitCi(fileURLToPath(new URL('../', import.meta.url)))
   process.stdout.write(formatReport(report, isPlain(process.stdout)))
   process.exitCode = exitCodeOf(report)
 }

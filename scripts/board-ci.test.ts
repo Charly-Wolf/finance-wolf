@@ -1,0 +1,148 @@
+import { describe, expect, it } from 'vitest'
+import { createCiWatch, renderCi } from './board-ci.ts'
+import type { CiReport, Run } from './ci.ts'
+
+const run = (over: Partial<Run> = {}): Run => ({
+  id: 1,
+  name: 'CI',
+  status: 'completed',
+  conclusion: 'success',
+  event: 'push',
+  started: '2030-01-01T12:00:00Z',
+  branch: 'main',
+  sha: 'abcdef1234',
+  url: 'https://github.com/me/app/actions/runs/1',
+  seconds: 130,
+  jobs: [],
+  left: undefined,
+  ...over,
+})
+const report = (...runs: Run[]): CiReport => ({ runs, age: 3, remaining: 48, note: undefined })
+const running = run({ status: 'in_progress', conclusion: null, left: 220 })
+
+describe('when GitHub is asked', () => {
+  const watch = () => {
+    const state = { now: 0, refs: 'a', asked: 0, answer: report(run()) }
+    const get = createCiWatch({
+      read: () => {
+        state.asked++
+        return Promise.resolve(state.answer)
+      },
+      refs: () => state.refs,
+      now: () => state.now,
+    })
+    return { state, get }
+  }
+
+  it('asks the first time and on request, and otherwise keeps the answer', async () => {
+    const { state, get } = watch()
+    await get()
+    state.now = 600_000
+    expect((await get()).report?.age).toBe(603)
+    expect(state.asked).toBe(1)
+    await get(true)
+    expect(state.asked).toBe(2)
+  })
+
+  it('goes on asking while a run is in progress', async () => {
+    const { state, get } = watch()
+    state.answer = report(running)
+    await get()
+    await get()
+    state.answer = report(run())
+    await get()
+    await get()
+    expect(state.asked).toBe(3)
+  })
+
+  it('asks when the refs change, until the new run shows up', async () => {
+    const { state, get } = watch()
+    await get()
+    state.refs = 'b'
+    await get()
+    await get()
+    expect(state.asked).toBe(3)
+    state.answer = report(run({ id: 2 }), run())
+    await get()
+    await get()
+    expect(state.asked).toBe(4)
+  })
+
+  it('gives up two minutes after the refs changed', async () => {
+    const { state, get } = watch()
+    await get()
+    state.refs = 'b'
+    await get()
+    state.now = 120_000
+    await get()
+    expect(state.asked).toBe(2)
+  })
+
+  it('shares one question between two pages', async () => {
+    const { state, get } = watch()
+    await Promise.all([get(), get()])
+    expect(state.asked).toBe(1)
+  })
+
+  it('says why it could not read, and tries again when asked', async () => {
+    let fail = true
+    const get = createCiWatch({
+      read: () => (fail ? Promise.reject(new Error('sin git')) : Promise.resolve(report(run()))),
+      refs: () => 'a',
+    })
+    expect(await get()).toEqual({ report: undefined, error: 'sin git' })
+    fail = false
+    expect((await get(true)).error).toBeUndefined()
+  })
+})
+
+describe('renderCi', () => {
+  const step = (name: string, status: string, conclusion: string | null) => ({
+    name,
+    status,
+    conclusion,
+    seconds: 10,
+  })
+  const jobs = [
+    { ...step('checks', 'completed', 'success'), id: 1, steps: [], annotations: [] },
+    {
+      ...step('e2e', 'in_progress', null),
+      steps: [step('install', 'completed', 'success'), step('<b>', 'in_progress', null)],
+      annotations: ['a <script> failed'],
+    },
+  ]
+  const html = renderCi({ report: report({ ...running, jobs }), error: undefined })
+
+  it('shows the run with its time left, its link and the quota', () => {
+    expect(html).toContain('main · abcdef1')
+    expect(html).toContain('faltan ~<time data-down="220">3:40</time>')
+    expect(html).toContain('<time data-up="130">2:10</time>')
+    expect(html).toContain('href="https://github.com/me/app/actions/runs/1"')
+    expect(html).toContain('quedan 48 consultas')
+    expect(html).toContain('data-refresh>Actualizar</button>')
+  })
+
+  it('opens only the job that runs or failed, with its progress and errors', () => {
+    expect(html).toMatch(/data-key="ci:1:checks:completed">/)
+    expect(html).toMatch(/data-key="ci:1:e2e:in_progress" open>/)
+    expect(html).toContain('<progress max="2" value="1"></progress> 1/2 pasos')
+  })
+
+  it('does not let text from GitHub become markup, nor link elsewhere', () => {
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('a &lt;script&gt; failed')
+    expect(html).toContain('&lt;b&gt;')
+    const other = renderCi({
+      report: report(run({ url: 'javascript:alert(1)' })),
+      error: undefined,
+    })
+    expect(other).not.toContain('href=')
+  })
+
+  it('says what is wrong', () => {
+    const noted = { ...report(), age: undefined, note: 'GitHub respondió 500' }
+    expect(renderCi({ report: noted, error: undefined })).toContain('⚠️ GitHub respondió 500')
+    expect(renderCi({ report: noted, error: undefined })).toContain('Sin datos')
+    expect(renderCi({ report: undefined, error: 'sin git' })).toContain('⚠️ sin git')
+  })
+})

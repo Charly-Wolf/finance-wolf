@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { renderCi, watchGitCi } from './board-ci.ts'
 
 export type Sources = {
   roadmap: string
@@ -262,6 +263,9 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .kind{display:inline-block;margin-right:6px;padding:2px 10px;border-radius:6px;font:700 13px/1.5 Inter,ui-sans-serif,system-ui,sans-serif;color:var(--bg);background:var(--c)}
 .task[data-type=App]{border-left:8px solid var(--blue)}.task[data-type=Tools]{border-left:8px solid var(--amber)}.task[data-type=Security]{border-left:8px solid var(--red)}.task[data-type=Docs]{border-left:8px solid var(--violet)}
 .warning{border-color:var(--amber);margin-top:16px}
+.bar .muted{font-size:13px}#ci .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}#ci .run{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}#ci a{color:var(--accent);margin-left:8px}
+.job{margin:0 0 0 18px}.job summary{font-weight:400}.job ul{list-style:none;margin:4px 0;padding-left:18px}.mark{display:inline-block;width:1.2em}.note{color:var(--amber);margin:8px 0 0}
+progress{width:110px;height:8px;margin:0 4px 0 10px;accent-color:var(--amber)}#ci pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;color:var(--red);margin:6px 0 6px 18px}
 .offline{display:none}.stopped .offline{display:block}.stopped .live{display:none}
 @media (max-width:800px){body{display:block}nav{display:none}.numbers{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}.line{flex-direction:column}main{padding:18px}}
 `
@@ -540,7 +544,9 @@ const draw = async () => {
       const open = [...document.querySelectorAll('details[open]')].map((fold) => fold.dataset.key)
       for (const fold of page.querySelectorAll('details')) fold.open = open.includes(fold.dataset.key)
       const words = document.getElementById('search').value
+      const ci = document.getElementById('ci')
       for (const part of ['nav', 'main']) document.querySelector(part).replaceWith(page.querySelector(part))
+      document.getElementById('ci').replaceWith(ci)
       document.getElementById('search').value = words
       search()
       filter()
@@ -555,12 +561,40 @@ const draw = async () => {
   setTimeout(draw, 1000)
 }
 setTimeout(draw, 1000)
+// The runs have their own question, to this computer: the server decides when GitHub is asked.
+const runs = async (path) => {
+  try {
+    const html = await ask(path)
+    const section = document.getElementById('ci')
+    const before = new Map([...section.querySelectorAll('details')].map((fold) => [fold.dataset.key, fold.open]))
+    section.innerHTML = html
+    for (const fold of section.querySelectorAll('details')) fold.open = before.get(fold.dataset.key) ?? fold.open
+  } catch {
+    // The warning of a stopped board is enough.
+  }
+}
+const follow = async () => {
+  await runs('/ci')
+  setTimeout(follow, 5000)
+}
+runs('/ci?asked').then(() => setTimeout(follow, 5000))
+const tick = () => {
+  for (const time of document.querySelectorAll('time')) {
+    const { up, down } = time.dataset
+    const seconds = up === undefined ? Math.max(0, Number(down) - 1) : Number(up) + 1
+    time.dataset[up === undefined ? 'down' : 'up'] = seconds
+    time.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  }
+  setTimeout(tick, 1000)
+}
+setTimeout(tick, 1000)
 // On the document, so they still work after a redraw.
 document.addEventListener('input', ({ target }) => {
   if (target.id === 'search') search()
 })
 document.addEventListener('click', (event) => {
   const { target } = event
+  if (target.closest('[data-refresh]')) return runs('/ci?asked')
   const ref = target.closest('[data-card]')
   if (ref) {
     // Neither moves the page nor folds the card that holds the link.
@@ -607,6 +641,8 @@ export function renderBoard(board: Board, version = '') {
 <div class="card warning offline">⚠️ El tablero se cortó: corré <code>npm run board</code> de nuevo</div>
 ${missing.length ? `<div class="card warning">⚠️ No encontré: ${missing.map(escape).join(' · ')}</div>` : ''}
 ${numbers(board)}
+<h2>CI</h2>
+<div class="card" id="ci"><span class="muted">Consultando…</span></div>
 ${timeline(phases, later)}
 <h2 id="kanban" class="bar">Kanban <button id="all" type="button">Abrir / cerrar todas</button></h2>
 ${stages(current, later)}
@@ -632,6 +668,7 @@ ${templates}`
 <nav>
 <div class="brand"><span class="logo"></span>Tablero</div>
 <a href="#numbers">Resumen</a>
+<a href="#ci">CI</a>
 <a href="#kanban">Kanban <span>${open}</span></a>
 <a href="#pending">Pendientes <span>${pending.length}</span></a>
 <a href="#ideas">Ideas <span>${ideas.length}</span></a>
@@ -660,11 +697,21 @@ function page(root: string) {
   return { version, html: renderBoard(board, version) }
 }
 
-export const createBoardServer = (root: string) =>
+export const createBoardServer = (root: string, ci = watchGitCi(root)) =>
   createServer((request, response) => {
     // Another site's name pointing here must not read the files.
     if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(request.headers.host ?? '')) {
       response.writeHead(403).end()
+      return
+    }
+    if (request.url === '/ci' || request.url === '/ci?asked') {
+      void ci(request.url.endsWith('asked')).then((view) => {
+        response.writeHead(200, {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'no-store',
+        })
+        response.end(renderCi(view))
+      })
       return
     }
     try {

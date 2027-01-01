@@ -8,6 +8,17 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-148** Card summary and type on `npm run board` (checked by the owner, 2027-01-01)
+  - Type: Tools
+  - Summary: See what each card is for and show only one kind of work.
+  - Why: to know what a card is about without opening it.
+  - Acceptance: each open card has a one-line `Summary` in plain English, shown with 💬 on the closed card and not
+    repeating the title; the card rule in "Rules" and the `finance-wolf-slice` skill include it.
+  - Acceptance: each open card has one type (App, Tools, Security or Docs), with its colour and emoji, and the Kanban
+    can be filtered by it.
+  - Acceptance: one Kanban with every phase, filtered by phase (the current one at first) and by type together; it
+    replaces "Otras fases".
+  - Out of scope: epics; the phases already group the cards.
 - **FW-147** Archived cards and card links on `npm run board` (checked by the owner, 2027-01-01)
   - Acceptance: the archived cards, folded at the end, with a search box.
   - Acceptance: a card ID anywhere on the page is a link that opens that card in a modal, without losing the place.
