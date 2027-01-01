@@ -8,6 +8,13 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-151** "Backup ahora" on the board (checked by the owner, 2027-01-01)
+  - Type: Tools
+  - Summary: Back up production without opening a terminal.
+  - Acceptance: the button asks to confirm, runs `./backup` and shows how it ended.
+  - Acceptance: another page open in the browser cannot start it.
+  - Acceptance: `CLAUDE.md` says to remind the owner of the button instead of the command; agents never press it.
+  - Out of scope: deploying from the board.
 - **FW-150** Warn about a slow CI step on the board (checked by the owner, 2027-01-01)
   - Type: Tools
   - Summary: See on the board that a run may be hanging.

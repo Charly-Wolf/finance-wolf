@@ -19,14 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-151 (M) "Backup ahora" on the board** (after FW-150)
-  - Type: Tools
-  - Summary: Back up production without opening a terminal.
-  - Acceptance: the button asks to confirm, runs `./backup` and shows how it ended.
-  - Acceptance: another page open in the browser cannot start it.
-  - Acceptance: `CLAUDE.md` says to remind the owner of the button instead of the command; agents never press it.
-  - Out of scope: deploying from the board.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
