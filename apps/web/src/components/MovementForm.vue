@@ -756,7 +756,10 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
 
     <label class="amount-field">
       <span>{{ t('quickAdd.amount') }}</span>
-      <span class="amount-field__value">
+      <span
+        :class="['amount-field__value', { long: amount.length > 9, invalid: errors.amount }]"
+        data-testid="amount-box"
+      >
         <span>{{ activeCurrency === 'USD' ? 'US$' : activeCurrency === 'EUR' ? '€' : 'AR$' }}</span>
         <AmountInput
           v-model="amount"
@@ -1021,21 +1024,43 @@ button {
 .amount-field {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 2px;
   color: var(--muted);
   font-size: var(--font-m);
+  text-align: center;
 }
 
 .amount-field__value {
   display: flex;
-  max-width: 100%;
   align-items: baseline;
+  justify-content: center;
   gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--card);
+  padding: 6px 12px;
   color: var(--text);
   font-size: 44px;
   font-weight: 700;
   letter-spacing: -0.03em;
+  line-height: 1.2;
+  cursor: text;
+}
+
+/* So that a long amount is seen whole; the box keeps its height. */
+.amount-field__value.long {
+  min-height: 67px;
+  align-items: center;
+  font-size: var(--font-figure);
+}
+
+.amount-field__value:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+.amount-field__value.invalid {
+  border-color: var(--bad);
 }
 
 .amount-field input {
@@ -1048,6 +1073,8 @@ button {
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
+  /* Its box shows the focus. */
+  outline: none;
 }
 
 .centred {

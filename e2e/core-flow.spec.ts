@@ -211,6 +211,21 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await expect(detail.getByRole('button', { name: 'Editar' })).toHaveCount(0)
 })
 
+test('types the amount after a tap anywhere in its box, and shows all of it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  const amount = page.getByTestId('quick-add-amount')
+  const box = page.getByTestId('amount-box')
+  await expect(box).toBeVisible()
+
+  await box.click({ position: { x: 8, y: 8 } })
+  await expect(amount).toBeFocused()
+  for (const typed of ['800000,00', '12345678,90']) {
+    await amount.fill(typed)
+    expect(await amount.evaluate((input) => input.scrollWidth - input.clientWidth)).toBe(0)
+  }
+})
+
 test('records dollars for Carlos out of a withdrawal and voids them at once', async ({
   page,
 }, testInfo) => {

@@ -45,6 +45,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - **Scope:** over each name, the icon that kind has in Movimientos, with its colour (Gasto red, Ingreso green). The
     name stays. In the mockup, `docs/design-system.md` and its page.
   - **Pending:** the owner checks it on the phone after the deploy.
+- **FW-139 (S) The amount of a movement looks like a field** (owner, 2027-01-01)
+  - **Why:** on the same grey as the screen it read as a title, not as something to type in.
+  - **Scope:** a white box with a border, like the other fields, in Gasto, Ingreso, Transferencia and a correction. All
+    of it can be tapped; green border with the focus, red with an error. Compra USD stays the same.
+  - **Pending:** the owner checks it on the phone after the deploy.
 
 ## Phase 1: Cuentas (current), in order
 
@@ -60,7 +65,7 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-All its other cards are done; FW-137 and FW-138 are in Review.
+All its other cards are done; FW-137, FW-138 and FW-139 are in Review.
 
 ### Part C: design system
 

@@ -77,6 +77,7 @@ Reuse these before drawing a new one.
 | Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
 | Month band | The title of a month in a list; a tap folds it. `--area-soft` with `--text`, the same for every month | `features/history/HistoryScreen.vue` |
 | Month counts | Under the month title: an icon and a number per type, none for zero. Expenses `--bad-text` on `--bad-soft` with a falling line, income `--on-fill` on `--ok` with a rising one, dollar purchases the flying bills, the rest three dots; the last two on `--card` | `features/history/MonthPills.vue` |
+| Amount of a movement | The box where the amount is typed, in Gasto, Ingreso, Transferencia and a correction: a field like the others (`--card`, `--line`), with the biggest letters, or `--font-figure` when it is long. A tap anywhere in it starts typing; the border is `--brand` with the focus and `--bad` with an error | `components/MovementForm.vue` |
 | Kind of movement | The tabs of a new movement: over each name, the icon that kind has in Movimientos. Gasto a falling line in `--bad-text`, Ingreso a rising one in `--ok`, Compra USD the flying bills (24 px), Transferencia the two arrows in the colour of its name | `features/quick-add/QuickAddScreen.vue` |
 | Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
