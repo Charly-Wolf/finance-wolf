@@ -16,6 +16,8 @@ defineProps<{
   backLabel?: string | undefined
   /** Given with `closeLabel`, the violet button of the stars with this name. */
   starsLabel?: string | undefined
+  /** The word under that button. */
+  starsCaption?: string | undefined
   icon?: 'wallet' | 'list' | 'file' | undefined
 }>()
 const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
@@ -61,9 +63,11 @@ const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
       :aria-label="starsLabel"
       @click="emit('stars')"
     >
-      <AppIcon name="stars" />
-      <AppIcon name="pencil" />
-      <span class="beta" aria-hidden="true">BETA</span>
+      <span class="stars__circle">
+        <AppIcon name="stars" />
+        <AppIcon name="pencil" />
+      </span>
+      <span v-if="starsCaption" class="stars__caption">{{ starsCaption }}</span>
     </button>
     <button
       v-if="person && menuLabel && !closeLabel"
@@ -164,15 +168,27 @@ h1 {
   transform: rotate(180deg);
 }
 
-/* The one button in a colour of the logo. */
+/* The one button in a colour of the logo, with its word under it. */
 .stars {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--logo-violet);
+  font-size: var(--font-xs);
+  font-weight: 700;
+}
+
+.stars__circle {
   position: relative;
   display: grid;
   width: 44px;
   height: 44px;
-  flex: none;
   place-items: center;
-  border: 0;
   border-radius: 50%;
   background: var(--logo-violet);
   color: var(--on-fill);
@@ -188,7 +204,9 @@ h1 {
   opacity: 1;
 }
 
-.beta {
+/* Drawn here, not written in the button: its name already says "beta". */
+.stars__circle::after {
+  content: 'BETA';
   position: absolute;
   top: -5px;
   left: -14px;

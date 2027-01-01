@@ -868,7 +868,8 @@
     "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guardá otra vez."
   },
   "message": {
-    "open": "Decilo en una frase, beta",
+    "open": "Autocompletado: decilo en una frase, beta",
+    "caption": "Autocompletado",
     "title": "Decilo en una frase",
     "placeholder": "Escribí, o dictá con el micrófono del teclado",
     "paste": "Pegar",

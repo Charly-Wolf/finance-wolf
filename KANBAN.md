@@ -28,7 +28,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
     itself. A text it does not understand is kept, and the form can be filled by hand.
   - Acceptance: a "Pegar" button reads the clipboard only when tapped; if the phone refuses, pasting in the field still works.
   - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
-  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the button carries a "BETA" tag and
+  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the button carries a "BETA" tag, says "Autocompletado" under it and
     alternates stars and pencil, the stars longest; only still stars with "reduce motion".
   - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
   - Built (2027-01-01): full e2e green. Left: the phone checks (dictating, Pegar, stars) after the deploy.

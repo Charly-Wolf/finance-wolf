@@ -12,7 +12,8 @@
     .segmented.kinds > span { position: relative; flex: 1 1 auto; padding: 10px 4px; }
     .segmented.kinds > span + span::before { content: ''; position: absolute; top: calc(50% - 8px); left: -1px; width: 2px; height: 16px; border-radius: 1px; background: #aab1bd; }
     .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
-    .stars { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); position: relative; }
+    .stars-button { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--logo-violet); font-size: var(--font-xs); font-weight: 700; }
+    .stars { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); position: relative; }
     .stars .i { grid-area: 1 / 1; opacity: 0; animation: 5s infinite; }
     .stars .i:nth-of-type(1) { animation-name: icon-first; }
     .stars .i:nth-of-type(2) { animation-name: icon-second; }
@@ -48,7 +49,7 @@
   <div class="appbar entry">
     <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
     <h1 style="font-size: var(--font-xl)">Nuevo movimiento</h1>
-    <a class="stars" href="#paste" aria-label="Decilo en una frase, beta"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><span class="beta">BETA</span></a>
+    <a class="stars-button" href="#paste" aria-label="Autocompletado: decilo en una frase, beta"><span class="stars"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><span class="beta">BETA</span></span>Autocompletado</a>
   </div>
 
   <div class="content" data-hide="from-message" style="padding-bottom:230px;gap:10px">

@@ -107,6 +107,7 @@ onMounted(checkSession)
         :stars-label="
           session === 'signed-in' && screen === 'quick-add' ? t('message.open') : undefined
         "
+        :stars-caption="t('message.caption')"
         :icon="screen === 'history' ? 'list' : undefined"
         @close="close"
         @settings="openSettings"
