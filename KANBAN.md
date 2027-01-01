@@ -10,6 +10,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 - Only cards of the current phase start. Later phases are reviewed with the owner first.
 - One card = one testable change = one commit by the user. Sizes: S, M, L. Split an L when planning it.
 - A finished card moves to the archive as one line.
+- A card always has an ID, size (S/M/L), title and acceptance criteria. Only if needed: **Why** (one line, when the
+  title does not explain it), **Out of scope** (something easy to confuse) and **Questions** (a missing rule; removed
+  once decided). No other fields. Old cards are adjusted when their phase is reviewed.
 
 ## In Progress
 
