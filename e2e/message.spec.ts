@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// A service worker can take a request before `page.route` sees it.
+test.use({ serviceWorkers: 'block' })
+
 test('fills a movement from a message and saves nothing by itself', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
