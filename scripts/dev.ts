@@ -4,6 +4,7 @@ import { connect } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { DATABASE, localDatabase, TARGET } from './copy-prod.ts'
+import { createTerminal, isPlain, messageOf, type OnStep } from './terminal.ts'
 
 // apps/web/vite.config.ts sends /api to this port.
 const API_PORT = 8787
@@ -44,17 +45,20 @@ export async function prepare(
   root: string,
   run: (command: Command) => void,
   ports = [API_PORT, WEB_PORT],
+  onStep: OnStep = () => {},
 ): Promise<void> {
   const api = join(root, 'apps/api')
   if (localDatabase(join(api, TARGET)) === undefined) {
     throw new Error('There is no local copy yet. Run: npm run db:copy-prod')
   }
   await assertPortsFree(ports)
+  onStep({ at: 1, total: 2, name: 'Migrating the local copy' })
   run({
     file: bin(root, 'wrangler'),
     args: ['d1', 'migrations', 'apply', DATABASE, '--local', '--persist-to', TARGET],
     cwd: api,
   })
+  onStep({ at: 2, total: 2, name: 'Building the web app' })
   run({ file: 'npm', args: ['run', 'build', '-w', '@finance-wolf/web'], cwd: root })
 }
 
@@ -117,16 +121,33 @@ export function startTogether(
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = fileURLToPath(new URL('..', import.meta.url))
+  const ui = createTerminal({
+    plain: isPlain(process.stdout),
+    write: (text) => process.stdout.write(text),
+  })
+  ui.title('🛠  Local app (real data)')
   try {
-    await prepare(root, ({ file, args, cwd }) => {
-      execFileSync(file, args, { cwd, stdio: ['ignore', 'inherit', 'inherit'] })
-    })
+    await prepare(
+      root,
+      ({ file, args, cwd }) => {
+        execFileSync(file, args, { cwd, stdio: ['ignore', 'inherit', 'inherit'] })
+      },
+      undefined,
+      ui.step,
+    )
   } catch (error) {
-    console.error((error as Error).message)
+    ui.fail('Stopped', messageOf(error))
     process.exit(1)
   }
-  console.log(`Built app: http://localhost:${API_PORT} · hot reload: http://localhost:${WEB_PORT}`)
+  ui.line()
+  ui.ok('Starting the servers (Ctrl-C stops both)')
+  ui.table([
+    ['Built app', `http://localhost:${API_PORT}`],
+    ['Hot reload', `http://localhost:${WEB_PORT}`],
+  ])
+  ui.line()
   const { stop, done } = startTogether(servers(root))
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop)
   process.exitCode = await done
+  if (process.exitCode) ui.fail('A server stopped by itself: the other one was stopped too')
 }

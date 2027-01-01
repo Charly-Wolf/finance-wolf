@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
+import { createTerminal, isPlain, messageOf } from './terminal.ts'
 
 /** Every transaction adds up to 0 per currency. The errors carry counts only: CI logs are public. */
 function checkLedger(db: DatabaseSync, tables: { name: string }[]): void {
@@ -66,9 +67,18 @@ export function restoreDrill(sql: string, { ledger = true } = {}): Record<string
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const file = process.argv[2] ?? 'backups/finance-wolf.sql'
-  const counts = restoreDrill(readFileSync(file, 'utf8'))
-  console.log(`Restore drill OK: ${file}`)
-  for (const [table, n] of Object.entries(counts)) {
-    console.log(`  ${table}: ${n} rows`)
+  const ui = createTerminal({
+    plain: isPlain(process.stdout),
+    write: (text) => process.stdout.write(text),
+  })
+  ui.title('🧪 Restore drill')
+  try {
+    const counts = restoreDrill(readFileSync(file, 'utf8'))
+    ui.ok(`Restore drill OK: ${file}`)
+    ui.table(Object.entries(counts).map(([table, n]) => [table, `${n} rows`]))
+  } catch (error) {
+    // The messages of `restoreDrill` carry no data: this goes to public CI logs.
+    ui.fail(messageOf(error))
+    process.exitCode = 1
   }
 }

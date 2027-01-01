@@ -1,3 +1,8 @@
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { restoreDrill } from './restore-drill.ts'
 
@@ -94,5 +99,36 @@ CREATE TABLE category (id text PRIMARY KEY);
     expect(() => restoreDrill('CREATE TABLE app_meta (key text);')).toThrow(
       /^Restore failed: no such table: posting$/,
     )
+  })
+})
+
+// The backup workflow runs it: it must fail the job, and its log is plain text.
+describe('npm run backup:drill', () => {
+  const drill = (dump: string) => {
+    const folder = mkdtempSync(join(tmpdir(), 'drill-'))
+    const file = join(folder, 'dump.sql')
+    writeFileSync(file, dump)
+    try {
+      const script = fileURLToPath(new URL('./restore-drill.ts', import.meta.url))
+      return spawnSync(process.execPath, [script, file], { encoding: 'utf8' })
+    } finally {
+      rmSync(folder, { recursive: true, force: true })
+    }
+  }
+
+  it('lists the rows of each table', () => {
+    const run = drill(goodDump)
+
+    expect(run.status).toBe(0)
+    expect(run.stdout).toContain('✔ Restore drill OK')
+    expect(run.stdout).toMatch(/app_meta +2 rows/)
+    expect(run.stdout).not.toContain(String.fromCharCode(27))
+  })
+
+  it('fails with the reason', () => {
+    const run = drill('PRAGMA defer_foreign_keys=TRUE;\n')
+
+    expect(run.status).toBe(1)
+    expect(run.stdout + run.stderr).toContain('✖ Restore failed: dump contains no tables')
   })
 })

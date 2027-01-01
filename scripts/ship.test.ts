@@ -11,7 +11,13 @@ const folders: string[] = []
 /** Runs a copy of `ship` with a `git` that only writes down what it was asked. */
 function ship(
   args: string[],
-  { changes = true, branch = 'main', lastMessage = 'feat: x', input = 'feat: something\n' } = {},
+  {
+    changes = true,
+    branch = 'main',
+    lastMessage = 'feat: x',
+    input = 'feat: something\n',
+    failOn = '',
+  } = {},
 ) {
   const folder = mkdtempSync(join(tmpdir(), 'ship-'))
   folders.push(folder)
@@ -23,7 +29,7 @@ case "$1" in
   branch) echo '${branch}' ;;
   status) ${changes ? "echo ' M file'" : ':'} ;;
   log) echo '${lastMessage}' ;;
-  *) echo "$*" >> '${join(folder, 'calls')}' ;;
+  *) echo "$*" >> '${join(folder, 'calls')}'; [[ "$1" != '${failOn}' ]] ;;
 esac
 `,
   )
@@ -36,7 +42,7 @@ esac
     env: { ...process.env, PATH: `${folder}:${process.env.PATH}` },
   })
   const calls = readFileSync(join(folder, 'calls'), 'utf8').split('\n').filter(Boolean)
-  return { status: run.status, calls }
+  return { status: run.status, calls, output: run.stdout + run.stderr }
 }
 
 afterEach(() => {
@@ -49,7 +55,7 @@ const pushedTag = expect.stringMatching(/^push origin deploy-\d{8}-\d{6}$/)
 
 describe('ship', () => {
   it('commits and pushes without deploying', () => {
-    expect(ship([])).toEqual({ status: 0, calls: [...committed, 'push'] })
+    expect(ship([])).toMatchObject({ status: 0, calls: [...committed, 'push'] })
   })
 
   it('pushes a deploy tag after the branch with --deploy', () => {
@@ -66,13 +72,13 @@ describe('ship', () => {
 
   it('refuses a deploy that GitHub would skip', () => {
     const skipped = { changes: false, lastMessage: 'docs: note [skip ci]' }
-    expect(ship(['--deploy'], skipped)).toEqual({ status: 1, calls: [] })
+    expect(ship(['--deploy'], skipped)).toMatchObject({ status: 1, calls: [] })
   })
 
   it('asks before using a message that is not a conventional commit', () => {
     const message = 'npm run db:copy-prod'
     for (const answer of ['', '\n', 'n\n']) {
-      expect(ship(['--deploy'], { input: `${message}\n${answer}` })).toEqual({
+      expect(ship(['--deploy'], { input: `${message}\n${answer}` })).toMatchObject({
         status: 1,
         calls: [],
       })
@@ -89,6 +95,21 @@ describe('ship', () => {
   })
 
   it('refuses to deploy what it does not push', () => {
-    expect(ship(['--deploy', '--no-push'])).toEqual({ status: 2, calls: [] })
+    expect(ship(['--deploy', '--no-push'])).toMatchObject({ status: 2, calls: [] })
+  })
+
+  it('numbers its steps and sums up what it did, without colours in a pipe', () => {
+    const { output } = ship(['--deploy'])
+
+    for (const text of ['1/3 Commit', '2/3 Push', '3/3 Deploy tag']) expect(output).toContain(text)
+    expect(output).toContain('✔ committed · pushed · deploy requested')
+    expect(output).not.toContain(String.fromCharCode(27))
+  })
+
+  it('says at which step it stopped', () => {
+    const run = ship([], { failOn: 'push' })
+
+    expect(run.status).not.toBe(0)
+    expect(run.output).toContain('✖ Stopped at: Push')
   })
 })

@@ -29,7 +29,7 @@ ${failFetch ? '[[ $1 != fetch ]]' : ''}
     env: { ...process.env, PATH: `${folder}:${process.env.PATH}` },
   })
   const calls = readFileSync(join(folder, 'calls'), 'utf8').split('\n').filter(Boolean)
-  return { status: run.status, calls }
+  return { status: run.status, calls, output: run.stdout + run.stderr }
 }
 
 afterEach(() => {
@@ -39,7 +39,7 @@ afterEach(() => {
 describe('backup script', () => {
   // The tag goes on what GitHub already has: nothing local is committed or pushed with it.
   it('pushes a backup tag on the newest main of GitHub', () => {
-    expect(backup([])).toEqual({
+    expect(backup([])).toMatchObject({
       status: 0,
       calls: [
         'fetch origin main',
@@ -49,15 +49,24 @@ describe('backup script', () => {
     })
   })
 
+  it('numbers its steps and says where to follow it', () => {
+    const { output } = backup([])
+
+    for (const text of ['1/3 Read GitHub', '2/3 Tag', '3/3 Push']) expect(output).toContain(text)
+    expect(output).toContain('✔ Backup requested, not finished yet')
+    expect(output).not.toContain(String.fromCharCode(27))
+  })
+
   it('stops when GitHub cannot be reached', () => {
     const run = backup([], { failFetch: true })
 
     expect(run.status).not.toBe(0)
     expect(run.calls).toEqual(['fetch origin main'])
+    expect(run.output).toContain('✖ Stopped at: Read GitHub')
   })
 
   it('refuses a commit that GitHub would skip', () => {
-    expect(backup([], { lastMessage: 'docs: note [skip ci]' })).toEqual({
+    expect(backup([], { lastMessage: 'docs: note [skip ci]' })).toMatchObject({
       status: 1,
       calls: ['fetch origin main'],
     })
@@ -67,6 +76,6 @@ describe('backup script', () => {
     [['-h'], 0],
     [['--now'], 2],
   ])('does nothing with %s', (args, status) => {
-    expect(backup(args)).toEqual({ status, calls: [] })
+    expect(backup(args)).toMatchObject({ status, calls: [] })
   })
 })

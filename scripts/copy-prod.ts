@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { restoreDrill } from './restore-drill.ts'
+import { createTerminal, isPlain, messageOf, type OnStep } from './terminal.ts'
 
 export const DATABASE = 'finance-wolf'
 // Relative to apps/api, where wrangler runs.
@@ -146,7 +147,12 @@ function replaceSqlFromFiles(live: string, next: string): string {
  * Returns the rows per table. The new copy is loaded and migrated apart; then the contents of the one in
  * use are replaced in one transaction, so a running server keeps its file and sees the new rows.
  */
-export function copyProd(apiDir: string, run: (args: string[]) => void): Record<string, number> {
+export function copyProd(
+  apiDir: string,
+  run: (args: string[]) => void,
+  onStep: OnStep = () => {},
+): Record<string, number> {
+  const step = (at: number, name: string) => onStep({ at, total: 5, name })
   const target = join(apiDir, TARGET)
   const staging = join(apiDir, STAGING)
   const dumps = join(apiDir, DUMPS)
@@ -162,14 +168,20 @@ export function copyProd(apiDir: string, run: (args: string[]) => void): Record<
   // The dumps are plaintext production data: owner-only, and removed whatever happens.
   mkdirSync(dumps, { recursive: true, mode: 0o700 })
   try {
+    step(1, 'Exporting production')
     run(['d1', 'export', DATABASE, '--remote', '--skip-confirmation', '--output', exported])
     const sql = readFileSync(exported, 'utf8')
+    step(2, 'Checking the export')
     // No ledger check: an unbalanced production database is one you need a local copy of.
     const counts = restoreDrill(sql, { ledger: false })
     writeFileSync(ordered, reorderDump(sql), { mode: 0o600 })
+    step(3, 'Loading it apart')
     mkdirSync(staging, { mode: 0o700 })
     run(['d1', 'execute', DATABASE, '--local', '--persist-to', STAGING, '--file', ordered])
+    step(4, 'Applying migrations')
     run(['d1', 'migrations', 'apply', DATABASE, '--local', '--persist-to', STAGING])
+
+    step(5, 'Replacing the local copy')
 
     const live = localDatabase(target)
     if (live === undefined) {
@@ -192,16 +204,30 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // With a handler, Ctrl-C stops wrangler but not this script, so the dumps are still removed.
   process.on('SIGINT', () => {})
   process.on('SIGTERM', () => {})
-  console.log('Exporting production; the database may not answer for a few seconds.')
-  const counts = copyProd(apiDir, (args) => {
-    // Wrangler's output is dropped: the export prints a download link to the whole database.
-    execFileSync('npx', ['wrangler', ...args], {
-      cwd: apiDir,
-      stdio: ['inherit', 'ignore', 'inherit'],
-    })
+  const ui = createTerminal({
+    plain: isPlain(process.stdout),
+    write: (text) => process.stdout.write(text),
   })
-  console.log(`Production copy ready in apps/api/${TARGET}. Run: npm run dev`)
-  for (const [table, n] of Object.entries(counts)) {
-    console.log(`  ${table}: ${n} rows`)
+  ui.title('📥 Copy of production')
+  ui.line('The database may not answer for a few seconds.')
+  try {
+    const counts = copyProd(
+      apiDir,
+      (args) => {
+        // Wrangler's output is dropped: the export prints a download link to the whole database.
+        execFileSync('npx', ['wrangler', ...args], {
+          cwd: apiDir,
+          stdio: ['inherit', 'ignore', 'inherit'],
+        })
+      },
+      ui.step,
+    )
+    ui.line()
+    ui.ok(`Production copy ready in apps/api/${TARGET}`)
+    ui.table(Object.entries(counts).map(([table, n]) => [table, `${n} rows`]))
+    ui.next('Run: npm run dev')
+  } catch (error) {
+    ui.fail('Stopped: the local copy was not replaced', messageOf(error))
+    process.exitCode = 1
   }
 }

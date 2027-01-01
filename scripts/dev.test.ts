@@ -42,6 +42,13 @@ describe('prepare', () => {
       ])
     })
 
+    it('names each step before doing it', async () => {
+      const steps: string[] = []
+      await prepare(root, run, [], (step) => steps.push(`${step.at}/${step.total} ${step.name}`))
+
+      expect(steps).toEqual(['1/2 Migrating the local copy', '2/2 Building the web app'])
+    })
+
     it('changes nothing when a port is busy', async () => {
       const other = createServer().listen(0, '127.0.0.1')
       await once(other, 'listening')

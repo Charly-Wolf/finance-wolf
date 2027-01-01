@@ -26,6 +26,24 @@ if [[ $deploy == 1 && $push == 0 ]]; then
   exit 2
 fi
 
+# Colours only in a terminal, and not with NO_COLOR.
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  bold=$'\033[1m' green=$'\033[32m' red=$'\033[31m' cyan=$'\033[36m' off=$'\033[0m'
+else
+  bold='' green='' red='' cyan='' off=''
+fi
+current='' at=0 total=0
+step() {
+  current="$1" at=$((at + 1))
+  local bar='' i
+  for ((i = 1; i <= 10; i++)); do
+    if ((i * total <= at * 10)); then bar+='█'; else bar+='░'; fi
+  done
+  echo "$cyan$bar$off $at/$total $1"
+}
+# Any failure says at which step, and keeps its exit status.
+trap 'code=$?; if [[ $code != 0 && -n "$current" ]]; then echo "${red}✖$off Stopped at: $current" >&2; fi' EXIT
+
 # Enter means yes.
 confirm() {
   local reply
@@ -39,6 +57,7 @@ if [[ $deploy == 1 && "$branch" != main ]]; then
   deploy=0
 fi
 
+echo "${bold}🚀 Ship${off}"
 changes="$(git status --porcelain)"
 message=''
 if [[ -n "$changes" ]]; then
@@ -79,15 +98,33 @@ if [[ $ask == 1 ]]; then
   if [[ $deploy == 1 ]] && ! confirm 'Deploy to production?'; then deploy=0; fi
 fi
 
+done_so_far=()
+total=$(((${#changes} > 0) + push + deploy))
 if [[ -n "$changes" ]]; then
+  step 'Commit'
   git add -A
   git commit -m "$message"
+  done_so_far+=('committed')
 fi
-if [[ $push == 1 ]]; then git push; fi
+if [[ $push == 1 ]]; then
+  step 'Push'
+  git push
+  done_so_far+=('pushed')
+fi
 # After the branch, so the tagged commit is already on main.
 if [[ $deploy == 1 ]]; then
+  step 'Deploy tag'
   tag="deploy-$(date -u +%Y%m%d-%H%M%S)"
   git tag "$tag"
   git push origin "$tag"
-  echo "Deploy requested. Follow it at $actions"
+  done_so_far+=('deploy requested')
 fi
+
+if [[ ${#done_so_far[@]} == 0 ]]; then
+  echo 'Nothing to do.'
+  exit
+fi
+summary="$(printf ' · %s' "${done_so_far[@]}")"
+echo
+echo "${green}✔$off ${summary# · }"
+if [[ $deploy == 1 ]]; then echo "${green}➜$off Follow the deploy at $actions"; fi

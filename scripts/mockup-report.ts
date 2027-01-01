@@ -1,6 +1,6 @@
 // What `npm run mockups` prints: a bar that redraws in a terminal, and plain lines anywhere else.
-import { styleText } from 'node:util'
 import type { Changes, Progress } from './mockups.ts'
+import { createTerminal, messageOf } from './terminal.ts'
 
 type Options = {
   /** No colours nor redraws: the output is not a terminal, or `NO_COLOR` is set. */
@@ -22,19 +22,15 @@ export function createReporter({ plain, write, now = Date.now }: Options) {
   let started = 0
   let titled = false
 
-  const paint = (style: Parameters<typeof styleText>[0], text: string) =>
-    plain ? text : styleText(style, text, { validateStream: false })
-  const line = (text = '') => write(`${text}\n`)
+  const { paint, line, bar: drawBar, next, fail } = createTerminal({ plain, write })
   const title = () => {
     if (titled) return
     titled = true
     line(paint('bold', '🎨 Mockups'))
     line()
   }
-  const bar = (done: number, total: number, style: 'cyan' | 'green') => {
-    const full = Math.round((done / total) * barWidth)
-    return paint(style, '█'.repeat(full)) + paint('dim', '░'.repeat(barWidth - full))
-  }
+  const bar = (done: number, total: number, style: 'cyan' | 'green') =>
+    drawBar(done, total, style, barWidth)
 
   function screens(changes: Changes) {
     const count = (sources: string[], page: string) =>
@@ -112,7 +108,7 @@ export function createReporter({ plain, write, now = Date.now }: Options) {
     },
 
     gallery(path: string, opened: boolean) {
-      line(`${paint('green', '➜')} ${opened ? 'Gallery opened' : `Open ${path}`}`)
+      next(opened ? 'Gallery opened' : `Open ${path}`)
     },
 
     failed(error: unknown) {
@@ -121,10 +117,8 @@ export function createReporter({ plain, write, now = Date.now }: Options) {
       const where = last?.figure
         ? ` at ${paint('bold', last.figure)} (${last.done + 1}/${last.total})`
         : ''
-      line(`${paint('red', '✖ Stopped')}${where}`)
-      const message = error instanceof Error ? error.message : String(error)
       // All of it: a missing browser says how to install it after the first line.
-      line(message.replace(/^/gm, '  '))
+      fail(`${paint('red', 'Stopped')}${where}`, messageOf(error))
     },
   }
 }

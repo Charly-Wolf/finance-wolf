@@ -8,6 +8,7 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page, type Request } from '@playwright/test'
 import { e2eServer, e2eUrl } from './e2e-server.ts'
+import { createTerminal, isPlain, messageOf } from './terminal.ts'
 
 export type Target = { name: string; mockup: string } | { name: string; steps: string[] }
 
@@ -128,18 +129,30 @@ async function composite(
   return path
 }
 
+// Progress goes to stderr: stdout carries only the path of the picture.
+const ui = createTerminal({
+  plain: isPlain(process.stderr),
+  write: (text) => process.stderr.write(text),
+})
+
 async function main() {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const { targets, width } = parseShots(process.argv.slice(2))
-  const stop = targets.some((target) => 'steps' in target) ? await startApp(root) : () => {}
+  ui.title('📸 Shot')
+  const needsApp = targets.some((target) => 'steps' in target)
+  if (needsApp) ui.line('Starting the e2e app (fictional data)…')
+  const stop = needsApp ? await startApp(root) : () => {}
   try {
     const browser = await chromium.launch()
     try {
       const shots: { name: string; picture: Buffer }[] = []
-      for (const target of targets) {
+      for (const [index, target] of targets.entries()) {
+        ui.step({ at: index + 1, total: targets.length, name: target.name })
         shots.push({ name: target.name, picture: await capture(browser, root, target, width) })
       }
-      console.log(await composite(browser, shots, width))
+      const path = await composite(browser, shots, width)
+      ui.ok('Picture ready')
+      console.log(path)
     } finally {
       await browser.close()
     }
@@ -150,7 +163,7 @@ async function main() {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   await main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : error)
+    ui.fail('Stopped', messageOf(error))
     process.exitCode = 1
   })
 }

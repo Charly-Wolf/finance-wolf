@@ -15,6 +15,27 @@ if [[ $# -gt 0 ]]; then
   esac
 fi
 
+# Colours only in a terminal, and not with NO_COLOR.
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  bold=$'\033[1m' green=$'\033[32m' red=$'\033[31m' cyan=$'\033[36m' off=$'\033[0m'
+else
+  bold='' green='' red='' cyan='' off=''
+fi
+current='' at=0 total=0
+step() {
+  current="$1" at=$((at + 1))
+  local bar='' i
+  for ((i = 1; i <= 10; i++)); do
+    if ((i * total <= at * 10)); then bar+='█'; else bar+='░'; fi
+  done
+  echo "$cyan$bar$off $at/$total $1"
+}
+# Any failure says at which step, and keeps its exit status.
+trap 'code=$?; if [[ $code != 0 && -n "$current" ]]; then echo "${red}✖$off Stopped at: $current" >&2; fi' EXIT
+
+echo "${bold}💾 Backup${off}"
+total=3
+step 'Read GitHub'
 git fetch origin main
 
 # GitHub runs nothing for a commit carrying one of these, not even for its tag.
@@ -25,7 +46,11 @@ case "$(git log -1 --format=%B origin/main)" in
     ;;
 esac
 
+step 'Tag'
 tag="backup-$(date -u +%Y%m%d-%H%M%S)"
 git tag "$tag" origin/main
+step 'Push'
 git push origin "$tag"
-echo "Backup requested, not finished yet. Follow it at $actions"
+echo
+echo "${green}✔$off Backup requested, not finished yet"
+echo "${green}➜$off Follow it at $actions"

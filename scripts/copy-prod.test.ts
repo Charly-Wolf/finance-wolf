@@ -175,6 +175,21 @@ describe('copyProd', () => {
     }
   })
 
+  it('names each step before doing it', () => {
+    const steps: string[] = []
+    copyProd(apiDir, fakeWrangler(dump), (step) =>
+      steps.push(`${step.at}/${step.total} ${step.name}`),
+    )
+
+    expect(steps).toEqual([
+      '1/5 Exporting production',
+      '2/5 Checking the export',
+      '3/5 Loading it apart',
+      '4/5 Applying migrations',
+      '5/5 Replacing the local copy',
+    ])
+  })
+
   it('only reads from production', () => {
     existingCopy().close()
     copyProd(apiDir, fakeWrangler(dump))
