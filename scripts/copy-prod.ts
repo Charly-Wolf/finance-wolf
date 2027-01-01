@@ -201,6 +201,8 @@ export function copyProd(
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const apiDir = fileURLToPath(new URL('../apps/api', import.meta.url))
+  // No wrangler header in our output: it advertises another CLI on every run.
+  process.env.WRANGLER_HIDE_BANNER = 'true'
   // With a handler, Ctrl-C stops wrangler but not this script, so the dumps are still removed.
   process.on('SIGINT', () => {})
   process.on('SIGTERM', () => {})

@@ -53,7 +53,7 @@ FW-072 and FW-073 are now part of these cards.
 
 Usable today for entries dated from 2026-12-29.
 
-**Part D, tools the owner runs:** FW-140 (done), FW-141. It does not block closing the phase.
+**Part D, tools the owner runs:** FW-140 (done), FW-141 (done). It does not block closing the phase.
 
 ## Phase 2: Sierra bills
 

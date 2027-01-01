@@ -15,12 +15,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-141** (M) The other scripts the owner runs look like `npm run mockups` (FW-140): `./ship`, `./backup`,
-  `shot`, `dev`, `db:copy-prod` and `backup:drill`.
-  - Numbered steps with a bar, colours, icons, a short final summary and the step where it stopped.
-  - Plain text when the output is not a terminal, and with `NO_COLOR`. `shot` still prints only the path to stdout.
-  - What each script does does not change. No new dependencies.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -44,7 +38,7 @@ the current colours, so FW-126 (indigo) was dropped (2026-12-31).
 
 ### Part D: tools the owner runs
 
-It does not block closing the phase. FW-141 is in Review.
+It does not block closing the phase. All its cards are done.
 
 ## Phase 2: Sierra bills
 

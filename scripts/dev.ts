@@ -121,6 +121,8 @@ export function startTogether(
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = fileURLToPath(new URL('..', import.meta.url))
+  // No wrangler header in our output: it advertises another CLI on every run.
+  process.env.WRANGLER_HIDE_BANNER = 'true'
   const ui = createTerminal({
     plain: isPlain(process.stdout),
     write: (text) => process.stdout.write(text),
