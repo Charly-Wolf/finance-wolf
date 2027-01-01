@@ -72,6 +72,7 @@
   },
   "pulse": {
     "heading": "Resumen",
+    "billsTitle": "Facturas Sierra",
     "loading": "Cargando resumen…",
     "loadError": "No se pudo cargar el pulso",
     "refresh": "Actualizar",
@@ -120,10 +121,10 @@
       "draw": "Transferencia"
     },
     "usd": {
-      "ars": "ARS pagados (con impuestos y comisiones)",
+      "ars": "AR$ pagados",
       "usd": "USD comprados",
       "withdrawn": "ARS retirados de la cuenta común",
-      "used": "ARS usados en la compra (con impuestos y comisiones)",
+      "used": "AR$ usados en la compra",
       "usedHint": "La mitad de lo retirado. Cambialo si se usó otro importe.",
       "suggestedDescription": "Compra USD {date}",
       "rate": "Cotización: {rate} por dólar",

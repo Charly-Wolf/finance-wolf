@@ -136,6 +136,7 @@ describe('PulseScreen', () => {
 
     const bills = wrapper.get('[data-testid="pulse-month-card"]')
     expect(bills.classes()).toContain('area-bills')
+    expect(wrapper.get('h3.area-bills').text()).toBe('Facturas Sierra')
     expect(bills.text()).toContain('1 por vencer')
     expect(bills.text()).toContain('1 vencidas')
     expect(bills.text()).toContain('ABL Sierra')

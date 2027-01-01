@@ -88,7 +88,7 @@ useResume(() => {
       </article>
 
       <h3 class="area-title area-bills">
-        <span><AppIcon name="file" /></span>{{ t('areas.bills.title') }}
+        <span><AppIcon name="file" /></span>{{ t('pulse.billsTitle') }}
       </h3>
       <article class="mockup-card block area-bills" data-testid="pulse-month-card">
         <ComingSoon v-if="!BILLS_ENABLED" />

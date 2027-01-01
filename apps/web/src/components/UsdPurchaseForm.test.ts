@@ -80,7 +80,7 @@ describe('UsdPurchaseForm', () => {
     const fields = wrapper.findAll('.field').slice(0, 2)
 
     expect(fields.map((field) => field.get('span').text())).toEqual([
-      'ARS pagados (con impuestos y comisiones)',
+      'AR$ pagados',
       'USD comprados',
     ])
     expect(fields.map((field) => field.get('input').attributes('data-testid'))).toEqual([
@@ -221,7 +221,7 @@ describe('dollars for Carlos and the rest for Daniela', () => {
     expect(wrapper.findAll('.field > label > span').map((label) => label.text())).toEqual([
       'ARS retirados de la cuenta común',
       'USD comprados',
-      'ARS usados en la compra (con impuestos y comisiones)',
+      'AR$ usados en la compra',
       'Fecha',
       'Descripción',
     ])
