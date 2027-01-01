@@ -17,21 +17,24 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+- **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
+  - Type: App
+  - Summary: Say it in one sentence and only check the form.
+  - Acceptance: in a new movement, a button with two little stars opens a sheet to paste, type or dictate with the
+    microphone of the phone keyboard. "+" still opens the usual form, with no extra step.
+  - Acceptance: it fills the current forms, marks what came from the message and what is missing, and saves nothing by
+    itself. A text it does not understand is kept, and the form can be filled by hand.
+  - Acceptance: a "Pegar" button reads the clipboard only when tapped; if the phone refuses, pasting in the field still works.
+  - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
+  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the stars move once on opening, and not
+    at all with "reduce motion".
+  - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
+  - Questions: where the button goes (recommended: top right, so it never covers a field) and its look (recommended:
+    filled with the violet of the logo, which `docs/design-system.md` forbids on buttons today: it would be the exception).
+  - Plan: mockup `quick-add.html#paste`, `#paste-filled`, `#paste-unread` and `#from-message`, waiting for approval; then add
+    the violet button to both design system files.
+
 ## Review
-
-## Phase 1: Cuentas (current), in order
-
-### Part A: figures to trust
-
-All its cards are done.
-
-When part A is deployed, the two weeks without Excel start, in parallel with part B.
-
-### Part B: easy to understand
-
-The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 is coded; the code is one card at a time. The app is their
-base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
-screen updates it in the same card. `A..` below are findings of that audit.
 
 - **FW-156 (M) Understand a movement written in plain words** (after FW-155; does not block closing the phase)
   - Type: App
@@ -46,20 +49,20 @@ screen updates it in the same card. `A..` below are findings of that audit.
   - Plan (approved 2027-01-01): `packages/shared/src/parse-movement.ts`, given the text, today, who writes, the accounts
     and the categories; it returns what it understood, what is missing and what is doubtful. No screen, API, migration
     or local e2e.
-  - Questions: 3 or 4 real messages and dictations from the owner, with invented amounts, before coding.
-- **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
-  - Type: App
-  - Summary: Say it in one sentence and only check the form.
-  - Acceptance: in a new movement, a button with two little stars opens a sheet to paste, type or dictate with the
-    microphone of the phone keyboard. "+" still opens the usual form, with no extra step.
-  - Acceptance: it fills the current forms, marks what came from the message and what is missing, and saves nothing by
-    itself. A text it does not understand is kept, and the form can be filled by hand.
-  - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
-  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the stars move once on opening, and not
-    at all with "reduce motion".
-  - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
-  - Questions: where the button goes (recommended: top right, so it never covers a field) and its look (recommended:
-    filled with the violet of the logo, which `docs/design-system.md` forbids on buttons today: it would be the exception).
+
+## Phase 1: Cuentas (current), in order
+
+### Part A: figures to trust
+
+All its cards are done.
+
+When part A is deployed, the two weeks without Excel start, in parallel with part B.
+
+### Part B: easy to understand
+
+The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 is coded; the code is one card at a time. The app is their
+base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
+screen updates it in the same card. `A..` below are findings of that audit.
 
 ### Part C: design system
 

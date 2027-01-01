@@ -1,0 +1,192 @@
+import { describe, expect, it } from 'vitest'
+import { parseMovement, type MessageAccount } from './parse-movement'
+
+const account = (
+  code: string,
+  kind: MessageAccount['kind'],
+  owner: MessageAccount['owner'],
+  currency: MessageAccount['currency'],
+  name?: string,
+): MessageAccount => ({ id: code, code, kind, owner, currency, archived: false, name })
+
+const accounts: MessageAccount[] = [
+  account('P:BancoNacion:ARS', 'asset', 'P', 'ARS'),
+  account('P:BancoNacion:USD:Shared', 'asset', 'P', 'USD'),
+  account('C:BancoNacion:USD:Carlos', 'asset', 'C', 'USD'),
+  account('D:BancoNacion:USD:Daniela', 'asset', 'D', 'USD'),
+  account('C:Galicia:ARS', 'asset', 'C', 'ARS'),
+  account('C:Galicia:USD', 'asset', 'C', 'USD'),
+  account('C:MercadoPago:ARS', 'asset', 'C', 'ARS'),
+  account('D:Unreconciled:ARS', 'asset', 'D', 'ARS'),
+  account('Lawn', 'expense', null, 'ARS', 'Corte de pasto'),
+  account('Water', 'expense', null, 'ARS', 'Agua'),
+  account('Power', 'expense', null, 'ARS', 'Luz'),
+  account('Rent', 'income', null, 'ARS', 'Alquiler Ezeiza'),
+  account('Pension', 'income', null, 'ARS', 'Pensión'),
+]
+
+const parse = (text: string, author: 'C' | 'D' = 'C') =>
+  parseMovement(text, { today: '2027-01-02', author, accounts })
+
+describe('the messages of the owner', () => {
+  it('reads a dollar purchase and asks whom the dollars are for', () => {
+    expect(parse('daniela compro dolares ayer por 300 usd con 600000 ars')).toEqual({
+      kind: 'fx',
+      date: '2027-01-01',
+      usdMinor: 30_000,
+      arsMinor: 60_000_000,
+      rate: '2000',
+      missing: ['forWhom'],
+      doubtful: [],
+    })
+  })
+
+  it('takes what Daniela paid in pesos from the common account', () => {
+    expect(parse('daniela pago corte de pasto hoy por 50000 ars (para los dos)')).toEqual({
+      kind: 'expense',
+      date: '2027-01-02',
+      amountMinor: 5_000_000,
+      currency: 'ARS',
+      forWhom: 'both',
+      accountId: 'P:BancoNacion:ARS',
+      categoryAccountId: 'Lawn',
+      missing: [],
+      doubtful: [],
+    })
+  })
+
+  it('does not guess the account, the category or whom an expense is for', () => {
+    expect(parse('carlos pago 50 usd hoy para teclado thomann')).toEqual({
+      kind: 'expense',
+      date: '2027-01-02',
+      amountMinor: 5_000,
+      currency: 'USD',
+      missing: ['forWhom', 'account', 'category'],
+      doubtful: [],
+    })
+  })
+
+  it.each([
+    ['ayer cobramos alquiler de la casa de ezeiza por 750000 ars', '2027-01-01', 75e6, 'Rent'],
+    ['hoy cobramos pension de diciembre por 600000 ars', '2027-01-02', 60e6, 'Pension'],
+  ])('reads the income in "%s"', (text, date, amountMinor, categoryAccountId) => {
+    expect(parse(text)).toEqual({
+      kind: 'income',
+      date,
+      amountMinor,
+      currency: 'ARS',
+      accountId: 'P:BancoNacion:ARS',
+      categoryAccountId,
+      missing: [],
+      doubtful: [],
+    })
+  })
+})
+
+describe('other ways of saying it', () => {
+  it.each([
+    'compré 100 dólares a 1500 ayer',
+    'AYER COMPRE 100 USD A 1.500',
+    'ayer compré cien dólares a mil quinientos',
+    'Compré u$s 100 a $1500, ayer.',
+    'ayer cambié 150 mil pesos por 100 dólares',
+  ])('reads the same purchase in "%s"', (text) => {
+    expect(parse(text)).toMatchObject({
+      kind: 'fx',
+      date: '2027-01-01',
+      usdMinor: 10_000,
+      arsMinor: 15_000_000,
+      rate: '1500',
+    })
+  })
+
+  it.each([
+    ['500 mil', 50_000_000],
+    ['quinientos mil', 50_000_000],
+    ['1,5 millones', 150_000_000],
+    ['dos millones trescientos mil', 230_000_000],
+    ['veinticinco mil quinientos', 2_550_000],
+    ['treinta y dos mil', 3_200_000],
+    ['$ 12.345,50', 1_234_550],
+    ['2 millones 500 mil', 250_000_000],
+  ])('reads the amount "%s"', (amount, amountMinor) => {
+    expect(parse(`pagué ${amount} pesos de agua`)).toMatchObject({ amountMinor, currency: 'ARS' })
+  })
+
+  it.each([
+    ['anteayer', '2026-12-31'],
+    ['antes de ayer', '2026-12-31'],
+    ['el 28', '2026-12-28'],
+    ['el 30 de diciembre', '2026-12-30'],
+    ['el 2/1', '2027-01-02'],
+  ])('reads the date "%s"', (words, date) => {
+    expect(parse(`${words} pagué 100 pesos de luz`)).toMatchObject({ date, amountMinor: 10_000 })
+  })
+
+  it('reports an unsaid date and currency as missing', () => {
+    const result = parse('pagué 100 de luz')
+    expect(result?.date).toBeUndefined()
+    expect(result?.currency).toBeUndefined()
+    expect(result?.missing).toEqual(expect.arrayContaining(['date', 'currency']))
+  })
+
+  it.each([
+    ['C', 'C'],
+    ['D', 'D'],
+  ] as const)('reads "para mí" written by %s', (author, forWhom) => {
+    expect(parse('pagué 100 pesos de luz para mí', author)).toMatchObject({ forWhom })
+  })
+
+  it('reads the person and the bank named', () => {
+    expect(parse('pagué con mercado pago 100 pesos de luz para Dani')).toMatchObject({
+      forWhom: 'D',
+      accountId: 'C:MercadoPago:ARS',
+    })
+  })
+
+  it('leaves the account of Carlos unsaid', () => {
+    expect(parse('pagué 100 pesos de luz')?.missing).toContain('account')
+  })
+
+  it('reports two possible amounts', () => {
+    const result = parse('pagué 100 o 200 pesos de luz')
+    expect(result?.amountMinor).toBeUndefined()
+    expect(result?.doubtful).toEqual(['amount'])
+  })
+
+  it('reports two possible categories', () => {
+    const result = parse('pagué 100 pesos de luz y agua')
+    expect(result?.categoryAccountId).toBeUndefined()
+    expect(result?.doubtful).toEqual(['category'])
+  })
+
+  it('reads money taken from the common account', () => {
+    expect(parse('saqué 40 mil pesos de la común')).toMatchObject({
+      kind: 'transfer',
+      amountMinor: 4_000_000,
+      forWhom: 'C',
+      accountId: 'P:BancoNacion:ARS',
+    })
+  })
+
+  it('finds the name after a word ending in "a" or "de"', () => {
+    expect(parse('la dani pago 100 pesos de luz')?.accountId).toBe('P:BancoNacion:ARS')
+  })
+
+  it('reads a purchase with the currency before each amount', () => {
+    expect(parse('compre usd 300 $600.000')).toMatchObject({ usdMinor: 30_000, rate: '2000' })
+  })
+
+  it('does not take the start of an amount as a day', () => {
+    const result = parse('pague el 12.000 del gas en pesos')
+    expect(result?.date).toBeUndefined()
+    expect(result?.amountMinor).toBe(1_200_000)
+  })
+
+  it.each(['', 'hola, como estás?', 'nos vemos el 5', 'le pagué 100 pesos a Daniela'])(
+    'gives no movement for "%s"',
+    (text) => {
+      expect(parse(text)).toBeUndefined()
+    },
+  )
+})

@@ -3,9 +3,10 @@
 Snapshot: 2027-01-01, on top of commit `ddb2165`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. Next: FW-156, then FW-157 (movement from a message or dictation); FW-156 waits for sample texts from the owner. Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
+- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. FW-156 (parser of a written movement, `shared/src/parse-movement.ts`, no screen yet) in Review. FW-157 in progress: mockup drawn, waiting for the owner. Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
 - **Pending:** Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).
+- Message rules (owner, 2027-01-01): dollars with no "para" are asked; Daniela paying in pesos, and income in pesos, use the common account.
 - Decided: transfers and settlements also ask about the opening; with no live opening a marked entry is only voided; dollar purchases are edited in their own form (FW-152), settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt; Carlos alone checks Galicia and Mercado Pago.
 
 ## Production
