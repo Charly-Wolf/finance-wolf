@@ -19,13 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-153 (S) The kind of each run on the board**
-  - Type: Tools.
-  - Summary: CI, deploy and backup runs are told apart at a glance.
-  - Acceptance: each run has a coloured label without emojis (CI, DEPLOY, BACKUP), also in the side summary;
-    tapping it opens that run, and the links to the CI and Backup lists are gone; a failed run keeps
-    "Reintentar en GitHub" and its deploy warning.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

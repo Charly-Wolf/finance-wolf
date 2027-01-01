@@ -8,6 +8,12 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-153** The kind of each run on the board (checked by the owner, 2027-01-01)
+  - Type: Tools.
+  - Summary: CI, deploy and backup runs are told apart at a glance.
+  - Acceptance: each run has a coloured label without emojis (CI, DEPLOY, BACKUP), also in the side summary;
+    tapping it opens that run, and the links to the CI and Backup lists are gone; a failed run keeps
+    "Reintentar en GitHub" and its deploy warning.
 - **FW-151** "Backup ahora" on the board (checked by the owner, 2027-01-01)
   - Type: Tools
   - Summary: Back up production without opening a terminal.
