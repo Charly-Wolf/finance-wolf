@@ -724,6 +724,101 @@ describe('USD purchases from the pool', () => {
     expect(await change()).toEqual([0, 0, 0, 0, 0])
   })
 
+  const allBalances = async () => {
+    const response = await app.request('/api/balances', {}, testBindings)
+    return (await response.json()) as unknown
+  }
+  const variants = {
+    'usd-half': { carlosUsdAccountId: carlosUsd, danielaUsdAccountId: danielaUsd },
+    'usd-carlos': { carlosUsdAccountId: carlosUsd },
+    'usd-daniela': { danielaUsdAccountId: danielaUsd },
+    'usd-carlos-rest-daniela': {
+      carlosUsdAccountId: carlosUsd,
+      danielaArsAccountId: 'D:Unreconciled:ARS',
+    },
+  }
+  type Variant = keyof typeof variants
+  const variant = async (preset: Variant) => ({
+    ...(await purchase(preset, variants[preset])),
+    ...(preset === 'usd-carlos-rest-daniela' ? { withdrawnMinor: 35_001 } : {}),
+  })
+  const names = Object.keys(variants) as Variant[]
+
+  // Balances, debt and each one's part: all that the API derives from the ledger.
+  it.each(names.flatMap((from) => names.map((to) => [from, to] as const)))(
+    'leaves %s corrected to %s as if entered right the first time',
+    async (from, to) => {
+      const right = await variant(to)
+      expect((await createTransaction(right)).status).toBe(201)
+      const expected = await allBalances()
+      const voided = await post(`/api/transactions/${right.id}/reverse`, {
+        id: crypto.randomUUID(),
+        date: right.date,
+      })
+      expect(voided.status).toBe(201)
+
+      const wrong = {
+        ...(await variant(from)),
+        arsMinor: 20_003,
+        usdMinor: 13,
+        fxRate: '1538.6923',
+      }
+      expect((await createTransaction(wrong)).status).toBe(201)
+      expect(await allBalances()).not.toEqual(expected)
+      const body = {
+        reversalId: crypto.randomUUID(),
+        transaction: { ...right, id: crypto.randomUUID() },
+      }
+      const response = await replace(wrong.id, body, sisterBindings)
+
+      expect(response.status).toBe(201)
+      expect(await response.json()).toMatchObject({
+        reversal: { fxRate: '1538.6923', date: wrong.date, reversesId: wrong.id },
+        transaction: { kind: 'fx', fxRate: '1318.2727' },
+      })
+      expect(await allBalances()).toEqual(expected)
+    },
+  )
+
+  it('replays a corrected purchase, conflicts on a change and refuses it whole', async () => {
+    const wrong = await variant('usd-carlos')
+    expect((await createTransaction(wrong)).status).toBe(201)
+    const counts = await rowCounts()
+    const body = {
+      reversalId: crypto.randomUUID(),
+      transaction: await variant('usd-carlos-rest-daniela'),
+    }
+    const badRate = { ...body, transaction: { ...body.transaction, fxRate: '1' } }
+    expect((await replace(wrong.id, badRate)).status).toBe(400)
+    expect(await rowCounts()).toEqual(counts)
+
+    expect((await replace(wrong.id, body)).status).toBe(201)
+    const written = await rowCounts()
+    expect((await replace(wrong.id, body)).status).toBe(200)
+    const changed = { ...body, transaction: { ...body.transaction, withdrawnMinor: 35_003 } }
+    expect((await replace(wrong.id, changed)).status).toBe(409)
+    expect(await rowCounts()).toEqual(written)
+  })
+
+  it('keeps the purchase when its correction fails inside the batch', async () => {
+    const wrong = await variant('usd-half')
+    expect((await createTransaction(wrong)).status).toBe(201)
+    const counts = await rowCounts()
+    await env.DB.prepare(
+      `CREATE TRIGGER test_forced_failure BEFORE INSERT ON txn
+       WHEN NEW.description = 'Forced failure'
+       BEGIN SELECT RAISE(ABORT, 'forced failure'); END`,
+    ).run()
+    try {
+      const transaction = { ...(await variant('usd-half')), description: 'Forced failure' }
+      const response = await replace(wrong.id, { reversalId: crypto.randomUUID(), transaction })
+      expect(response.status).toBe(500)
+    } finally {
+      await env.DB.prepare('DROP TRIGGER test_forced_failure').run()
+    }
+    expect(await rowCounts()).toEqual(counts)
+  })
+
   it('refuses to use all the pesos withdrawn', async () => {
     const body = await purchase('usd-carlos-rest-daniela', {
       carlosUsdAccountId: carlosUsd,

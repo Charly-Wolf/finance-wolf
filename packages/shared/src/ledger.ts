@@ -623,3 +623,70 @@ export function presetFromTransaction(
     categoryAccountId: target.id,
   }
 }
+
+export type PurchasePresetInput = Extract<
+  TransactionPresetInput,
+  { preset: 'usd-half' | 'usd-carlos' | 'usd-daniela' | 'usd-carlos-rest-daniela' }
+>
+
+/** Identity of an entry's postings and shares, whatever their order. */
+export function entryFingerprint({ postings, allocations }: LedgerTransaction): string {
+  return JSON.stringify([
+    postings.map((p) => `${p.accountId}|${p.currency}|${p.amountMinor}`).sort(),
+    allocations.map((a) => `${a.currency}|${a.person}|${a.shareMinor}`).sort(),
+  ])
+}
+
+/**
+ * Inverse of `buildPreset` for dollar purchases, or undefined when no preset makes exactly this
+ * entry. One cent in halves does not say where Daniela's dollars would go, so it is undefined too.
+ */
+export function purchaseFromTransaction(
+  transaction: LedgerTransaction & { readonly kind: string },
+  accounts: ReadonlyMap<string, LedgerAccount>,
+): PurchasePresetInput | undefined {
+  if (transaction.kind !== 'fx') return undefined
+  const find = (currency: Currency, role: AccountOwner | 'fx', sign: 1 | -1) =>
+    transaction.postings.find((posting) => {
+      const account = accounts.get(posting.accountId)
+      const found = account?.kind === 'asset' ? account.owner : account?.kind
+      return posting.currency === currency && found === role && posting.amountMinor * sign > 0
+    })
+  const pool = find('ARS', 'P', -1)
+  const fxArs = find('ARS', 'fx', 1)
+  const fxUsd = find('USD', 'fx', -1)
+  if (!pool || !fxArs || !fxUsd) return undefined
+
+  const carlos = find('USD', 'C', 1)
+  const daniela = find('USD', 'D', 1)
+  const rest = find('ARS', 'D', 1)
+  const common = {
+    arsMinor: fxArs.amountMinor,
+    usdMinor: -fxUsd.amountMinor,
+    poolArsAccountId: pool.accountId,
+    fxArsAccountId: fxArs.accountId,
+    fxUsdAccountId: fxUsd.accountId,
+  }
+  let input: PurchasePresetInput
+  if (carlos && daniela) {
+    input = {
+      ...common,
+      preset: 'usd-half',
+      carlosUsdAccountId: carlos.accountId,
+      danielaUsdAccountId: daniela.accountId,
+    }
+  } else if (carlos && rest) {
+    input = {
+      ...common,
+      preset: 'usd-carlos-rest-daniela',
+      withdrawnMinor: -pool.amountMinor,
+      danielaArsAccountId: rest.accountId,
+      carlosUsdAccountId: carlos.accountId,
+    }
+  } else if (carlos) {
+    input = { ...common, preset: 'usd-carlos', carlosUsdAccountId: carlos.accountId }
+  } else if (daniela) {
+    input = { ...common, preset: 'usd-daniela', danielaUsdAccountId: daniela.accountId }
+  } else return undefined
+  return entryFingerprint(buildPreset(input)) === entryFingerprint(transaction) ? input : undefined
+}

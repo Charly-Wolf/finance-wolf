@@ -311,6 +311,10 @@ An entry marked as earlier than an opening cannot be replaced while no opening i
 otherwise takes its own `beforeOpening` and `openingId`; the client starts from the entry's answer.
 This check is in the route only, not in a trigger.
 
+Movimientos offers "Editar" only when a form can show the entry exactly (`presetFromTransaction`, and
+`purchaseFromTransaction` for dollar purchases, FW-152). A purchase with common dollars, other accounts, or a
+rate or source the form would change is only voided, and so is a settlement.
+
 A new entry also has to pass `entry-rules.ts` in `packages/shared` (400 `validation_error`):
 
 - Postings sent by hand are accepted only as `kind: 'opening'`, and only as `buildOpening` makes them.

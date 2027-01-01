@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToday } from '../../composables/useToday'
+import { useToday } from '../composables/useToday'
 import {
   PERSON_NAMES,
   deriveFxRate,
@@ -9,22 +9,30 @@ import {
 } from '@finance-wolf/shared'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { focusFirstInvalid } from '../../lib/focusFirstInvalid'
-import BeforeOpeningQuestion from '../../components/BeforeOpeningQuestion.vue'
-import IouEffect from '../../components/IouEffect.vue'
-import AmountInput from '../../components/AmountInput.vue'
-import FieldError from '../../components/FieldError.vue'
-import { useBeforeOpening } from '../../composables/useBeforeOpening'
-import { useViewer } from '../../composables/useViewer'
-import type { Account } from '../../lib/api'
-import { debtPhrase } from '../../lib/debtWording'
-import { presetIouDelta } from '../../lib/iouEffect'
-import { formatMoney, formatRate, minorToAmountInput, parseAmountMinor } from '../../lib/money'
-import { buildUsdPurchase, type UsdOwner, type UsdPurchaseValues } from '../../lib/quickAdd'
+import { focusFirstInvalid } from '../lib/focusFirstInvalid'
+import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
+import IouEffect from './IouEffect.vue'
+import AmountInput from './AmountInput.vue'
+import FieldError from './FieldError.vue'
+import { useBeforeOpening } from '../composables/useBeforeOpening'
+import { useViewer } from '../composables/useViewer'
+import type { Account } from '../lib/api'
+import { debtPhrase } from '../lib/debtWording'
+import { presetIouDelta } from '../lib/iouEffect'
+import { formatMoney, formatRate, minorToAmountInput, parseAmountMinor } from '../lib/money'
+import {
+  buildUsdPurchase,
+  usdPurchaseCodes,
+  type UsdOwner,
+  type UsdPurchaseValues,
+} from '../lib/quickAdd'
 
+// `initial` is read once: mount the form again to correct another purchase.
 const props = defineProps<{
   accounts: Account[]
-  opening?: LiveOpening | null
+  /** The purchase being corrected. */
+  initial?: UsdPurchaseValues | undefined
+  opening?: LiveOpening | null | undefined
   debt?: IouDeltas | undefined
   /** The parent shows the debt line, from `effect`. */
   effectOutside?: boolean
@@ -59,16 +67,18 @@ function ownerLabel(option: UsdOwner): string {
   if (option === 'split' || option === 'half') return t(`quickAdd.usd.owners.${option}`)
   return PERSON_NAMES[option === 'carlos' ? 'C' : 'D']
 }
-const usdCodes = {
-  carlos: 'C:BancoNacion:USD:Carlos',
-  daniela: 'D:BancoNacion:USD:Daniela',
-}
 
-const ars = ref('')
-const usd = ref('')
-const withdrawn = ref('')
+const initial = props.initial
+const initialSplit = initial?.owner === 'split' ? initial : undefined
+const ars = ref(initial && !initialSplit ? minorToAmountInput(initial.arsMinor) : '')
+const usd = ref(initial ? minorToAmountInput(initial.usdMinor) : '')
+const withdrawn = ref(initialSplit ? minorToAmountInput(initialSplit.withdrawnMinor) : '')
 /** Undefined until the pesos used are edited: until then they are half of the withdrawal. */
-const typedUsed = ref<string>()
+const typedUsed = ref(
+  initialSplit && initialSplit.arsMinor !== splitPoolAmount(initialSplit.withdrawnMinor).carlosMinor
+    ? minorToAmountInput(initialSplit.arsMinor)
+    : undefined,
+)
 const used = computed({
   get: () => {
     if (typedUsed.value !== undefined) return typedUsed.value
@@ -88,9 +98,9 @@ const withdrawal = computed(() => {
   return usedMinor < withdrawnMinor ? { withdrawnMinor, usedMinor } : undefined
 })
 const { today, refreshToday } = useToday()
-const date = ref(today.value)
+const date = ref(initial?.date ?? today.value)
 /** Undefined until the description is touched: from then on it is never replaced. */
-const typed = ref<string>()
+const typed = ref(initial?.description)
 const description = computed({
   get: () => typed.value ?? suggestedDescription(date.value),
   set: (value) => (typed.value = value),
@@ -101,10 +111,11 @@ function suggestedDescription(day: string): string {
   const date = day.split('-').reverse().join('-')
   return t('quickAdd.usd.suggestedDescription', { date })
 }
-const owner = ref<UsdOwner>('split')
+const owner = ref<UsdOwner>(initial?.owner ?? 'split')
 const before = useBeforeOpening(
   () => date.value,
   () => props.opening,
+  initial?.beforeOpening,
 )
 const { answer, openingDate } = before
 const unanswered = computed(() => !before.mark.value)
@@ -115,12 +126,12 @@ function accountId(code: string) {
 
 /** The accounts of the purchase, or undefined while one of them is not there. */
 const chosen = computed(() => {
-  const poolArsAccountId = accountId('P:BancoNacion:ARS')
-  const carlosUsdAccountId = accountId(usdCodes.carlos)
-  const danielaUsdAccountId = accountId(usdCodes.daniela)
-  const fxArsAccountId = accountId('FX:ARS')
-  const fxUsdAccountId = accountId('FX:USD')
-  const danielaArsAccountId = accountId('D:Unreconciled:ARS')
+  const poolArsAccountId = accountId(usdPurchaseCodes.poolArsAccountId)
+  const carlosUsdAccountId = accountId(usdPurchaseCodes.carlosUsdAccountId)
+  const danielaUsdAccountId = accountId(usdPurchaseCodes.danielaUsdAccountId)
+  const fxArsAccountId = accountId(usdPurchaseCodes.fxArsAccountId)
+  const fxUsdAccountId = accountId(usdPurchaseCodes.fxUsdAccountId)
+  const danielaArsAccountId = accountId(usdPurchaseCodes.danielaArsAccountId)
   // Only whoever gets dollars needs an account.
   if (owner.value !== 'daniela' && !carlosUsdAccountId) return undefined
   if ((owner.value === 'half' || owner.value === 'daniela') && !danielaUsdAccountId)
@@ -238,7 +249,29 @@ watch(
   (dirty) => emit('dirty', dirty),
 )
 
-defineExpose({ read, blocked, unanswered, askAgain: before.reset, effect, showErrors })
+/** Everything that was typed or picked, to tell whether it changed. */
+function snapshot(): string {
+  return JSON.stringify([
+    owner.value,
+    ars.value,
+    withdrawn.value,
+    used.value,
+    usd.value,
+    date.value,
+    description.value,
+    answer.value,
+  ])
+}
+
+defineExpose({
+  snapshot,
+  read,
+  blocked,
+  unanswered,
+  askAgain: before.reset,
+  effect,
+  showErrors,
+})
 </script>
 
 <template>

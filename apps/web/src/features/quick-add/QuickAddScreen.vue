@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import IouEffect from '../../components/IouEffect.vue'
 import MovementForm from '../../components/MovementForm.vue'
+import UsdPurchaseForm from '../../components/UsdPurchaseForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import {
   fetchAccounts,
@@ -15,7 +16,6 @@ import {
 } from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { keptEntrySaver } from '../../lib/entrySaver'
-import UsdPurchaseForm from './UsdPurchaseForm.vue'
 
 const emit = defineEmits<{ saved: [date: string] }>()
 const { t } = useI18n()
@@ -44,7 +44,6 @@ type FormError =
   | 'errors.saveUnknown'
   | 'errors.savedBefore'
   | 'errors.savedEarlier'
-  | 'errors.savedEarlierVoid'
   | 'errors.beforeCutoff'
   | 'beforeOpening.answer'
   | 'beforeOpening.changed'
@@ -172,8 +171,7 @@ async function submit() {
       formError.value = 'errors.savedBefore'
     } else {
       told.add(current.saver)
-      // A dollar purchase cannot be corrected, only voided.
-      formError.value = kind.value === 'usd' ? 'errors.savedEarlierVoid' : 'errors.savedEarlier'
+      formError.value = 'errors.savedEarlier'
     }
   } catch (error) {
     if (!isOpeningRefusal(error)) formError.value = 'quickAdd.saveError'

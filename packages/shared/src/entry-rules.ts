@@ -2,6 +2,7 @@ import {
   buildOpening,
   calculateIouDeltas,
   deriveFxRate,
+  entryFingerprint,
   type AccountOwner,
   type LedgerAccount,
   type LedgerTransaction,
@@ -94,13 +95,6 @@ export function presetProblem(
   return accountsMatch(input, accounts) ? undefined : 'The accounts do not match the preset'
 }
 
-function fingerprint({ postings, allocations }: LedgerTransaction): string {
-  return JSON.stringify([
-    postings.map((p) => `${p.accountId}|${p.currency}|${p.amountMinor}`).sort(),
-    allocations.map((a) => `${a.currency}|${a.person}|${a.shareMinor}`).sort(),
-  ])
-}
-
 /**
  * An opening states balances and a debt; it is accepted only as `buildOpening` encodes them.
  * The transaction must already pass `validateTransaction`.
@@ -123,7 +117,7 @@ export function openingProblem(
   const iou = calculateIouDeltas(transaction, accounts)
   try {
     const expected = buildOpening({ balances, iou, equityAccountIds }, accounts)
-    return fingerprint(expected) === fingerprint(transaction) ? undefined : refused
+    return entryFingerprint(expected) === entryFingerprint(transaction) ? undefined : refused
   } catch {
     // A negative or repeated balance.
     return refused

@@ -1,14 +1,15 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createI18nInstance } from '../../i18n'
-import { person } from '../../composables/useSession'
-import type { Account } from '../../lib/api'
+import { createI18nInstance } from '../i18n'
+import { person } from '../composables/useSession'
+import type { Account } from '../lib/api'
 import UsdPurchaseForm from './UsdPurchaseForm.vue'
-import { usdAccounts } from '../../lib/usdFixtures'
+import type { UsdPurchaseValues } from '../lib/quickAdd'
+import { usdAccounts } from '../lib/usdFixtures'
 
-function mountForm(accounts: Account[] = usdAccounts) {
+function mountForm(accounts: Account[] = usdAccounts, initial?: UsdPurchaseValues) {
   const wrapper = mount(UsdPurchaseForm, {
-    props: { accounts, debt: { ARS: 0, USD: 0, EUR: 0 } },
+    props: { accounts, initial, debt: { ARS: 0, USD: 0, EUR: 0 } },
     global: { plugins: [createI18nInstance()] },
   })
   const set = (testId: string, value: string) =>
@@ -303,6 +304,71 @@ describe('dollars for Carlos and the rest for Daniela', () => {
     const without = usdAccounts.filter((candidate) => candidate.code !== 'D:Unreconciled:ARS')
 
     expect(mountForm(without).wrapper.vm.blocked).toBe(true)
+  })
+})
+
+describe('correcting a purchase', () => {
+  const accountsOf = {
+    poolArsAccountId: account('P:BancoNacion:ARS'),
+    carlosUsdAccountId: account('C:BancoNacion:USD:Carlos'),
+    danielaUsdAccountId: account('D:BancoNacion:USD:Daniela'),
+    fxArsAccountId: account('FX:ARS'),
+    fxUsdAccountId: account('FX:USD'),
+  }
+  const base = { ...accountsOf, date: '2026-12-08', description: 'Para el viaje', usdMinor: 20_000 }
+  const split = (arsMinor: number, fxRate: string): UsdPurchaseValues => ({
+    ...base,
+    owner: 'split',
+    withdrawnMinor: 50_000_000,
+    arsMinor,
+    fxRate,
+    danielaArsAccountId: account('D:Unreconciled:ARS'),
+  })
+
+  it.each(['half', 'carlos', 'daniela'] as const)('opens filled for %s', (owner) => {
+    const initial = { ...base, owner, arsMinor: 25_000_000, fxRate: '1250' }
+    const { wrapper, value } = mountForm(usdAccounts, initial)
+
+    expect(wrapper.get(`[data-testid="usd-owner-${owner}"]`).attributes('aria-pressed')).toBe(
+      'true',
+    )
+    expect(value('usd-ars')).toBe('250.000,00')
+    expect(value('usd-usd')).toBe('200,00')
+    expect(value('usd-date')).toBe('2026-12-08')
+    expect(value('usd-description')).toBe('Para el viaje')
+    expect(wrapper.vm.read()).toEqual(initial)
+  })
+
+  it('goes on following half of the withdrawal when half was used', async () => {
+    const initial = split(25_000_000, '1250')
+    const { wrapper, set, value } = mountForm(usdAccounts, initial)
+
+    expect(value('usd-withdrawn')).toBe('500.000,00')
+    expect(wrapper.text()).toContain('La mitad de lo retirado')
+    expect(wrapper.vm.read()).toEqual(initial)
+    await set('usd-withdrawn', '600000')
+    expect(value('usd-used')).toBe('300.000,00')
+  })
+
+  it('keeps the pesos used when they were not half', async () => {
+    const initial = split(20_000_000, '1000')
+    const { wrapper, set, value } = mountForm(usdAccounts, initial)
+
+    expect(wrapper.text()).not.toContain('La mitad de lo retirado')
+    expect(wrapper.vm.read()).toEqual(initial)
+    await set('usd-withdrawn', '600000')
+    expect(value('usd-used')).toBe('200.000,00')
+  })
+
+  it('keeps the description when the date changes, and tells what changed', async () => {
+    const { wrapper, set, value } = mountForm(usdAccounts, split(25_000_000, '1250'))
+    const opened = wrapper.vm.snapshot()
+
+    await set('usd-date', '2026-12-09')
+    expect(value('usd-description')).toBe('Para el viaje')
+    expect(wrapper.vm.snapshot()).not.toBe(opened)
+    await set('usd-date', '2026-12-08')
+    expect(wrapper.vm.snapshot()).toBe(opened)
   })
 })
 

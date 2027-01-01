@@ -296,7 +296,59 @@ describe('historyRows with a USD purchase', () => {
       to: [code],
       split,
       effects,
+    })
+  })
+
+  const fields = {
+    date: '2026-12-27',
+    description: 'Entry 1',
+    arsMinor: 5_336_000,
+    usdMinor: 10_000,
+    fxRate: '533.6',
+  }
+  const [forCarlos, forDaniela] = [
+    purchase(1, 'C:BancoNacion:USD:Carlos'),
+    purchase(0, 'D:BancoNacion:USD:Daniela'),
+  ]
+
+  it.each([
+    ['carlos', forCarlos],
+    ['daniela', forDaniela],
+  ])('fills the form with a purchase for %s', (owner, listed) => {
+    const [row] = historyRows([listed], usdAccounts)
+
+    expect(row?.editable).toMatchObject({ ...fields, owner })
+  })
+
+  it.each([
+    ['common dollars', purchase(0.5, 'P:BancoNacion:USD:Shared')],
+    ['a voided one', { ...forCarlos, reversedById: entry(9).id }],
+    // The form would change them without saying so.
+    ['a rate that is not the one of its amounts', { ...forCarlos, fxRate: '533' }],
+    ['another source of the rate', { ...forCarlos, fxSource: 'bank' }],
+  ])('can only be voided: %s', (_name, listed) => {
+    expect(historyRows([listed], usdAccounts)[0]?.editable).toBeUndefined()
+  })
+
+  it('can only be voided when the form does not use one of its accounts', () => {
+    const renamed = usdAccounts.map((account) =>
+      account.code === 'C:BancoNacion:USD:Carlos' ? { ...account, code: 'C:Other:USD' } : account,
+    )
+
+    expect(historyRows([forCarlos], renamed)[0]?.editable).toBeUndefined()
+  })
+
+  it('needs a live opening when it is marked', () => {
+    const marked = { ...forCarlos, beforeOpening: 'included' as const }
+    const live = { id: entry(9).id, date: '2026-12-28' }
+
+    expect(historyRows([marked], usdAccounts, null)[0]).toMatchObject({
       editable: undefined,
+      needsOpening: true,
+    })
+    expect(historyRows([marked], usdAccounts, live)[0]?.editable).toMatchObject({
+      owner: 'carlos',
+      beforeOpening: 'included',
     })
   })
 })
@@ -313,7 +365,7 @@ it('counts only the pesos used as the cost of a purchase out of a withdrawal', (
     to: ['C:BancoNacion:USD:Carlos'],
     split: 'carlos',
     effects: [],
-    editable: undefined,
+    editable: { owner: 'split', withdrawnMinor: 50_000_000, arsMinor: 25_000_000 },
   })
 })
 

@@ -109,6 +109,19 @@ export type UsdPurchaseInput = OpeningAnswer & {
 /** What the dollar form reads: a purchase still without its ID. */
 export type UsdPurchaseValues = WithoutId<UsdPurchaseInput>
 
+/** The only accounts the dollar form uses, by the field each one fills. */
+export const usdPurchaseCodes = {
+  poolArsAccountId: 'P:BancoNacion:ARS',
+  carlosUsdAccountId: 'C:BancoNacion:USD:Carlos',
+  danielaUsdAccountId: 'D:BancoNacion:USD:Daniela',
+  danielaArsAccountId: 'D:Unreconciled:ARS',
+  fxArsAccountId: 'FX:ARS',
+  fxUsdAccountId: 'FX:USD',
+} as const
+
+/** The pool only buys dollars at its own bank. */
+export const usdPurchaseSource = 'Banco Nación'
+
 export function buildUsdPurchase(input: UsdPurchaseInput) {
   const common = {
     id: input.id,
@@ -121,8 +134,7 @@ export function buildUsdPurchase(input: UsdPurchaseInput) {
     fxArsAccountId: input.fxArsAccountId,
     fxUsdAccountId: input.fxUsdAccountId,
     fxRate: input.fxRate,
-    // The pool only buys dollars at its own bank.
-    fxSource: 'Banco Nación',
+    fxSource: usdPurchaseSource,
   }
   const { carlosUsdAccountId, danielaUsdAccountId } = input
   if (input.owner === 'split') {
@@ -141,4 +153,13 @@ export function buildUsdPurchase(input: UsdPurchaseInput) {
     return { ...common, preset: 'usd-carlos' as const, carlosUsdAccountId }
   }
   return { ...common, preset: 'usd-daniela' as const, danielaUsdAccountId }
+}
+
+/** What either form reads: an entry still without its ID. */
+export type EntryValues = MovementValues | UsdPurchaseValues
+
+export function buildEntry(values: EntryValues, id: string): PresetTransactionRequest {
+  return 'owner' in values
+    ? buildUsdPurchase({ ...values, id })
+    : buildQuickAddPreset({ ...values, id })
 }

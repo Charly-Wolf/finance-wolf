@@ -208,7 +208,18 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   const detail = page.getByRole('dialog')
   await expect(detail).toContainText('USD de Carlos')
   await expect(detail).toContainText('533,60 por dólar')
-  await expect(detail.getByRole('button', { name: 'Editar' })).toHaveCount(0)
+
+  await detail.getByRole('button', { name: 'Editar' }).click()
+  await expect(page.getByTestId('usd-owner-carlos')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('usd-ars')).toHaveValue('53.360,00')
+  await expect(page.getByTestId('usd-description')).toHaveValue(description)
+  await page.getByTestId('usd-usd').fill('80')
+  await expect(page.getByTestId('usd-rate')).toContainText('667,00 por dólar')
+  await page.getByTestId('edit-submit').click()
+
+  await expect(page.getByRole('status')).toHaveText('Movimiento corregido')
+  await expect(row).toHaveCount(1)
+  await expect(row).toContainText('80,00')
 })
 
 test('types the amount after a tap anywhere in its box, and shows all of it', async ({ page }) => {
@@ -254,6 +265,21 @@ test('records dollars for Carlos out of a withdrawal and voids them at once', as
   await expect(detail).toContainText('Pesos retirados')
   await expect(detail).toContainText('500.000,00')
   await expect(detail).toContainText('Pesos para Daniela')
+
+  await detail.getByRole('button', { name: 'Editar' }).click()
+  await expect(page.getByTestId('usd-withdrawn')).toHaveValue('500.000,00')
+  await expect(page.getByTestId('usd-used')).toHaveValue('250.000,00')
+  await page.getByTestId('usd-withdrawn').fill('600000')
+  await expect(page.getByTestId('usd-used')).toHaveValue('300.000,00')
+  await expect(page.getByTestId('usd-effect')).toContainText('No cambia la deuda')
+  await page.getByTestId('edit-submit').click()
+  await expect(page.getByText('Movimiento corregido')).toBeVisible()
+
+  // Taps are ignored until the list is read again.
+  await expect(row).toContainText('300.000,00')
+  await expect(page.locator('.history[aria-busy="false"]')).toBeVisible()
+  await row.getByRole('button').click()
+  await expect(detail).toContainText('600.000,00')
   await detail.getByRole('button', { name: 'Anular' }).click()
   await page.getByRole('button', { name: 'Confirmar anulación' }).click()
   await expect(page.getByText('Movimiento anulado')).toBeVisible()

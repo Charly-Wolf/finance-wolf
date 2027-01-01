@@ -1,6 +1,8 @@
 import {
+  deriveFxRate,
   isCommonForeignAccount,
   presetFromTransaction,
+  purchaseFromTransaction,
   splitOf,
   type Currency,
   type IouDeltas,
@@ -11,7 +13,13 @@ import {
 import { categoryLook, type Tone } from '../../components/categoryLook'
 import type { Account } from '../../lib/api'
 import { toLedgerAccounts, transactionIouDeltas } from '../../lib/iouEffect'
-import type { MovementValues, OpeningAnswer } from '../../lib/quickAdd'
+import {
+  usdPurchaseCodes,
+  usdPurchaseSource,
+  type EntryValues,
+  type OpeningAnswer,
+  type UsdPurchaseValues,
+} from '../../lib/quickAdd'
 
 /** Why the opening refused a corrected entry. */
 export type OpeningRefusal =
@@ -63,7 +71,7 @@ export type HistoryRowModel = {
   /** The debt now without it, which a correction starts from. */
   debtWithout: IouDeltas
   /** Values to prefill the form; undefined when the entry can only be voided. */
-  editable: MovementValues | undefined
+  editable: EntryValues | undefined
   /** It could be edited, but it is marked as earlier than an opening and none is live. */
   needsOpening: boolean
 }
@@ -97,7 +105,7 @@ function editableValues(
   transaction: ListedTransaction,
   accounts: Account[],
   opening: LiveOpening | null | undefined,
-): MovementValues | undefined {
+): EntryValues | undefined {
   // Voided entries are history, and obligation payments are undone, not edited.
   if (transaction.reversedById !== null || transaction.instanceId !== null) return undefined
   // The form no longer offers common dollars, so it could not show where this one came from.
@@ -105,6 +113,7 @@ function editableValues(
     accounts.some((account) => account.id === posting.accountId && isCommonForeignAccount(account)),
   )
   if (usedCommon) return undefined
+  if (transaction.kind === 'fx') return purchaseValues(transaction, accounts, opening)
   const preset = presetFromTransaction(transaction, toLedgerAccounts(accounts))
   if (!preset) return undefined
   // The form only offers the shared concepts, so it could not show any other.
@@ -117,6 +126,55 @@ function editableValues(
     date: transaction.date,
     description: transaction.description,
     ...openingAnswer(transaction, opening),
+  }
+}
+
+/** Undefined for a purchase the form would change without saying so. */
+function purchaseValues(
+  transaction: ListedTransaction,
+  accounts: Account[],
+  opening: LiveOpening | null | undefined,
+): UsdPurchaseValues | undefined {
+  const purchase = purchaseFromTransaction(transaction, toLedgerAccounts(accounts))
+  if (!purchase) return undefined
+  const used = new Map<string, unknown>(Object.entries(purchase))
+  const known = Object.entries(usdPurchaseCodes).every(
+    ([field, code]) =>
+      !used.has(field) ||
+      accounts.some(({ id, code: of }) => id === used.get(field) && of === code),
+  )
+  const fxRate = deriveFxRate(purchase.arsMinor, purchase.usdMinor)
+  if (!known || fxRate === undefined || fxRate !== transaction.fxRate) return undefined
+  if (transaction.fxSource !== usdPurchaseSource) return undefined
+
+  const common = {
+    date: transaction.date,
+    description: transaction.description,
+    ...openingAnswer(transaction, opening),
+    arsMinor: purchase.arsMinor,
+    usdMinor: purchase.usdMinor,
+    fxRate,
+    poolArsAccountId: purchase.poolArsAccountId,
+    fxArsAccountId: purchase.fxArsAccountId,
+    fxUsdAccountId: purchase.fxUsdAccountId,
+    // Empty for whoever gets no dollars.
+    carlosUsdAccountId: 'carlosUsdAccountId' in purchase ? purchase.carlosUsdAccountId : '',
+    danielaUsdAccountId: 'danielaUsdAccountId' in purchase ? purchase.danielaUsdAccountId : '',
+  }
+  switch (purchase.preset) {
+    case 'usd-carlos-rest-daniela':
+      return {
+        ...common,
+        owner: 'split',
+        withdrawnMinor: purchase.withdrawnMinor,
+        danielaArsAccountId: purchase.danielaArsAccountId,
+      }
+    case 'usd-half':
+      return { ...common, owner: 'half' }
+    case 'usd-carlos':
+      return { ...common, owner: 'carlos' }
+    case 'usd-daniela':
+      return { ...common, owner: 'daniela' }
   }
 }
 

@@ -7,6 +7,7 @@ import {
   calculateIouDeltas,
   deriveFxRate,
   presetFromTransaction,
+  purchaseFromTransaction,
   reverseTransaction,
   splitPoolAmount,
   validateTransaction,
@@ -684,6 +685,116 @@ describe('presetFromTransaction', () => {
     ],
   ])('leaves %s alone', (_name, value) => {
     expect(presetFromTransaction(value, accounts)).toBeUndefined()
+  })
+})
+
+describe('purchaseFromTransaction', () => {
+  const pool = {
+    poolArsAccountId: 'pool-ars',
+    fxArsAccountId: 'fx-ars',
+    fxUsdAccountId: 'fx-usd',
+  }
+  const purchases = (arsMinor: number, usdMinor: number) =>
+    [
+      {
+        ...pool,
+        preset: 'usd-half',
+        arsMinor,
+        usdMinor,
+        carlosUsdAccountId: 'c-usd',
+        danielaUsdAccountId: 'd-usd',
+      },
+      { ...pool, preset: 'usd-carlos', arsMinor, usdMinor, carlosUsdAccountId: 'c-usd' },
+      { ...pool, preset: 'usd-daniela', arsMinor, usdMinor, danielaUsdAccountId: 'd-usd' },
+      ...[arsMinor * 2, arsMinor * 2 - 1, arsMinor + 1].map((withdrawnMinor) => ({
+        ...pool,
+        preset: 'usd-carlos-rest-daniela' as const,
+        withdrawnMinor,
+        arsMinor,
+        usdMinor,
+        danielaArsAccountId: 'd-ars',
+        carlosUsdAccountId: 'c-usd',
+      })),
+    ] as const
+
+  it.each([
+    [100, 10],
+    [101, 11],
+    [2, 2],
+  ])('inverts every purchase of %i ARS for %i USD, in any order', (arsMinor, usdMinor) => {
+    for (const input of purchases(arsMinor, usdMinor)) {
+      const { postings, allocations } = buildPreset(input)
+
+      expect(purchaseFromTransaction({ kind: 'fx', postings, allocations }, accounts)).toEqual(
+        input,
+      )
+      const reordered = {
+        kind: 'fx',
+        postings: [...postings].reverse(),
+        allocations: [...allocations].reverse(),
+      }
+      expect(purchaseFromTransaction(reordered, accounts)).toEqual(input)
+    }
+  })
+
+  const [half, carlos, daniela, withdrawal] = purchases(100, 10).map((input) => buildPreset(input))
+  const sharedDollars = transaction(
+    [
+      posting('pool-ars', -100),
+      posting('fx-ars', 100),
+      posting('pool-usd', 10, 'USD'),
+      posting('fx-usd', -10, 'USD'),
+    ],
+    [...split('ARS', 50, 50), ...split('USD', -5, -5)],
+  )
+
+  it.each([
+    ['common dollars', { kind: 'fx', ...sharedDollars }],
+    ['a sale', { kind: 'fx', ...reverseTransaction(carlos!) }],
+    ['a reversal', { kind: 'reversal', ...reverseTransaction(half!) }],
+    ['another kind', { kind: 'transfer', ...carlos! }],
+    ['another split', { kind: 'fx', ...carlos!, allocations: daniela!.allocations }],
+    [
+      'a withdrawal with another split',
+      { kind: 'fx', ...withdrawal!, allocations: half!.allocations },
+    ],
+    [
+      'pesos that are not from the pool',
+      {
+        kind: 'fx',
+        ...carlos!,
+        postings: carlos!.postings.map((item) =>
+          item.accountId === 'pool-ars' ? { ...item, accountId: 'c-ars' } : item,
+        ),
+      },
+    ],
+    [
+      'an unknown account',
+      {
+        kind: 'fx',
+        ...carlos!,
+        postings: carlos!.postings.map((item) =>
+          item.accountId === 'c-usd' ? { ...item, accountId: 'missing' } : item,
+        ),
+      },
+    ],
+    [
+      'an expense',
+      {
+        kind: 'expense',
+        ...buildPreset({
+          preset: 'mine',
+          amountMinor: 100,
+          currency: 'ARS',
+          fundingAccountId: 'pool-ars',
+          categoryAccountId: 'expense-ars',
+        }),
+      },
+    ],
+    // Only Carlos's account is stored, so the entry does not say where hers would be.
+    ['one cent in halves', { kind: 'fx', ...buildPreset(purchases(100, 1)[0]) }],
+  ])('leaves %s alone', (_name, value) => {
+    expect(purchaseFromTransaction(value, accounts)).toBeUndefined()
   })
 })
 

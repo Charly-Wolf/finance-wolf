@@ -604,7 +604,7 @@ describe('History', () => {
     expect(detailText(wrapper)).toContain('Pesos pagadosAR$ 250.000,00')
     expect(detailText(wrapper)).toContain('AUSD de CarlosPesos retiradosAR$ 500.000,00')
     expect(detailText(wrapper)).toContain('Pesos para DanielaAR$ 250.000,00')
-    expect(wrapper.find(`[data-testid="edit-${listed.id}"]`).exists()).toBe(false)
+    expect(wrapper.find(`[data-testid="edit-${listed.id}"]`).exists()).toBe(true)
   })
 
   it('says a bill payment is one, and only lets it be voided', async () => {
@@ -919,6 +919,76 @@ describe('History editing', () => {
     expect(lists()).toHaveLength(2)
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     expect(wrapper.get('[role="status"]').text()).toBe('Movimiento corregido')
+  })
+
+  describe('a dollar purchase', () => {
+    const listed = [withdrawalPurchase(1, usdAccounts)]
+
+    it('is corrected in its own form', async () => {
+      const { posts, body } = stubEdit({ listed, known: usdAccounts })
+      const { wrapper, set, save } = await openSheet()
+      const value = (testId: string) =>
+        wrapper.get<HTMLInputElement>(`[data-testid="${testId}"]`).element.value
+
+      expect(wrapper.text()).toContain('Corregir movimiento')
+      expect(wrapper.find('[data-testid="quick-add-amount"]').exists()).toBe(false)
+      expect([value('usd-withdrawn'), value('usd-usd'), value('usd-used')]).toEqual([
+        '500.000,00',
+        '200,00',
+        '250.000,00',
+      ])
+      await set('usd-usd', '250')
+      await save()
+
+      expect(posts()[0]?.[0]).toBe(`/api/transactions/${entry(1).id}/replace`)
+      expect(body(0).transaction).toMatchObject({
+        preset: 'usd-carlos-rest-daniela',
+        date: '2026-12-27',
+        description: 'Dollars',
+        withdrawnMinor: 50_000_000,
+        arsMinor: 25_000_000,
+        usdMinor: 25_000,
+        fxRate: '1000',
+        fxSource: 'Banco Nación',
+      })
+      expect(wrapper.get('[role="status"]').text()).toBe('Movimiento corregido')
+    })
+
+    it('can change whose the dollars are', async () => {
+      const { body } = stubEdit({ listed, known: usdAccounts })
+      const { wrapper, set, save } = await openSheet()
+      await wrapper.get('[data-testid="usd-owner-daniela"]').trigger('click')
+      await set('usd-ars', '500000')
+      await save()
+
+      expect(body(0).transaction).toMatchObject({ preset: 'usd-daniela', arsMinor: 50_000_000 })
+      expect(body(0).transaction).not.toHaveProperty('withdrawnMinor')
+    })
+
+    it('writes nothing when nothing changed, and asks before discarding a change', async () => {
+      const { posts } = stubEdit({ listed, known: usdAccounts })
+      const first = await openSheet()
+      await first.save()
+      expect(posts()).toHaveLength(0)
+      expect(first.wrapper.find('[role="dialog"]').exists()).toBe(false)
+
+      const { wrapper, set } = await openSheet()
+      await set('usd-usd', '250')
+      await wrapper.get('[data-testid="edit-cancel"]').trigger('click')
+      expect(wrapper.text()).toContain('¿Descartar los cambios?')
+    })
+
+    it('cannot be saved while one of its accounts is archived', async () => {
+      const known = usdAccounts.map((account) => ({
+        ...account,
+        archived: account.code === 'C:BancoNacion:USD:Carlos',
+      }))
+      stubEdit({ listed, known })
+      const { wrapper } = await openSheet()
+
+      expect(wrapper.text()).toContain('Falta una cuenta')
+      expect(wrapper.get('[data-testid="edit-submit"]').attributes('disabled')).toBeDefined()
+    })
   })
 
   it('writes nothing when nothing changed', async () => {

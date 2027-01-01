@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
-import { nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
 import DiscardSheet from '../../components/DiscardSheet.vue'
 import MovementForm from '../../components/MovementForm.vue'
+import UsdPurchaseForm from '../../components/UsdPurchaseForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
 import type { Account } from '../../lib/api'
-import type { MovementValues } from '../../lib/quickAdd'
+import type { EntryValues } from '../../lib/quickAdd'
 import type { OpeningRefusal } from './history'
 
 // Mounted once per opening, so the form starts from the entry each time.
 const props = defineProps<{
-  initial: MovementValues
+  initial: EntryValues
   accounts: Account[]
   /** The debt without this entry. */
   debt: IouDeltas
@@ -23,10 +24,12 @@ const props = defineProps<{
   /** Why the opening refused the last save. */
   refusal?: OpeningRefusal | null
 }>()
-const emit = defineEmits<{ close: []; submit: [values: MovementValues] }>()
+const emit = defineEmits<{ close: []; submit: [values: EntryValues] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
-const form = ref<InstanceType<typeof MovementForm> | null>(null)
+const form = ref<InstanceType<typeof MovementForm | typeof UsdPurchaseForm> | null>(null)
+/** The purchase form says itself which account is missing. */
+const blocked = computed(() => !!form.value && 'blocked' in form.value && form.value.blocked)
 const invalid = ref<'fields' | 'history.editIncomplete' | 'beforeOpening.answer' | null>(null)
 
 /** The form as it opened. */
@@ -86,7 +89,16 @@ defineExpose({
       </button>
     </div>
     <p class="hint">{{ t('history.editHint') }}</p>
+    <UsdPurchaseForm
+      v-if="'owner' in initial"
+      ref="form"
+      :accounts="accounts"
+      :initial="initial"
+      :debt="debt"
+      :opening="opening"
+    />
     <MovementForm
+      v-else
       ref="form"
       :accounts="accounts"
       :initial="initial"
@@ -98,7 +110,7 @@ defineExpose({
     <p v-else-if="invalid" class="error" role="alert">{{ t(invalid) }}</p>
     <p v-else-if="refusal" class="error" role="alert">{{ t(refusal) }}</p>
     <p v-else-if="failed" class="error" role="alert">{{ t('history.editError') }}</p>
-    <button class="confirm" data-testid="edit-submit" :disabled="submitting">
+    <button class="confirm" data-testid="edit-submit" :disabled="submitting || blocked">
       {{ submitting ? t('history.saving') : t('history.save') }}
     </button>
     <button

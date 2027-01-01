@@ -21,7 +21,7 @@ import {
   type Account,
 } from '../../lib/api'
 import { currentPeriod, dayLabel, monthInSentence, monthLabel } from '../../lib/dates'
-import { buildQuickAddPreset, type MovementValues } from '../../lib/quickAdd'
+import { buildEntry, type EntryValues } from '../../lib/quickAdd'
 import { createRetryId } from '../../lib/retryId'
 import DetailSheet from './DetailSheet.vue'
 import EditSheet from './EditSheet.vue'
@@ -361,15 +361,16 @@ async function submitVoid() {
   )
 }
 
-function unchanged(before: MovementValues, after: MovementValues): boolean {
-  const entries = Object.entries(after)
-  const original = new Map<string, unknown>(Object.entries(before))
+/** Compared as they would be sent: a form also reads what its entry does not use. */
+function unchanged(before: EntryValues, after: EntryValues): boolean {
+  const entries = Object.entries(buildEntry(after, ''))
+  const original = new Map<string, unknown>(Object.entries(buildEntry(before, '')))
   return (
     entries.length === original.size && entries.every(([key, value]) => original.get(key) === value)
   )
 }
 
-async function submitEdit(values: MovementValues) {
+async function submitEdit(values: EntryValues) {
   const row = editing.value
   if (!row?.editable || submitting.value) return
   // Nothing to correct: a reversal and its copy would only add noise.
@@ -380,7 +381,7 @@ async function submitEdit(values: MovementValues) {
     () =>
       replaceTransaction(row.id, {
         reversalId: reversalRetry.idFor(key),
-        transaction: buildQuickAddPreset({ ...values, id: entryRetry.idFor(key) }),
+        transaction: buildEntry(values, entryRetry.idFor(key)),
       }),
     async () => {
       reversalRetry.reset()

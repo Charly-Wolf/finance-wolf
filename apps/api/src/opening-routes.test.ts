@@ -508,6 +508,46 @@ describe('entries dated on or before the opening', () => {
     expect(await galicia()).toBe(899)
     expect(await listed(back.id)).toMatchObject({ beforeOpening: null })
   })
+
+  it('moves a dollar purchase across the opening date', async () => {
+    const opening = await created(await openingBody())
+    const atOpening = await figures()
+    const purchase = async (date: string, mark: object = {}) => ({
+      id: crypto.randomUUID(),
+      date,
+      description: 'USD purchase',
+      preset: 'usd-carlos',
+      arsMinor: 101,
+      usdMinor: 11,
+      poolArsAccountId: await accountId('P:BancoNacion:ARS'),
+      carlosUsdAccountId: await accountId('C:BancoNacion:USD:Carlos'),
+      fxArsAccountId: await accountId('FX:ARS'),
+      fxUsdAccountId: await accountId('FX:USD'),
+      fxRate: '9.1818',
+      fxSource: 'Banco Nación',
+      ...mark,
+    })
+    const edit = (id: string, transaction: object) =>
+      post(`/api/transactions/${id}/replace`, { reversalId: crypto.randomUUID(), transaction })
+    const later = await created(await purchase('2026-07-01'))
+    const counted = await figures()
+
+    const unanswered = await edit(later.id, await purchase('2026-06-10'))
+    expect(await errorCode(unanswered)).toEqual([409, 'before_cutoff'])
+    expect(await figures()).toEqual(counted)
+
+    const included = await purchase('2026-06-10', await answer('included'))
+    expect((await edit(later.id, included)).status).toBe(201)
+    expect(await figures()).toEqual(atOpening)
+
+    const forgotten = await purchase('2026-06-10', await answer('forgotten'))
+    expect((await edit(included.id, forgotten)).status).toBe(201)
+    expect(await figures()).toEqual(counted)
+
+    expect((await voidEntry(opening.id)).status).toBe(201)
+    const withoutOpening = await edit(forgotten.id, await purchase('2026-07-01'))
+    expect(await errorCode(withoutOpening)).toEqual([409, 'opening_missing'])
+  })
 })
 
 describe('the live opening for the forms', () => {

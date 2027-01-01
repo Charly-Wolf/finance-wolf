@@ -431,6 +431,7 @@ describe('QuickAddScreen', () => {
 
       expect(stored).toHaveLength(1)
       expect(wrapper.text()).toContain('El intento anterior sí se guardó')
+      expect(wrapper.text()).toContain('corregilo en Movimientos')
       expect(wrapper.emitted('saved')).toBeUndefined()
     })
   })
