@@ -108,10 +108,12 @@ const mark = ({ status, conclusion }: Part) => {
   return `<span class="mark" style="color:var(--${colour})">${icon}</span>`
 }
 
-const timeOf = (part: Part) => {
-  if (part.seconds === undefined) return ''
-  return part.status === 'in_progress' ? ticking('up', part.seconds) : duration(part.seconds)
-}
+/** How long something took or is taking, the figure to look at first. */
+const took = (seconds: number, running: boolean) =>
+  `<span class="dur${running ? ' now' : ''}">${running ? ticking('up', seconds) : duration(seconds)}</span>`
+
+const timeOf = (part: Part) =>
+  part.seconds === undefined ? '' : took(part.seconds, part.status === 'in_progress')
 
 const line = (part: Part) => `${mark(part)} ${escape(part.name)} ${timeOf(part)}`
 
@@ -162,10 +164,7 @@ const runOf = (run: Run) => {
     : run.left === undefined
       ? ' · sin estimación'
       : ` · faltan ~${ticking('down', run.left)}`
-  const time =
-    run.seconds === undefined
-      ? ''
-      : ` · ${isRunning(run) ? ticking('up', run.seconds) : duration(run.seconds)}`
+  const time = run.seconds === undefined ? '' : ` ${took(run.seconds, isRunning(run))}`
   const link = run.url.startsWith('https://github.com/')
     ? `<a href="${escape(run.url)}" target="_blank" rel="noreferrer">ver en GitHub</a>`
     : ''
