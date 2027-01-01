@@ -305,3 +305,4 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-139** The amount of a movement looks like a field (checked by the owner on both phones, 2027-01-01)
 - **FW-140** `npm run mockups` shows a progress bar, colours and a summary (checked by the owner, 2027-01-01)
 - **FW-141** The other scripts the owner runs look like `npm run mockups` (checked by the owner, 2027-01-01)
+- **FW-142** `npm run board`: a dashboard read from the .md files that refreshes by itself (checked by the owner, 2027-01-01)
