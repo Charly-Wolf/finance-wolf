@@ -103,24 +103,43 @@ describe('a movement from a message', () => {
     expect(pressed(wrapper, 'preset-')).toBe(0)
   })
 
-  it('fills a dollar purchase and asks whose the dollars are', async () => {
+  it('takes a dollar purchase that names nobody as a split withdrawal', async () => {
     const { wrapper } = await open('compré 100 dólares a 1500')
 
     expect(value(wrapper, 'usd-usd')).toBe('100,00')
-    expect(value(wrapper, 'usd-ars')).toBe('150.000,00')
-    expect(pressed(wrapper, 'usd-owner-')).toBe(0)
-    await wrapper.get('form.quick-add__form').trigger('submit')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Elegí para quién son')
+    expect(value(wrapper, 'usd-used')).toBe('150.000,00')
+    expect(value(wrapper, 'usd-withdrawn')).toBe('300.000,00')
+    expect(pressed(wrapper, 'usd-owner-')).toBe(1)
+    const split = wrapper.get('[data-testid="usd-owner-split"]')
+    expect(split.attributes('aria-pressed')).toBe('true')
+    expect(split.element.closest('fieldset')?.textContent).not.toContain('del mensaje')
   })
 
-  it('keeps the pesos said when the purchase turns into a split withdrawal', async () => {
+  it('keeps the withdrawal it worked out at twice the pesos used, until it is typed', async () => {
     const { wrapper } = await open('compré 100 dólares a 1500')
+    const used = wrapper.get('[data-testid="usd-used"]')
 
-    await wrapper.get('[data-testid="usd-owner-split"]').trigger('click')
+    await used.setValue('15000')
+    expect(value(wrapper, 'usd-withdrawn')).toBe('30.000,00')
 
-    expect(value(wrapper, 'usd-used')).toBe('150.000,00')
-    expect(value(wrapper, 'usd-withdrawn')).toBe('')
+    await wrapper.get('[data-testid="usd-withdrawn"]').setValue('40000')
+    await used.setValue('16000')
+    expect(value(wrapper, 'usd-withdrawn')).toBe('40.000')
+  })
+
+  it('takes the pesos withdrawn to buy dollars, and uses half of them', async () => {
+    const { wrapper } = await open('saqué 500 mil pesos para comprar 100 dólares')
+
+    expect(value(wrapper, 'usd-withdrawn')).toBe('500.000,00')
+    expect(value(wrapper, 'usd-used')).toBe('250.000,00')
+    expect(value(wrapper, 'usd-usd')).toBe('100,00')
+  })
+
+  it('gives the dollars to whoever the message names', async () => {
+    const { wrapper } = await open('compré 100 dólares a 1500 para mí')
+
+    expect(wrapper.get('[data-testid="usd-owner-carlos"]').attributes('aria-pressed')).toBe('true')
+    expect(value(wrapper, 'usd-ars')).toBe('150.000,00')
   })
 
   it('keeps what was typed when there is no text to paste', async () => {

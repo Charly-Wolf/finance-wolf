@@ -223,8 +223,7 @@
       "used": "Escribí los pesos usados.",
       "usedTooMuch": "Tiene que ser menos que lo retirado.",
       "before": "Elegí una de las dos opciones.",
-      "preset": "Elegí para quién es",
-      "owner": "Elegí para quién son"
+      "preset": "Elegí para quién es"
     }
   },
   "balances": {
@@ -914,7 +913,7 @@
       },
       "purchase": {
         "title": "Compra de dólares",
-        "text": "Compré 100 dólares a 1500 ayer, para mí"
+        "text": "Compré 100 dólares por 150000 pesos ayer"
       },
       "transfer": {
         "title": "Transferencia",

@@ -34,6 +34,8 @@ export interface ParsedMovement {
   currency?: Currency
   usdMinor?: number
   arsMinor?: number
+  /** Pesos withdrawn to buy dollars with half of them; then `arsMinor` is not said. */
+  withdrawnMinor?: number
   rate?: string
   /** Whose the expense or the dollars are, or who receives a transfer. */
   forWhom?: Person | 'both'
@@ -42,6 +44,18 @@ export interface ParsedMovement {
   categoryAccountId?: string
   missing: MessageField[]
   doubtful: MessageField[]
+}
+
+/** "para comprar de ahí la mitad de dólares": the dollars are what is bought, not something else. */
+function buysDollars(tokens: string[]): boolean {
+  const filler = /^(\d.*|de|ahi|eso|con|la|mitad|en|a|los|unos|mil|y)$/
+  return tokens.some((token, at) => {
+    if (!/^((comprar|cambiar)(me|le|nos|les)?|compre|compro|compramos|compra)$/.test(token))
+      return false
+    let next = at + 1
+    while (filler.test(tokens[next] ?? '') || words.has(tokens[next] ?? '')) next += 1
+    return /^(usd|us\$|u\$s|dolar|dolares|verdes)$/.test(tokens[next] ?? '')
+  })
 }
 
 const COMMON_PESOS = 'P:BancoNacion:ARS'
@@ -184,7 +198,11 @@ const personNames: [Person, string][] = [
 ]
 
 function forWhomIn(text: string, author: Person): Person | 'both' | undefined {
-  if (/\b(para (los|las) dos|para ambos|entre los dos|a medias|mitad y mitad)\b/.test(text)) {
+  if (
+    /\b(mitad (para )?cada uno|para cada uno|para (los|las) dos|para ambos|entre los dos|a medias|mitad y mitad)\b/.test(
+      text,
+    )
+  ) {
     return 'both'
   }
   if (/\bpara mi\b/.test(text)) return author
@@ -265,9 +283,10 @@ export function parseMovement(
     tokens.filter(
       (token, at) =>
         !(
-          token === 'dos' &&
-          /^(para|entre|de) l[oa]s$/.test(`${tokens[at - 2]} ${tokens[at - 1]}`) &&
-          !scales.has(tokens[at + 1] ?? '')
+          (token === 'uno' && tokens[at - 1] === 'cada') ||
+          (token === 'dos' &&
+            /^(para|entre|de) l[oa]s$/.test(`${tokens[at - 2]} ${tokens[at - 1]}`) &&
+            !scales.has(tokens[at + 1] ?? ''))
         ),
     ),
   )
@@ -276,12 +295,15 @@ export function parseMovement(
   if (/\ble (pague|pago|transferi|transfirio|pase|paso)\b/.test(text)) return undefined
 
   const dollars = /\b(usd|dolar|dolares|verdes)\b|u\$s|us\$/.test(text)
-  const bought = /\b(compre|compro|compramos|cambie|cambio|cambiamos)\b/.test(text)
+  const bought = /\b(compre|compro|compra|compramos|cambie|cambio|cambiamos)\b/.test(text)
+  // "saqué X para comprar dólares"
+  const withdrawing = /\b(saque|saco|sacamos|retire|retiro)\b/.test(text) && buysDollars(tokens)
   const fx =
-    bought &&
-    dollars &&
-    (amounts.some((amount) => amount.isRate || amount.currency === 'ARS') ||
-      /\b(compre|compro|compramos) (\S+ )?(dolares|usd)\b/.test(text))
+    withdrawing ||
+    (bought &&
+      dollars &&
+      (amounts.some((amount) => amount.isRate || amount.currency === 'ARS') ||
+        /\b(compre|compro|compra|compramos) (\S+ )?(dolares|usd)\b/.test(text)))
   const kind: ParsedMovement['kind'] | undefined = fx
     ? 'fx'
     : /\b(cobre|cobro|cobramos|entro|entraron)\b/.test(text)
@@ -305,6 +327,12 @@ export function parseMovement(
   if (kind === 'fx') {
     const rates = amounts.filter((amount) => amount.isRate)
     const sums = amounts.filter((amount) => !amount.isRate)
+    // Dollars bought by someone named are theirs; "compré" alone does not say whose they are, and
+    // neither does what someone bought for the writer.
+    const forWriter = author === 'C' && /\bme (compro|compra|cambio)\b/.test(text)
+    const buyers = forWriter ? [] : namedActors(text)
+    // Two buyers name nobody.
+    let owner = forWhom ?? (buyers.length === 1 ? buyers[0] : undefined)
     const usd = sums.filter((amount) => amount.currency !== 'ARS')
     const ars = sums.filter((amount) => amount.currency === 'ARS')
     if (usd.length > 1 || ars.length > 1 || rates.length > 1) doubtful.push('amount')
@@ -314,18 +342,21 @@ export function parseMovement(
       const pesos =
         ars[0]?.value ?? (rate && dollarsBought ? rate * dollarsBought : undefined) ?? undefined
       if (dollarsBought) result.usdMinor = Math.round(dollarsBought * 100)
-      if (pesos) result.arsMinor = Math.round(pesos * 100)
-      if (!dollarsBought || !pesos) missing.push('amount')
+      // Pesos withdrawn and not all for one: half buy the dollars, the other half are Daniela's.
+      const halved =
+        withdrawing && !!ars[0] && (!owner || (/\bla mitad\b/.test(text) && owner === 'C'))
+      if (halved) {
+        result.withdrawnMinor = Math.round(ars[0]!.value * 100)
+        owner = undefined
+      } else if (pesos) result.arsMinor = Math.round(pesos * 100)
+      const paid = halved ? ars[0]!.value / 2 : pesos
+      if (!dollarsBought || !paid) missing.push('amount')
       // Both amounts and a rate that do not match are not for us to choose.
-      else if (rate && Math.abs(rate * dollarsBought - pesos) >= 1) doubtful.push('rate')
-      else result.rate = String(Number((pesos / dollarsBought).toFixed(6)))
+      else if (rate && Math.abs(rate * dollarsBought - paid) >= 1) doubtful.push('rate')
+      else result.rate = String(Number((paid / dollarsBought).toFixed(6)))
     }
-    // Dollars bought by someone named are theirs; "compré" alone does not say whose they are.
-    const buyers = namedActors(text)
-    // Two buyers leave it to be asked.
-    const owner = forWhom ?? (buyers.length === 1 ? buyers[0] : undefined)
+    // With nobody named nothing is missing: the form takes it as a split withdrawal.
     if (owner) result.forWhom = owner
-    else missing.push('forWhom')
     return result
   }
 

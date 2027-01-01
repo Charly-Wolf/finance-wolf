@@ -40,6 +40,7 @@ function prefillOf(parsed: ParsedMovement, accounts: readonly Account[]): Prefil
       kind: 'usd',
       usdMinor: parsed.usdMinor,
       arsMinor: parsed.arsMinor,
+      withdrawnMinor: parsed.withdrawnMinor,
       owner: forWhom && ownerOf[forWhom],
       doubtfulRate: doubtful.includes('rate'),
     }

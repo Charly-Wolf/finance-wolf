@@ -17,6 +17,8 @@ export type Prefill = {
   categoryAccountId?: string | undefined
   usdMinor?: number | undefined
   arsMinor?: number | undefined
+  /** Pesos withdrawn to buy dollars. */
+  withdrawnMinor?: number | undefined
   owner?: UsdOwner | undefined
   /** More than one amount could be meant. */
   doubtfulAmount?: boolean

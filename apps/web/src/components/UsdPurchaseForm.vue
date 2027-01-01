@@ -77,6 +77,10 @@ const initialSplit = initial?.owner === 'split' ? initial : undefined
 const prefill = props.prefill
 const asInput = (minor: number | undefined) =>
   minor === undefined ? '' : minorToAmountInput(minor)
+const twice = (input: string) => {
+  const minor = parseAmountMinor(input)
+  return asInput(minor === undefined ? undefined : minor * 2)
+}
 const ars = ref(asInput(initialSplit ? undefined : (initial?.arsMinor ?? prefill?.arsMinor)))
 const usd = ref(asInput(initial?.usdMinor ?? prefill?.usdMinor))
 const withdrawn = ref(initialSplit ? minorToAmountInput(initialSplit.withdrawnMinor) : '')
@@ -95,7 +99,12 @@ const used = computed({
       ? ''
       : minorToAmountInput(splitPoolAmount(withdrawnMinor).carlosMinor)
   },
-  set: (value) => (typedUsed.value = value),
+  set: (value) => {
+    // A withdrawal worked out from a message stays at twice the pesos used until it is typed.
+    const follows = prefill?.arsMinor !== undefined && prefill.withdrawnMinor === undefined
+    if (follows && withdrawn.value === twice(used.value)) withdrawn.value = twice(value)
+    typedUsed.value = value
+  },
 })
 /** The two amounts of a withdrawal, or undefined while they leave nothing for Daniela. */
 const withdrawal = computed(() => {
@@ -118,16 +127,22 @@ function suggestedDescription(day: string): string {
   const date = day.split('-').reverse().join('-')
   return t('quickAdd.usd.suggestedDescription', { date })
 }
-// A message never says a split withdrawal, so one that names nobody leaves the halves unchosen.
-const owner = ref<UsdOwner>(initial?.owner ?? prefill?.owner ?? (prefill ? 'half' : 'split'))
-const ownerMissing = ref(!!prefill && !prefill.owner)
+// A split withdrawal is the usual purchase, so a message that names nobody gets it too.
+const owner = ref<UsdOwner>(initial?.owner ?? prefill?.owner ?? 'split')
+/**
+ * The withdrawal a message said, or twice the pesos it said were paid: Daniela usually buys the
+ * dollars with half of what she withdraws.
+ */
+function useSaidPesos() {
+  if (owner.value !== 'split') return
+  const { arsMinor, withdrawnMinor } = prefill ?? {}
+  withdrawn.value ||= asInput(withdrawnMinor ?? (arsMinor === undefined ? undefined : arsMinor * 2))
+  if (arsMinor !== undefined) typedUsed.value ??= asInput(arsMinor)
+}
+useSaidPesos()
 function chooseOwner(option: UsdOwner) {
-  ownerMissing.value = false
   owner.value = option
-  // The pesos a message said are the ones used, not half of a withdrawal it did not say.
-  if (option === 'split' && prefill?.arsMinor !== undefined) {
-    typedUsed.value ??= asInput(prefill.arsMinor)
-  }
+  useSaidPesos()
 }
 const before = useBeforeOpening(
   () => date.value,
@@ -194,7 +209,7 @@ function halfLabel(usdMinor: number): string {
 }
 
 const effectLabel = computed(() => {
-  if (!purchase.value || ownerMissing.value) return undefined
+  if (!purchase.value) return undefined
   // The ID and the description do not change the debt.
   const request = buildUsdPurchase({ ...purchase.value, id: '', date: date.value, description: '' })
   const delta = presetIouDelta(request, props.accounts)
@@ -213,14 +228,13 @@ const effect = computed(() => {
 /** Saving was tried: from then on each missing field says so, until it is corrected. */
 const checked = ref(false)
 const root = ref<HTMLElement | null>(null)
-type Field = 'owner' | 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
+type Field = 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
 
 function missing(): Partial<Record<Field, string>> {
   const found: Partial<Record<Field, string>> = {}
   const need = (field: Field, ok: unknown, message: string = field) => {
     if (!ok) found[field] = t(`quickAdd.missing.${message}`)
   }
-  need('owner', !ownerMissing.value)
   if (owner.value === 'split') {
     const withdrawnMinor = parseAmountMinor(withdrawn.value)
     const usedMinor = parseAmountMinor(used.value)
@@ -278,11 +292,8 @@ function mark(value: string, said: string): Mark | undefined {
 const marks = computed(() => {
   if (!prefill) return {}
   return {
-    owner: ownerMissing.value
-      ? { need: t('message.need') }
-      : owner.value === prefill.owner
-        ? { from: t('message.from') }
-        : undefined,
+    owner: owner.value === prefill.owner ? { from: t('message.from') } : undefined,
+    withdrawn: mark(withdrawn.value, asInput(prefill.withdrawnMinor)),
     ars: mark(ars.value, asInput(prefill.arsMinor)),
     usd: mark(usd.value, asInput(prefill.usdMinor)),
     used:
@@ -324,7 +335,7 @@ defineExpose({
 
 <template>
   <div ref="root" class="purchase">
-    <fieldset v-bind="invalid('owner')" :tabindex="errors.owner ? -1 : undefined">
+    <fieldset>
       <legend>{{ t('quickAdd.usd.forWhom') }}<FieldMark :mark="marks.owner" /></legend>
       <div class="owners">
         <button
@@ -332,8 +343,8 @@ defineExpose({
           :key="option"
           type="button"
           :data-testid="`usd-owner-${option}`"
-          :class="{ selected: !ownerMissing && owner === option }"
-          :aria-pressed="!ownerMissing && owner === option"
+          :class="{ selected: owner === option }"
+          :aria-pressed="owner === option"
           @click="chooseOwner(option)"
         >
           <strong>{{ ownerLabel(option) }}</strong>
@@ -341,14 +352,13 @@ defineExpose({
         </button>
       </div>
     </fieldset>
-    <FieldError id="purchase-owner-error" :message="errors.owner" />
 
     <p class="note">{{ t(`quickAdd.usd.${owner === 'split' ? 'splitHint' : 'hint'}`) }}</p>
 
     <template v-if="owner === 'split'">
       <div class="field">
         <label>
-          <span>{{ t('quickAdd.usd.withdrawn') }}</span>
+          <span>{{ t('quickAdd.usd.withdrawn') }}<FieldMark :mark="marks.withdrawn" /></span>
           <AmountInput
             v-model="withdrawn"
             data-testid="usd-withdrawn"

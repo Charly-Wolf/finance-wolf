@@ -193,10 +193,61 @@ describe('other ways of saying it', () => {
     expect(parse(text)?.forWhom).toBe(forWhom)
   })
 
-  it('asks whose the dollars are when both are named as buying them', () => {
+  it('names nobody when both are named as buying them', () => {
     const found = parse('carlos y daniela compraron dólares, 200 usd con 300000 ars')
     expect(found?.forWhom).toBeUndefined()
     expect(parse('carlos y daniela compro 200 usd con 300000 ars')?.forWhom).toBeUndefined()
+  })
+
+  it.each([
+    'saqué quinientos mil pesos para comprar de ahí la mitad de dólares para carlos',
+    'saqué 500 mil pesos para comprar dólares',
+    'retiré 500.000 pesos y compré dólares para mí, la mitad',
+  ])('reads pesos withdrawn to buy dollars with half of them: %s', (text) => {
+    const found = parse(text)
+    expect(found).toMatchObject({ kind: 'fx', withdrawnMinor: 50_000_000 })
+    expect(found?.arsMinor).toBeUndefined()
+    expect(found?.forWhom).toBeUndefined()
+  })
+
+  it('takes the pesos withdrawn as paid when all the dollars are for one', () => {
+    const found = parse('saqué 500 mil pesos para comprar 300 dólares para daniela')
+    expect(found).toMatchObject({ kind: 'fx', arsMinor: 50_000_000, forWhom: 'D' })
+    expect(found?.withdrawnMinor).toBeUndefined()
+  })
+
+  it('leaves unnamed the dollars someone bought for the writer', () => {
+    expect(parse('daniela me compró 500 dólares por 170 mil pesos')?.forWhom).toBeUndefined()
+    expect(parse('carlos me compró 500 dólares por 170 mil pesos', 'D')?.forWhom).toBe('C')
+  })
+
+  it.each([
+    'saqué 200 dólares de la cuenta para comprar un teclado',
+    'saqué 200 dólares que compré ayer',
+  ])('does not take dollars withdrawn as dollars bought: %s', (text) => {
+    expect(parse(text)?.kind).not.toBe('fx')
+  })
+
+  it.each([
+    'saqué 500 mil pesos para comprarme dólares',
+    'saqué 500 mil pesos para comprarle 100 dólares',
+    'saqué 500 mil pesos para cambiar a dólares',
+  ])('reads other ways of saying what the withdrawal was for: %s', (text) => {
+    expect(parse(text)).toMatchObject({ kind: 'fx', withdrawnMinor: 50_000_000 })
+  })
+
+  it.each([
+    'compré 100 dólares a 1500 la mitad cada uno',
+    'compré 100 dólares a 1500, la mitad para cada uno',
+  ])('gives half of the dollars to each: %s', (text) => {
+    expect(parse(text)).toMatchObject({ forWhom: 'both', usdMinor: 10_000, arsMinor: 15_000_000 })
+  })
+
+  it('reads a purchase said in the present', () => {
+    expect(parse('daniela me compra 500 dólares por 170 mil pesos')).toMatchObject({
+      kind: 'fx',
+      arsMinor: 17_000_000,
+    })
   })
 
   it('reports two possible amounts', () => {
