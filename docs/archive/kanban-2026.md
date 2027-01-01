@@ -431,3 +431,20 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Type: App
   - Summary: Common cases behind "Ver ejemplos"; a tap writes one in the field.
   - Acceptance: as `quick-add.html#paste-examples`; each keeps "Copiar", and the parser reads all six whole.
+
+- **FW-160 (M) Turn a recording into text** (does not block closing the phase)
+  - Type: App
+  - Summary: A signed-in route sends the audio to Whisper on Workers AI and returns the words.
+  - Acceptance: the phone sends base64; the audio is not stored or logged; no quota or a failure gives a clear error.
+  - Acceptance: the route only returns text and knows nothing of movements, so other screens can use it.
+
+- **FW-162 (S) Microphone in the stars button and a clearer example row** (does not block closing the phase)
+  - Type: App
+  - Summary: Stars, pencil and microphone take equal turns; an example shows it fills the field, with no "Copiar".
+  - Acceptance: as `quick-add.html#paste` and `#paste-examples`; 2 s each; only the stars with reduced motion.
+
+- **FW-161 (M) Record a movement with an own microphone** (after FW-160; does not block closing the phase)
+  - Type: App
+  - Summary: Voice first in the message sheet, up to one minute.
+  - Acceptance: as `quick-add.html#paste`, `#paste-recording` and `#paste-ending`; stops by itself at 1:00; checked on both phones.
+  - Acceptance: the microphone is a piece of `components/` that takes the voice and gives back text; it does no action.
