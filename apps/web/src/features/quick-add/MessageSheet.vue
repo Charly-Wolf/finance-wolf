@@ -3,6 +3,8 @@ import { nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
+import { useViewer } from '../../composables/useViewer'
+import { exampleKeys, exampleTextKey, type ExampleKey } from './examples'
 
 const props = defineProps<{
   /** False until the accounts are read: a message cannot be matched to them before. */
@@ -14,9 +16,10 @@ const emit = defineEmits<{ close: []; complete: []; edit: [] }>()
 const text = defineModel<string>({ required: true })
 const { t } = useI18n()
 const field = ref<HTMLTextAreaElement | null>(null)
-const examples = ['purchase', 'expense', 'income'] as const
+const { me } = useViewer()
+const showExamples = ref(false)
 const pasteFailed = ref(false)
-const copied = ref<(typeof examples)[number]>()
+const copied = ref<ExampleKey>()
 
 // After the sheet takes the focus for itself.
 onMounted(() => nextTick(() => field.value?.focus()))
@@ -36,9 +39,17 @@ async function paste() {
   }
 }
 
-async function copy(example: (typeof examples)[number]) {
+const exampleText = (example: ExampleKey) => t(exampleTextKey(example, me.value))
+
+function write(example: ExampleKey) {
+  text.value = exampleText(example)
+  showExamples.value = false
+  pasteFailed.value = false
+}
+
+async function copy(example: ExampleKey) {
   try {
-    await navigator.clipboard.writeText(t(`message.examples.${example}`))
+    await navigator.clipboard.writeText(exampleText(example))
     copied.value = example
   } catch {
     copied.value = undefined
@@ -46,7 +57,8 @@ async function copy(example: (typeof examples)[number]) {
 }
 
 function submit() {
-  if (props.ready && text.value.trim()) emit('complete')
+  // Completar is not on screen while the examples are.
+  if (!showExamples.value && props.ready && text.value.trim()) emit('complete')
 }
 </script>
 
@@ -66,19 +78,43 @@ function submit() {
     />
     <p v-if="unread" class="warn" role="alert">{{ t('message.unread') }}</p>
     <p v-if="pasteFailed" class="warn" role="alert">{{ t('message.pasteFailed') }}</p>
-    <button type="button" data-testid="message-paste" @click="paste">
+    <button v-if="!showExamples" type="button" data-testid="message-paste" @click="paste">
       <AppIcon name="copy" />{{ t('message.paste') }}
     </button>
-    <button class="primary" data-testid="message-complete" :disabled="!ready || !text.trim()">
+    <template v-else>
+      <h3>{{ t('message.examplesHint') }}</h3>
+      <div v-for="example in exampleKeys" :key="example" class="example">
+        <button
+          type="button"
+          class="write"
+          :data-testid="`example-${example}`"
+          @click="write(example)"
+        >
+          <b>{{ t(`message.examples.${example}.title`) }}</b>
+          <span>{{ exampleText(example) }}</span>
+        </button>
+        <button type="button" class="copy" :data-testid="`copy-${example}`" @click="copy(example)">
+          {{ copied === example ? t('message.copied') : t('message.copy') }}
+        </button>
+      </div>
+    </template>
+    <button
+      type="button"
+      data-testid="message-examples"
+      :aria-expanded="showExamples"
+      @click="showExamples = !showExamples"
+    >
+      {{ showExamples ? t('message.hideExamples') : t('message.showExamples') }}
+      <span aria-hidden="true">{{ showExamples ? '▴' : '▾' }}</span>
+    </button>
+    <button
+      v-if="!showExamples"
+      class="primary"
+      data-testid="message-complete"
+      :disabled="!ready || !text.trim()"
+    >
       {{ t('message.complete') }}
     </button>
-    <h3>{{ t('message.examplesTitle') }}</h3>
-    <div v-for="example in examples" :key="example" class="example">
-      <span>{{ t(`message.examples.${example}`) }}</span>
-      <button type="button" class="copy" @click="copy(example)">
-        {{ copied === example ? t('message.copied') : t('message.copy') }}
-      </button>
-    </div>
   </BottomSheet>
 </template>
 
@@ -163,8 +199,23 @@ button:disabled {
 .example {
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
-  padding: 4px 4px 4px 12px;
+  padding-right: 4px;
   font-size: var(--font-m);
+}
+
+.write {
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  border: 0;
+  padding: 8px 0 8px 12px;
+  text-align: left;
+  font-weight: 400;
+}
+
+.write span {
+  color: var(--muted);
 }
 
 .copy {

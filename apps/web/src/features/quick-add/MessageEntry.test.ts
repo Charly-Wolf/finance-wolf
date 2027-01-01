@@ -132,6 +132,35 @@ describe('a movement from a message', () => {
     expect(wrapper.text()).toContain('No se pudo pegar')
   })
 
+  it('writes an example in the field on a tap, and closes the list', async () => {
+    const { wrapper } = await open('nos vemos el 5')
+    const toggle = wrapper.get('[data-testid="message-examples"]')
+    expect(wrapper.find('[data-testid="example-rent"]').exists()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('[data-testid="message-complete"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="example-rent"]').trigger('click')
+
+    expect(value(wrapper, 'message-text')).toBe('Ayer cobramos el alquiler, 450000 pesos')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('[data-testid="message-complete"]').exists()).toBe(true)
+  })
+
+  it('copies an example without writing it', async () => {
+    const { wrapper } = await open('nos vemos el 5')
+    const writeText = vi.fn(() => Promise.resolve())
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+
+    await wrapper.get('[data-testid="message-examples"]').trigger('click')
+    await wrapper.get('[data-testid="copy-rent"]').trigger('click')
+    await flushPromises()
+
+    expect(writeText).toHaveBeenCalledWith('Ayer cobramos el alquiler, 450000 pesos')
+    expect(value(wrapper, 'message-text')).toBe('nos vemos el 5')
+    expect(wrapper.find('[data-testid="example-rent"]').exists()).toBe(true)
+  })
+
   it('keeps a text it does not understand', async () => {
     const { wrapper } = await open('nos vemos el 5')
 

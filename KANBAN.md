@@ -24,6 +24,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
   - Summary: "Cobramos el alquiler" picks Alquiler Ezeiza without naming the place.
   - Acceptance: a name said in full still wins; otherwise its first word is enough. Two that fit leave it to be asked.
 
+- **FW-159 (S) Tap an example to fill the message** (does not block closing the phase)
+  - Type: App
+  - Summary: Common cases behind "Ver ejemplos"; a tap writes one in the field.
+  - Acceptance: as `quick-add.html#paste-examples`; each keeps "Copiar", and the parser reads all six whole.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -42,11 +47,6 @@ screen updates it in the same card. `A..` below are findings of that audit.
 
 Inspired by the icon, without a redesign. It does not block closing the phase. The owner compared other palettes and kept
 the current colours, so FW-126 (indigo) was dropped (2026-12-31).
-
-- **FW-159 (S) Tap an example to fill the message** (does not block closing the phase)
-  - Type: App
-  - Summary: Common cases behind "Ver ejemplos"; a tap writes one in the field.
-  - Acceptance: as `quick-add.html#paste-examples`; each keeps "Copiar", and the parser reads all six whole.
 
 - **FW-160 (M) Turn a recording into text** (does not block closing the phase)
   - Type: App

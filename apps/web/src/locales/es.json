@@ -876,13 +876,37 @@
     "complete": "Completar",
     "unread": "No entendí ningún movimiento. Cambiá el texto o cargalo a mano.",
     "pasteFailed": "No se pudo pegar. Pegalo a mano en el campo.",
-    "examplesTitle": "Ejemplos para copiar y mandar por WhatsApp",
+    "showExamples": "Ver ejemplos",
+    "hideExamples": "Ocultar ejemplos",
+    "examplesHint": "Tocá uno y se escribe arriba",
     "copy": "Copiar",
     "copied": "Copiado",
     "examples": {
-      "purchase": "Compré 100 dólares a 1500 ayer, para mí",
-      "expense": "Pagué 20000 pesos de luz hoy, para los dos",
-      "income": "Ayer cobramos el alquiler, 450000 pesos"
+      "sharedExpense": {
+        "title": "Gasto de los dos",
+        "text": "Pagué 20000 pesos de luz hoy con la cuenta común, para los dos"
+      },
+      "myExpense": {
+        "title": "Gasto mío",
+        "text": "Pagué 15000 pesos de luz ayer con Mercado Pago, para mí",
+        "hers": "Pagué 15000 pesos de luz ayer con Galicia, para mí"
+      },
+      "rent": {
+        "title": "Alquiler",
+        "text": "Ayer cobramos el alquiler, 450000 pesos"
+      },
+      "pension": {
+        "title": "Pensión",
+        "text": "Hoy cobramos la pensión, 600000 pesos"
+      },
+      "purchase": {
+        "title": "Compra de dólares",
+        "text": "Compré 100 dólares a 1500 ayer, para mí"
+      },
+      "transfer": {
+        "title": "Transferencia",
+        "text": "Saqué 50000 pesos de la cuenta común hoy, para Daniela"
+      }
     },
     "filled": "Completado con tu mensaje. Revisalo:",
     "notSaved": "todavía no se guardó.",
