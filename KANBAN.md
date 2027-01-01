@@ -25,6 +25,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
     0 green, 1 failed, 2 running or unknown. A failed e2e annotates the test in CI.
   - Out of scope: full logs, re-running or cancelling, the view in `npm run board` (FW-144).
 
+- **FW-145 (S) Card descriptions on `npm run board`**
+  - Acceptance: a card's sub-bullets, folded; a click opens them and they stay open when the board updates itself.
+  - Acceptance: the same in the three columns and in "Otras fases"; a card without sub-bullets looks as before.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 export type Sources = { roadmap: string; kanban: string; ideas: string; handoff: string }
-export type Card = { id: string; size: string; title: string }
+export type Card = { id: string; size: string; title: string; details: string[] }
 export type Board = {
   phase: { name: string; goal: string; criteria: string[] } | undefined
   pending: { kind: string; text: string }[]
@@ -41,9 +41,15 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim()
 const bulletsOf = (text: string) =>
   [...text.matchAll(/^- (.*(?:\n[ \t]+\S.*)*)/gm)].map(([, item = '']) => oneLine(item))
 
+/** The cards of a section, each with the bullets indented under it. */
 const cardsOf = (body = ''): Card[] =>
-  [...body.matchAll(/^- \*\*(\S+) \((S|M|L)\) ([^*]+)\*\*/gm)].map(
-    ([, id = '', size = '', title = '']) => ({ id, size, title: oneLine(title) }),
+  [...body.matchAll(/^- \*\*(\S+) \((S|M|L)\) ([^*]+)\*\*.*((?:\n(?:[ \t]+.*)?)*)/gm)].map(
+    ([, id = '', size = '', title = '', under = '']) => ({
+      id,
+      size,
+      title: oneLine(title),
+      details: bulletsOf(under.replace(/^ {2}/gm, '')),
+    }),
   )
 
 /** The paragraph that starts with this label, without it. */
@@ -139,6 +145,7 @@ h2{margin:32px 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
 .task{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:8px}
 .task small{display:flex;justify-content:space-between;color:var(--muted);font:11px ui-monospace,monospace;margin-bottom:6px}
+.task .about{margin:0;padding:0;border:0}.task summary{font-weight:400}.task p{margin:8px 0 0;color:var(--muted);overflow-wrap:anywhere}
 .empty{border:1px dashed var(--line);border-radius:10px;padding:18px;margin-top:8px;text-align:center;color:var(--muted)}
 details{margin-bottom:8px}summary{cursor:pointer;font-weight:600}details details{margin:0;padding:8px 0;border-top:1px solid var(--line)}details details summary{font-weight:400}
 .warning{border-color:var(--amber);margin-top:16px}
@@ -152,16 +159,19 @@ const kindColour: Record<string, string> = { Pendiente: 'amber', Verificar: 'blu
 const tag = (text: string, colour = 'violet') =>
   `<span class="tag" style="--c:var(--${colour})">${escape(text)}</span>`
 
-const task = ({ id, size, title }: Card) =>
-  `<div class="task"><small>${escape(id)}${tag(size, sizeColour[size])}</small>${inline(title)}</div>`
+const fold = (key: string, title: string, body: string, kind = ' class="card"') =>
+  `<details${kind} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
+
+const task = ({ id, size, title, details }: Card) => {
+  const text = details.map((detail) => `<p>${inline(detail)}</p>`).join('')
+  const about = text ? fold(`card:${id}`, inline(title), text, ' class="about"') : inline(title)
+  return `<div class="task"><small>${escape(id)}${tag(size, sizeColour[size])}</small>${about}</div>`
+}
 
 const column = (name: string, colour: string, cards: Card[]) =>
   `<div class="col"><header style="--c:var(--${colour})"><span class="dot"></span>${name} <span class="muted">${cards.length}</span></header>${
     cards.map(task).join('') || '<div class="empty">Nada por acá</div>'
   }</div>`
-
-const fold = (key: string, title: string, body: string, kind = ' class="card"') =>
-  `<details${kind} data-key="${escape(key)}"><summary>${title}</summary>${body}</details>`
 
 /** Asks every second whether the files changed and, if so, redraws keeping the open folds. */
 const follow = (version: string) => `<script>

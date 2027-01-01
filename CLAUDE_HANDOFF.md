@@ -3,7 +3,7 @@
 Snapshot: 2027-01-01, on top of commit `02f65aa`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-143 (`npm run ci`) in Review, FW-144 (the runs on `npm run board`) next. Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
+- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-143 (`npm run ci`) and FW-145 (card descriptions on the board) in Review, FW-144 (the runs on `npm run board`) next. Closing it needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
 - **Pending:** Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - FW-144: no token nor `gh` (decided); reuse `readCi` and its cache from `scripts/ci.ts`; ask GitHub only while a run is in progress.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).

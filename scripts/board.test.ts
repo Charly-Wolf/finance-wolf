@@ -94,8 +94,12 @@ describe('readBoard', () => {
   })
 
   it('puts the cards in their columns and the other phases apart', () => {
-    expect(board.next).toEqual([{ id: 'HU-012', size: 'M', title: 'Watering calendar' }])
-    expect(board.doing).toEqual([{ id: 'HU-011', size: 'S', title: 'List of plants' }])
+    expect(board.next).toEqual([
+      { id: 'HU-012', size: 'M', title: 'Watering calendar', details: [] },
+    ])
+    expect(board.doing).toEqual([
+      { id: 'HU-011', size: 'S', title: 'List of plants', details: ['Acceptance: listed.'] },
+    ])
     expect(board.review).toEqual([])
     expect(board.later.map(({ name, cards }) => [name, cards.map(({ id }) => id)])).toEqual([
       ['Phase 2: Compost', ['HU-020']],
@@ -113,6 +117,17 @@ describe('readBoard', () => {
   it('reads a card whose title wraps', () => {
     const kanban = sources.kanban.replace('Watering calendar', 'Watering\ncalendar')
     expect(readBoard({ ...sources, kanban }).next[0]?.title).toBe('Watering calendar')
+  })
+
+  it('reads the sub-bullets of each card, wrapped lines included', () => {
+    const kanban = sources.kanban.replace(
+      '  - Acceptance: listed.\n',
+      '  - Why: to water\n    them all.\n\n  - Acceptance: listed.\n\nA note.\n  - Not of the card.\n',
+    )
+    expect(readBoard({ ...sources, kanban }).doing[0]?.details).toEqual([
+      'Why: to water them all.',
+      'Acceptance: listed.',
+    ])
   })
 
   it('names the sections it cannot find', () => {
@@ -137,6 +152,26 @@ describe('renderBoard', () => {
     expect(page).not.toContain('<script>')
     expect(page).toContain('<code>a&lt;b</code>')
     expect(page).toContain('<b>bold</b>')
+  })
+
+  it('folds the description of a card, in the columns and in the other phases', () => {
+    const kanban = sources.kanban.replace(
+      '- **HU-020 (L) Compost bin**\n',
+      '- **HU-020 (L) Compost bin**\n  - Why: `a<b`.\n',
+    )
+    const page = renderBoard(readBoard({ ...sources, kanban }))
+    expect(page).toContain(
+      '<details class="about" data-key="card:HU-011"><summary>List of plants</summary><p>Acceptance: listed.</p></details>',
+    )
+    expect(page).toContain(
+      '<details class="about" data-key="card:HU-020"><summary>Compost bin</summary><p>Why: <code>a&lt;b</code>.</p></details>',
+    )
+  })
+
+  it('shows a card without a description as just its title', () => {
+    const page = renderBoard(readBoard(sources))
+    expect(page).toContain('</small>Watering calendar</div>')
+    expect(page).not.toContain('data-key="card:HU-012"')
   })
 
   it('warns about a missing section', () => {
