@@ -871,7 +871,7 @@
     "open": "Autocompletado: decilo en una frase, beta",
     "caption": "Autocompletado",
     "title": "Decilo en una frase",
-    "placeholder": "Escribí, o dictá con el micrófono del teclado",
+    "placeholder": "Escribí o pegá",
     "paste": "Pegar",
     "complete": "Completar",
     "unread": "No entendí ningún movimiento. Cambiá el texto o cargalo a mano.",
@@ -879,6 +879,21 @@
     "showExamples": "Ver ejemplos",
     "hideExamples": "Ocultar ejemplos",
     "examplesHint": "Tocá uno y se escribe arriba",
+    "voice": {
+      "record": "Grabar",
+      "stop": "Terminar de grabar",
+      "sending": "Pasando a texto…",
+      "tapToTalk": "Tocá y hablá",
+      "limit": "(máx. 1 minuto)",
+      "tapToStop": "Tocá para terminar",
+      "ending": "Quedan 10 segundos. Al llegar a 1:00 se corta solo y no se pierde nada.",
+      "errors": {
+        "denied": "No hay permiso para el micrófono. Activalo en los ajustes del teléfono, o escribí.",
+        "quota": "Se acabó el audio a texto por hoy. Escribí o pegá.",
+        "failed": "No se pudo pasar a texto. Probá grabar de nuevo.",
+        "silent": "No se escuchó nada. Probá de nuevo."
+      }
+    },
     "examples": {
       "sharedExpense": {
         "title": "Gasto de los dos",

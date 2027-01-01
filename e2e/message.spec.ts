@@ -22,3 +22,41 @@ test('fills a movement from a message and saves nothing by itself', async ({ pag
   await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('quick-add-category')).toHaveValue('')
 })
+
+test('writes in the message what was said into the microphone', async ({ page }) => {
+  // No real microphone or model here: what is checked is the screen between the two.
+  await page.addInitScript(() => {
+    class Recorder {
+      state = 'inactive'
+      ondataavailable: ((event: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      start() {
+        this.state = 'recording'
+      }
+      stop() {
+        this.state = 'inactive'
+        this.ondataavailable?.({ data: new Blob(['voice']) })
+        this.onstop?.()
+      }
+    }
+    Object.defineProperty(window, 'MediaRecorder', { value: Recorder })
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: () => Promise.resolve({ getTracks: () => [] }) },
+    })
+  })
+  await page.route('**/api/transcriptions', (route) =>
+    route.fulfill({ json: { text: 'pagué 1234 pesos hoy para los dos' } }),
+  )
+  await page.goto('/')
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('open-message').click()
+
+  await page.getByTestId('voice-button').click()
+  await expect(page.getByText('Tocá para terminar')).toBeVisible()
+  await expect(page.getByTestId('message-complete')).toBeHidden()
+  await page.getByTestId('voice-button').click()
+
+  await expect(page.getByTestId('message-text')).toHaveValue(/1234 pesos/)
+  await page.getByTestId('message-complete').click()
+  await expect(page.getByTestId('quick-add-amount')).toHaveValue('1.234,00')
+})

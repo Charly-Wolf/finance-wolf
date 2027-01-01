@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
 import BottomSheet from '../../components/BottomSheet.vue'
+import VoiceRecorder from '../../components/VoiceRecorder.vue'
 import { useViewer } from '../../composables/useViewer'
 import { exampleKeys, exampleTextKey, type ExampleKey } from './examples'
 
@@ -20,8 +21,8 @@ const { me } = useViewer()
 const showExamples = ref(false)
 const pasteFailed = ref(false)
 
-// After the sheet takes the focus for itself.
-onMounted(() => nextTick(() => field.value?.focus()))
+/** A recording is on its way to the field. */
+const recording = ref(false)
 watch(text, () => emit('edit'))
 
 /** Read only on this tap; the phone may refuse, and pasting in the field still works. */
@@ -38,17 +39,19 @@ async function paste() {
   }
 }
 
-const exampleText = (example: ExampleKey) => t(exampleTextKey(example, me.value))
-
-function write(example: ExampleKey) {
-  text.value = exampleText(example)
+function say(said: string) {
+  text.value = said
   showExamples.value = false
   pasteFailed.value = false
 }
 
+const exampleText = (example: ExampleKey) => t(exampleTextKey(example, me.value))
+
+const write = (example: ExampleKey) => say(exampleText(example))
+
 function submit() {
-  // Completar is not on screen while the examples are.
-  if (!showExamples.value && props.ready && text.value.trim()) emit('complete')
+  // Completar is not on screen while the examples are, nor while recording.
+  if (!showExamples.value && !recording.value && props.ready && text.value.trim()) emit('complete')
 }
 </script>
 
@@ -58,20 +61,27 @@ function submit() {
       <h2 id="message-title">{{ t('message.title') }}</h2>
       <button type="button" @click="emit('close')">{{ t('entry.close') }}</button>
     </div>
+    <VoiceRecorder @text="say" @busy="recording = $event" />
     <textarea
       ref="field"
       v-model="text"
       rows="3"
+      :readonly="recording"
       data-testid="message-text"
       :aria-label="t('message.title')"
       :placeholder="t('message.placeholder')"
     />
     <p v-if="unread" class="warn" role="alert">{{ t('message.unread') }}</p>
     <p v-if="pasteFailed" class="warn" role="alert">{{ t('message.pasteFailed') }}</p>
-    <button v-if="!showExamples" type="button" data-testid="message-paste" @click="paste">
+    <button
+      v-if="!showExamples && !recording"
+      type="button"
+      data-testid="message-paste"
+      @click="paste"
+    >
       <AppIcon name="copy" />{{ t('message.paste') }}
     </button>
-    <template v-else>
+    <template v-else-if="!recording">
       <h3>{{ t('message.examplesHint') }}</h3>
       <button
         v-for="example in exampleKeys"
@@ -89,6 +99,7 @@ function submit() {
       </button>
     </template>
     <button
+      v-if="!recording"
       type="button"
       data-testid="message-examples"
       :aria-expanded="showExamples"
@@ -98,7 +109,7 @@ function submit() {
       <span aria-hidden="true">{{ showExamples ? '▴' : '▾' }}</span>
     </button>
     <button
-      v-if="!showExamples"
+      v-if="!showExamples && !recording"
       class="primary"
       data-testid="message-complete"
       :disabled="!ready || !text.trim()"

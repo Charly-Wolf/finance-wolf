@@ -1,10 +1,10 @@
 # Finance Wolf: handoff
 
-Snapshot: 2027-01-02, on top of commit `d376d80`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
+Snapshot: 2027-01-03, on top of commit `fe3c57b`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
-- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. FW-156 to FW-159 (say a movement in one sentence) are done; FW-160 (audio to text route) in Review. Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
-- **Pending:** own microphone (FW-161): design approved, not coded; real Whisper not tried yet. FW-162 (button icons, example arrow) in Review: check it on both phones. Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
+- Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. FW-156 to FW-159 (say a movement in one sentence) are done. Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
+- **Pending:** own microphone (FW-161) and FW-160 in Review: real Whisper not tried yet (Mac, then both phones after the deploy). FW-162 (button icons, example arrow) in Review: check it on both phones. Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).
 - Message rules (owner, 2027-01-01): dollars with no "para" are asked unless someone is named as buying them ("Daniela compró"); Daniela paying in pesos, and income in pesos, use the common account.
 - Decided: transfers and settlements also ask about the opening; with no live opening a marked entry is only voided; dollar purchases are edited in their own form (FW-152), settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt; Carlos alone checks Galicia and Mercado Pago.

@@ -41,6 +41,7 @@ import {
   movementPageSchema,
   type MovementPage,
   type MovementsQuery,
+  transcriptionSchema,
 } from '@finance-wolf/shared'
 import { apiFetch } from './apiFetch'
 
@@ -139,6 +140,18 @@ export async function fetchAccounts(): Promise<Account[]> {
     throw new Error('The account response is invalid')
   }
   return body
+}
+
+/** The words of a recording. */
+export async function transcribe(audio: string): Promise<string> {
+  const body = await requestJson('/api/transcriptions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ audio }),
+    // A stalled connection must not leave the sheet waiting.
+    signal: AbortSignal.timeout(30_000),
+  })
+  return transcriptionSchema.parse(body).text
 }
 
 export async function fetchOpening(): Promise<LiveOpening | null> {

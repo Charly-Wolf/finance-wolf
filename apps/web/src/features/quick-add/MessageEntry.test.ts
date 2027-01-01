@@ -3,6 +3,7 @@ import AppIcon from '../../components/AppIcon.vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../../i18n'
 import { forgetKeptSavers } from '../../lib/entrySaver'
+import { fakeVoice } from '../../components/voiceFake'
 import { usdAccounts } from '../../lib/usdFixtures'
 import QuickAddScreen from './QuickAddScreen.vue'
 
@@ -157,6 +158,27 @@ describe('a movement from a message', () => {
     expect(row.getComponent(AppIcon).props('name')).toBe('insert')
     expect(wrapper.find('[data-testid="copy-rent"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Copiar')
+  })
+
+  it('writes what was said in the field, and hides the rest while recording', async () => {
+    const { wrapper } = await open('nos vemos el 5')
+    fakeVoice()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(Response.json({ text: 'pagué la luz' }))),
+    )
+    const mic = wrapper.get('[data-testid="voice-button"]')
+
+    await mic.trigger('click')
+    await flushPromises()
+    expect(wrapper.find('[data-testid="message-complete"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="message-paste"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="message-examples"]').exists()).toBe(false)
+    expect(wrapper.get('[data-testid="message-text"]').attributes('readonly')).toBeDefined()
+    await mic.trigger('click')
+
+    await vi.waitFor(() => expect(value(wrapper, 'message-text')).toBe('pagué la luz'))
+    expect(wrapper.find('[data-testid="message-complete"]').exists()).toBe(true)
   })
 
   it('keeps a text it does not understand', async () => {
