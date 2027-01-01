@@ -15,6 +15,13 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-140** (S) `npm run mockups` shows what it is doing. Approved idea "Visual output in all our own scripts"
+  (2027-01-01), this script first; `shot`, `./ship` and `./backup` stay in `docs/ideas.md`.
+  - A progress bar with the count of figures and the screen being compared.
+  - Colours, and a final summary with icons: changed, added, removed, or nothing changed.
+  - Plain lines without colour or redraws when the output is not a terminal, and with `NO_COLOR`.
+  - No new dependencies (`node:util`, `process.stdout`). The comparison and the gallery do not change.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust
@@ -35,6 +42,10 @@ All its cards are done.
 
 Inspired by the icon, without a redesign. It does not block closing the phase. The owner compared other palettes and kept
 the current colours, so FW-126 (indigo) was dropped (2026-12-31).
+
+### Part D: tools the owner runs
+
+It does not block closing the phase. FW-140 is in Review.
 
 ## Phase 2: Sierra bills
 

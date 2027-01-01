@@ -14,6 +14,7 @@
     "dev.ts",
     "restore-drill.ts",
     "mockups.ts",
+    "mockup-report.ts",
     "e2e-server.ts",
     "shot.ts"
   ],

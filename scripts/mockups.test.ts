@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { diffItems, prepareComparison, type Item } from './mockups.ts'
+import { diffItems, prepareComparison, type Item, type Progress } from './mockups.ts'
 
 const folders: string[] = []
 
@@ -66,15 +66,21 @@ async function prepare(
   }
 
   const captured: string[] = []
-  const changes = await prepareComparison(root, git, async (path) => {
-    captured.push(path.slice(join(root, 'docs/mockups/').length))
-    return { picture: await capture(path), items: items(path) }
-  })
+  const progress: Progress[] = []
+  const changes = await prepareComparison(
+    root,
+    git,
+    async (path) => {
+      captured.push(path.slice(join(root, 'docs/mockups/').length))
+      return { picture: await capture(path), items: items(path) }
+    },
+    (step) => progress.push(step),
+  )
   const current = (name: string) => {
     const path = join(root, 'docs/mockups/.current', name)
     return existsSync(path) ? readFileSync(path, 'utf8') : undefined
   }
-  return { changes, current, captured }
+  return { changes, current, captured, progress }
 }
 
 afterEach(() => {
@@ -196,6 +202,22 @@ describe('mockup comparison', () => {
       expect(changes.changed).toEqual(['pulse.html'])
     },
   )
+
+  it('reports each figure before comparing it, with how many there are', async () => {
+    const { progress } = await prepare(
+      { 'index.html': index('pulse.html', 'pulse.html#open'), 'pulse.html': 'a' },
+      {
+        'index.html': index('pulse.html', 'pulse.html#open', 'pulse.html#new'),
+        'pulse.html': 'a2',
+      },
+    )
+
+    expect(progress).toEqual([
+      { done: 0, total: 2, figure: 'pulse.html' },
+      { done: 1, total: 2, figure: 'pulse.html#open' },
+      { done: 2, total: 2, figure: '' },
+    ])
+  })
 
   it('copies the committed pictures of a subfolder', async () => {
     const same = { 'index.html': index('pulse.html'), 'pulse.html': 'a', 'logos/arba.png': 'png' }

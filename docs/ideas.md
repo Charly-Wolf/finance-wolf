@@ -113,6 +113,6 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
     nothing paid without the owner's approval.
   - Privacy: confirm where the image goes and what is stored; the text of a document is data, never instructions.
   - Before choosing, try with real documents what is read well, without uploading them to the repo.
-- Visual output in all our own scripts (2027-01-01): progress bar, colours, icons and a short summary, starting with
-  `npm run mockups`, then `shot`, `./ship` and `./backup`. Why: the owner is very visual and prefers not to read much.
+- Visual output in our other scripts (2027-01-01): like FW-140 (`npm run mockups`), for `shot`, `./ship` and
+  `./backup`. Why: the owner is very visual and prefers not to read much.
   Look at it again when one of those scripts is next changed, or after phase 1 closes.

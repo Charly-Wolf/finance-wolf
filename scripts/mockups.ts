@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser } from '@playwright/test'
+import { createReporter } from './mockup-report.ts'
 
 const folder = 'docs/mockups'
 export type Git = (args: string[]) => Buffer
@@ -16,6 +17,8 @@ export type Capture = (path: string) => Promise<{ picture: Buffer; items: Item[]
 export type Marks = { before: string[]; after: string[] }
 /** The `src` of gallery frames: those that differ in each view, and those without a committed one. */
 export type Figures = { carlos: string[]; daniela: string[]; added: string[] }
+/** The figure about to be compared, after `done` of `total`; no figure once all are. */
+export type Progress = { done: number; total: number; figure: string }
 type ViewMarks = { carlos: Record<string, Marks>; daniela: Record<string, Marks> }
 export type Changes = {
   changed: string[]
@@ -75,7 +78,12 @@ export function diffItems(before: Item[], after: Item[]): Marks {
   return marks
 }
 
-async function compareFigures(mockups: string, screens: string[], capture: Capture) {
+async function compareFigures(
+  mockups: string,
+  screens: string[],
+  capture: Capture,
+  onProgress: (progress: Progress) => void,
+) {
   const read = (folder: string) => {
     const path = join(folder, 'index.html')
     return existsSync(path) ? figuresIn(readFileSync(path, 'utf8')) : []
@@ -91,12 +99,11 @@ async function compareFigures(mockups: string, screens: string[], capture: Captu
 
   const figures: Figures = { carlos: [], daniela: [], added: [] }
   const marks: ViewMarks = { carlos: {}, daniela: {} }
-  for (const { src, views } of read(mockups)) {
-    if (!screens.includes(pageOf(src))) continue
-    if (!before.has(src)) {
-      figures.added.push(src)
-      continue
-    }
+  const shown = read(mockups).filter(({ src }) => screens.includes(pageOf(src)))
+  figures.added.push(...shown.filter(({ src }) => !before.has(src)).map(({ src }) => src))
+  const compared = shown.filter(({ src }) => before.has(src))
+  for (const [done, { src, views }] of compared.entries()) {
+    onProgress({ done, total: compared.length, figure: src })
     const carlos = await compare(src)
     const daniela = views ? await compare(danielaSource(src)) : carlos
     for (const [view, found] of [
@@ -108,6 +115,9 @@ async function compareFigures(mockups: string, screens: string[], capture: Captu
       if (found.before.length + found.after.length > 0) marks[view][src] = found
     }
   }
+  if (compared.length > 0) {
+    onProgress({ done: compared.length, total: compared.length, figure: '' })
+  }
   return { figures, marks }
 }
 
@@ -116,6 +126,7 @@ export async function prepareComparison(
   root: string,
   git: Git,
   capture: Capture,
+  onProgress: (progress: Progress) => void = () => {},
 ): Promise<Changes> {
   const mockups = join(root, folder)
   const target = join(mockups, '.current')
@@ -162,7 +173,7 @@ export async function prepareComparison(
   const existing = onDisk.filter((name) => committed.has(name))
   const { figures, marks } = untouched
     ? { figures: { carlos: [], daniela: [], added: [] }, marks: { carlos: {}, daniela: {} } }
-    : await compareFigures(mockups, existing, capture)
+    : await compareFigures(mockups, existing, capture, onProgress)
   const marked = new Set(Object.values(figures).flat().map(pageOf))
   const changes: Changes = {
     changed: existing.filter((name) => marked.has(name)),
@@ -256,20 +267,27 @@ async function screenshot(browser: Browser, path: string) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const root = fileURLToPath(new URL('../', import.meta.url))
+  const report = createReporter({
+    plain: !process.stdout.isTTY || Boolean(process.env.NO_COLOR),
+    write: (text) => process.stdout.write(text),
+  })
   let browser: Promise<Browser> | undefined
-  const changes = await prepareComparison(
-    root,
-    (args) => execFileSync('git', args, { cwd: root }),
-    async (path) => screenshot(await (browser ??= chromium.launch()), path),
-  )
-  await (await browser)?.close()
-  for (const kind of ['changed', 'added', 'removed'] as const) {
-    if (changes[kind].length > 0) console.log(`${kind}: ${changes[kind].join(', ')}`)
+  try {
+    const changes = await prepareComparison(
+      root,
+      (args) => execFileSync('git', args, { cwd: root }),
+      async (path) => screenshot(await (browser ??= chromium.launch()), path),
+      report.progress,
+    )
+    report.summary(changes)
+    const gallery = join(root, folder, 'index.html')
+    const opened = process.platform === 'darwin' && spawnSync('open', [gallery]).status === 0
+    report.gallery(gallery, opened)
+  } catch (error) {
+    report.failed(error)
+    process.exitCode = 1
+  } finally {
+    // A browser that did not start is already reported.
+    await (await browser?.catch(() => undefined))?.close()
   }
-  for (const [view, sources] of Object.entries(changes.figures)) {
-    if (sources.length > 0) console.log(`figures (${view}): ${sources.join(', ')}`)
-  }
-  const gallery = join(root, folder, 'index.html')
-  const opened = process.platform === 'darwin' && spawnSync('open', [gallery]).status === 0
-  if (!opened) console.log(`Open ${gallery}`)
 }

@@ -53,6 +53,8 @@ FW-072 and FW-073 are now part of these cards.
 
 Usable today for entries dated from 2026-12-29.
 
+**Part D, tools the owner runs:** FW-140. It does not block closing the phase.
+
 ## Phase 2: Sierra bills
 
 **Goal:** water, electricity, ABL and ARBA of the cabin, with due dates and portal links, paid from the
