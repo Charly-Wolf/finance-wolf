@@ -39,7 +39,44 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
-All its cards are done.
+- **FW-155 (M) Warn about a possible duplicate** (mockup first; does not block closing the phase)
+  - Type: App
+  - Summary: Ask before saving something that looks already entered.
+  - Why: both siblings may enter the same movement.
+  - Acceptance: saving a new expense, income, transfer or dollar purchase with the same kind, amount, currency and
+    account as another one dated up to 3 days before or after asks first, showing that one. A different category still asks.
+  - Acceptance: "No guardar, es el mismo" stores nothing and keeps the form; "Es otro, guardar igual" saves it once.
+  - Acceptance: voided entries do not count, nor does a retry of the same save. If the check fails, it saves as usual.
+  - Acceptance: nothing private to the other person is shown or hinted at.
+  - Out of scope: corrections of a movement, bill payments, and reading a pasted or dictated message.
+  - Plan: a pure rule in `packages/shared`, over the list of `GET /api/transactions` (already filtered by
+    `privacy.ts`); a sheet in `features/quick-add`, called before `saver.save`. No migration, API change or dependency.
+  - Plan: mockup `quick-add.html#duplicate`. Full e2e, because a new save step touches every form.
+
+- **FW-156 (M) Understand a movement written in plain words** (after FW-155; does not block closing the phase)
+  - Type: App
+  - Summary: Turn a sentence like "compré 100 dólares a 1500 ayer" into the data of a movement.
+  - Acceptance: reads the kind, amounts, currency, rate, date, person, account and category of an expense, income, transfer or
+    dollar purchase, in any order, with or without accents, also as dictated ("cien dólares a mil quinientos", "500 mil").
+  - Acceptance: what is missing or doubtful (two possible amounts, "para mí", which is whoever wrote it) is reported as
+    such, never guessed: above all, who it is for and who paid.
+  - Acceptance: a text it does not understand gives no movement. One movement per message.
+  - Plan: a pure function in `packages/shared` with fixed rules: no AI, dependency or network. Test it with many ways of
+    saying the same, all with invented amounts.
+  - Questions: 3 or 4 real messages and dictations from the owner, with invented amounts, before coding.
+- **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
+  - Type: App
+  - Summary: Say it in one sentence and only check the form.
+  - Acceptance: in a new movement, a button with two little stars opens a sheet to paste, type or dictate with the
+    microphone of the phone keyboard. "+" still opens the usual form, with no extra step.
+  - Acceptance: it fills the current forms, marks what came from the message and what is missing, and saves nothing by
+    itself. A text it does not understand is kept, and the form can be filled by hand.
+  - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
+  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the stars move once on opening, and not
+    at all with "reduce motion".
+  - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
+  - Questions: where the button goes (recommended: top right, so it never covers a field) and its look (recommended:
+    filled with the violet of the logo, which `docs/design-system.md` forbids on buttons today: it would be the exception).
 
 ### Part C: design system
 

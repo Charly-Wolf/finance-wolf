@@ -73,9 +73,6 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
   - Trends: for example, whether more or fewer dollars are bought each month.
   - Others: a bill much higher than usual, a monthly movement missing this month, a possible duplicate, a rent
     update due by contract.
-  - Duplicate warning when saving (2027-01-01): if a movement with the same type, amount, currency and account and a
-    close date exists, show it and ask "¿Guardar igual?"; it never blocks. Why: both siblings load the same things.
-    Can go first, on its own: no AI. Review: when choosing the next card.
   - Where: a chip on the movement for a single fact; one or two alerts on Resumen, only if there is something to
     look at; a screen with history and trends later.
   - Rules: each alert explains which data it was calculated from; it can be dismissed; it never changes data; it
@@ -122,6 +119,3 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
   end quietly. Found while checking FW-143. No date set to review it.
 - CI: "Install the browser" must not hang (2027-01-01). Since 2026-12-30 it already retries once after 90 s, within
   5 minutes. Why: still wanted. Review: when it hangs or fails again.
-- Paste a message to load a movement (2027-01-01): either sibling pastes a WhatsApp text with a flexible template and
-  the app fills in the form to confirm; read with fixed rules, no AI, and it asks for what it does not understand.
-  Why: no screenshot needed. Review: after the duplicate warning, before loading from a photo or PDF.
