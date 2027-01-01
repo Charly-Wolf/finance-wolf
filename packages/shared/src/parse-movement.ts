@@ -191,12 +191,17 @@ function forWhomIn(text: string, author: Person): Person | 'both' | undefined {
   return personNames.find(([, names]) => new RegExp(`\\bpara (${names})\\b`).test(text))?.[0]
 }
 
-/** Who did it: named before the verb, or the writer when it is said in first person. */
+/** Who is named as doing it, not as receiving it. */
+function namedActors(text: string): Person[] {
+  return personNames
+    .filter(([, names]) => new RegExp(`(?<!\\b(?:para|a|de) )\\b(${names})\\b`).test(text))
+    .map(([person]) => person)
+}
+
+/** Who did it: named, or the writer when it is said in first person. */
 function actorIn(text: string, author: Person): Person | undefined {
-  const named = personNames.find(([, names]) =>
-    new RegExp(`(?<!\\b(?:para|a|de) )\\b(${names})\\b`).test(text),
-  )
-  if (named) return named[0]
+  const [named] = namedActors(text)
+  if (named) return named
   return /\b(pague|gaste|compre|cambie|saque|retire)\b/.test(text) ? author : undefined
 }
 
@@ -247,7 +252,17 @@ export function parseMovement(
   const { date, rest } = takeDate(plain(message), today)
   const tokens = rest.match(/u\$s|us\$|\$|€|\d+(?:[.,]\d+)*|[a-z]+/g) ?? []
   const text = tokens.join(' ')
-  const amounts = amountsIn(tokens)
+  // "para los dos" counts people, not money.
+  const amounts = amountsIn(
+    tokens.filter(
+      (token, at) =>
+        !(
+          token === 'dos' &&
+          /^(para|entre|de) l[oa]s$/.test(`${tokens[at - 2]} ${tokens[at - 1]}`) &&
+          !scales.has(tokens[at + 1] ?? '')
+        ),
+    ),
+  )
   if (!amounts.length) return undefined
   // Money from one sibling to the other is not one of the movements read here.
   if (/\ble (pague|pago|transferi|transfirio|pase|paso)\b/.test(text)) return undefined
@@ -297,7 +312,11 @@ export function parseMovement(
       else if (rate && Math.abs(rate * dollarsBought - pesos) >= 1) doubtful.push('rate')
       else result.rate = String(Number((pesos / dollarsBought).toFixed(6)))
     }
-    if (forWhom) result.forWhom = forWhom
+    // Dollars bought by someone named are theirs; "compré" alone does not say whose they are.
+    const buyers = namedActors(text)
+    // Two buyers leave it to be asked.
+    const owner = forWhom ?? (buyers.length === 1 ? buyers[0] : undefined)
+    if (owner) result.forWhom = owner
     else missing.push('forWhom')
     return result
   }

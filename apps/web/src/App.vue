@@ -104,10 +104,14 @@ onMounted(checkSession)
         "
         :menu-label="session === 'signed-in' && !inSettings ? t('navigation.settings') : undefined"
         :back-label="session === 'signed-in' && inSettings ? t('navigation.back') : undefined"
+        :stars-label="
+          session === 'signed-in' && screen === 'quick-add' ? t('message.open') : undefined
+        "
         :icon="screen === 'history' ? 'list' : undefined"
         @close="close"
         @settings="openSettings"
         @back="back"
+        @stars="quickAdd?.openMessage()"
       />
 
       <SessionGate v-if="session !== 'signed-in'" class="screen-content" />

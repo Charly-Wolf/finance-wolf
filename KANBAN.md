@@ -17,6 +17,8 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+## Review
+
 - **FW-157 (M) Add a movement by pasting, typing or dictating it** (mockup first, after FW-156; does not block closing the phase)
   - Type: App
   - Summary: Say it in one sentence and only check the form.
@@ -26,15 +28,10 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
     itself. A text it does not understand is kept, and the form can be filled by hand.
   - Acceptance: a "Pegar" button reads the clipboard only when tapped; if the phone refuses, pasting in the field still works.
   - Acceptance: the sheet has typical examples to copy and send by WhatsApp. The message is neither stored nor sent.
-  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the stars move once on opening, and not
-    at all with "reduce motion".
+  - Acceptance: dictating works on Android (Carlos) and on the iPhone (Daniela); the button carries a "BETA" tag and
+    alternates stars and pencil, the stars longest; only still stars with "reduce motion".
   - Out of scope: an own microphone button (needs AI), sharing straight from WhatsApp, photos and PDFs.
-  - Questions: where the button goes (recommended: top right, so it never covers a field) and its look (recommended:
-    filled with the violet of the logo, which `docs/design-system.md` forbids on buttons today: it would be the exception).
-  - Plan: mockup `quick-add.html#paste`, `#paste-filled`, `#paste-unread` and `#from-message`, waiting for approval; then add
-    the violet button to both design system files.
-
-## Review
+  - Built (2027-01-01): full e2e green. Left: the phone checks (dictating, Pegar, stars) after the deploy.
 
 - **FW-156 (M) Understand a movement written in plain words** (after FW-155; does not block closing the phase)
   - Type: App

@@ -14,9 +14,11 @@ defineProps<{
   menuLabel?: string | undefined
   /** Given, an arrow with this name takes the place of the brand. */
   backLabel?: string | undefined
+  /** Given with `closeLabel`, the violet button of the stars with this name. */
+  starsLabel?: string | undefined
   icon?: 'wallet' | 'list' | 'file' | undefined
 }>()
-const emit = defineEmits<{ close: []; settings: []; back: [] }>()
+const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
 </script>
 
 <template>
@@ -51,6 +53,18 @@ const emit = defineEmits<{ close: []; settings: []; back: [] }>()
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
     </div>
+    <button
+      v-if="closeLabel && starsLabel"
+      type="button"
+      class="stars"
+      data-testid="open-message"
+      :aria-label="starsLabel"
+      @click="emit('stars')"
+    >
+      <AppIcon name="stars" />
+      <AppIcon name="pencil" />
+      <span class="beta" aria-hidden="true">BETA</span>
+    </button>
     <button
       v-if="person && menuLabel && !closeLabel"
       type="button"
@@ -148,6 +162,89 @@ h1 {
 
 .back :deep(.icon) {
   transform: rotate(180deg);
+}
+
+/* The one button in a colour of the logo. */
+.stars {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--logo-violet);
+  color: var(--on-fill);
+}
+
+/* One icon at a time, the stars for most of each turn. */
+.stars .icon {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.stars .icon:nth-of-type(1) {
+  opacity: 1;
+}
+
+.beta {
+  position: absolute;
+  top: -5px;
+  left: -14px;
+  border: 1px solid var(--warn);
+  border-radius: var(--radius-pill);
+  background: var(--warn-soft);
+  padding: 1px 6px;
+  color: var(--warn-text);
+  font-size: var(--font-xs);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* In longhands: the build drops the duration of `animation: 5s infinite`. */
+  .stars .icon {
+    animation-duration: 5s;
+    animation-iteration-count: infinite;
+  }
+
+  .stars .icon:nth-of-type(1) {
+    animation-name: icon-first;
+  }
+
+  .stars .icon:nth-of-type(2) {
+    animation-name: icon-second;
+  }
+}
+
+@keyframes icon-first {
+  0%,
+  75%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+
+  80%,
+  95% {
+    opacity: 0;
+    transform: scale(0.4) rotate(40deg);
+  }
+}
+
+@keyframes icon-second {
+  0%,
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-40deg);
+  }
+
+  80%,
+  95% {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* The avatar opens Ajustes; the gear says where it leads. */

@@ -29,14 +29,15 @@ const parse = (text: string, author: 'C' | 'D' = 'C') =>
   parseMovement(text, { today: '2027-01-02', author, accounts })
 
 describe('the messages of the owner', () => {
-  it('reads a dollar purchase and asks whom the dollars are for', () => {
+  it('reads a dollar purchase and gives the dollars to whoever is named as buying', () => {
     expect(parse('daniela compro dolares ayer por 300 usd con 600000 ars')).toEqual({
       kind: 'fx',
       date: '2027-01-01',
       usdMinor: 30_000,
       arsMinor: 60_000_000,
       rate: '2000',
-      missing: ['forWhom'],
+      forWhom: 'D',
+      missing: [],
       doubtful: [],
     })
   })
@@ -146,6 +147,35 @@ describe('other ways of saying it', () => {
 
   it('leaves the account of Carlos unsaid', () => {
     expect(parse('pagué 100 pesos de luz')?.missing).toContain('account')
+  })
+
+  it('does not take the "dos" of "para los dos" for an amount', () => {
+    expect(parse('compré 100 dólares a 1500 para los dos')).toMatchObject({
+      usdMinor: 10_000,
+      arsMinor: 15_000_000,
+      forWhom: 'both',
+    })
+    expect(parse('pagué 500 para los dos')).toMatchObject({ amountMinor: 50_000 })
+  })
+
+  it('keeps the "dos" of an amount that follows "los"', () => {
+    expect(parse('pagué los dos mil de luz')).toMatchObject({ amountMinor: 200_000 })
+  })
+
+  it.each([
+    ['daniela compró 100 dólares a 1500', 'D'],
+    ['carlos compro 100 dolares a 1500', 'C'],
+    ['daniela compró 100 dólares a 1500 para carlos', 'C'],
+    ['daniela compró 100 dólares a 1500 para los dos', 'both'],
+    ['compré 100 dólares a 1500', undefined],
+  ])('gives the dollars to whoever is named as buying them: %s', (text, forWhom) => {
+    expect(parse(text)?.forWhom).toBe(forWhom)
+  })
+
+  it('asks whose the dollars are when both are named as buying them', () => {
+    const found = parse('carlos y daniela compraron dólares, 200 usd con 300000 ars')
+    expect(found?.forWhom).toBeUndefined()
+    expect(parse('carlos y daniela compro 200 usd con 300000 ars')?.forWhom).toBeUndefined()
   })
 
   it('reports two possible amounts', () => {

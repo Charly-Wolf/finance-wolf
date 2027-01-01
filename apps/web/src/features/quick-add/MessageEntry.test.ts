@@ -1,0 +1,141 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createI18nInstance } from '../../i18n'
+import { forgetKeptSavers } from '../../lib/entrySaver'
+import { usdAccounts } from '../../lib/usdFixtures'
+import QuickAddScreen from './QuickAddScreen.vue'
+
+const lawn = {
+  id: '00000000-0000-4000-8000-000000000009',
+  code: 'P:Lawn',
+  kind: 'expense',
+  owner: null,
+  currency: 'ARS',
+  archived: false,
+  category: { name: 'Corte de pasto', group: 'other', icon: 'zap', turns: false },
+}
+
+const light = {
+  ...lawn,
+  id: '00000000-0000-4000-8000-000000000010',
+  code: 'P:Power',
+  category: { ...lawn.category, name: 'Electricidad', turns: true },
+}
+
+async function open(text: string) {
+  const fetchMock = vi.fn((url: string | URL | Request) =>
+    Promise.resolve(
+      String(url) === '/api/accounts'
+        ? Response.json([...usdAccounts, lawn, light])
+        : String(url).includes('rotation')
+          ? Response.json({ period: '2027-01', responsible: 'D' })
+          : Response.json({}, { status: 500 }),
+    ),
+  )
+  vi.stubGlobal('fetch', fetchMock)
+  const wrapper = mount(QuickAddScreen, {
+    global: { plugins: [createI18nInstance()] },
+    attachTo: document.body,
+  })
+  await flushPromises()
+  ;(wrapper.vm as unknown as { openMessage: () => void }).openMessage()
+  await flushPromises()
+  await wrapper.get('[data-testid="message-text"]').setValue(text)
+  await wrapper.get('[role="dialog"]').trigger('submit')
+  await flushPromises()
+  return { wrapper, fetchMock }
+}
+
+const value = (wrapper: Awaited<ReturnType<typeof open>>['wrapper'], id: string) =>
+  (wrapper.get(`[data-testid="${id}"]`).element as HTMLInputElement).value
+
+const pressed = (wrapper: Awaited<ReturnType<typeof open>>['wrapper'], prefix: string) =>
+  wrapper.findAll(`[data-testid^="${prefix}"][aria-pressed="true"]`).length
+
+afterEach(() => {
+  forgetKeptSavers()
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+describe('a movement from a message', () => {
+  it('fills the form and saves nothing', async () => {
+    const { wrapper, fetchMock } = await open('pagué corte de pasto hoy 50000 pesos para los dos')
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(value(wrapper, 'quick-add-amount')).toBe('50.000,00')
+    expect(value(wrapper, 'quick-add-category')).toBe(lawn.id)
+    expect(wrapper.text()).toContain('Completado con tu mensaje')
+    expect(fetchMock.mock.calls.every(([url]) => !String(url).includes('transactions'))).toBe(true)
+    expect((wrapper.vm as unknown as { dirty: boolean }).dirty).toBe(true)
+  })
+
+  it('leaves what is missing to be chosen, and asks for it on saving', async () => {
+    const { wrapper } = await open('pagué corte de pasto 50000')
+
+    expect(pressed(wrapper, 'preset-')).toBe(0)
+    expect(wrapper.findAll('input[name="quick-add-funding"]:checked')).toHaveLength(0)
+    expect(wrapper.text()).toContain('el mensaje no dice la moneda')
+    expect(wrapper.text()).toContain('Falta: el mensaje no lo dice')
+    expect(wrapper.find('[data-testid="quick-add-effect"]').exists()).toBe(false)
+
+    await wrapper.get('form.quick-add__form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Elegí para quién es')
+
+    await wrapper.get('[data-testid="preset-mine"]').trigger('click')
+    expect(pressed(wrapper, 'preset-')).toBe(1)
+    expect(wrapper.findAll('input[name="quick-add-funding"]:checked')).toHaveLength(0)
+  })
+
+  it('chooses nobody again when the turn suggestion goes away', async () => {
+    const { wrapper } = await open('pagué la luz 50000 pesos con la cuenta común')
+    const category = wrapper.get('[data-testid="quick-add-category"]')
+
+    await category.setValue(light.id)
+    await flushPromises()
+    expect(pressed(wrapper, 'preset-')).toBe(1)
+    await category.setValue(lawn.id)
+    await flushPromises()
+
+    expect(pressed(wrapper, 'preset-')).toBe(0)
+  })
+
+  it('fills a dollar purchase and asks whose the dollars are', async () => {
+    const { wrapper } = await open('compré 100 dólares a 1500')
+
+    expect(value(wrapper, 'usd-usd')).toBe('100,00')
+    expect(value(wrapper, 'usd-ars')).toBe('150.000,00')
+    expect(pressed(wrapper, 'usd-owner-')).toBe(0)
+    await wrapper.get('form.quick-add__form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Elegí para quién son')
+  })
+
+  it('keeps the pesos said when the purchase turns into a split withdrawal', async () => {
+    const { wrapper } = await open('compré 100 dólares a 1500')
+
+    await wrapper.get('[data-testid="usd-owner-split"]').trigger('click')
+
+    expect(value(wrapper, 'usd-used')).toBe('150.000,00')
+    expect(value(wrapper, 'usd-withdrawn')).toBe('')
+  })
+
+  it('keeps what was typed when there is no text to paste', async () => {
+    const { wrapper } = await open('nos vemos el 5')
+    vi.stubGlobal('navigator', { clipboard: { readText: () => Promise.resolve('') } })
+
+    await wrapper.get('[data-testid="message-paste"]').trigger('click')
+    await flushPromises()
+
+    expect(value(wrapper, 'message-text')).toBe('nos vemos el 5')
+    expect(wrapper.text()).toContain('No se pudo pegar')
+  })
+
+  it('keeps a text it does not understand', async () => {
+    const { wrapper } = await open('nos vemos el 5')
+
+    expect(wrapper.text()).toContain('No entendí ningún movimiento')
+    expect(value(wrapper, 'message-text')).toBe('nos vemos el 5')
+  })
+})

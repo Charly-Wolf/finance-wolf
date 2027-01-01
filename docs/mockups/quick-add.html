@@ -12,7 +12,14 @@
     .segmented.kinds > span { position: relative; flex: 1 1 auto; padding: 10px 4px; }
     .segmented.kinds > span + span::before { content: ''; position: absolute; top: calc(50% - 8px); left: -1px; width: 2px; height: 16px; border-radius: 1px; background: #aab1bd; }
     .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
-    .stars { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); }
+    .stars { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); position: relative; }
+    .stars .i { grid-area: 1 / 1; opacity: 0; animation: 5s infinite; }
+    .stars .i:nth-of-type(1) { animation-name: icon-first; }
+    .stars .i:nth-of-type(2) { animation-name: icon-second; }
+    @keyframes icon-first { 0%, 75% { opacity: 1; transform: none; } 80%, 95% { opacity: 0; transform: scale(.4) rotate(40deg); } 100% { opacity: 1; transform: none; } }
+    @keyframes icon-second { 0%, 75%, 100% { opacity: 0; transform: scale(.4) rotate(-40deg); } 80%, 95% { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .stars .i { animation: none; } .stars .i:nth-of-type(1) { opacity: 1; } }
+    .beta { position: absolute; left: -14px; top: -5px; padding: 1px 6px; border: 1px solid var(--warn); border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn-text); font-size: var(--font-xs); font-weight: 700; }
     .paste { min-height: 96px; align-items: flex-start; }
     .from { font-size: var(--font-s); font-weight: 600; color: var(--logo-violet); }
     .need { border-color: var(--warn); background: var(--warn-soft); color: var(--warn-text); }
@@ -41,7 +48,7 @@
   <div class="appbar entry">
     <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
     <h1 style="font-size: var(--font-xl)">Nuevo movimiento</h1>
-    <a class="stars" href="#paste" aria-label="Decilo en una frase"><svg class="i"><use href="#stars"/></svg></a>
+    <a class="stars" href="#paste" aria-label="Decilo en una frase, beta"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><span class="beta">BETA</span></a>
   </div>
 
   <div class="content" data-hide="from-message" style="padding-bottom:230px;gap:10px">
@@ -114,12 +121,15 @@
     <a class="btn primary block" href="movements.html#saved">Guardar movimiento</a>
   </div>
   <div class="content" data-show="from-message" style="padding-bottom:230px;gap:10px">
+    <div class="segmented kinds" style="width:100%;margin:0 auto 10px"><span class="on"><i class="kind expense"><svg class="i"><use href="#trendDown"/></svg></i>Gasto</span><span><a href="#income"><i class="kind income"><svg class="i"><use href="#trendUp"/></svg></i>Ingreso</a></span><span><a href="#usd"><i class="kind fx"><img src="logos/usd-purchase.svg" alt=""></i>Compra USD</a></span><span><a href="#draw"><i class="kind draw"><svg class="i"><use href="#swap"/></svg></i>Transferencia</a></span></div>
     <div class="effect"><svg class="i" style="color:var(--logo-violet)"><use href="#stars"/></svg><div>Completado con tu mensaje. Revisalo: <b>todavía no se guardó.</b></div></div>
+    <div class="segmented" style="width:140px;margin:0 auto 10px"><span class="on">ARS</span><span>USD</span></div>
     <div class="small muted">Importe <span class="from">✦ del mensaje</span></div><div class="num amountbox">AR$ 50.000,00</div>
+    <div class="field"><label>Descripción</label><div class="input"><span>Corte de pasto Sierra 01/27</span></div></div>
     <div class="field"><label>Fecha <span class="from">✦ hoy</span></label><div class="input"><span>01/01/2027</span></div></div>
     <div class="field"><label>Categoría <span class="from">✦ del mensaje</span></label><div class="input"><span>Corte de pasto</span><svg class="i sm faint"><use href="#down"/></svg></div></div>
-    <div class="field"><label>¿Con qué se pagó? <span class="from">✦ pagó Daniela</span></label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span></div></div>
-    <div class="field"><label>¿Para quién?</label><div class="input need"><svg class="i sm"><use href="#scale"/></svg><span class="grow">Falta: el mensaje no lo dice</span></div><div class="chips"><span class="chip">Carlos</span><span class="chip">Daniela</span><span class="chip">Los dos</span></div></div>
+    <div class="field"><label>¿Quién pagó / desde dónde? <span class="from">✦ del mensaje</span></label><div class="chips"><span class="chip">Mi Galicia</span><span class="chip">Mi Mercado Pago</span><span class="chip on">Cuenta común</span></div></div>
+    <div class="field"><label>¿Para quién es?</label><div class="input need">Falta: el mensaje no lo dice</div><div class="options three"><div class="option">Carlos<span class="xs">100%</span></div><div class="option">Daniela<span class="xs">100%</span></div><div class="option">Compartido<span class="xs">50 / 50</span></div></div></div>
   </div>
 
   <nav class="bottomnav">

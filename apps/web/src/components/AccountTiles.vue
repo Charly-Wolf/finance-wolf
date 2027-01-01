@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import FieldMark, { type Mark } from './FieldMark.vue'
+
 defineProps<{
   /** Small round choices that wrap, instead of two columns. */
   chips?: boolean | undefined
   legend: string
   name: string
+  mark?: Mark | undefined
   options: { id: string; label: string; detail?: string | undefined }[]
 }>()
 const selected = defineModel<string>({ required: true })
@@ -11,7 +14,7 @@ const selected = defineModel<string>({ required: true })
 
 <template>
   <fieldset :class="{ chips }">
-    <legend>{{ legend }}</legend>
+    <legend>{{ legend }}<FieldMark :mark="mark" /></legend>
     <label v-for="option in options" :key="option.id" class="option">
       <input v-model="selected" type="radio" :name="name" :value="option.id" />
       <span>{{ option.label }}</span>

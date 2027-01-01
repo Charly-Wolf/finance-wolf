@@ -6,6 +6,7 @@ import {
   type ListedTransaction,
   type LiveOpening,
   type PresetTransactionRequest,
+  todayInBuenosAires,
 } from '@finance-wolf/shared'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -14,6 +15,7 @@ import IouEffect from '../../components/IouEffect.vue'
 import MovementForm from '../../components/MovementForm.vue'
 import UsdPurchaseForm from '../../components/UsdPurchaseForm.vue'
 import { useEurInUse } from '../../composables/useEurInUse'
+import { useViewer } from '../../composables/useViewer'
 import {
   fetchAccounts,
   fetchBalances,
@@ -24,6 +26,9 @@ import {
 } from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { keptEntrySaver, type EntrySaver } from '../../lib/entrySaver'
+import type { Prefill } from '../../lib/prefill'
+import { readMessage } from './fromMessage'
+import MessageSheet from './MessageSheet.vue'
 import DuplicateSheet from './DuplicateSheet.vue'
 
 const emit = defineEmits<{ saved: [date: string] }>()
@@ -117,6 +122,29 @@ onMounted(async () => {
     loadingAccounts.value = false
   }
 })
+
+const { me } = useViewer()
+const writing = ref(false)
+/** Kept while the screen is open, so a text that was not understood is not lost. */
+const message = ref('')
+const unread = ref(false)
+const prefill = ref<Prefill>()
+/** Each message that fills a form mounts that form again. */
+const filled = ref({ movement: 0, usd: 0 })
+
+function openMessage() {
+  if (!submitting.value) writing.value = true
+}
+
+function complete() {
+  const found = readMessage(message.value, todayInBuenosAires(), me.value, accounts.value)
+  unread.value = !found
+  if (!found) return
+  prefill.value = found
+  filled.value[found.kind === 'usd' ? 'usd' : 'movement'] += 1
+  show(found.kind)
+  writing.value = false
+}
 
 function show(next: (typeof kinds)[number]) {
   kind.value = next
@@ -247,6 +275,7 @@ async function save(current: Reading) {
 }
 
 defineExpose({
+  openMessage,
   /** Something would be lost by leaving. */
   dirty: computed(() => movementDirty.value || usdDirty.value),
   busy: submitting,
@@ -273,13 +302,21 @@ defineExpose({
           {{ t(`quickAdd.kind.${option}`) }}
         </button>
       </div>
+      <p v-if="prefill?.kind === kind" class="filled" role="status">
+        <AppIcon name="stars" />
+        <span
+          >{{ t('message.filled') }} <strong>{{ t('message.notSaved') }}</strong></span
+        >
+      </p>
       <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
       <!-- Locked while saving: what is sent was read when the button was tapped. -->
       <div data-testid="quick-add-fields" :inert="submitting">
         <KeepAlive>
           <UsdPurchaseForm
             v-if="kind === 'usd'"
+            :key="`usd-${filled.usd}`"
             ref="usdForm"
+            :prefill="prefill?.kind === 'usd' ? prefill : undefined"
             effect-outside
             :accounts="accounts"
             :opening="opening"
@@ -288,7 +325,9 @@ defineExpose({
           />
           <MovementForm
             v-else
+            :key="`movement-${filled.movement}`"
             ref="form"
+            :prefill="prefill && prefill.kind !== 'usd' ? prefill : undefined"
             effect-outside
             :accounts="accounts"
             :kind="kind"
@@ -323,6 +362,15 @@ defineExpose({
         </button>
       </div>
     </form>
+    <MessageSheet
+      v-if="writing"
+      v-model="message"
+      :ready="!loadingAccounts && !loadFailed"
+      :unread="unread"
+      @edit="unread = false"
+      @complete="complete"
+      @close="writing = false"
+    />
     <DuplicateSheet
       v-if="duplicate"
       :entry="duplicate.entry"
@@ -344,6 +392,23 @@ defineExpose({
   flex-direction: column;
   margin: 0 auto calc(env(safe-area-inset-bottom) - 20px);
   color: var(--text);
+}
+
+.filled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  background: var(--card);
+  padding: 10px 12px;
+  font-size: var(--font-m);
+}
+
+.filled .icon {
+  flex: none;
+  color: var(--logo-violet);
 }
 
 .savebar {

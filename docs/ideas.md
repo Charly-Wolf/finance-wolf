@@ -119,3 +119,6 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
   end quietly. Found while checking FW-143. No date set to review it.
 - CI: "Install the browser" must not hang (2027-01-01). Since 2026-12-30 it already retries once after 90 s, within
   5 minutes. Why: still wanted. Review: when it hangs or fails again.
+- Read the written movement with AI (2027-01-01): Cloudflare Workers AI (free quota) instead of the parser rules; try
+  20-30 invented sentences against the rules. Why: freer wording; the sheet and marked form stay, but the message would
+  leave the phone. Review: after FW-157 is in use.

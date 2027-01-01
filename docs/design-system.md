@@ -27,7 +27,7 @@ How Finance Wolf looks. Read it before changing a screen or a mockup.
 | `--text`, `--muted` | Text; secondary text | |
 | `--on-fill` | Text and icons on a filled colour | Backgrounds: use `--card` |
 | `--brand`, `--brand-soft` | Main button, "+", links, focus; chosen option | Naming a person |
-| `--logo-violet`, `--logo-indigo`, `--logo-cyan` | The gradient of the icon and the opening animation | Behind data, buttons |
+| `--logo-violet`, `--logo-indigo`, `--logo-cyan` | The gradient of the icon and the opening animation. The violet alone: the stars button of a new movement and what a message filled (✦) | Behind data, any other button |
 | `--money`, `--money-soft` | Cuentas: its app bar, icon and the common pesos card | Buttons, "all good" |
 | `--bills`, `--bills-soft` | Facturas: its app bar and icon | Buttons |
 | `--area`, `--area-soft` | The colour of the area around it: set `area-money` or `area-bills` on the parent | |
@@ -82,6 +82,8 @@ Reuse these before drawing a new one.
 | Amount of a movement | The box where the amount is typed, in Gasto, Ingreso, Transferencia and a correction: a field like the others (`--card`, `--line`), with the biggest letters, or `--font-figure` when it is long. A tap anywhere in it starts typing; the border is `--brand` with the focus and `--bad` with an error | `components/MovementForm.vue` |
 | Kind of movement | The tabs of a new movement: over each name, the icon that kind has in Movimientos. Gasto a falling line in `--bad-text`, Ingreso a rising one in `--ok`, Compra USD the flying bills (24 px), Transferencia the two arrows in the colour of its name | `features/quick-add/QuickAddScreen.vue` |
 | Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
+| Stars button | Say a movement in one sentence: 44 px round, `--logo-violet` with `--on-fill`, at the right of the app bar of a new movement. Stars and pencil take turns every 5 s, the stars most of it; only the stars with reduced motion. A `--warn-soft` "BETA" tag on it | `components/AppBar.vue` |
+| Field mark | "✦ del mensaje" in `--logo-violet` beside a label; what the message left out, in a `--warn-soft` note under it | `components/FieldMark.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
 | "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |
 

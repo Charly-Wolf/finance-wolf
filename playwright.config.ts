@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 import { e2eServer, e2eUrl } from './scripts/e2e-server.ts'
 
-const mobileSpecs = /(accessibility|core-flow|security)\.spec\.ts/
+const mobileSpecs = /(accessibility|core-flow|message|security)\.spec\.ts/
 
 export default defineConfig({
   testDir: 'e2e',

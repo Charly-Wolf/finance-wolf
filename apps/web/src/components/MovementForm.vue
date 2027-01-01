@@ -21,6 +21,7 @@ import { fetchRotationTurn, type Account } from '../lib/api'
 import { debtPhrase } from '../lib/debtWording'
 import { presetIouDelta } from '../lib/iouEffect'
 import { minorToAmountInput, parseAmountMinor } from '../lib/money'
+import type { Prefill } from '../lib/prefill'
 import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import { suggestedDescription } from '../lib/suggestedDescription'
 import type { TurnChoice } from '../lib/turn'
@@ -31,6 +32,7 @@ import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
 import AmountInput from './AmountInput.vue'
 import FieldError from './FieldError.vue'
+import FieldMark, { type Mark } from './FieldMark.vue'
 import NewCategorySheet from './NewCategorySheet.vue'
 
 // `initial` is read once: mount the form again to edit another movement. A new movement is of
@@ -39,6 +41,8 @@ import NewCategorySheet from './NewCategorySheet.vue'
 const props = defineProps<{
   accounts: Account[]
   initial?: MovementValues | undefined
+  /** Fields a message filled, read once like `initial`, for the `kind` given. */
+  prefill?: Prefill | undefined
   kind?: 'expense' | 'income' | 'draw' | undefined
   showEur?: boolean
   /** Given, an earlier date asks whether the opening had the movement. */
@@ -92,14 +96,23 @@ const ownCategory = props.accounts.find(
   (account) => account.id === expense?.categoryAccountId,
 )?.category
 
-const currency = ref<Currency>(initial?.currency ?? 'ARS')
+const prefill = props.prefill
+const currency = ref<Currency>(initial?.currency ?? prefill?.currency ?? 'ARS')
 const presetOfKind: Record<NonNullable<typeof props.kind>, QuickAddPreset> = {
   expense: 'shared',
   income: 'shared-income',
   draw: draws.value[0]!,
 }
-const preset = ref<QuickAddPreset>(initial?.preset ?? presetOfKind[props.kind ?? 'expense'])
-const amount = ref(initial ? minorToAmountInput(initial.amountMinor) : '')
+const preset = ref<QuickAddPreset>(
+  initial?.preset ?? prefill?.preset ?? presetOfKind[props.kind ?? 'expense'],
+)
+/** The kind whose "for whom" the message did not say: nothing is chosen there. */
+const unchosen = ref(
+  prefill && prefill.kind !== 'income' && !prefill.preset ? prefill.kind : undefined,
+)
+const presetMissing = computed(() => unchosen.value !== undefined && unchosen.value === props.kind)
+const amountMinorGiven = initial?.amountMinor ?? prefill?.amountMinor
+const amount = ref(amountMinorGiven === undefined ? '' : minorToAmountInput(amountMinorGiven))
 // What it was is written for one kind: switching does not carry it over. Null until typed, so
 // that a suggestion never replaces it.
 const typed = ref({
@@ -114,7 +127,7 @@ const description = computed({
   },
 })
 const { today, refreshToday } = useToday()
-const date = ref(initial?.date ?? today.value)
+const date = ref(initial?.date ?? prefill?.date ?? today.value)
 const fundingAccountId = ref(expense?.fundingAccountId ?? '')
 const categoryAccountId = ref(expense?.categoryAccountId ?? '')
 const poolAccountId = ref(transfer?.poolAccountId ?? '')
@@ -259,13 +272,20 @@ const recipientAccounts = computed(() =>
   ),
 )
 
+/** Fields a message left out: they stay blank until picked. */
+const leftBlank = new Set<Ref<string>>()
+const staysBlank = (field: Ref<string>) => leftBlank.has(field) && !field.value
+
 function selectDefaults() {
-  categoryAccountId.value = defaultCategoryId()
-  fundingAccountId.value = defaultAssetId()
-  poolAccountId.value = poolAccounts.value[0]?.id ?? ''
-  recipientAccountId.value = recipientAccounts.value[0]?.id ?? ''
-  receivingAccountId.value = defaultAssetId()
-  incomeAccountId.value = defaultConceptId()
+  const set = (field: Ref<string>, fallback: () => string) => {
+    if (!staysBlank(field)) field.value = fallback()
+  }
+  set(categoryAccountId, defaultCategoryId)
+  set(fundingAccountId, defaultAssetId)
+  set(poolAccountId, () => poolAccounts.value[0]?.id ?? '')
+  set(recipientAccountId, () => recipientAccounts.value[0]?.id ?? '')
+  set(receivingAccountId, defaultAssetId)
+  set(incomeAccountId, defaultConceptId)
 }
 
 /** The pool, or else the viewer's own: who it was for never says who paid. */
@@ -301,6 +321,7 @@ function defaultCategoryId() {
 /** Switching the kind must not undo a choice: only what is blank or no longer fits gets a default. */
 function fillMissing() {
   const fill = (selected: Ref<string>, options: Account[], fallback: () => string) => {
+    if (staysBlank(selected)) return
     if (!options.some((account) => account.id === selected.value)) selected.value = fallback()
   }
   if (isIncome.value) {
@@ -381,6 +402,29 @@ watch([activeCurrency, preset], ([nextCurrency, next], [previousCurrency, previo
 // Accounts may arrive after the form is shown.
 watch(() => props.accounts, initial ? keepValid : selectDefaults, { immediate: true })
 
+/** Over the defaults: what the message said, and blank what it should have said. */
+function applyPrefill(given: Prefill) {
+  const put = (field: Ref<string>, id: string | undefined, options: Account[]) => {
+    const offered = options.some((account) => account.id === id)
+    field.value = offered ? id! : ''
+    if (!offered) leftBlank.add(field)
+  }
+  if (given.kind === 'income') {
+    put(receivingAccountId, given.receivingAccountId, fundingAccounts.value)
+    put(incomeAccountId, given.categoryAccountId, incomeAccounts.value)
+  } else if (given.kind === 'expense') {
+    put(fundingAccountId, given.fundingAccountId, fundingAccounts.value)
+    put(categoryAccountId, given.categoryAccountId, categoryAccounts.value)
+  } else {
+    // A transfer keeps the usual accounts unless one was named.
+    if (given.poolAccountId) put(poolAccountId, given.poolAccountId, poolAccounts.value)
+    if (given.recipientAccountId) {
+      put(recipientAccountId, given.recipientAccountId, recipientAccounts.value)
+    }
+  }
+}
+if (prefill) applyPrefill(prefill)
+
 // A new expense paid by turns suggests its split from the paying account (technical plan §1.3).
 const isByTurns = computed(
   () =>
@@ -449,17 +493,23 @@ const suggestion = computed<QuickAddPreset | undefined>(() => {
   return bearer === 'C' ? 'mine' : 'hers'
 })
 
-const splitChosen = ref(false)
+const splitChosen = ref(!!prefill?.preset)
 let beforeSuggestion: QuickAddPreset | undefined
+let beforeUnchosen: typeof unchosen.value
 
 function applySuggestion() {
   if (splitChosen.value || initial || isIncome.value || isPoolTransfer.value) return
   if (suggestion.value) {
-    beforeSuggestion ??= preset.value
+    if (beforeSuggestion === undefined) {
+      beforeSuggestion = preset.value
+      beforeUnchosen = unchosen.value
+    }
     preset.value = suggestion.value
+    unchosen.value = undefined
   } else if (beforeSuggestion) {
     // Also with turns: a suggestion from another month must not outlive its turn.
     preset.value = beforeSuggestion
+    unchosen.value = beforeUnchosen
     beforeSuggestion = undefined
   }
 }
@@ -491,6 +541,7 @@ function choosePreset(next: QuickAddPreset) {
     splitChosen.value = true
     beforeSuggestion = undefined
   }
+  unchosen.value = undefined
   preset.value = next
   if (!initial) fillMissing()
 }
@@ -569,7 +620,7 @@ function selection() {
 
 const effectLabel = computed(() => {
   const amountMinor = parseAmountMinor(amount.value)
-  if (amountMinor === undefined) return undefined
+  if (amountMinor === undefined || presetMissing.value) return undefined
   const chosen = selection()
   let accounts: Parameters<typeof presetIouDelta>[1] = allAccounts.value
   // Which category it is never changes the debt: a stand-in answers until one is chosen.
@@ -612,6 +663,7 @@ type Field =
   | 'pool'
   | 'recipient'
   | 'turn'
+  | 'preset'
 
 function missing(): Partial<Record<Field, string>> {
   const found: Partial<Record<Field, string>> = {}
@@ -629,9 +681,11 @@ function missing(): Partial<Record<Field, string>> {
     need('concept', incomeAccountId.value)
     need('receiving', receivingAccountId.value, 'account')
   } else if (isPoolTransfer.value) {
+    need('preset', !presetMissing.value)
     need('pool', poolAccountId.value, 'account')
     need('recipient', recipientAccountId.value, 'account')
   } else {
+    need('preset', !presetMissing.value)
     need('category', categoryAccountId.value)
     need('funding', fundingAccountId.value, 'account')
     // Saving before the turn arrives would keep a split the account does not call for.
@@ -714,8 +768,49 @@ function read(): MovementValues | undefined {
 // Only what was typed: a date or an account picked alone is quick to pick again.
 watch(
   () => !!amount.value || Object.values(typed.value).some((text) => text?.trim()),
-  (dirty) => emit('dirty', dirty),
+  (dirty) => emit('dirty', dirty || !!prefill),
+  { immediate: !!prefill },
 )
+
+const currencyPicked = ref(false)
+function pickCurrency(code: Currency) {
+  currencyPicked.value = true
+  currency.value = code
+}
+
+/** Marks only on the tab the message was for. */
+const given = computed(() => (prefill?.kind === (props.kind ?? 'expense') ? prefill : undefined))
+
+/** "From the message" while the field holds what it said; "missing" while it holds nothing. */
+function mark(value: string, said: string | undefined, note?: string): Mark | undefined {
+  if (!given.value) return undefined
+  if (!value) return { need: note ?? t('message.need') }
+  return value === said ? { from: t('message.from') } : undefined
+}
+
+const marks = computed(() => {
+  const found = given.value
+  if (!found) return {}
+  const amountSaid =
+    found.amountMinor === undefined ? undefined : minorToAmountInput(found.amountMinor)
+  const accountSaid = found.fundingAccountId ?? found.receivingAccountId
+  return {
+    amount: mark(amount.value, amountSaid, found.doubtfulAmount ? t('message.amounts') : undefined),
+    currency: found.currency || currencyPicked.value ? undefined : { need: t('message.currency') },
+    date:
+      found.date && date.value === found.date
+        ? { from: t(found.date === today.value ? 'message.today' : 'message.from') }
+        : undefined,
+    category: mark(
+      isIncome.value ? incomeAccountId.value : categoryAccountId.value,
+      found.categoryAccountId,
+      found.doubtfulCategory ? t('message.categories') : undefined,
+    ),
+    preset: mark(presetMissing.value ? '' : preset.value, found.preset),
+    account: mark(isIncome.value ? receivingAccountId.value : fundingAccountId.value, accountSaid),
+    recipient: mark(recipientAccountId.value, found.recipientAccountId),
+  }
+})
 
 const unanswered = computed(() => !before.mark.value)
 
@@ -748,14 +843,16 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         type="button"
         :class="{ selected: activeCurrency === code }"
         :aria-pressed="activeCurrency === code"
-        @click="currency = code"
+        @click="pickCurrency(code)"
       >
         {{ code }}
       </button>
     </div>
 
+    <FieldMark :mark="marks.currency" />
+
     <label class="amount-field">
-      <span>{{ t('quickAdd.amount') }}</span>
+      <span>{{ t('quickAdd.amount') }}<FieldMark :mark="marks.amount" /></span>
       <span
         :class="['amount-field__value', { long: amount.length > 9, invalid: errors.amount }]"
         data-testid="amount-box"
@@ -790,7 +887,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
     <div class="field-row">
       <div class="field">
         <label>
-          <span>{{ t('quickAdd.date') }}</span>
+          <span>{{ t('quickAdd.date') }}<FieldMark :mark="marks.date" /></span>
           <input
             v-model="date"
             data-testid="quick-add-date"
@@ -805,7 +902,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
       </div>
       <div v-if="!isPoolTransfer && !isIncome" class="field">
         <label>
-          <span>{{ t('quickAdd.category') }}</span>
+          <span>{{ t('quickAdd.category') }}<FieldMark :mark="marks.category" /></span>
           <select
             :value="categoryAccountId"
             data-testid="quick-add-category"
@@ -831,7 +928,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
       </div>
       <div v-if="isIncome" class="field">
         <label>
-          <span>{{ t('quickAdd.concept') }}</span>
+          <span>{{ t('quickAdd.concept') }}<FieldMark :mark="marks.category" /></span>
           <select
             :value="incomeAccountId"
             data-testid="quick-add-concept"
@@ -866,21 +963,22 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         :legend="t(isForeign ? 'quickAdd.receivingDollars' : 'quickAdd.receiving')"
         :options="tiles(fundingAccounts)"
         chips
+        :mark="marks.account"
       />
       <FieldError id="movement-receiving-error" :message="errors.receiving" />
       <p class="note">{{ t('quickAdd.incomeSplit') }}</p>
     </template>
 
-    <fieldset v-if="!isIncome" class="presets">
-      <legend>{{ t('quickAdd.forWhom') }}</legend>
+    <fieldset v-if="!isIncome" class="presets" v-bind="invalidGroup('preset')">
+      <legend>{{ t('quickAdd.forWhom') }}<FieldMark :mark="marks.preset" /></legend>
       <div class="preset-grid">
         <button
           v-for="option in presets"
           :key="option"
           type="button"
           :data-testid="`preset-${option}`"
-          :class="{ selected: preset === option }"
-          :aria-pressed="preset === option"
+          :class="{ selected: !presetMissing && preset === option }"
+          :aria-pressed="!presetMissing && preset === option"
           @click="choosePreset(option)"
         >
           <strong>{{ presetLabel(option) }}</strong>
@@ -888,6 +986,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         </button>
       </div>
     </fieldset>
+    <FieldError v-if="!isIncome" id="movement-preset-error" :message="errors.preset" />
 
     <!-- Entered as a transfer and a purchase, those pesos would leave the common account twice. -->
     <button
@@ -912,6 +1011,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
       :legend="t(activeCurrency === 'USD' ? 'quickAdd.fundingDollars' : 'quickAdd.funding')"
       :options="tiles(fundingAccounts)"
       chips
+      :mark="marks.account"
       @update:model-value="fundingAccountId = $event"
     />
     <FieldError
@@ -937,6 +1037,7 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         :legend="t(kind === 'draw' ? 'quickAdd.drawAccount' : 'quickAdd.recipientAccount')"
         :options="tiles(recipientAccounts)"
         chips
+        :mark="marks.recipient?.from ? marks.recipient : undefined"
       />
       <FieldError id="movement-recipient-error" :message="errors.recipient" />
       <p v-if="kind === 'draw'" class="note">{{ t('quickAdd.drawSource') }}</p>

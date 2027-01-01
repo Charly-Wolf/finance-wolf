@@ -14,12 +14,14 @@ import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import AmountInput from './AmountInput.vue'
 import FieldError from './FieldError.vue'
+import FieldMark, { type Mark } from './FieldMark.vue'
 import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
 import type { Account } from '../lib/api'
 import { debtPhrase } from '../lib/debtWording'
 import { presetIouDelta } from '../lib/iouEffect'
 import { formatMoney, formatRate, minorToAmountInput, parseAmountMinor } from '../lib/money'
+import type { Prefill } from '../lib/prefill'
 import {
   buildUsdPurchase,
   usdPurchaseCodes,
@@ -32,6 +34,8 @@ const props = defineProps<{
   accounts: Account[]
   /** The purchase being corrected. */
   initial?: UsdPurchaseValues | undefined
+  /** Fields a message filled, read once like `initial`. */
+  prefill?: Prefill | undefined
   opening?: LiveOpening | null | undefined
   debt?: IouDeltas | undefined
   /** The parent shows the debt line, from `effect`. */
@@ -70,8 +74,11 @@ function ownerLabel(option: UsdOwner): string {
 
 const initial = props.initial
 const initialSplit = initial?.owner === 'split' ? initial : undefined
-const ars = ref(initial && !initialSplit ? minorToAmountInput(initial.arsMinor) : '')
-const usd = ref(initial ? minorToAmountInput(initial.usdMinor) : '')
+const prefill = props.prefill
+const asInput = (minor: number | undefined) =>
+  minor === undefined ? '' : minorToAmountInput(minor)
+const ars = ref(asInput(initialSplit ? undefined : (initial?.arsMinor ?? prefill?.arsMinor)))
+const usd = ref(asInput(initial?.usdMinor ?? prefill?.usdMinor))
 const withdrawn = ref(initialSplit ? minorToAmountInput(initialSplit.withdrawnMinor) : '')
 /** Undefined until the pesos used are edited: until then they are half of the withdrawal. */
 const typedUsed = ref(
@@ -98,7 +105,7 @@ const withdrawal = computed(() => {
   return usedMinor < withdrawnMinor ? { withdrawnMinor, usedMinor } : undefined
 })
 const { today, refreshToday } = useToday()
-const date = ref(initial?.date ?? today.value)
+const date = ref(initial?.date ?? prefill?.date ?? today.value)
 /** Undefined until the description is touched: from then on it is never replaced. */
 const typed = ref(initial?.description)
 const description = computed({
@@ -111,7 +118,17 @@ function suggestedDescription(day: string): string {
   const date = day.split('-').reverse().join('-')
   return t('quickAdd.usd.suggestedDescription', { date })
 }
-const owner = ref<UsdOwner>(initial?.owner ?? 'split')
+// A message never says a split withdrawal, so one that names nobody leaves the halves unchosen.
+const owner = ref<UsdOwner>(initial?.owner ?? prefill?.owner ?? (prefill ? 'half' : 'split'))
+const ownerMissing = ref(!!prefill && !prefill.owner)
+function chooseOwner(option: UsdOwner) {
+  ownerMissing.value = false
+  owner.value = option
+  // The pesos a message said are the ones used, not half of a withdrawal it did not say.
+  if (option === 'split' && prefill?.arsMinor !== undefined) {
+    typedUsed.value ??= asInput(prefill.arsMinor)
+  }
+}
 const before = useBeforeOpening(
   () => date.value,
   () => props.opening,
@@ -177,7 +194,7 @@ function halfLabel(usdMinor: number): string {
 }
 
 const effectLabel = computed(() => {
-  if (!purchase.value) return undefined
+  if (!purchase.value || ownerMissing.value) return undefined
   // The ID and the description do not change the debt.
   const request = buildUsdPurchase({ ...purchase.value, id: '', date: date.value, description: '' })
   const delta = presetIouDelta(request, props.accounts)
@@ -196,13 +213,14 @@ const effect = computed(() => {
 /** Saving was tried: from then on each missing field says so, until it is corrected. */
 const checked = ref(false)
 const root = ref<HTMLElement | null>(null)
-type Field = 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
+type Field = 'owner' | 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
 
 function missing(): Partial<Record<Field, string>> {
   const found: Partial<Record<Field, string>> = {}
   const need = (field: Field, ok: unknown, message: string = field) => {
     if (!ok) found[field] = t(`quickAdd.missing.${message}`)
   }
+  need('owner', !ownerMissing.value)
   if (owner.value === 'split') {
     const withdrawnMinor = parseAmountMinor(withdrawn.value)
     const usedMinor = parseAmountMinor(used.value)
@@ -246,8 +264,38 @@ function read(): UsdPurchaseValues | undefined {
 
 watch(
   () => !!(ars.value || withdrawn.value || typedUsed.value || usd.value || typed.value?.trim()),
-  (dirty) => emit('dirty', dirty),
+  (dirty) => emit('dirty', dirty || !!prefill),
+  { immediate: !!prefill },
 )
+
+/** "From the message" while the field holds what it said; "missing" while it holds nothing. */
+function mark(value: string, said: string): Mark | undefined {
+  if (!prefill) return undefined
+  if (!value) return { need: t(prefill.doubtfulAmount ? 'message.amounts' : 'message.need') }
+  return value === said ? { from: t('message.from') } : undefined
+}
+
+const marks = computed(() => {
+  if (!prefill) return {}
+  return {
+    owner: ownerMissing.value
+      ? { need: t('message.need') }
+      : owner.value === prefill.owner
+        ? { from: t('message.from') }
+        : undefined,
+    ars: mark(ars.value, asInput(prefill.arsMinor)),
+    usd: mark(usd.value, asInput(prefill.usdMinor)),
+    used:
+      prefill.arsMinor !== undefined && used.value === asInput(prefill.arsMinor)
+        ? { from: t('message.from') }
+        : undefined,
+    date:
+      prefill.date && date.value === prefill.date
+        ? { from: t(prefill.date === today.value ? 'message.today' : 'message.from') }
+        : undefined,
+    rate: prefill.doubtfulRate ? { need: t('message.rate') } : undefined,
+  }
+})
 
 /** Everything that was typed or picked, to tell whether it changed. */
 function snapshot(): string {
@@ -276,23 +324,24 @@ defineExpose({
 
 <template>
   <div ref="root" class="purchase">
-    <fieldset>
-      <legend>{{ t('quickAdd.usd.forWhom') }}</legend>
+    <fieldset v-bind="invalid('owner')" :tabindex="errors.owner ? -1 : undefined">
+      <legend>{{ t('quickAdd.usd.forWhom') }}<FieldMark :mark="marks.owner" /></legend>
       <div class="owners">
         <button
           v-for="option in owners"
           :key="option"
           type="button"
           :data-testid="`usd-owner-${option}`"
-          :class="{ selected: owner === option }"
-          :aria-pressed="owner === option"
-          @click="owner = option"
+          :class="{ selected: !ownerMissing && owner === option }"
+          :aria-pressed="!ownerMissing && owner === option"
+          @click="chooseOwner(option)"
         >
           <strong>{{ ownerLabel(option) }}</strong>
           <small>{{ ownerDetail(option) }}</small>
         </button>
       </div>
     </fieldset>
+    <FieldError id="purchase-owner-error" :message="errors.owner" />
 
     <p class="note">{{ t(`quickAdd.usd.${owner === 'split' ? 'splitHint' : 'hint'}`) }}</p>
 
@@ -313,7 +362,7 @@ defineExpose({
     </template>
     <div v-else class="field">
       <label>
-        <span>{{ t('quickAdd.usd.ars') }}</span>
+        <span>{{ t('quickAdd.usd.ars') }}<FieldMark :mark="marks.ars" /></span>
         <AmountInput
           v-model="ars"
           data-testid="usd-ars"
@@ -326,7 +375,7 @@ defineExpose({
     </div>
     <div class="field">
       <label>
-        <span>{{ t('quickAdd.usd.usd') }}</span>
+        <span>{{ t('quickAdd.usd.usd') }}<FieldMark :mark="marks.usd" /></span>
         <AmountInput
           v-model="usd"
           data-testid="usd-usd"
@@ -340,10 +389,11 @@ defineExpose({
     <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
       {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}
     </p>
+    <FieldMark :mark="marks.rate" />
     <template v-if="owner === 'split'">
       <div class="field">
         <label>
-          <span>{{ t('quickAdd.usd.used') }}</span>
+          <span>{{ t('quickAdd.usd.used') }}<FieldMark :mark="marks.used" /></span>
           <AmountInput
             v-model="used"
             data-testid="usd-used"
@@ -359,7 +409,7 @@ defineExpose({
 
     <div class="field">
       <label>
-        <span>{{ t('quickAdd.date') }}</span>
+        <span>{{ t('quickAdd.date') }}<FieldMark :mark="marks.date" /></span>
         <input
           v-model="date"
           data-testid="usd-date"

@@ -222,7 +222,9 @@
       "withdrawn": "Escribí los pesos retirados.",
       "used": "Escribí los pesos usados.",
       "usedTooMuch": "Tiene que ser menos que lo retirado.",
-      "before": "Elegí una de las dos opciones."
+      "before": "Elegí una de las dos opciones.",
+      "preset": "Elegí para quién es",
+      "owner": "Elegí para quién son"
     }
   },
   "balances": {
@@ -864,5 +866,31 @@
     "recordIncomplete": "Completá todos los campos.",
     "accountsError": "No se pudieron cargar las cuentas",
     "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guardá otra vez."
+  },
+  "message": {
+    "open": "Decilo en una frase, beta",
+    "title": "Decilo en una frase",
+    "placeholder": "Escribí, o dictá con el micrófono del teclado",
+    "paste": "Pegar",
+    "complete": "Completar",
+    "unread": "No entendí ningún movimiento. Cambiá el texto o cargalo a mano.",
+    "pasteFailed": "No se pudo pegar. Pegalo a mano en el campo.",
+    "examplesTitle": "Ejemplos para copiar y mandar por WhatsApp",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "examples": {
+      "purchase": "Compré 100 dólares a 1500 ayer, para mí",
+      "expense": "Pagué 20000 pesos de luz hoy, para los dos",
+      "income": "Ayer cobramos el alquiler, 450000 pesos"
+    },
+    "filled": "Completado con tu mensaje. Revisalo:",
+    "notSaved": "todavía no se guardó.",
+    "from": "del mensaje",
+    "today": "hoy",
+    "need": "Falta: el mensaje no lo dice",
+    "currency": "el mensaje no dice la moneda",
+    "amounts": "Falta: puede ser más de un importe",
+    "categories": "Falta: puede ser más de una",
+    "rate": "Los importes y la cotización no coinciden. Revisalos."
   }
 }

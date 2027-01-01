@@ -45,6 +45,7 @@ const props = defineProps<{
     | 'ban'
     | 'search'
     | 'sliders'
+    | 'stars'
     | keyof typeof categoryGlyphs
     | (typeof logos)[number]
     | (typeof drawings)[number]
@@ -100,6 +101,10 @@ const logo = computed(() =>
     </template>
     <template v-else-if="name === 'external'">
       <path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+    </template>
+    <template v-else-if="name === 'stars'">
+      <path d="M9 5l1.9 5.1L16 12l-5.1 1.9L9 19l-1.9-5.1L2 12l5.1-1.9z" />
+      <path d="M18 2l1 2.8 2.8 1-2.8 1-1 2.8-1-2.8-2.8-1 2.8-1z" />
     </template>
     <template v-else-if="name === 'copy'">
       <rect width="13" height="13" x="9" y="9" rx="2" />
