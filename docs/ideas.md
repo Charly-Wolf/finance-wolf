@@ -125,3 +125,5 @@ Rule for any setting: the 50/50, how the debt is calculated and who sees what ar
 - Read the written movement with AI (2027-01-01): Cloudflare Workers AI (free quota) instead of the parser rules; try
   20-30 invented sentences against the rules. Why: freer wording; the sheet and marked form stay, but the message would
   leave the phone. Review: after FW-157 is in use.
+- Several attachments per movement (2027-01-02): link several PDFs or photos to any movement; widens FW-034 (Phase 3),
+  which is one PDF for a payment or bill. Why: keep every proof next to what it paid for. Review: when Phase 3 cards are reviewed.
