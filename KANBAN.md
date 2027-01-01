@@ -19,13 +19,6 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
-- **FW-144 (S) The runs on `npm run board`** (after FW-143)
-  - Type: Tools
-  - Summary: Watch a CI run without leaving the board.
-  - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
-    while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
-  - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
-
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

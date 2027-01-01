@@ -339,3 +339,7 @@ Balances stay provisional until the opening balances are entered (FW-062).
 - **FW-140** `npm run mockups` shows a progress bar, colours and a summary (checked by the owner, 2027-01-01)
 - **FW-141** The other scripts the owner runs look like `npm run mockups` (checked by the owner, 2027-01-01)
 - **FW-142** `npm run board`: a dashboard read from the .md files that refreshes by itself (checked by the owner, 2027-01-01)
+- **FW-144** The runs on `npm run board` (checked by the owner, 2027-01-01)
+  - Acceptance: a CI section with jobs, steps, progress, a local countdown and a link to the run. GitHub is asked only
+    while a run is in progress, when the page opens, when local Git refs or tags change, and with "Actualizar".
+  - Acceptance: the page's one-second question stays on the local server; the FW-143 cache and budget are reused.
