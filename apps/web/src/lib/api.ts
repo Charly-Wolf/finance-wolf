@@ -222,9 +222,13 @@ export async function fetchMovements(query: MovementsQuery): Promise<MovementPag
 }
 
 /** Without a range it lists every entry. */
-export async function fetchTransactions(from?: string, to?: string): Promise<ListedTransaction[]> {
+export async function fetchTransactions(
+  from?: string,
+  to?: string,
+  signal?: AbortSignal,
+): Promise<ListedTransaction[]> {
   const range = from && to ? `?from=${from}&to=${to}` : ''
-  const body = await requestJson(`/api/transactions${range}`)
+  const body = await requestJson(`/api/transactions${range}`, signal && { signal })
   const parsed = transactionListSchema.safeParse(body)
   if (!parsed.success) throw new Error('Invalid transaction response')
   return parsed.data

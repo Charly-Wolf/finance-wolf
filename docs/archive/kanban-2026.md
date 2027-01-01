@@ -375,3 +375,8 @@ Balances stay provisional until the opening balances are entered (FW-062).
     and USD are as if entered right the first time; both can edit; voided ones cannot; one marked as before the
     opening needs a live opening; one with common dollars is only voided.
   - Out of scope: settlements stay void and enter again.
+- **FW-154** "Actualizar" really asks GitHub (checked by the owner, 2027-01-01)
+  - Type: Tools.
+  - Summary: The button on the board brings new data, or says why it cannot.
+  - Acceptance: tapping it asks GitHub even if the kept answer is recent or few requests are left, keeping the last
+    5 in reserve; with only those left it says when they come back; the automatic refresh stays as it was.

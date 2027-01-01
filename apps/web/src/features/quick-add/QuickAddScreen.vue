@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import type { IouDeltas, LiveOpening } from '@finance-wolf/shared'
+import {
+  duplicateRange,
+  findDuplicate,
+  type IouDeltas,
+  type ListedTransaction,
+  type LiveOpening,
+  type PresetTransactionRequest,
+} from '@finance-wolf/shared'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../components/AppIcon.vue'
@@ -11,11 +18,13 @@ import {
   fetchAccounts,
   fetchBalances,
   fetchOpening,
+  fetchTransactions,
   isOpeningRefusal,
   type Account,
 } from '../../lib/api'
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
-import { keptEntrySaver } from '../../lib/entrySaver'
+import { keptEntrySaver, type EntrySaver } from '../../lib/entrySaver'
+import DuplicateSheet from './DuplicateSheet.vue'
 
 const emit = defineEmits<{ saved: [date: string] }>()
 const { t } = useI18n()
@@ -145,6 +154,25 @@ function reading() {
   }
 }
 
+type Reading = NonNullable<ReturnType<typeof reading>>
+/** The stored entry that the one being saved looks like, until the user says which it is. */
+const duplicate = ref<{ entry: ListedTransaction; current: Reading }>()
+
+/** Undefined too when it cannot be checked: the entry is then saved as usual. */
+async function lookForDuplicate(
+  request: PresetTransactionRequest,
+  saver: EntrySaver,
+): Promise<ListedTransaction | undefined> {
+  const ownId = saver.pendingId()
+  try {
+    const { from, to } = duplicateRange(request.date)
+    const entries = await fetchTransactions(from, to, AbortSignal.timeout(5_000))
+    return findDuplicate(request, entries, ownId)
+  } catch {
+    return undefined
+  }
+}
+
 async function submit() {
   formError.value = null
 
@@ -158,6 +186,33 @@ async function submit() {
     return
   }
 
+  submitting.value = true
+  // A retry was already asked about, and it may be stored: "do not save" could not promise that.
+  const entry = current.saver.retries(current.build)
+    ? undefined
+    : await lookForDuplicate(current.build(''), current.saver)
+  if (entry) {
+    duplicate.value = { entry, current }
+    submitting.value = false
+  } else await save(current)
+}
+
+const submitButton = ref<HTMLButtonElement | null>(null)
+
+/** Nothing is stored: the form stays, with the focus back in it. */
+async function keepForm() {
+  duplicate.value = undefined
+  await nextTick()
+  submitButton.value?.focus()
+}
+
+function saveAnyway() {
+  const current = duplicate.value?.current
+  duplicate.value = undefined
+  if (current) void save(current)
+}
+
+async function save(current: Reading) {
   submitting.value = true
   try {
     const outcome = await current.saver.save(current.build)
@@ -219,29 +274,32 @@ defineExpose({
         </button>
       </div>
       <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
-      <KeepAlive>
-        <UsdPurchaseForm
-          v-if="kind === 'usd'"
-          ref="usdForm"
-          effect-outside
-          :accounts="accounts"
-          :opening="opening"
-          :debt="debt"
-          @dirty="usdDirty = $event"
-        />
-        <MovementForm
-          v-else
-          ref="form"
-          effect-outside
-          :accounts="accounts"
-          :kind="kind"
-          :show-eur="eurInUse"
-          :opening="opening"
-          :debt="debt"
-          @dirty="movementDirty = $event"
-          @buy-dollars="goToPurchase"
-        />
-      </KeepAlive>
+      <!-- Locked while saving: what is sent was read when the button was tapped. -->
+      <div data-testid="quick-add-fields" :inert="submitting">
+        <KeepAlive>
+          <UsdPurchaseForm
+            v-if="kind === 'usd'"
+            ref="usdForm"
+            effect-outside
+            :accounts="accounts"
+            :opening="opening"
+            :debt="debt"
+            @dirty="usdDirty = $event"
+          />
+          <MovementForm
+            v-else
+            ref="form"
+            effect-outside
+            :accounts="accounts"
+            :kind="kind"
+            :show-eur="eurInUse"
+            :opening="opening"
+            :debt="debt"
+            @dirty="movementDirty = $event"
+            @buy-dollars="goToPurchase"
+          />
+        </KeepAlive>
+      </div>
       <div class="savebar">
         <IouEffect
           v-if="effect"
@@ -255,6 +313,7 @@ defineExpose({
 
         <!-- Without accounts the browser's required check would swallow the click silently. -->
         <button
+          ref="submitButton"
           class="submit"
           data-testid="quick-add-submit"
           :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
@@ -264,6 +323,14 @@ defineExpose({
         </button>
       </div>
     </form>
+    <DuplicateSheet
+      v-if="duplicate"
+      :entry="duplicate.entry"
+      :date="duplicate.current.values.date"
+      :accounts="accounts"
+      @keep="keepForm"
+      @save="saveAnyway"
+    />
   </section>
 </template>
 

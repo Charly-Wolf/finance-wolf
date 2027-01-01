@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { saveNew } from './save'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 
 // Seeded in e2e/seed.sql: each device owns one obligation to pay and one to skip.
@@ -123,7 +124,7 @@ test('voids a quick-add entry from the history', async ({ page }, testInfo) => {
   await page.getByTestId('quick-add-amount').fill('123')
   await page.getByTestId('quick-add-description').fill(description)
   await chooseCategory(page)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -146,7 +147,7 @@ test('corrects a quick-add entry from the history', async ({ page }, testInfo) =
   await page.getByTestId('quick-add-amount').fill('123')
   await page.getByTestId('quick-add-description').fill(description)
   await chooseCategory(page)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -174,7 +175,7 @@ test('records a shared income and shows it in the history', async ({ page }, tes
   await page.getByTestId('quick-add-amount').fill('450000')
   await page.getByTestId('quick-add-description').fill(description)
   await expect(page.getByTestId('quick-add-effect')).toHaveText('No cambia la deuda entre ustedes.')
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -197,7 +198,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.getByTestId('usd-description').fill(description)
   await expect(page.getByTestId('usd-rate')).toContainText('533,60 por dólar')
   await expect(page.getByTestId('usd-effect')).toContainText(/deuda|deberle/)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -253,7 +254,7 @@ test('records dollars for Carlos out of a withdrawal and voids them at once', as
   await expect(page.getByTestId('usd-used')).toHaveValue('250.000,00')
   await page.getByTestId('usd-description').fill(description)
   await expect(page.getByTestId('usd-effect')).toContainText('No cambia la deuda')
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -392,7 +393,7 @@ test('loads the opening balances and corrects them', async ({ page }, testInfo) 
     await page.getByTestId('preset-mine').click()
     await page.getByRole('radio', { name: 'Mi Mercado Pago' }).check()
     await page.getByTestId(`before-opening-${answer}`).click()
-    await page.getByTestId('quick-add-submit').click()
+    await saveNew(page)
     await expect(page.getByText('Movimiento guardado')).toBeVisible()
   }
   await record('included')
@@ -475,6 +476,6 @@ test('creates a category from a new expense and saves it', async ({ page }, test
   await expect(page.getByRole('dialog')).toBeHidden()
   await expect(page.getByTestId('quick-add-category').locator('option:checked')).toHaveText(name)
   await expect(page.getByTestId('quick-add-description')).toHaveValue(name)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByTestId('quick-add-submit')).toBeHidden()
 })

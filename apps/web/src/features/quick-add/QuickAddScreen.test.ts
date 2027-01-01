@@ -285,6 +285,8 @@ describe('QuickAddScreen', () => {
       if (String(url).startsWith('/api/rotation')) return Promise.resolve(turnResponse())
       if (String(url) === '/api/balances') return Promise.resolve(noBalances())
       if (String(url) === '/api/opening') return Promise.resolve(Response.json({ opening: null }))
+      // Reads are not tries to save.
+      if (String(url).startsWith('/api/transactions?')) return Promise.resolve(Response.json([]))
       attempts += 1
       return Promise.resolve(Response.json({}, { status: attempts === 1 ? 503 : 201 }))
     })
@@ -886,5 +888,170 @@ describe('QuickAddScreen save bar', () => {
       pesos,
       'Escribí los dólares comprados.',
     ])
+  })
+})
+
+describe('QuickAddScreen, a possible duplicate', () => {
+  const pool = accounts[1]
+  const stored = {
+    id: '00000000-0000-4000-8000-0000000000aa',
+    date: '2027-03-01',
+    kind: 'expense',
+    description: 'ARBA de marzo',
+    fxRate: null,
+    fxSource: null,
+    instanceId: null,
+    reversesId: null,
+    reversedById: null,
+    beforeOpening: null,
+    finalized: true,
+    createdBy: 'D',
+    createdAt: '2027-03-01T00:00:00Z',
+    postings: [
+      { accountId: accounts[0].id, amountMinor: 123_400, currency: 'ARS' },
+      { accountId: pool.id, amountMinor: -123_400, currency: 'ARS' },
+    ],
+    allocations: [],
+  }
+
+  function stubEntries(entries: () => Response) {
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
+      if (init?.method === 'POST') return Promise.resolve(Response.json({}, { status: 201 }))
+      if (String(url).startsWith('/api/transactions?')) return Promise.resolve(entries())
+      return Promise.resolve(Response.json({}, { status: 500 }))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const posts = () => fetchMock.mock.calls.filter(([, init]) => init?.method === 'POST').length
+    return { fetchMock, posts }
+  }
+
+  async function save() {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-03-02T15:00:00Z'))
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.find('[data-testid="quick-add-amount"]').setValue('1234')
+    await wrapper.find('[data-testid="quick-add-description"]').setValue('ARBA')
+    await chooseCategory(wrapper)
+    await wrapper.find(`input[type="radio"][value="${pool.id}"]`).setValue()
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+    return wrapper
+  }
+
+  it('asks before saving, showing the entry it looks like', async () => {
+    const { fetchMock, posts } = stubEntries(() => Response.json([stored]))
+    const wrapper = await save()
+
+    expect(posts()).toBe(0)
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toContain(
+      '/api/transactions?from=2027-02-27&to=2027-03-05',
+    )
+    const sheet = wrapper.find('[role="dialog"]')
+    expect(sheet.text()).toContain('¿Ya estaba cargado?')
+    expect(sheet.text()).toContain('1 mar 2027 · Cuenta común')
+    expect(sheet.text()).toContain('2 mar 2027')
+  })
+
+  it('stores nothing and keeps the form when it is the same one', async () => {
+    const { posts } = stubEntries(() => Response.json([stored]))
+    const wrapper = await save()
+
+    await wrapper.find('[data-testid="duplicate-keep"]').trigger('click')
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(posts()).toBe(0)
+    const amount = wrapper.find<HTMLInputElement>('[data-testid="quick-add-amount"]')
+    expect(amount.element.value).not.toBe('')
+    expect(wrapper.emitted('saved')).toBeUndefined()
+  })
+
+  it('saves it once when it is another one', async () => {
+    const { posts } = stubEntries(() => Response.json([stored]))
+    const wrapper = await save()
+
+    await wrapper.find('[data-testid="duplicate-save"]').trigger('click')
+    await flushPromises()
+
+    expect(posts()).toBe(1)
+    expect(wrapper.emitted('saved')).toEqual([['2027-03-02']])
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+
+  it('saves as usual when the check fails', async () => {
+    const { posts } = stubEntries(() => Response.json({}, { status: 500 }))
+    const wrapper = await save()
+
+    expect(posts()).toBe(1)
+    expect(wrapper.emitted('saved')).toEqual([['2027-03-02']])
+  })
+
+  it('does not ask about the entry a retry of the same save stored', async () => {
+    let sentId = ''
+    let stores = false
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
+      if (init?.method === 'POST') {
+        sentId = (JSON.parse(String(init.body)) as { id: string }).id
+        if (!stores) return Promise.reject(new TypeError('offline'))
+        return Promise.resolve(Response.json({}, { status: 201 }))
+      }
+      // Nothing can be read until the connection is back.
+      if (!stores) return Promise.reject(new TypeError('offline'))
+      return Promise.resolve(Response.json([{ ...stored, id: sentId }]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = await save()
+    stores = true
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect(wrapper.emitted('saved')).toEqual([['2027-03-02']])
+  })
+
+  it('locks the fields while it looks for a duplicate', async () => {
+    const { fetchMock } = stubEntries(() => Response.json([]))
+    const answer = fetchMock.getMockImplementation()!
+    let deliver = () => {}
+    fetchMock.mockImplementation((url, init) =>
+      String(url).startsWith('/api/transactions?')
+        ? new Promise<Response>((resolve) => (deliver = () => resolve(Response.json([]))))
+        : answer(url, init),
+    )
+    const wrapper = await save()
+
+    expect(wrapper.find('[data-testid="quick-add-fields"]').attributes('inert')).toBeDefined()
+    deliver()
+    await flushPromises()
+    expect(wrapper.find('[data-testid="quick-add-fields"]').attributes('inert')).toBeUndefined()
+  })
+
+  it('does not ask again when an unanswered save is tried again', async () => {
+    let back = false
+    const fetchMock = vi.fn((url: string | URL | Request, init?: RequestInit) => {
+      if (String(url) === '/api/accounts') return Promise.resolve(Response.json(accounts))
+      if (String(url) === '/api/balances') return Promise.resolve(noBalances())
+      // The first look finds the similar entry; from the save on, nothing gets through for a while.
+      const sent = fetchMock.mock.calls.some(([, options]) => options?.method === 'POST')
+      if (!back && (init?.method === 'POST' || sent))
+        return Promise.reject(new TypeError('offline'))
+      return Promise.resolve(Response.json([stored]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    const wrapper = await save()
+    await wrapper.find('[data-testid="duplicate-save"]').trigger('click')
+    await flushPromises()
+
+    back = true
+
+    await wrapper.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
   })
 })

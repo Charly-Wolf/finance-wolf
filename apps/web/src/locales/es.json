@@ -87,6 +87,13 @@
     "copyError": "No se pudo copiar la referencia",
     "pay": "Pagar"
   },
+  "duplicate": {
+    "title": "¿Ya estaba cargado?",
+    "similar": "Hay un movimiento parecido:",
+    "yours": "El que estás por guardar es del {date}.",
+    "keep": "Cancelar, ya estaba cargado",
+    "save": "Es otro, guardar igual"
+  },
   "quickAdd": {
     "suggested": {
       "rent": "Alquiler casa Ezeiza {period}",

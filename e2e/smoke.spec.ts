@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { saveNew } from './save'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 
 /** No category is chosen in advance: takes the first one offered. */
@@ -26,7 +27,7 @@ test('adds a shared expense from the quick-add form', async ({ page }) => {
   await page.getByTestId('quick-add-description').fill('E2E shared expense')
   await chooseCategory(page)
   await page.getByTestId('quick-add-date').fill('2026-12-28')
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
 
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 })
@@ -41,7 +42,7 @@ test('shows balances and records a settlement', async ({ page }) => {
   await chooseCategory(page)
   await page.getByTestId('quick-add-date').fill('2026-12-28')
   await page.getByRole('radio', { name: 'Mi Galicia' }).check()
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-balances').click()
@@ -218,7 +219,7 @@ test('keeps the date in sight under the search row while its day scrolls', async
     await page.getByTestId('quick-add-description').fill(description)
     await chooseCategory(page)
     await page.getByTestId('quick-add-date').fill('2026-12-28')
-    await page.getByTestId('quick-add-submit').click()
+    await saveNew(page)
     await expect(page.getByText('Movimiento guardado')).toBeVisible()
   }
   await page.setViewportSize({ width: 390, height: 320 })

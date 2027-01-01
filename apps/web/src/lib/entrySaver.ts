@@ -30,11 +30,13 @@ export function createEntrySaver() {
     }
   }
 
+  const keyOf = (build: (id: string) => CreateTransactionRequest) => JSON.stringify(build(''))
+
   return {
     /** Takes how to build the entry once it has an ID. Throws when the server refuses it. */
     async save(build: (id: string) => CreateTransactionRequest): Promise<SaveOutcome> {
       const blank = build('')
-      const key = JSON.stringify(blank)
+      const key = keyOf(build)
       if (unclear && unclear.key !== key) {
         const stored = await look()
         if (stored === undefined) return 'unknown'
@@ -61,6 +63,10 @@ export function createEntrySaver() {
       unclear = undefined
       return 'saved'
     },
+    /** Whether saving this would try the unclear one again. */
+    retries: (build: (id: string) => CreateTransactionRequest) => unclear?.key === keyOf(build),
+    /** The ID of the try without a clear answer, which may be stored. */
+    pendingId: () => unclear?.id,
     /** Whether a try is still without a clear answer. */
     pending: () => unclear !== undefined,
     /** Looks for the unclear try once more, and forgets it when it is stored. */

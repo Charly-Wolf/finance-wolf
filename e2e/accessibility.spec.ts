@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 import { expect, test, type Page } from '@playwright/test'
+import { saveNew } from './save'
 
 async function expectNoViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -172,7 +173,7 @@ test('The settlement sheet has no accessibility violations', async ({ page }) =>
   await chooseCategory(page)
   await page.getByRole('radio', { name: 'Mi Galicia' }).check()
   await expectNoViolations(page)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-balances').click()
@@ -194,7 +195,7 @@ test('History and the void sheet have no accessibility violations', async ({ pag
   await page.getByTestId('quick-add-amount').fill('1')
   await page.getByTestId('quick-add-description').fill(description)
   await chooseCategory(page)
-  await page.getByTestId('quick-add-submit').click()
+  await saveNew(page)
   await expect(page.getByText('Movimiento guardado')).toBeVisible()
 
   await page.getByTestId('screen-history').click()
@@ -279,4 +280,26 @@ test('Categories and its sheet have no accessibility violations', async ({ page 
   await expect(page.getByText('¿Quién recibió los dólares?')).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('income-usd.png'), fullPage: true })
   await expectNoViolations(page)
+})
+
+test('The duplicate question has no accessibility violations', async ({ page }, testInfo) => {
+  // All devices share one database, so each needs its own amount.
+  const amount = `${7700 + ['desktop', 'android', 'iphone'].indexOf(testInfo.project.name)}`
+  const fill = async () => {
+    await page.getByTestId('screen-quick-add').click()
+    await page.getByTestId('quick-add-amount').fill(amount)
+    await page.getByTestId('quick-add-description').fill(`E2E twice ${testInfo.project.name}`)
+    await chooseCategory(page)
+  }
+  await fill()
+  await saveNew(page)
+  await expect(page.getByText('Movimiento guardado')).toBeVisible()
+
+  await fill()
+  await page.getByTestId('quick-add-submit').click()
+  await expect(page.getByRole('dialog', { name: '¿Ya estaba cargado?' })).toBeVisible()
+  await expectNoViolations(page)
+  await page.getByTestId('duplicate-keep').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByTestId('quick-add-amount')).not.toHaveValue('')
 })
