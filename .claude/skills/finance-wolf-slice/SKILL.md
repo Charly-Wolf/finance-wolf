@@ -23,6 +23,18 @@ description: Plan and deliver one Finance Wolf KANBAN card with TDD, validation 
 9. If the user reports a deploy and asks for a check, follow the production check in `CLAUDE.md`
    at phone and desktop widths, and report differences from local.
 
+## Writing or reviewing a card
+
+Follow the card rule in "Rules" of `KANBAN.md`, with only these fields:
+
+- **FW-xxx (S|M|L) Title**
+  - Why: one line, only if the title does not explain it.
+  - Acceptance: what can be checked when it is done.
+  - Out of scope: only if something is easy to confuse.
+  - Questions: only if a rule is missing; removed once decided.
+
+When reviewing a phase, adjust its old cards to this format.
+
 ## Checkpoints
 
 Follow "Session and model" in `CLAUDE.md`, including the `Next:` line at each checkpoint.
