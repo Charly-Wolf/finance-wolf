@@ -13,7 +13,9 @@
     "copy-prod.ts",
     "dev.ts",
     "restore-drill.ts",
-    "mockups.ts"
+    "mockups.ts",
+    "e2e-server.ts",
+    "shot.ts"
   ],
   "references": [{ "path": "../packages/shared" }]
 }

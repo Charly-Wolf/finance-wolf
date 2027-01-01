@@ -9,7 +9,10 @@ const script = fileURLToPath(new URL('../ship', import.meta.url))
 const folders: string[] = []
 
 /** Runs a copy of `ship` with a `git` that only writes down what it was asked. */
-function ship(args: string[], { changes = true, branch = 'main', lastMessage = 'feat: x' } = {}) {
+function ship(
+  args: string[],
+  { changes = true, branch = 'main', lastMessage = 'feat: x', input = 'feat: something\n' } = {},
+) {
   const folder = mkdtempSync(join(tmpdir(), 'ship-'))
   folders.push(folder)
   copyFileSync(script, join(folder, 'ship'))
@@ -29,7 +32,7 @@ esac
 
   const run = spawnSync('bash', [join(folder, 'ship'), ...args], {
     encoding: 'utf8',
-    input: 'feat: something\n',
+    input,
     env: { ...process.env, PATH: `${folder}:${process.env.PATH}` },
   })
   const calls = readFileSync(join(folder, 'calls'), 'utf8').split('\n').filter(Boolean)
@@ -64,6 +67,25 @@ describe('ship', () => {
   it('refuses a deploy that GitHub would skip', () => {
     const skipped = { changes: false, lastMessage: 'docs: note [skip ci]' }
     expect(ship(['--deploy'], skipped)).toEqual({ status: 1, calls: [] })
+  })
+
+  it('asks before using a message that is not a conventional commit', () => {
+    const message = 'npm run db:copy-prod'
+    for (const answer of ['', '\n', 'n\n']) {
+      expect(ship(['--deploy'], { input: `${message}\n${answer}` })).toEqual({
+        status: 1,
+        calls: [],
+      })
+    }
+    expect(ship([], { input: `${message}\ny\n` }).calls).toEqual([
+      'add -A',
+      `commit -m ${message}`,
+      'push',
+    ])
+  })
+
+  it('takes a scope and a breaking mark without asking', () => {
+    expect(ship([], { input: 'fix(web)!: something\n' }).status).toBe(0)
   })
 
   it('refuses to deploy what it does not push', () => {

@@ -10,8 +10,10 @@ Run the validation from the repo root and report. Do not fix, edit, format, comm
 1. `npm run lint`
 2. `npm run typecheck`
 3. `npm test`
-4. Only if the request says web files changed: `npm run build -w @finance-wolf/web`, then
-   `npm run test:e2e` with a timeout of 600000 ms.
+4. Only if the request asks for e2e, with a timeout of 600000 ms (it builds the web app itself):
+   - full suite: `npm run test:e2e`
+   - some specs: `npm run test:e2e -- <specs> --project=<project>`, exactly those named in the request.
+   If the request does not say which, run the full suite.
 
 Start steps 1 to 3 at the same time, in one message. Run step 4 after them, in order.
 Run every step even when an earlier one fails. If port 8788 is busy, report it; do not stop processes.

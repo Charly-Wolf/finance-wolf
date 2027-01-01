@@ -32,8 +32,8 @@ Only if all of them pass does the `deploy` job build the web app, apply pending 
 
 - The migrations are applied **without asking**. Run any check on production data before asking for the deploy.
   With a migration, run `./backup` first and wait for it to be green (`docs/backup.md`).
-- Only the newest commit of `main` is deployed. If `main` moved on while the checks ran, the deploy fails: ask for
-  it again. Pull requests never deploy.
+- Only the newest code of `main` is deployed. If newer code reached `main` while the checks ran, the deploy fails:
+  ask for it again. Later commits that only change the files of `paths-ignore` do not stop it. Pull requests never deploy.
 - A running workflow is not canceled by a newer push. Of the pushes to `main` only the newest waits in line; a
   deploy asked for by hand waits apart.
 - Two deploys never run at once.

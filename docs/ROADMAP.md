@@ -18,7 +18,7 @@ and all of them together stay under $5/month.
 
 ## Rules
 
-- Nothing outside this file is built without asking the owner. New ideas go to "Ideas" in `KANBAN.md`.
+- Nothing outside this file is built without asking the owner. New ideas go to `docs/ideas.md`.
 - One phase at a time. A phase closes when its exit criteria are met and the owner confirms.
 - Before a phase starts, its cards are reviewed with the owner.
 

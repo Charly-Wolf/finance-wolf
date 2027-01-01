@@ -18,6 +18,7 @@
     "backup:export": "mkdir -p backups && npx wrangler d1 export finance-wolf --remote --output backups/finance-wolf.sql --config apps/api/wrangler.jsonc",
     "backup:drill": "node scripts/restore-drill.ts backups/finance-wolf.sql",
     "mockups": "node scripts/mockups.ts",
+    "shot": "node scripts/shot.ts",
     "dev": "node scripts/dev.ts",
     "db:copy-prod": "node scripts/copy-prod.ts",
     "deploy": "npm run lint && npm run typecheck && npm test && npm run build -w @finance-wolf/web && npm run db:migrate:remote -w @finance-wolf/api && npm run deploy -w @finance-wolf/api"

@@ -4,10 +4,10 @@
 
 ## Start of every session
 1. Run `git status --short` and `git log -n 5 --oneline`.
-2. Read `CLAUDE_HANDOFF.md` and only the next card in `KANBAN.md`. If they disagree with Git, trust Git
-   and report it.
+2. Read `CLAUDE_HANDOFF.md` and only the next card in `KANBAN.md`: find it with `grep -n`, never print the whole
+   file. If they disagree with Git, trust Git and report it.
 3. Read only what the card needs: its section of `docs/technical-plan.md`, and its mockup for UI.
-   Do not read `docs/archive/`.
+   Do not read `docs/archive/` or `docs/ideas.md`.
 4. State the card and propose a plan. Do not edit before explicit approval.
 
 ## Replies
@@ -44,14 +44,27 @@
   `docs/mockups/design-system.html` in the same card.
 - When a card changes a mockup, remind the user, without being asked, to run `npm run mockups` before committing,
   and list what changes on each screen and why.
-- Finish with lint, typecheck and tests; for web changes also build and e2e.
+- Finish with lint, typecheck and tests; for web changes also e2e, with the scope in "Local e2e".
+- To look at screens use `npm run shot`, with all of them in one picture. Do not write another screenshot script.
+- An idea outside the card goes to `docs/ideas.md` with `/atajo`, and the card goes on.
 - E2E starts its own Worker on :8788; stop a stale one that you started there.
 - Move a finished card to `docs/archive/kanban-2026.md` as one line.
-- Keep `CLAUDE_HANDOFF.md` under 50 lines: replace old text, do not append history.
+- Keep `CLAUDE_HANDOFF.md` under 4,000 characters, with "Now" in at most 8 lines: what is pending or decided, never
+  finished cards. Replace old text, do not append history.
 - Update `KANBAN.md` and `CLAUDE_HANDOFF.md`, run `code-review`, then propose the commit as in "Proposing a commit".
 - List deploy, migration, seed, backup ("Backup on demand") and manual steps. The user commits, pushes and deploys (`docs/deploy.md`).
 - When a change adds a migration (`apps/api/drizzle`), remind the user in that reply, without being asked,
   to restart `npm run dev` before looking at the app: it applies the pending migrations to the local copy.
+
+## Local e2e
+CI always runs the full suite on the three devices, and a deploy needs it green. Locally:
+- **Full suite** if the change touches sign-in or session, `apps/api/drizzle`, `e2e/seed.sql`, API routes or Zod
+  schemas, `apps/web/src/{components,composables}`, `tokens.css`, `App.vue`, the service worker, `_headers` or
+  `playwright.config.ts`. Also when in doubt.
+- **Otherwise** only the specs that cover the changed screen, on desktop; add android and iphone when layout,
+  scrolling or gestures change: `npm run test:e2e -- e2e/smoke.spec.ts --project=desktop`.
+  `smoke`, `pwa`, `session` and `splash` run only on desktop.
+- Say in the reply which specs did not run. If CI then fails on one, widen this list.
 
 ## Commits, CI and deploy
 - The user commits, pushes and deploys, with `./ship` (see "Proposing a commit").
@@ -61,7 +74,7 @@
   `.claude/` starts no run: do not wait for one. `README.md` is not in that list, because tests read it.
 - A push never deploys. A deploy is `./ship --deploy` (a `deploy-*` tag) or Actions → CI → Run workflow with
   "deploy" ticked. It runs the checks again and then migrates the cloud D1 and publishes the Worker, only for
-  the newest commit of `main`.
+  the newest code of `main` (later commits with only the files above do not stop it).
 - To see a run, use the anonymous GitHub API. Setup, secrets and failures: `docs/deploy.md`.
 
 ## Proposing a commit
@@ -100,10 +113,14 @@ Each proposal has, in this order:
   - the session is resumed after more than an hour;
   - the context is long and mostly about finished work.
   Each time, write in the reply itself: why, a copy-paste block with the prompt for the next
-  session, the recommended model and the mode (plan or implementation). Do not just point to a file.
+  session (card ID, key paths, acceptance criteria, warnings; nothing the handoff already says), the recommended
+  model and the mode (plan or implementation). Do not just point to a file.
 - Mid-card, prefer `/compact` over a new session.
 - At each checkpoint, end with one line: `Next: <model> · <plan mode or implementation> · <same or new session>`.
-- Opus: planning, and all work on ledger, migrations, privacy or auth. Sonnet: approved UI, tests and docs.
+- Sonnet by default: S and M cards of UI, tests and docs, planning included.
+- Opus: ledger, migrations, privacy and auth, planning an L card, or the same failure twice on Sonnet.
+- A script, not a model, for what is always the same: `checks`, `npm run shot`, `npm run mockups`, `./ship`.
+- If Opus planned and Sonnet implements, use a new session: write the approved plan under the card first.
 - One card per session.
 - Change model at the start of a session when possible: the prompt cache is per model.
 - If the current model or mode does not fit the next step, say so and stop before starting it.

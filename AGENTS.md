@@ -15,8 +15,8 @@ property).
 ## Workflow
 
 - Always show proposed file changes and wait for approval before creating/editing files.
-- Build only what is in `docs/ROADMAP.md`, one phase at a time. A new idea goes to "Ideas" in
-  `KANBAN.md` until the owner approves it and gives it a phase.
+- Build only what is in `docs/ROADMAP.md`, one phase at a time. A new idea goes to
+  `docs/ideas.md` (`/atajo`) until the owner approves it and gives it a phase.
 - Closing a phase needs its exit criteria and the owner's confirmation. Review the next phase's cards
   with the owner before starting it.
 - Work in small TDD slices: one kanban card = one testable change = one commit.
@@ -86,6 +86,7 @@ npm run types -w @finance-wolf/api   # regenerate worker-configuration.d.ts afte
 npm run db:generate -w @finance-wolf/api       # drizzle-kit: new migration in apps/api/drizzle after editing src/db/schema.ts
 npm run build -w @finance-wolf/web   # build the PWA into apps/web/dist (served by the Worker as static assets)
 npm run test:e2e                     # Playwright: desktop, Android and iPhone (needs `npx playwright install chromium webkit`); builds web and starts its own Worker on :8788 with a fresh, seeded D1 (e2e/seed.sql)
+npm run shot -- "pulse.html#state" "app:screen-balances>screen-history"  # one picture of several mockups or e2e app screens; starts and stops the e2e Worker
 npm run icons -w @finance-wolf/web   # regenerate PWA icons from apps/web/public/icon.svg
 npm run backup:export                # D1 dump to backups/ (needs `wrangler login`); `npm run backup:drill` loads it into SQLite. Details: docs/backup.md
 npx tsx scripts/parse-bills.ts       # parse the PDFs in docs/private/bills (git-ignored real bills); `scripts/` is a Vitest project too

@@ -396,7 +396,7 @@ The original M1-M5 slices and finished cards are in `docs/archive/kanban-2026.md
 
 ## 8. Known gaps
 
-Accepted or without a card. Take one up only through "Ideas" in `KANBAN.md`.
+Accepted or without a card. Take one up only through `docs/ideas.md`.
 
 - The API does not tell an edit from a void; only the audit log links the two entries.
 - The server does not check that a corrected opening still counts an entry forgotten between the

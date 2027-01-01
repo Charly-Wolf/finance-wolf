@@ -71,6 +71,13 @@ Opens the gallery, with the screens changed since the last commit next to their 
 npm run mockups
 ```
 
+One picture with several screens side by side, of the mockups or of the e2e app (fictional data). It
+prints where it is saved.
+
+```bash
+npm run shot -- "movements.html#no-results" "app:screen-balances>screen-history"
+```
+
 ## Ship
 
 Commits everything and pushes, stopping at the first error. It only asks for the commit message; with

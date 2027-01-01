@@ -8,6 +8,7 @@ usage='Usage: ./ship [--deploy] [--no-push] [--ask]
   --deploy    also push a deploy-* tag: GitHub Actions deploys it if the checks pass
   --no-push   only commit
   --ask       also ask whether to push and to deploy'
+conventional='^(feat|fix|docs|refactor|test|chore|ci|build|perf|style|revert)(\([^)]+\))?!?: .'
 actions='https://github.com/Charly-Wolf/finance-wolf/actions'
 
 push=1 deploy=0 ask=0
@@ -46,6 +47,15 @@ if [[ -n "$changes" ]]; then
   if [[ -z "${message// /}" ]]; then
     echo 'Cancelled: nothing was done.'
     exit 1
+  fi
+  # Catches a command typed here by mistake. Enter means no.
+  if [[ ! "$message" =~ $conventional ]]; then
+    reply=''
+    read -r -p 'That is not like "feat: something". Use it anyway? [y/N] ' reply || true
+    if [[ ! "$reply" =~ ^[yY] ]]; then
+      echo 'Cancelled: nothing was done.'
+      exit 1
+    fi
   fi
 else
   echo 'Nothing to commit.'
