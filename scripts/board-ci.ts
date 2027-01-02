@@ -85,6 +85,15 @@ const escape = (text: string) =>
 const duration = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
 
+const months = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ')
+
+/** When something ended, in the time of this computer. */
+const endOf = (started: string, seconds: number) => {
+  const end = new Date(Date.parse(started) + seconds * 1000)
+  const minutes = String(end.getMinutes()).padStart(2, '0')
+  return `${end.getDate()} ${months[end.getMonth()]} · ${end.getHours()}:${minutes}`
+}
+
 /** A time that the page counts up or down by itself. */
 const ticking = (way: 'up' | 'down', seconds: number) =>
   `<time data-${way}="${seconds}">${duration(seconds)}</time>`
@@ -111,8 +120,8 @@ const mark = ({ status, conclusion }: Part) => {
 }
 
 /** How long something took or is taking, the figure to look at first. */
-const took = (seconds: number, running: boolean) =>
-  `<span class="dur${running ? ' now' : ''}">${running ? ticking('up', seconds) : duration(seconds)}</span>`
+const took = (seconds: number, running: boolean, colour?: string) =>
+  `<span class="dur${running ? ' now' : ''}"${colour ? ` style="color:var(--${colour})"` : ''}>${running ? ticking('up', seconds) : duration(seconds)}</span>`
 
 const timeOf = (part: Part) =>
   part.seconds === undefined ? '' : took(part.seconds, part.status === 'in_progress')
@@ -187,7 +196,9 @@ const runOf = (run: Run) => {
     : run.left === undefined
       ? ' · sin estimación'
       : ` · faltan ~${ticking('down', run.left)}`
-  const time = run.seconds === undefined ? '' : ` ${took(run.seconds, isRunning(run))}`
+  // A running total keeps the colour of what is running.
+  const colour = isRunning(run) ? undefined : (marks[run.conclusion ?? '']?.[1] ?? 'amber')
+  const time = run.seconds === undefined ? '' : ` ${took(run.seconds, isRunning(run), colour)}`
   const failed = ['failure', 'timed_out', 'startup_failure', 'cancelled'].includes(
     run.conclusion ?? '',
   )
@@ -195,7 +206,12 @@ const runOf = (run: Run) => {
     failed && deploys(run) ? ' <span class="muted">⚠️ puede volver a deployar</span>' : ''
   const url = run.url.startsWith('https://github.com/') ? run.url : undefined
   const retry = failed && url ? ` ${outside(url, 'Reintentar en GitHub')}${warning}` : ''
-  const head = `<div class="run">${titleOf(run.title)}${mark(run)} ${labelOf(run, url)} · ${escape(run.branch)} · ${escape(run.sha.slice(0, 7))}${time}${left}${retry}</div>`
+  const at =
+    isRunning(run) || run.seconds === undefined
+      ? ''
+      : `<span class="at">${endOf(run.started, run.seconds)}</span>`
+  const row = `<div class="row">${mark(run)} ${labelOf(run, url)}${time}${at}${left}${retry}</div>`
+  const head = `<div class="run">${titleOf(run.title)}${row}</div>`
   return head + pipeOf(run)
 }
 

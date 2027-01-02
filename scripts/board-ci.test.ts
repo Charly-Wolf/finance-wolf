@@ -141,12 +141,30 @@ describe('renderCi', () => {
   const html = renderCi({ report: report({ ...running, jobs }), error: undefined })
 
   it('shows the run with its time left, its link and the quota', () => {
-    expect(html).toContain('main · abcdef1')
     expect(html).toContain('faltan ~<time data-down="220">3:40</time>')
     expect(html).toContain('<time data-up="130">2:10</time>')
     expect(html).toContain('href="https://github.com/me/app/actions/runs/1"')
     expect(html).toContain('quedan 48 consultas')
     expect(html).toContain('data-refresh>Actualizar</button>')
+  })
+
+  it('says when a run ended, and not its branch nor its commit', () => {
+    // Local time, so that the test does not depend on the time zone.
+    const started = new Date(2030, 0, 2, 17, 2).toISOString()
+    const done = renderCi({ report: report(run({ started })), error: undefined })
+    expect(done).toContain('<span class="at">2 ene · 17:04</span>')
+    expect(done).not.toContain('main')
+    expect(done).not.toContain('abcdef1')
+    expect(html).not.toContain('class="at"')
+  })
+
+  it('colours the total of a run by how it ended', () => {
+    const drawn = (over: Partial<Run>) => renderCi({ report: report(run(over)), error: undefined })
+    expect(drawn({})).toContain('<span class="dur" style="color:var(--accent)">2:10</span>')
+    expect(drawn({ conclusion: 'failure' })).toContain(
+      '<span class="dur" style="color:var(--red)">2:10</span>',
+    )
+    expect(html).toContain('<span class="dur now">')
   })
 
   it('names each run by its commit, with the card apart', () => {

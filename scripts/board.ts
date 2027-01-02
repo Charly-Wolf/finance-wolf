@@ -265,6 +265,7 @@ dialog ul{margin:0;padding-left:16px}dialog li+li{margin-top:8px}dialog h4{margi
 .task[data-type=App]{border-left:8px solid var(--blue)}.task[data-type=Tools]{border-left:8px solid var(--amber)}.task[data-type=Security]{border-left:8px solid var(--red)}.task[data-type=Docs]{border-left:8px solid var(--violet)}
 .warning{border-color:var(--amber);margin-top:16px}
 .bar .muted{font-size:13px}#ci .bar{display:flex;justify-content:space-between;align-items:center;gap:10px}#ci .run{padding:10px 0 4px;border-top:1px solid var(--line);margin-top:10px}#ci a{color:var(--accent);margin-left:8px}
+#ci .row>.dur{border:1px solid;border-radius:7px;padding:0 8px}#ci .at{margin-left:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}#ci .row{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
 .dur{font:700 16px ui-monospace,monospace;font-variant-numeric:tabular-nums;margin-left:8px;color:var(--blue)}.dur.now{color:var(--amber)}
 #ci .job>summary .dur{float:right}#ci .job li .dur{font-size:13px}#ci-mini .dur{font-size:14px}
 .pipe{display:flex;align-items:center;margin:10px 0}.lane{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;max-width:420px}.join{width:32px;border-top:2px solid var(--line)}
