@@ -448,3 +448,11 @@ Balances stay provisional until the opening balances are entered (FW-062).
   - Summary: Voice first in the message sheet, up to one minute.
   - Acceptance: as `quick-add.html#paste`, `#paste-recording` and `#paste-ending`; stops by itself at 1:00; checked on both phones.
   - Acceptance: the microphone is a piece of `components/` that takes the voice and gives back text; it does no action.
+
+- **FW-163 (S) Default split for a dictated dollar purchase**
+  - Type: App.
+  - Summary: a message that names no owner for the dollars chooses "Carlos USD, Daniela ARS".
+  - Acceptance: that option is chosen, without the "from the message" mark; the pesos said are the ones used and twice them are the withdrawal; "saqué X para comprar dólares" gives the withdrawal, with half of it used; a named owner still wins, except in "me compró".
+
+- **FW-164 (S) Autocomplete beside Guardar and a "more below" arrow** (owner, 2027-01-02)
+  - The violet button moved from the app bar to the save bar, with "Auto"; fields left under the bar fade and an arrow scrolls to them. New movement only.

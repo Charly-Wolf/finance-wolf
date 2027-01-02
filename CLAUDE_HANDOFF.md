@@ -1,6 +1,6 @@
 # Finance Wolf: handoff
 
-Snapshot: 2027-01-03, on top of commit `45ac0ab`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
+Snapshot: 2027-01-02, on top of commit `ce3fca8`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. FW-156 to FW-159 (say a movement in one sentence) are done, and so are FW-160 to FW-162 (own microphone, checked on both phones). Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
