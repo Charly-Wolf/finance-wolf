@@ -20,6 +20,8 @@ import IconPicker from './IconPicker.vue'
 // group nor turns.
 const props = defineProps<{
   category?: Category | IncomeConcept | undefined
+  /** The name a new one starts with. */
+  initialName?: string | undefined
   income?: boolean
   submitting: boolean
   error: string
@@ -39,7 +41,7 @@ const emit = defineEmits<{
   remove: []
 }>()
 const { t } = useI18n()
-const name = ref(props.category?.name ?? '')
+const name = ref(props.category?.name ?? props.initialName ?? '')
 const expense = props.category && 'group' in props.category ? props.category : undefined
 const group = ref<CategoryGroup>(expense?.group ?? OTHER_GROUP)
 const groups = ref<CategoryGroupEntry[]>([])

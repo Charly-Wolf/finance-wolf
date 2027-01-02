@@ -1,13 +1,7 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { chooseCategory } from './choose'
 import { saveNew } from './save'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
-
-/** No category is chosen in advance: takes the first one offered. */
-async function chooseCategory(page: Page) {
-  const select = page.getByTestId('quick-add-category')
-  const first = await select.locator('optgroup option').first().getAttribute('value')
-  await select.selectOption(first!)
-}
 
 test('shows system health in Spanish only', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('locale', 'en'))

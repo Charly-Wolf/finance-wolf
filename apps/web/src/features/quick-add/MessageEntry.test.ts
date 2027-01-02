@@ -6,6 +6,7 @@ import { forgetKeptSavers } from '../../lib/entrySaver'
 import { fakeVoice } from '../../components/voiceFake'
 import { usdAccounts } from '../../lib/usdFixtures'
 import QuickAddScreen from './QuickAddScreen.vue'
+import { pickIn } from '../../components/pickerFake'
 
 const lawn = {
   id: '00000000-0000-4000-8000-000000000009',
@@ -91,12 +92,10 @@ describe('a movement from a message', () => {
 
   it('chooses nobody again when the turn suggestion goes away', async () => {
     const { wrapper } = await open('pagué la luz 50000 pesos con la cuenta común')
-    const category = wrapper.get('[data-testid="quick-add-category"]')
-
-    await category.setValue(light.id)
+    await pickIn(wrapper, 'quick-add-category', light.id)
     await flushPromises()
     expect(pressed(wrapper, 'preset-')).toBe(1)
-    await category.setValue(lawn.id)
+    await pickIn(wrapper, 'quick-add-category', lawn.id)
     await flushPromises()
 
     expect(pressed(wrapper, 'preset-')).toBe(0)

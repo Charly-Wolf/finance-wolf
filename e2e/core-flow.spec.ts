@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { choose, chooseCategory } from './choose'
 import { saveNew } from './save'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 
@@ -13,13 +14,6 @@ function instanceId(project: string, action: 'pay' | 'skip'): string {
 async function openObligations(page: Page) {
   await page.goto('/')
   await page.getByTestId('screen-obligations').click()
-}
-
-/** No category is chosen in advance: takes the first one offered. */
-async function chooseCategory(page: Page) {
-  const select = page.getByTestId('quick-add-category')
-  const first = await select.locator('optgroup option').first().getAttribute('value')
-  await select.selectOption(first!)
 }
 
 test('pays an obligation from the pool and keeps the list visible', async ({ page }, testInfo) => {
@@ -78,7 +72,7 @@ test('suggests the split of a Sierra expense in quick add', async ({ page }) => 
   await page.getByTestId('screen-quick-add').click()
   const currencies = page.getByRole('group', { name: 'Moneda' }).getByRole('button')
   await expect(currencies).toHaveText(['ARS', 'USD'])
-  await page.getByTestId('quick-add-category').selectOption('00000000-0000-4000-8000-000000000026')
+  await choose(page, 'quick-add-category', '00000000-0000-4000-8000-000000000026')
   // From the common account the turn changes nothing, so it is not asked.
   await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByTestId('quick-add-turn')).toBeHidden()
@@ -104,7 +98,9 @@ test('asks for the turn once a category is paid by turns', async ({ page }, test
   await expect(page.getByRole('listitem').filter({ hasText: name })).toContainText('Por turnos')
 
   await page.getByTestId('screen-quick-add').click()
-  await page.getByTestId('quick-add-category').selectOption({ label: name })
+  await page.getByTestId('quick-add-category').click()
+  await page.getByTestId('picker-search').fill(name)
+  await page.getByTestId('picker-option').click()
   await page.getByRole('radio', { name: /Mi Galicia/ }).check()
   await expect(page.getByTestId('quick-add-turn')).toBeVisible()
 })
@@ -452,9 +448,9 @@ test('creates a category, offers it in dollars and deletes it', async ({ page },
 
   await page.getByTestId('screen-quick-add').click()
   await page.getByRole('button', { name: 'USD', exact: true }).click()
-  await expect(
-    page.getByTestId('quick-add-category').getByRole('option', { name, exact: true }),
-  ).toHaveCount(1)
+  await page.getByTestId('quick-add-category').click()
+  await expect(page.getByTestId('picker-option').filter({ hasText: name })).toHaveCount(1)
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click()
 
   // Closing the new movement comes back to the categories.
   await page.getByTestId('entry-close').click()
@@ -471,12 +467,14 @@ test('creates a category from a new expense and saves it', async ({ page }, test
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('quick-add-amount').fill('10')
   await page.getByTestId('quick-add-description').fill(name)
-  await page.getByTestId('quick-add-category').selectOption('new')
-  await page.getByTestId('category-name').fill(name)
+  await page.getByTestId('quick-add-category').click()
+  await page.getByTestId('picker-search').fill(name)
+  await page.getByTestId('picker-create').click()
+  await expect(page.getByTestId('category-name')).toHaveValue(name)
   await page.getByTestId('category-save').click()
 
   await expect(page.getByRole('dialog')).toBeHidden()
-  await expect(page.getByTestId('quick-add-category').locator('option:checked')).toHaveText(name)
+  await expect(page.getByTestId('quick-add-category')).toHaveText(name)
   await expect(page.getByTestId('quick-add-description')).toHaveValue(name)
   await saveNew(page)
   await expect(page.getByTestId('quick-add-submit')).toBeHidden()

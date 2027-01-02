@@ -29,6 +29,8 @@ import AccountTiles from './AccountTiles.vue'
 import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
+import CategoryPicker, { type PickerGroup } from './CategoryPicker.vue'
+import { categoryLook } from './categoryLook'
 import AmountInput from './AmountInput.vue'
 import FieldError from './FieldError.vue'
 import FieldMark, { type Mark } from './FieldMark.vue'
@@ -710,32 +712,51 @@ function invalid(field: Field) {
   return { ...described, 'aria-invalid': true }
 }
 
+/** A picker is also described by its caption, which holds the message mark. */
+function described(field: 'category' | 'concept') {
+  const error = errors.value[field] ? ` movement-${field}-error` : ''
+  return { ...invalid(field), 'aria-describedby': `movement-${field}-caption${error}` }
+}
+
 /** A group of choices with a message: it takes the focus itself. */
 function invalidGroup(field: Field) {
   if (!errors.value[field]) return {}
   return { 'data-invalid': true, 'aria-describedby': `movement-${field}-error`, tabindex: -1 }
 }
 
-/** The last option of a list, instead of an account. */
-const NEW = 'new'
 const appShell = () => root.value?.closest('.phone-shell') ?? 'body'
-const creating = ref<'category' | 'concept'>()
+/** The new category or concept being made, with the name that was searched. */
+const creating = ref<{ kind: 'category' | 'concept'; name: string }>()
 
-/** Picking "new" opens its sheet and leaves the earlier choice in the list. */
-function pick(event: Event, kind: 'category' | 'concept') {
-  const list = event.target as HTMLSelectElement
-  const chosen = kind === 'category' ? categoryAccountId : incomeAccountId
-  if (list.value !== NEW) {
-    chosen.value = list.value
-    return
+const categoryPicks = computed<PickerGroup[]>(() => {
+  const option = (id: string, label: string) => {
+    const account = categoryAccounts.value.find((item) => item.id === id)
+    const name = account?.category?.name ?? label
+    return { id, name, label, icon: account?.category?.icon ?? 'more' }
   }
-  list.value = chosen.value
-  creating.value = kind
-}
+  const grouped = categoryGroupOptions.value.map((entry) => ({
+    key: entry.group,
+    name: entry.name,
+    options: entry.options.map(({ id, label }) => option(id, label)),
+  }))
+  const rest = uncategorised.value.map((account) => option(account.id, accountLabel(account)))
+  return rest.length ? [...grouped, { key: 'rest', options: rest }] : grouped
+})
+const conceptPicks = computed<PickerGroup[]>(() => [
+  {
+    key: 'concepts',
+    options: incomeAccounts.value.map((account) => {
+      const label = incomeLabel(account)
+      const icon = account.concept?.icon ?? 'wallet'
+      const tone = categoryLook(icon).tone === 'logo' ? 'logo' : 'doc'
+      return { id: account.id, name: label, label, icon, tone }
+    }),
+  },
+])
 
 function chooseCreated(accounts: Account[], values: { name: string; group?: CategoryGroup }) {
   reread.value = accounts
-  if (creating.value === 'concept') {
+  if (creating.value?.kind === 'concept') {
     const found = incomeAccounts.value.find((account) => account.concept?.name === values.name)
     if (found) incomeAccountId.value = found.id
   } else {
@@ -900,48 +921,37 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
         <FieldError id="movement-date-error" :message="errors.date" />
       </div>
       <div v-if="!isPoolTransfer && !isIncome" class="field">
-        <label>
-          <span>{{ t('quickAdd.category') }}<FieldMark :mark="marks.category" /></span>
-          <select
-            :value="categoryAccountId"
-            data-testid="quick-add-category"
-            required
-            v-bind="invalid('category')"
-            @change="pick($event, 'category')"
-          >
-            <option value="" disabled>{{ t('quickAdd.select') }}</option>
-            <optgroup v-for="entry in categoryGroupOptions" :key="entry.group" :label="entry.name">
-              <option v-for="option in entry.options" :key="option.id" :value="option.id">
-                {{ option.label }}
-              </option>
-            </optgroup>
-            <option v-for="account in uncategorised" :key="account.id" :value="account.id">
-              {{ accountLabel(account) }}
-            </option>
-            <option v-if="activeCurrency !== 'EUR'" :value="NEW">
-              {{ t('quickAdd.newCategory') }}
-            </option>
-          </select>
-        </label>
+        <span id="movement-category-caption"
+          >{{ t('quickAdd.category') }}<FieldMark :mark="marks.category"
+        /></span>
+        <CategoryPicker
+          testid="quick-add-category"
+          :title="t('quickAdd.category')"
+          :groups="categoryPicks"
+          :value="categoryAccountId"
+          :creatable="activeCurrency !== 'EUR'"
+          :new-label="t('quickAdd.newCategory')"
+          v-bind="described('category')"
+          @choose="categoryAccountId = $event"
+          @create="creating = { kind: 'category', name: $event }"
+        />
         <FieldError id="movement-category-error" :message="errors.category" />
       </div>
       <div v-if="isIncome" class="field">
-        <label>
-          <span>{{ t('quickAdd.concept') }}<FieldMark :mark="marks.category" /></span>
-          <select
-            :value="incomeAccountId"
-            data-testid="quick-add-concept"
-            required
-            v-bind="invalid('concept')"
-            @change="pick($event, 'concept')"
-          >
-            <option value="" disabled>{{ t('quickAdd.select') }}</option>
-            <option v-for="account in incomeAccounts" :key="account.id" :value="account.id">
-              {{ incomeLabel(account) }}
-            </option>
-            <option :value="NEW">{{ t('quickAdd.newConcept') }}</option>
-          </select>
-        </label>
+        <span id="movement-concept-caption"
+          >{{ t('quickAdd.concept') }}<FieldMark :mark="marks.category"
+        /></span>
+        <CategoryPicker
+          testid="quick-add-concept"
+          :title="t('quickAdd.concept')"
+          :groups="conceptPicks"
+          :value="incomeAccountId"
+          creatable
+          :new-label="t('quickAdd.newConcept')"
+          v-bind="described('concept')"
+          @choose="incomeAccountId = $event"
+          @create="creating = { kind: 'concept', name: $event }"
+        />
         <FieldError id="movement-concept-error" :message="errors.concept" />
       </div>
     </div>
@@ -1045,7 +1055,8 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
     <!-- Outside this form's own form: they cannot be nested. -->
     <Teleport v-if="creating" :to="appShell()">
       <NewCategorySheet
-        :income="creating === 'concept'"
+        :income="creating.kind === 'concept'"
+        :initial-name="creating.name"
         @close="creating = undefined"
         @created="chooseCreated"
       />

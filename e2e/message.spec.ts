@@ -23,7 +23,7 @@ test('fills a movement from a message and saves nothing by itself', async ({ pag
   await expect(page.getByTestId('quick-add-amount')).toHaveValue('1.234,00')
   await expect(page.getByText('todavía no se guardó')).toBeVisible()
   await expect(page.getByTestId('preset-shared')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByTestId('quick-add-category')).toHaveValue('')
+  await expect(page.getByTestId('quick-add-category')).toHaveAttribute('value', '')
 })
 
 test('writes in the message what was said into the microphone', async ({ page }) => {

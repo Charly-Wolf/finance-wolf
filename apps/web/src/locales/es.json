@@ -95,6 +95,11 @@
     "keep": "Cancelar, ya estaba cargado",
     "save": "Es otro, guardar igual"
   },
+  "picker": {
+    "search": "Buscar…",
+    "none": "No hay ninguna con ese nombre.",
+    "create": "Crear «{name}»"
+  },
   "quickAdd": {
     "moreBelow": "Ver lo que sigue abajo",
     "suggested": {
@@ -111,8 +116,8 @@
       "bankFees": "Comisión bancaria {period}",
       "arba": "ARBA {group} {period}"
     },
-    "newCategory": "+ Nueva categoría…",
-    "newConcept": "+ Nuevo concepto…",
+    "newCategory": "Crear categoría",
+    "newConcept": "Crear concepto",
     "heading": "Nuevo movimiento",
     "kind": {
       "label": "Tipo de movimiento",

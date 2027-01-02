@@ -1,6 +1,7 @@
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
+import { offeredIn, pickIn } from './components/pickerFake'
 import { createI18nInstance } from './i18n'
 import { resetBackStack } from './composables/useBackStack'
 import { usdAccounts } from './lib/usdFixtures'
@@ -184,8 +185,8 @@ describe('leaving a new movement', () => {
     await type('quick-add-description', 'Compra')
     await type('quick-add-date', '2020-03-05')
     // No category is chosen in advance.
-    const category = find('quick-add-category')
-    await category.setValue(category.findAll('option')[1]!.attributes('value'))
+    const [group] = offeredIn(wrapper, 'quick-add-category')
+    await pickIn(wrapper, 'quick-add-category', group!.options[0]!.id)
 
     await find('quick-add-submit').trigger('submit')
     await flushPromises()

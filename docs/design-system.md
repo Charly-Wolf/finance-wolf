@@ -88,6 +88,7 @@ Reuse these before drawing a new one.
 | Mic button | Record a movement, above the text of its sheet: 128 px round, `--logo-violet` with `--on-fill`. Recording: `--bad-text` with a stop square and a ring for the minute; the last 10 s the ring and the time turn `--warn`, with a warning. While the audio becomes text a violet arc turns (still with reduced motion). Its errors are `--warn-soft` notes under it. | `components/VoiceRecorder.vue` |
 | Examples | Closed behind "Ver ejemplos"; a tap on a row fills the text; an up-left arrow in `--brand` says so | `features/quick-add/MessageSheet.vue` |
 | Field mark | "✦ del mensaje" in `--logo-violet` beside a label; what the message left out, in a `--warn-soft` note under it | `components/FieldMark.vue` |
+| Searchable list | Choosing a category or concept: the field shows the tile and the name; a tap opens a tall sheet with a search box (case and accents ignored, groups found too), a tile per row, the chosen one on `--brand-soft`, and "Crear «texto»" in `--brand` when no name matches exactly. The keyboard opens only on the search box | `components/CategoryPicker.vue` |
 | Sheet | A task over the screen, from below | `components/BottomSheet.vue` |
 | "+" button | A new movement; it turns into an × | `components/BottomNav.vue` |
 

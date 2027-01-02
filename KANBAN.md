@@ -17,6 +17,15 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
+- **FW-171 (M) Search and create while choosing a category** (owner, 2027-01-02)
+  - Type: App.
+  - Summary: Categoría and Concepto open a sheet with icons and a search box that can create what was typed.
+  - Acceptance:
+    - The search ignores case and accents and also finds by group.
+    - Without an exact match, "Crear «texto»" opens the new category (or concept) with that name.
+    - Saving or closing it comes back to the same movement with what was typed; saving leaves it chosen.
+    - Euros offer no creation. Filters and the other lists stay as they are.
+
 ## Review
 
 - **FW-169 (S) Transfer link in the dollar purchase too** (owner, 2027-01-02)

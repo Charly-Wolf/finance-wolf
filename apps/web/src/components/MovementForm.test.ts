@@ -5,6 +5,7 @@ import { person } from '../composables/useSession'
 import type { Account } from '../lib/api'
 import type { MovementValues } from '../lib/quickAdd'
 import MovementForm from './MovementForm.vue'
+import { createIn, offeredIn, pickIn } from './pickerFake'
 
 const id = (value: number) => `00000000-0000-4000-8000-${String(value).padStart(12, '0')}`
 const account = (number: number, code: string, extra: Partial<Account> = {}): Account => ({
@@ -158,8 +159,8 @@ describe('MovementForm recording an income', () => {
       receivingAccountId: id(3),
       incomeAccountId: id(9),
     })
-    expect(wrapper.text()).toContain('Alquiler Ezeiza')
-    expect(wrapper.text()).toContain('Pensión')
+    const concepts = offeredIn(wrapper, 'quick-add-concept')[0]!.options.map((item) => item.label)
+    expect(concepts).toEqual(expect.arrayContaining(['Alquiler Ezeiza', 'Pensión']))
     expect(wrapper.text()).toContain('¿Dónde entró?')
     expect(wrapper.text()).toContain('Se reparte 50 / 50')
     expect(wrapper.find('[data-testid="preset-shared"]').exists()).toBe(false)
@@ -186,7 +187,7 @@ describe('MovementForm recording an income', () => {
     await wrapper.setProps({ kind: 'income' })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1,01')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
-    await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
+    await pickIn(wrapper, 'quick-add-concept', id(8))
     await pickCurrency(wrapper, 'USD')
 
     expect(read()).toMatchObject({
@@ -211,7 +212,7 @@ describe('MovementForm recording an income', () => {
     })
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
-    await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await pickIn(wrapper, 'quick-add-category', id(2))
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
     await flushPromises()
 
@@ -254,13 +255,13 @@ describe('MovementForm recording an income', () => {
       wrapper.get(`input[type="radio"][value="${accountId}"]`).setValue()
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
-    await wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await pickIn(wrapper, 'quick-add-category', id(2))
     await pick(id(5))
     await flushPromises()
 
     await income(true)
     await wrapper.get('[data-testid="quick-add-description"]').setValue('y')
-    await wrapper.get('[data-testid="quick-add-concept"]').setValue(id(8))
+    await pickIn(wrapper, 'quick-add-concept', id(8))
     await pick(id(4))
 
     await income(false)
@@ -376,7 +377,7 @@ describe('MovementForm for a Sierra expense', () => {
       await flushPromises()
     }
     const category = async (number: number) => {
-      await wrapper.get('[data-testid="quick-add-category"]').setValue(id(number))
+      await pickIn(wrapper, 'quick-add-category', id(number))
       await flushPromises()
     }
     // No category is chosen in advance.
@@ -573,7 +574,7 @@ describe('MovementForm suggested description', () => {
     const { wrapper } = mountForm({ accounts: [...accounts, travel], initial: undefined })
     const field = wrapper.get<HTMLInputElement>('[data-testid="quick-add-description"]')
     const choose = async (number: number) => {
-      await wrapper.get('[data-testid="quick-add-category"]').setValue(id(number))
+      await pickIn(wrapper, 'quick-add-category', id(number))
     }
     await wrapper.get('[data-testid="quick-add-date"]').setValue('2026-03-04')
     return { wrapper, field, choose }
@@ -620,10 +621,9 @@ describe('MovementForm categories by who uses them', () => {
     used(32, 'Nuestra', null),
   ]
   const offered = (initialValues?: MovementValues) =>
-    mountForm({ accounts: all, initial: initialValues })
-      .wrapper.get('[data-testid="quick-add-category"] optgroup[label="Varios"]')
-      .findAll('option')
-      .map((option) => option.text())
+    offeredIn(mountForm({ accounts: all, initial: initialValues }).wrapper, 'quick-add-category')
+      .find((group) => group.name === 'Varios')!
+      .options.map((option) => option.label)
 
   it('offers the viewer theirs and the shared ones', () => {
     person.value = 'C'
@@ -671,12 +671,10 @@ describe('MovementForm categories', () => {
   it('groups them by name, telling apart a name used twice', () => {
     const { wrapper } = mountForm({ accounts: all, initial: undefined })
 
-    const groups = select(wrapper)
-      .findAll('optgroup')
-      .map((group) => [
-        group.attributes('label'),
-        ...group.findAll('option').map((option) => option.text()),
-      ])
+    const groups = offeredIn(wrapper, 'quick-add-category').map((group) => [
+      group.name,
+      ...group.options.map((option) => option.label),
+    ])
 
     expect(groups).toEqual([
       ['Sierra', 'ARBA · Sierra'],
@@ -687,14 +685,14 @@ describe('MovementForm categories', () => {
 
   it('keeps the category when the currency changes', async () => {
     const { wrapper } = mountForm({ accounts: all, initial: undefined })
-    await select(wrapper).setValue(id(21))
+    await pickIn(wrapper, 'quick-add-category', id(21))
 
     await wrapper
       .findAll('button')
       .find((button) => button.text() === 'USD')!
       .trigger('click')
 
-    expect((select(wrapper).element as HTMLSelectElement).value).toBe(id(23))
+    expect((select(wrapper).element as HTMLButtonElement).value).toBe(id(23))
   })
 
   it('keeps the category through a currency that has none', async () => {
@@ -704,12 +702,12 @@ describe('MovementForm categories', () => {
         .findAll('button')
         .find((button) => button.text() === code)!
         .trigger('click')
-    await select(wrapper).setValue(id(20))
+    await pickIn(wrapper, 'quick-add-category', id(20))
 
     await currency('EUR')
     await currency('USD')
 
-    expect((select(wrapper).element as HTMLSelectElement).value).toBe(id(24))
+    expect((select(wrapper).element as HTMLButtonElement).value).toBe(id(24))
   })
 
   it('asks for the turn only where the category is paid by turns', async () => {
@@ -719,14 +717,14 @@ describe('MovementForm categories', () => {
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
 
     // A Sierra category without turns: the split stays in halves.
-    await select(wrapper).setValue(id(22))
+    await pickIn(wrapper, 'quick-add-category', id(22))
     await flushPromises()
     expect(turn()).toBe(false)
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('100')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Pasto')
     expect(read()).toMatchObject({ preset: 'shared', fundingAccountId: id(4) })
 
-    await select(wrapper).setValue(id(25))
+    await pickIn(wrapper, 'quick-add-category', id(25))
     await flushPromises()
     expect(turn()).toBe(true)
     expect(read()).toMatchObject({ preset: 'mine' })
@@ -864,9 +862,9 @@ describe('MovementForm for a new expense', () => {
     await wrapper.get('[data-testid="quick-add-amount"]').setValue('1')
     await wrapper.get('[data-testid="quick-add-description"]').setValue('x')
 
-    expect((category.element as HTMLSelectElement).value).toBe('')
+    expect((category.element as HTMLButtonElement).value).toBe('')
     expect(read()).toBeUndefined()
-    await category.setValue(id(8))
+    await pickIn(wrapper, 'quick-add-category', id(8))
     expect(read()).toMatchObject({ categoryAccountId: id(8) })
   })
 
@@ -979,7 +977,7 @@ describe('MovementForm with data missing', () => {
     expect(errors(form)).toEqual(['Elegí la categoría.'])
     expect(amount.attributes('aria-invalid')).toBeUndefined()
 
-    await form.wrapper.get('[data-testid="quick-add-category"]').setValue(id(2))
+    await pickIn(form.wrapper, 'quick-add-category', id(2))
     await flushPromises()
     expect(errors(form)).toEqual([])
   })
@@ -1066,7 +1064,7 @@ describe('MovementForm creating a category or concept', () => {
 
   type Wrapper = ReturnType<typeof mountNew>['wrapper']
   const select = (wrapper: Wrapper, testId: string) =>
-    wrapper.get<HTMLSelectElement>(`[data-testid="${testId}"]`)
+    wrapper.get<HTMLButtonElement>(`[data-testid="${testId}"]`)
 
   async function createNamed(wrapper: Wrapper, name: string) {
     await wrapper.get('[data-testid="category-name"]').setValue(name)
@@ -1081,7 +1079,7 @@ describe('MovementForm creating a category or concept', () => {
     await wrapper.get('[data-testid="quick-add-description"]').setValue('Pasto')
     await wrapper.get(`input[type="radio"][value="${id(4)}"]`).setValue()
 
-    await select(wrapper, 'quick-add-category').setValue('new')
+    await createIn(wrapper, 'quick-add-category')
     await createNamed(wrapper, 'Jardín')
 
     expect(posted).toEqual(['/api/categories'])
@@ -1095,11 +1093,21 @@ describe('MovementForm creating a category or concept', () => {
     })
   })
 
+  it('starts the new category with the name that was searched', async () => {
+    stubApi()
+    const { wrapper } = mountNew('expense')
+
+    await createIn(wrapper, 'quick-add-category', 'Peaje')
+
+    const name = wrapper.get<HTMLInputElement>('[data-testid="category-name"]')
+    expect(name.element.value).toBe('Peaje')
+  })
+
   it('creates an income concept and chooses it', async () => {
     const posted = stubApi()
     const { wrapper } = mountNew('income')
 
-    await select(wrapper, 'quick-add-concept').setValue('new')
+    await createIn(wrapper, 'quick-add-concept')
     await createNamed(wrapper, 'Intereses')
 
     expect(posted).toEqual(['/api/income-concepts'])
@@ -1109,9 +1117,9 @@ describe('MovementForm creating a category or concept', () => {
   it('keeps the earlier choice when the sheet is closed', async () => {
     stubApi()
     const { wrapper } = mountNew('expense')
-    await select(wrapper, 'quick-add-category').setValue(id(2))
+    await pickIn(wrapper, 'quick-add-category', id(2))
 
-    await select(wrapper, 'quick-add-category').setValue('new')
+    await createIn(wrapper, 'quick-add-category')
     expect(select(wrapper, 'quick-add-category').element.value).toBe(id(2))
     await wrapper.get('[role="dialog"] .close').trigger('click')
 
@@ -1123,7 +1131,7 @@ describe('MovementForm creating a category or concept', () => {
     stubApi(() => Response.json({ error: { code: 'duplicate_name' } }, { status: 409 }))
     const { wrapper } = mountNew('expense')
 
-    await select(wrapper, 'quick-add-category').setValue('new')
+    await createIn(wrapper, 'quick-add-category')
     await createNamed(wrapper, 'Agua')
 
     expect(wrapper.get('[role="alert"]').text()).not.toBe('')

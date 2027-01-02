@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
+import { pickIn } from '../../components/pickerFake'
 import MessageSheet from './MessageSheet.vue'
 import AutoButton from './AutoButton.vue'
 import AppIcon from '../../components/AppIcon.vue'
@@ -77,7 +78,7 @@ function mountForm() {
 /** No category is chosen in advance: picks the one of the fixtures. */
 async function chooseCategory(wrapper: ReturnType<typeof mountForm>) {
   const select = wrapper.find('[data-testid="quick-add-category"]')
-  if (select.exists()) await select.setValue(accounts[0].id)
+  if (select.exists()) await pickIn(wrapper, 'quick-add-category', accounts[0].id)
 }
 
 afterEach(() => {

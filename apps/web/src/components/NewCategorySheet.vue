@@ -8,7 +8,7 @@ import { categoryErrorKey } from './categoryError'
 import CategorySheet from './CategorySheet.vue'
 
 // Creates a category, or an income concept, and reads the accounts it comes with.
-const props = defineProps<{ income?: boolean }>()
+const props = defineProps<{ income?: boolean; initialName?: string }>()
 const emit = defineEmits<{
   close: []
   created: [accounts: Account[], values: { name: string; group?: CategoryGroup }]
@@ -45,6 +45,7 @@ async function save(values: {
 <template>
   <CategorySheet
     :income="income"
+    :initial-name="initialName"
     :submitting="submitting"
     :error="error"
     @close="submitting || emit('close')"

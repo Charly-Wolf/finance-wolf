@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { BILLS_ENABLED } from '../apps/web/src/lib/features'
 import { expect, test, type Page } from '@playwright/test'
+import { chooseCategory } from './choose'
 import { saveNew } from './save'
 
 async function expectNoViolations(page: Page) {
@@ -14,13 +15,6 @@ async function expectNoViolations(page: Page) {
       nodes: nodes.map((node) => `${node.target.join(' ')}: ${node.failureSummary}`),
     })),
   ).toEqual([])
-}
-
-/** No category is chosen in advance: takes the first one offered. */
-async function chooseCategory(page: Page) {
-  const select = page.getByTestId('quick-add-category')
-  const first = await select.locator('optgroup option').first().getAttribute('value')
-  await select.selectOption(first!)
 }
 
 // Some tests fake API answers. On WebKit a service worker that controls the page takes the requests
@@ -311,4 +305,16 @@ test('The duplicate question has no accessibility violations', async ({ page }, 
   await page.getByTestId('duplicate-keep').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByTestId('quick-add-amount')).not.toHaveValue('')
+})
+
+test('The category list has no accessibility violations', async ({ page }, testInfo) => {
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('quick-add-category').click()
+  await expect(page.getByTestId('picker-option').first()).toBeVisible()
+  await page.screenshot({ path: testInfo.outputPath('category-picker.png') })
+  await expectNoViolations(page)
+
+  await page.getByTestId('picker-search').fill('Peaje')
+  await expect(page.getByTestId('picker-create')).toBeVisible()
+  await expectNoViolations(page)
 })
