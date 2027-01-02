@@ -744,7 +744,9 @@ describe('MovementForm taking money from the common account', () => {
     expect(wrapper.find('[data-testid="quick-add-category"]').exists()).toBe(false)
     expect(wrapper.find('[data-testid="preset-shared"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="preset-pool-to-me"]').text()).toBe('Para míCarlos')
-    expect(wrapper.get('[data-testid="preset-pool-to-her"]').text()).toBe('Para DanielaDaniela')
+    const hers = wrapper.get('[data-testid="preset-pool-to-her"]')
+    expect(hers.get('[role="img"]').attributes('aria-label')).toBe('Daniela')
+    expect(hers.text().replace(/\s+/g, '')).toBe('ParaDDaniela')
     expect(wrapper.text()).toContain('¿A qué cuenta?')
     expect(wrapper.text()).toContain(
       'Pasa pesos de la cuenta común a una cuenta propia, por ejemplo mi Galicia o Deel.',
@@ -778,10 +780,15 @@ describe('signed in as Daniela', () => {
     const { wrapper } = mountForm({ initial: undefined })
     const presets = wrapper.findAll('[data-testid^="preset-"]')
 
-    expect(presets.map((preset) => preset.text())).toEqual([
-      'Daniela100%',
-      'Carlos100%',
-      'Compartido50 / 50',
+    expect(
+      presets.map((preset) => [
+        preset.get('[role="img"]').attributes('aria-label'),
+        preset.text().replace(/\s/g, ''),
+      ]),
+    ).toEqual([
+      ['Daniela', 'D100%'],
+      ['Carlos', 'C100%'],
+      ['Compartido', 'CD50/50'],
     ])
   })
 })

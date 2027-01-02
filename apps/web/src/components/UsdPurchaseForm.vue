@@ -6,6 +6,7 @@ import {
   splitPoolAmount,
   type IouDeltas,
   type LiveOpening,
+  type Person,
 } from '@finance-wolf/shared'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -75,6 +76,12 @@ function ownerDetail(option: WholeOwner): string {
 function ownerLabel(option: WholeOwner): string {
   if (option === 'half') return t('quickAdd.usd.half')
   return PERSON_NAMES[option === 'carlos' ? 'C' : 'D']
+}
+
+const ownerPeople: Record<WholeOwner, Person[]> = {
+  carlos: ['C'],
+  daniela: ['D'],
+  half: ['C', 'D'],
 }
 
 const initial = props.initial
@@ -351,6 +358,8 @@ defineExpose({
   effect,
   showErrors,
 })
+import PersonInitials from './PersonInitials.vue'
+import PersonChoice from './PersonChoice.vue'
 </script>
 
 <template>
@@ -365,7 +374,14 @@ defineExpose({
           :aria-pressed="owner === 'split'"
           @click="chooseOwner('split')"
         >
-          <strong>{{ t('quickAdd.usd.uses.split') }}</strong>
+          <i18n-t keypath="quickAdd.usd.uses.split" tag="strong" scope="global">
+            <template #daniela>
+              <PersonInitials :people="['D']" :label="PERSON_NAMES.D" />
+            </template>
+            <template #carlos>
+              <PersonInitials :people="['C']" :label="PERSON_NAMES.C" />
+            </template>
+          </i18n-t>
           <small>{{ splitDetail }}</small>
         </button>
         <button
@@ -393,8 +409,9 @@ defineExpose({
           :aria-pressed="owner === option"
           @click="chooseOwner(option)"
         >
-          <strong>{{ ownerLabel(option) }}</strong>
-          <small>{{ ownerDetail(option) }}</small>
+          <PersonChoice :people="ownerPeople[option]" :name="ownerLabel(option)">
+            {{ ownerDetail(option) }}
+          </PersonChoice>
         </button>
       </div>
       <FieldError id="purchase-owner-error" :message="errors.owner" />

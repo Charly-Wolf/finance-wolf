@@ -136,7 +136,7 @@
       "rate": "Cotización: {rate} por dólar",
       "pesosUse": "¿Qué se hizo con los pesos?",
       "uses": {
-        "split": "Transferencia ARS a Daniela + compra USD para Carlos",
+        "split": "Transferencia ARS a {daniela} + compra USD para {carlos}",
         "splitDetail": "Van a su Galicia y con la mitad compra los dólares",
         "all": "Compra directa de USD, sin transferir ARS",
         "allDetail": "Para Carlos, para Daniela o mitad cada uno"
@@ -181,8 +181,8 @@
     "loadError": "No se pudieron cargar las cuentas",
     "presets": {
       "shared": "Compartido",
-      "pool-to-me": "Cuenta común a Carlos",
-      "pool-to-her": "Cuenta común a Daniela",
+      "pool-to-me": "Cuenta común a {name}",
+      "pool-to-her": "Cuenta común a {name}",
       "forMe": "Para mí",
       "forThem": "Para {name}"
     },

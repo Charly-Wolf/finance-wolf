@@ -28,6 +28,14 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-174 (S) For whom is chosen by initials** (owner, 2027-01-02)
+  - To check on both phones.
+  - Type: App.
+  - Summary: the "for whom" buttons of a new movement show the initials and the share instead of the names.
+  - Acceptance:
+    - Gasto and Compra USD: C, D or both, with "100%" or "50 / 50" on the same line; screen readers hear the name.
+    - A name in an option's title is its initials ("Transferencia ARS a D + compra USD para C"); explanatory lines keep names.
+    - Each one's dollars, once typed, go under the initials. "Para mí / Para …" of money taken keep words.
 - **FW-173 (S) Accounts are chosen by logo and owner** (owner, 2027-01-02)
   - To check on both phones.
   - Type: App.

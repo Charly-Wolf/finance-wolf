@@ -10,6 +10,7 @@ import {
   type Currency,
   type IouDeltas,
   type LiveOpening,
+  type Person,
 } from '@finance-wolf/shared'
 import { computed, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -26,6 +27,8 @@ import type { MovementValues, QuickAddPreset } from '../lib/quickAdd'
 import { suggestedDescription } from '../lib/suggestedDescription'
 import type { TurnChoice } from '../lib/turn'
 import AccountTiles from './AccountTiles.vue'
+import PersonInitials from './PersonInitials.vue'
+import PersonChoice from './PersonChoice.vue'
 import BeforeOpeningQuestion from './BeforeOpeningQuestion.vue'
 import IouEffect from './IouEffect.vue'
 import TurnSelect from './TurnSelect.vue'
@@ -79,13 +82,29 @@ function presetDetail(option: QuickAddPreset): string {
 }
 
 function presetLabel(option: QuickAddPreset): string {
-  if (props.kind === 'draw') {
-    if (isOwnDraw(option)) return t('quickAdd.presets.forMe')
-    return t('quickAdd.presets.forThem', { name: otherName.value })
-  }
   if (option === 'mine') return PERSON_NAMES.C
   if (option === 'hers') return PERSON_NAMES.D
-  return t(`quickAdd.presets.${option}`)
+  if (option === 'shared') return t('quickAdd.presets.shared')
+  return t('quickAdd.presets.forMe')
+}
+
+/** A label that names someone: their initials take the place of the name. */
+function namedPreset(option: QuickAddPreset): { key: string; person: Person } | undefined {
+  if (props.kind === 'draw') {
+    if (isOwnDraw(option)) return undefined
+    return { key: 'quickAdd.presets.forThem', person: me.value === 'C' ? 'D' : 'C' }
+  }
+  if (option === 'pool-to-me') return { key: `quickAdd.presets.${option}`, person: 'C' }
+  if (option === 'pool-to-her') return { key: `quickAdd.presets.${option}`, person: 'D' }
+  return undefined
+}
+
+/** Who an expense is for, shown by their initials; money taken names the person in words. */
+function presetPeople(option: QuickAddPreset): Person[] | undefined {
+  if (option === 'mine') return ['C']
+  if (option === 'hers') return ['D']
+  if (option === 'shared') return ['C', 'D']
+  return undefined
 }
 
 const initial = props.initial
@@ -994,8 +1013,30 @@ defineExpose({ snapshot, read, unanswered, askAgain: before.reset, effect, showE
           :aria-pressed="!presetMissing && preset === option"
           @click="choosePreset(option)"
         >
-          <strong>{{ presetLabel(option) }}</strong>
-          <small>{{ presetDetail(option) }}</small>
+          <PersonChoice
+            v-if="presetPeople(option)"
+            :people="presetPeople(option)!"
+            :name="presetLabel(option)"
+          >
+            {{ presetDetail(option) }}
+          </PersonChoice>
+          <template v-else>
+            <i18n-t
+              v-if="namedPreset(option)"
+              :keypath="namedPreset(option)!.key"
+              tag="strong"
+              scope="global"
+            >
+              <template #name>
+                <PersonInitials
+                  :people="[namedPreset(option)!.person]"
+                  :label="PERSON_NAMES[namedPreset(option)!.person]"
+                />
+              </template>
+            </i18n-t>
+            <strong v-else>{{ presetLabel(option) }}</strong>
+            <small>{{ presetDetail(option) }}</small>
+          </template>
         </button>
       </div>
     </fieldset>

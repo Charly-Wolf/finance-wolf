@@ -216,10 +216,13 @@ describe('dollars for Carlos and the rest for Daniela', () => {
     const options = wrapper.findAll('fieldset button')
 
     expect(options.map((option) => option.attributes('aria-pressed'))).toEqual(['true', 'false'])
-    expect(options.map((option) => option.get('strong').text())).toEqual([
-      'Transferencia ARS a Daniela + compra USD para Carlos',
+    expect(options.map((option) => option.get('strong').text().replace(/\s+/g, ' '))).toEqual([
+      'Transferencia ARS a D + compra USD para C',
       'Compra directa de USD, sin transferir ARS',
     ])
+    expect(
+      options[0]?.findAll('[role="img"]').map((token) => token.attributes('aria-label')),
+    ).toEqual(['Daniela', 'Carlos'])
     expect(options[0]?.get('small').text()).toBe(
       'Van a su Galicia y con la mitad compra los dólares',
     )
@@ -441,10 +444,17 @@ describe('signed in as Daniela', () => {
     await wrapper.get('[data-testid="usd-all"]').trigger('click')
     const owners = wrapper.findAll('[data-testid^="usd-owner-"]')
 
-    expect(owners.slice(1).map((owner) => owner.text())).toEqual([
-      'Daniela100%',
-      'Carlos100%',
-      'Mitad cada uno50 / 50',
+    expect(
+      owners
+        .slice(1)
+        .map((owner) => [
+          owner.get('[role="img"]').attributes('aria-label'),
+          owner.text().replace(/\s/g, ''),
+        ]),
+    ).toEqual([
+      ['Daniela', 'D100%'],
+      ['Carlos', 'C100%'],
+      ['Mitad cada uno', 'CD50/50'],
     ])
   })
 })
