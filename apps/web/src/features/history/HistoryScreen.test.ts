@@ -957,6 +957,7 @@ describe('History editing', () => {
     it('can change whose the dollars are', async () => {
       const { body } = stubEdit({ listed, known: usdAccounts })
       const { wrapper, set, save } = await openSheet()
+      await wrapper.get('[data-testid="usd-all"]').trigger('click')
       await wrapper.get('[data-testid="usd-owner-daniela"]').trigger('click')
       await set('usd-ars', '500000')
       await save()

@@ -122,30 +122,32 @@
       "draw": "Transferencia"
     },
     "usd": {
-      "ars": "AR$ pagados",
+      "ars": "ARS pagados",
       "usd": "USD comprados",
       "withdrawn": "ARS retirados de la cuenta común",
-      "used": "AR$ usados en la compra",
+      "used": "ARS usados para comprar los USD",
       "usedHint": "La mitad de lo retirado. Cambialo si se usó otro importe.",
       "suggestedDescription": "Compra USD {date}",
       "rate": "Cotización: {rate} por dólar",
+      "pesosUse": "¿Qué se hizo con los pesos?",
+      "uses": {
+        "split": "Transferencia ARS a Daniela + compra USD para Carlos",
+        "splitDetail": "Van a su Galicia y con la mitad compra los dólares",
+        "all": "Todo a dólares",
+        "allDetail": "Para Carlos, para Daniela o mitad cada uno"
+      },
       "forWhom": "¿Para quién son?",
       "eachGets": "{amount} cada uno",
       "bothGet": "{amount} y {other}",
       "halfEach": "{amount} para cada uno. El saldo entre ustedes no cambia.",
       "halfUneven": "{amount} para Carlos y {other} para Daniela. El saldo entre ustedes no cambia.",
-      "owners": {
-        "split": "Carlos USD, Daniela ARS",
-        "half": "Mitad exacta cada uno"
-      },
+      "half": "Mitad cada uno",
       "ownerDetails": {
-        "split": "Cada uno su parte",
         "half": "50 / 50",
         "carlos": "100%",
         "daniela": "100%"
       },
       "hint": "Se pagan con los pesos de la cuenta común y cada uno queda con sus dólares.",
-      "splitHint": "Carlos recibe los dólares y Daniela se queda con los pesos que no se usaron.",
       "missingAccount": "Falta una cuenta para registrar esta compra."
     },
     "concept": "Concepto",
@@ -225,7 +227,8 @@
       "used": "Escribí los pesos usados.",
       "usedTooMuch": "Tiene que ser menos que lo retirado.",
       "before": "Elegí una de las dos opciones.",
-      "preset": "Elegí para quién es"
+      "preset": "Elegí para quién es",
+      "owner": "Elegí para quién son."
     }
   },
   "balances": {
@@ -248,7 +251,7 @@
       "D": "En Galicia, Deel, ARQ, etc., sin contar los de Carlos"
     },
     "theirs": "Lo de {name}",
-    "theirPesos": "Su parte en AR$",
+    "theirPesos": "Su parte en ARS",
     "their": {
       "USD": {
         "C": "USD que le guardás",
@@ -282,7 +285,7 @@
     "debtOver": {
       "debt": {
         "ARS": "La deuda",
-        "USD": "La deuda en US$",
+        "USD": "La deuda en USD",
         "EUR": "La deuda en euros"
       },
       "theirs": "{debt} es mayor que la parte de {name}: tu saldo es más de lo que hay en el banco.",
@@ -347,9 +350,9 @@
     "owesMeAmount": "{name} te debe {amount}.",
     "iOweAmount": "Le debés a {name} {amount}.",
     "debtHeadings": {
-      "ARS": "Deuda en AR$ entre ustedes",
-      "USD": "Deuda en US$ entre ustedes",
-      "EUR": "Deuda en € entre ustedes"
+      "ARS": "Deuda en ARS entre ustedes",
+      "USD": "Deuda en USD entre ustedes",
+      "EUR": "Deuda en EUR entre ustedes"
     },
     "since": "Desde el {date} · ya incluida en los saldos",
     "sinceOpening": "Desde los saldos iniciales · ya incluida en los saldos",

@@ -192,6 +192,7 @@ test('records a USD purchase and shows it in the history', async ({ page }, test
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-usd').click()
+  await page.getByTestId('usd-all').click()
   await page.getByTestId('usd-owner-carlos').click()
   await page.getByTestId('usd-ars').fill('53360')
   await page.getByTestId('usd-usd').fill('100')

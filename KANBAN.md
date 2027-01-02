@@ -19,6 +19,15 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-166 (S) Dollar purchase in two options** (owner, 2027-01-02; mockups approved with those of FW-167)
+  - To check on both phones.
+  - Type: App.
+  - Summary: "Compra USD" first asks only whether part of the pesos or all of them bought dollars.
+  - Acceptance: "Transferencia ARS a Daniela + compra USD para Carlos" comes chosen; "Todo a dólares" shows Carlos, Daniela and
+    "Mitad cada uno" with none chosen, the amounts appear after choosing, and saving without choosing says so; a
+    correction or a message opens on its option; ledger entries and debt do not change.
+  - Also: every screen says ARS and USD in words and keeps AR$ and US$ for figures; the pesos field says "ARS usados
+    para comprar los USD".
 - **FW-165 (S) Stronger "more below" arrow** (owner, 2027-01-02)
   - `--brand` border and double chevron that bobs, still with reduced motion. To check on both phones.
 
@@ -35,6 +44,18 @@ When part A is deployed, the two weeks without Excel start, in parallel with par
 The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 is coded; the code is one card at a time. The app is their
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
+
+- **FW-167 (S) Transfer out of the tabs** (owner, 2027-01-02; after FW-166)
+  - Type: App.
+  - Summary: a new movement has three tabs, and a transfer opens from a link under them in Gasto.
+  - Acceptance: the link opens the same transfer form, with its title; a message still opens it; history,
+    corrections and the hint that leads to "Compra USD" stay the same.
+- **FW-168 (S) Autocomplete understands the usual dollar purchase** (owner, 2027-01-02; after FW-167)
+  - Type: App.
+  - Summary: saying that Daniela took the pesos out and bought the dollars with half of them fills the usual option.
+  - Acceptance: "Daniela sacó 500000 pesos de la cuenta común para comprar 200 dólares" and "Daniela transfirió 500000
+    pesos a su Galicia y me pasó 200 dólares" both give 500.000 withdrawn and 250.000 used; "Daniela compró" are
+    still hers.
 
 ### Part C: design system
 

@@ -170,6 +170,7 @@ body {
 .amountbox.invalid { border-color: var(--bad); }
 
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.options.stacked { grid-template-columns: 1fr; }
 .options.three { grid-template-columns: 1fr 1fr 1fr; }
 .option {
   border: 1px solid var(--line); background: var(--card); border-radius: var(--radius-control); padding: 10px 11px;

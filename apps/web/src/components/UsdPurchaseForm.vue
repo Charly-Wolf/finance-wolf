@@ -44,31 +44,36 @@ const props = defineProps<{
 const emit = defineEmits<{ dirty: [value: boolean] }>()
 const { t } = useI18n()
 const { me } = useViewer()
-const owners = computed<UsdOwner[]>(() => [
-  'split',
-  'half',
+/** Whose the dollars are when all the pesos bought them. */
+type WholeOwner = Exclude<UsdOwner, 'split'>
+const owners = computed<WholeOwner[]>(() => [
   ...(me.value === 'C' ? (['carlos', 'daniela'] as const) : (['daniela', 'carlos'] as const)),
+  'half',
 ])
 
+/** What each one gets once it is typed, in the order of the title; how it is done until then. */
+const splitDetail = computed(() => {
+  const usdMinor = parseAmountMinor(usd.value)
+  if (usdMinor === undefined || !withdrawal.value) return t('quickAdd.usd.uses.splitDetail')
+  const { withdrawnMinor, usedMinor } = withdrawal.value
+  return t('quickAdd.usd.bothGet', {
+    amount: formatMoney(withdrawnMinor - usedMinor, 'ARS'),
+    other: formatMoney(usdMinor, 'USD'),
+  })
+})
+
 /** Each one's dollars once they are typed; the proportion until then. */
-function ownerDetail(option: UsdOwner): string {
-  const usdMinor = option === 'half' || option === 'split' ? parseAmountMinor(usd.value) : undefined
-  if (option === 'split' && usdMinor !== undefined && withdrawal.value) {
-    const { withdrawnMinor, usedMinor } = withdrawal.value
-    return t('quickAdd.usd.bothGet', {
-      amount: formatMoney(usdMinor, 'USD'),
-      other: formatMoney(withdrawnMinor - usedMinor, 'ARS'),
-    })
-  }
-  if (option === 'split' || usdMinor === undefined) return t(`quickAdd.usd.ownerDetails.${option}`)
+function ownerDetail(option: WholeOwner): string {
+  const usdMinor = option === 'half' ? parseAmountMinor(usd.value) : undefined
+  if (usdMinor === undefined) return t(`quickAdd.usd.ownerDetails.${option}`)
   const { carlosMinor, sisterMinor } = splitPoolAmount(usdMinor)
   const amount = formatMoney(carlosMinor, 'USD')
   if (carlosMinor === sisterMinor) return t('quickAdd.usd.eachGets', { amount })
   return t('quickAdd.usd.bothGet', { amount, other: formatMoney(sisterMinor, 'USD') })
 }
 
-function ownerLabel(option: UsdOwner): string {
-  if (option === 'split' || option === 'half') return t(`quickAdd.usd.owners.${option}`)
+function ownerLabel(option: WholeOwner): string {
+  if (option === 'half') return t('quickAdd.usd.half')
   return PERSON_NAMES[option === 'carlos' ? 'C' : 'D']
 }
 
@@ -128,7 +133,10 @@ function suggestedDescription(day: string): string {
   return t('quickAdd.usd.suggestedDescription', { date })
 }
 // A split withdrawal is the usual purchase, so a message that names nobody gets it too.
-const owner = ref<UsdOwner>(initial?.owner ?? prefill?.owner ?? 'split')
+// Undefined: all the pesos bought dollars, and nobody was chosen yet.
+const owner = ref<UsdOwner | undefined>(initial?.owner ?? prefill?.owner ?? 'split')
+/** Chosen again on going back to "all to dollars". */
+const wholeOwner = ref<WholeOwner>()
 /**
  * The withdrawal a message said, or twice the pesos it said were paid: Daniela usually buys the
  * dollars with half of what she withdraws.
@@ -141,8 +149,12 @@ function useSaidPesos() {
 }
 useSaidPesos()
 function chooseOwner(option: UsdOwner) {
+  if (owner.value && owner.value !== 'split') wholeOwner.value = owner.value
   owner.value = option
   useSaidPesos()
+}
+function chooseWhole() {
+  if (owner.value === 'split') owner.value = wholeOwner.value
 }
 const before = useBeforeOpening(
   () => date.value,
@@ -165,7 +177,7 @@ const chosen = computed(() => {
   const fxUsdAccountId = accountId(usdPurchaseCodes.fxUsdAccountId)
   const danielaArsAccountId = accountId(usdPurchaseCodes.danielaArsAccountId)
   // Only whoever gets dollars needs an account.
-  if (owner.value !== 'daniela' && !carlosUsdAccountId) return undefined
+  if (owner.value && owner.value !== 'daniela' && !carlosUsdAccountId) return undefined
   if ((owner.value === 'half' || owner.value === 'daniela') && !danielaUsdAccountId)
     return undefined
   if (owner.value === 'split' && !danielaArsAccountId) return undefined
@@ -191,7 +203,7 @@ const amounts = computed(() => {
 })
 
 const purchase = computed(() => {
-  if (!amounts.value || !chosen.value) return undefined
+  if (!owner.value || !amounts.value || !chosen.value) return undefined
   const { danielaArsAccountId, ...accounts } = chosen.value
   const common = { ...amounts.value, ...accounts }
   if (owner.value !== 'split') return { ...common, owner: owner.value }
@@ -228,13 +240,14 @@ const effect = computed(() => {
 /** Saving was tried: from then on each missing field says so, until it is corrected. */
 const checked = ref(false)
 const root = ref<HTMLElement | null>(null)
-type Field = 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
+type Field = 'owner' | 'usd' | 'ars' | 'withdrawn' | 'used' | 'description' | 'date' | 'before'
 
 function missing(): Partial<Record<Field, string>> {
   const found: Partial<Record<Field, string>> = {}
   const need = (field: Field, ok: unknown, message: string = field) => {
     if (!ok) found[field] = t(`quickAdd.missing.${message}`)
   }
+  need('owner', owner.value)
   if (owner.value === 'split') {
     const withdrawnMinor = parseAmountMinor(withdrawn.value)
     const usedMinor = parseAmountMinor(used.value)
@@ -244,8 +257,9 @@ function missing(): Partial<Record<Field, string>> {
     if (withdrawnMinor !== undefined && usedMinor !== undefined) {
       need('used', usedMinor < withdrawnMinor, 'usedTooMuch')
     }
-  } else need('ars', parseAmountMinor(ars.value) !== undefined)
-  need('usd', parseAmountMinor(usd.value) !== undefined)
+  } else if (owner.value) need('ars', parseAmountMinor(ars.value) !== undefined)
+  // Without an owner the amounts are not on screen yet.
+  if (owner.value) need('usd', parseAmountMinor(usd.value) !== undefined)
   need('description', description.value.trim())
   need('date', date.value)
   // Its message is written by the question itself.
@@ -266,6 +280,12 @@ function invalid(field: Field) {
   if (!errors.value[field]) return {}
   const described = { 'data-invalid': true, 'aria-describedby': `purchase-${field}-error` }
   return { ...described, 'aria-invalid': true }
+}
+
+/** A group of buttons: the focus goes to the group. */
+function invalidOwner() {
+  if (!errors.value.owner) return {}
+  return { 'data-invalid': true, 'aria-describedby': 'purchase-owner-error', tabindex: -1 }
 }
 
 /** The values as typed, or undefined while something is missing or invalid. */
@@ -292,7 +312,7 @@ function mark(value: string, said: string): Mark | undefined {
 const marks = computed(() => {
   if (!prefill) return {}
   return {
-    owner: owner.value === prefill.owner ? { from: t('message.from') } : undefined,
+    owner: owner.value && owner.value === prefill.owner ? { from: t('message.from') } : undefined,
     withdrawn: mark(withdrawn.value, asInput(prefill.withdrawnMinor)),
     ars: mark(ars.value, asInput(prefill.arsMinor)),
     usd: mark(usd.value, asInput(prefill.usdMinor)),
@@ -336,6 +356,32 @@ defineExpose({
 <template>
   <div ref="root" class="purchase">
     <fieldset>
+      <legend>{{ t('quickAdd.usd.pesosUse') }}</legend>
+      <div class="uses">
+        <button
+          type="button"
+          data-testid="usd-owner-split"
+          :class="{ selected: owner === 'split' }"
+          :aria-pressed="owner === 'split'"
+          @click="chooseOwner('split')"
+        >
+          <strong>{{ t('quickAdd.usd.uses.split') }}</strong>
+          <small>{{ splitDetail }}</small>
+        </button>
+        <button
+          type="button"
+          data-testid="usd-all"
+          :class="{ selected: owner !== 'split' }"
+          :aria-pressed="owner !== 'split'"
+          @click="chooseWhole"
+        >
+          <strong>{{ t('quickAdd.usd.uses.all') }}</strong>
+          <small>{{ t('quickAdd.usd.uses.allDetail') }}</small>
+        </button>
+      </div>
+    </fieldset>
+
+    <fieldset v-if="owner !== 'split'" v-bind="invalidOwner()">
       <legend>{{ t('quickAdd.usd.forWhom') }}<FieldMark :mark="marks.owner" /></legend>
       <div class="owners">
         <button
@@ -351,9 +397,9 @@ defineExpose({
           <small>{{ ownerDetail(option) }}</small>
         </button>
       </div>
+      <FieldError id="purchase-owner-error" :message="errors.owner" />
+      <p v-if="!errors.owner" class="note">{{ t('quickAdd.usd.hint') }}</p>
     </fieldset>
-
-    <p class="note">{{ t(`quickAdd.usd.${owner === 'split' ? 'splitHint' : 'hint'}`) }}</p>
 
     <template v-if="owner === 'split'">
       <div class="field">
@@ -370,7 +416,7 @@ defineExpose({
         <FieldError id="purchase-withdrawn-error" :message="errors.withdrawn" />
       </div>
     </template>
-    <div v-else class="field">
+    <div v-else-if="owner" class="field">
       <label>
         <span>{{ t('quickAdd.usd.ars') }}<FieldMark :mark="marks.ars" /></span>
         <AmountInput
@@ -383,7 +429,7 @@ defineExpose({
       </label>
       <FieldError id="purchase-ars-error" :message="errors.ars" />
     </div>
-    <div class="field">
+    <div v-if="owner" class="field">
       <label>
         <span>{{ t('quickAdd.usd.usd') }}<FieldMark :mark="marks.usd" /></span>
         <AmountInput
@@ -396,10 +442,10 @@ defineExpose({
       </label>
       <FieldError id="purchase-usd-error" :message="errors.usd" />
     </div>
-    <p v-if="amounts" class="note" data-testid="usd-rate" aria-live="polite">
+    <p v-if="owner && amounts" class="note" data-testid="usd-rate" aria-live="polite">
       {{ t('quickAdd.usd.rate', { rate: formatRate(amounts.fxRate) }) }}
     </p>
-    <FieldMark :mark="marks.rate" />
+    <FieldMark v-if="owner" :mark="marks.rate" />
     <template v-if="owner === 'split'">
       <div class="field">
         <label>
@@ -511,10 +557,19 @@ legend {
   font-weight: 600;
 }
 
+.uses,
 .owners {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+}
+
+.owners {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+fieldset > .note,
+fieldset > .field-error {
+  margin-top: 6px;
 }
 
 button {

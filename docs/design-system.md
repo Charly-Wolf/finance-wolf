@@ -79,6 +79,7 @@ Reuse these before drawing a new one.
 | Fold | A section that opens with a tap on its row | `components/FoldSection.vue` |
 | Month band | The title of a month in a list; a tap folds it. `--area-soft` with `--text`, the same for every month | `features/history/HistoryScreen.vue` |
 | Month counts | Under the month title: an icon and a number per type, none for zero. Expenses `--bad-text` on `--bad-soft` with a falling line, income `--on-fill` on `--ok` with a rising one, dollar purchases the flying bills, the rest three dots; the last two on `--card` | `features/history/MonthPills.vue` |
+| Choice in two steps | A usual case and the rest: two options, one under the other, each with a line that explains it; the usual one comes chosen. The second opens its own options under it, with none chosen, and the fields that depend on them wait for that choice | `components/UsdPurchaseForm.vue` |
 | Amount of a movement | The box where the amount is typed, in Gasto, Ingreso, Transferencia and a correction: a field like the others (`--card`, `--line`), with the biggest letters, or `--font-figure` when it is long. A tap anywhere in it starts typing; the border is `--brand` with the focus and `--bad` with an error | `components/MovementForm.vue` |
 | Kind of movement | The tabs of a new movement: over each name, the icon that kind has in Movimientos. Gasto a falling line in `--bad-text`, Ingreso a rising one in `--ok`, Compra USD the flying bills (24 px), Transferencia the two arrows in the colour of its name | `features/quick-add/QuickAddScreen.vue` |
 | Day header | The date over its entries; stays under the search row while they scroll | `features/history/HistoryScreen.vue` |
@@ -97,6 +98,7 @@ An initial never stands alone for a screen reader: it carries the person's name,
 - No new colour, size or corner in a component: use a token. If none fits, propose it here first.
 - Text has a contrast of at least 4.5 to 1 with its background; what is tapped measures at least 44 px.
 - Motion lasts under half a second, except the opening animation, and is off with "reduce motion".
+- Currencies: ARS and USD in words ("ARS pagados"), AR$ and US$ only before a figure ("AR$ 500,00").
 - Light mode only. Dark mode is an idea in `KANBAN.md`.
 
 A test refuses a colour, a letter size or a corner written by hand. Exceptions: the category tones, the opening

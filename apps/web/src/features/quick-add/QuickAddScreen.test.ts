@@ -534,6 +534,7 @@ describe('QuickAddScreen buying dollars', () => {
     const set = (testId: string, value: string) =>
       wrapper.get(`[data-testid="${testId}"]`).setValue(value)
     const fill = async () => {
+      await wrapper.get('[data-testid="usd-all"]').trigger('click')
       await wrapper.get('[data-testid="usd-owner-half"]').trigger('click')
       await set('usd-ars', '53360')
       await set('usd-usd', '100')
@@ -882,6 +883,7 @@ describe('QuickAddScreen save bar', () => {
     const wrapper = mountForm()
     await flushPromises()
     await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    if (owner !== 'split') await wrapper.get('[data-testid="usd-all"]').trigger('click')
     await wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
 
     await wrapper.get('form').trigger('submit')

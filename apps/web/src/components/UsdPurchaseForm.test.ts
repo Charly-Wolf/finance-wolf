@@ -25,8 +25,11 @@ function mountForm(accounts: Account[] = usdAccounts, initial?: UsdPurchaseValue
     await set('usd-usd', usd)
     await set('usd-description', ' Dólares diciembre ')
   }
-  const choose = (owner: string) =>
-    wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
+  /** All the pesos bought dollars, for that person or half each. */
+  const choose = async (owner: string) => {
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
+    await wrapper.get(`[data-testid="usd-owner-${owner}"]`).trigger('click')
+  }
   /** Dollars for Carlos out of a withdrawal. */
   const withdraw = async (withdrawn = '500000', usd = '200') => {
     await set('usd-usd', usd)
@@ -80,7 +83,7 @@ describe('UsdPurchaseForm', () => {
     const fields = wrapper.findAll('.field').slice(0, 2)
 
     expect(fields.map((field) => field.get('span').text())).toEqual([
-      'AR$ pagados',
+      'ARS pagados',
       'USD comprados',
     ])
     expect(fields.map((field) => field.get('input').attributes('data-testid'))).toEqual([
@@ -139,6 +142,7 @@ describe('UsdPurchaseForm', () => {
     const { wrapper, fill } = mountForm()
     const half = () =>
       wrapper.get('[data-testid="usd-owner-half"] small').text().replace(/\s/g, ' ')
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
     expect(half()).toBe('50 / 50')
 
     await fill('53360', '100')
@@ -207,21 +211,22 @@ describe('UsdPurchaseForm', () => {
 describe('dollars for Carlos and the rest for Daniela', () => {
   const debtOf = (text: string | undefined) => text?.replace(/\s/g, ' ')
 
-  it('is the first option and the one chosen', () => {
+  it('is the first of two options and the one chosen', () => {
     const { wrapper } = mountForm()
-    const options = wrapper.findAll('[data-testid^="usd-owner-"]')
+    const options = wrapper.findAll('fieldset button')
 
-    expect(options.map((option) => option.attributes('aria-pressed'))).toEqual([
-      'true',
-      'false',
-      'false',
-      'false',
+    expect(options.map((option) => option.attributes('aria-pressed'))).toEqual(['true', 'false'])
+    expect(options.map((option) => option.get('strong').text())).toEqual([
+      'Transferencia ARS a Daniela + compra USD para Carlos',
+      'Todo a dólares',
     ])
-    expect(options[0]?.text()).toBe('Carlos USD, Daniela ARSCada uno su parte')
+    expect(options[0]?.get('small').text()).toBe(
+      'Van a su Galicia y con la mitad compra los dólares',
+    )
     expect(wrapper.findAll('.field > label > span').map((label) => label.text())).toEqual([
       'ARS retirados de la cuenta común',
       'USD comprados',
-      'AR$ usados en la compra',
+      'ARS usados para comprar los USD',
       'Fecha',
       'Descripción',
     ])
@@ -241,7 +246,7 @@ describe('dollars for Carlos and the rest for Daniela', () => {
       carlosUsdAccountId: account('C:BancoNacion:USD:Carlos'),
     })
     expect(text('usd-rate')).toBe('Cotización: AR$ 1.250,00 por dólar')
-    expect(text('usd-owner-split')).toContain('US$ 200,00 y AR$ 250.000,00')
+    expect(text('usd-owner-split')).toContain('AR$ 250.000,00 y US$ 200,00')
     expect(debtOf(text('usd-effect'))).toBe('No cambia la deuda entre ustedes.')
   })
 
@@ -304,6 +309,58 @@ describe('dollars for Carlos and the rest for Daniela', () => {
     const without = usdAccounts.filter((candidate) => candidate.code !== 'D:Unreconciled:ARS')
 
     expect(mountForm(without).wrapper.vm.blocked).toBe(true)
+  })
+})
+
+describe('all the pesos to dollars', () => {
+  it('asks whose they are before the amounts, with nobody chosen', async () => {
+    const { wrapper, choose } = mountForm()
+    expect(wrapper.find('[data-testid="usd-owner-half"]').exists()).toBe(false)
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
+
+    const owners = wrapper.findAll('[data-testid^="usd-owner-"]').slice(1)
+    expect(owners.map((owner) => owner.attributes('aria-pressed'))).toEqual(Array(3).fill('false'))
+    expect(wrapper.get('[data-testid="usd-all"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.find('[data-testid="usd-usd"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="usd-withdrawn"]').exists()).toBe(false)
+
+    await choose('carlos')
+    expect(wrapper.find('[data-testid="usd-ars"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="usd-usd"]').exists()).toBe(true)
+  })
+
+  it('says that nobody was chosen, until someone is', async () => {
+    const { wrapper, withdraw, choose, text } = mountForm()
+    await withdraw()
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
+
+    expect(wrapper.vm.blocked).toBe(false)
+    expect(wrapper.vm.read()).toBeUndefined()
+    expect(text('usd-effect')).toBeUndefined()
+    expect(wrapper.vm.showErrors()).toBe(true)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findAll('.field-error').map((error) => error.text())).toEqual([
+      'Elegí para quién son.',
+    ])
+    expect(wrapper.get('[data-invalid]').attributes('aria-describedby')).toBe(
+      'purchase-owner-error',
+    )
+
+    await choose('daniela')
+    expect(wrapper.find('#purchase-owner-error').exists()).toBe(false)
+  })
+
+  it('keeps what was chosen and typed on each side', async () => {
+    const { wrapper, choose, set, value, withdraw } = mountForm()
+    await withdraw()
+    await choose('daniela')
+    await set('usd-ars', '90000')
+    await wrapper.get('[data-testid="usd-owner-split"]').trigger('click')
+    expect(value('usd-withdrawn')).toBe('500.000')
+
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
+    expect(wrapper.get('[data-testid="usd-owner-daniela"]').attributes('aria-pressed')).toBe('true')
+    expect(value('usd-ars')).toContain('90.000')
   })
 })
 
@@ -379,18 +436,16 @@ describe('signed in as Daniela', () => {
   afterEach(() => {
     person.value = undefined
   })
-  it('names the owners from her side', () => {
+  it('names the owners from her side', async () => {
     const { wrapper } = mountForm()
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
     const owners = wrapper.findAll('[data-testid^="usd-owner-"]')
 
-    expect(owners.map((owner) => owner.attributes('data-testid'))).toEqual([
-      'usd-owner-split',
-      'usd-owner-half',
-      'usd-owner-daniela',
-      'usd-owner-carlos',
+    expect(owners.slice(1).map((owner) => owner.text())).toEqual([
+      'Daniela100%',
+      'Carlos100%',
+      'Mitad cada uno50 / 50',
     ])
-    expect(owners[2]?.text()).toBe('Daniela100%')
-    expect(owners[3]?.text()).toBe('Carlos100%')
   })
 })
 

@@ -126,6 +126,17 @@ describe('a movement from a message', () => {
     expect(value(wrapper, 'usd-withdrawn')).toBe('40.000')
   })
 
+  it('shows no rate while nobody is chosen for all the dollars', async () => {
+    const { wrapper } = await open('compré 100 dólares a 1500')
+    expect(wrapper.find('[data-testid="usd-rate"]').exists()).toBe(true)
+    await wrapper.get('[data-testid="usd-all"]').trigger('click')
+    expect(wrapper.find('[data-testid="usd-rate"]').exists()).toBe(false)
+
+    await wrapper.get('[data-testid="usd-owner-carlos"]').trigger('click')
+    expect(value(wrapper, 'usd-ars')).toBe('150.000,00')
+    expect(wrapper.find('[data-testid="usd-rate"]').exists()).toBe(true)
+  })
+
   it('takes the pesos withdrawn to buy dollars, and uses half of them', async () => {
     const { wrapper } = await open('saqué 500 mil pesos para comprar 100 dólares')
 
@@ -137,7 +148,10 @@ describe('a movement from a message', () => {
   it('gives the dollars to whoever the message names', async () => {
     const { wrapper } = await open('compré 100 dólares a 1500 para mí')
 
-    expect(wrapper.get('[data-testid="usd-owner-carlos"]').attributes('aria-pressed')).toBe('true')
+    const carlos = wrapper.get('[data-testid="usd-owner-carlos"]')
+    expect(carlos.attributes('aria-pressed')).toBe('true')
+    expect(carlos.element.closest('fieldset')?.textContent).toContain('del mensaje')
+    expect(wrapper.get('[data-testid="usd-all"]').attributes('aria-pressed')).toBe('true')
     expect(value(wrapper, 'usd-ars')).toBe('150.000,00')
   })
 

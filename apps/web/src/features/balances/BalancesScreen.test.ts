@@ -174,7 +174,7 @@ describe('Balances', () => {
     const fold = wrapper.get('[data-testid="balance-main"] details')
 
     expect(fold.attributes('open')).toBeUndefined()
-    expect(fold.get('summary').text()).toBe('Deuda en AR$ entre ustedes')
+    expect(fold.get('summary').text()).toBe('Deuda en ARS entre ustedes')
     expect(fold.text()).toContain('Saldar')
     expect(fold.text()).toContain('Por qué esta deuda')
   })
@@ -184,7 +184,7 @@ describe('Balances', () => {
     const wrapper = mountView()
     await flushPromises()
 
-    expect(wrapper.get('[data-testid="balance-main"]').text()).toContain('Deuda en AR$')
+    expect(wrapper.get('[data-testid="balance-main"]').text()).toContain('Deuda en ARS')
     expect(wrapper.get('[data-testid="balance-debt-EUR"]').text()).toContain('Le debés a Daniela')
   })
 

@@ -1,10 +1,11 @@
 # Finance Wolf: handoff
 
-Snapshot: 2027-01-02, on top of commit `ce3fca8`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
+Snapshot: 2027-01-02, on top of commit `dd422a0`. Trust Git over this file. Under 4,000 characters; "Now" in 8 lines at most.
 
 ## Now
 - Phase 1, Cuentas (`docs/ROADMAP.md`): FW-155 (duplicate warning, only in the new-movement screen, always on) is done. FW-156 to FW-159 (say a movement in one sentence) are done, and so are FW-160 to FW-162 (own microphone, checked on both phones). Closing the phase needs its exit criteria and the owner's confirmation, not before 2027-01-13; there is no bank check yet of the common pesos or of the dollars held there.
-- **Pending:** check the FW-165 arrow on both phones after its deploy. Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
+- **Next:** FW-167 (transfer out of the tabs; its mockups are approved and already in `docs/mockups`, ahead of the app), then FW-168 (`KANBAN.md`).
+- **Pending:** check FW-165 and FW-166 on both phones after their deploy. Daniela signs out and in on the iPhone (FW-102). The owner corrects the approximate opening figures before the bank checks.
 - Before phase 2, ask about direct debit and the uneven split (`KANBAN.md`, Phase 2).
 - Message rules (owner, 2027-01-02): dollars that name no owner are the split withdrawal, with twice the pesos said as withdrawn ("Daniela compró" are hers, "me compró" is split); Daniela paying in pesos, and income in pesos, use the common account.
 - Decided: transfers and settlements also ask about the opening; with no live opening a marked entry is only voided; dollar purchases are edited in their own form (FW-152), settlements are voided and entered again; bill payments before the opening stay refused; a settlement stays limited to today's debt; Carlos alone checks Galicia and Mercado Pago.
