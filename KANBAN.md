@@ -17,54 +17,7 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## In Progress
 
-- **FW-171 (M) Search and create while choosing a category** (owner, 2027-01-02)
-  - Type: App.
-  - Summary: Categoría and Concepto open a sheet with icons and a search box that can create what was typed.
-  - Acceptance:
-    - The search ignores case and accents and also finds by group.
-    - Without an exact match, "Crear «texto»" opens the new category (or concept) with that name.
-    - Saving or closing it comes back to the same movement with what was typed; saving leaves it chosen.
-    - Euros offer no creation. Filters and the other lists stay as they are.
-
 ## Review
-
-- **FW-174 (S) For whom is chosen by initials** (owner, 2027-01-02)
-  - To check on both phones.
-  - Type: App.
-  - Summary: the "for whom" buttons of a new movement show the initials and the share instead of the names.
-  - Acceptance:
-    - Gasto and Compra USD: C, D or both, with "100%" or "50 / 50" on the same line; screen readers hear the name.
-    - A name in an option's title is its initials ("Transferencia ARS a D + compra USD para C"); explanatory lines keep names.
-    - Each one's dollars, once typed, go under the initials. "Para mí / Para …" of money taken keep words.
-- **FW-173 (S) Accounts are chosen by logo and owner** (owner, 2027-01-02)
-  - To check on both phones.
-  - Type: App.
-  - Summary: each account button shows its bank's logo, a short name and the owner's initials, common account first.
-  - Acceptance:
-    - "Común" (C and D overlapped), "Galicia" and "Mercado Pago" carry the official logo; dollars with no bank, text
-      and initial. Screen readers still hear the full name.
-    - The common account is first in every account choice, whoever it is for.
-    - The chosen one looks like any other chosen option.
-- **FW-169 (S) Transfer link in the dollar purchase too** (owner, 2027-01-02)
-  - To check on both phones.
-  - Type: App.
-  - Summary: "¿Transferiste ARS sin comprar USD?" also shows in Compra USD, in the same place as in Gasto.
-  - Acceptance: it opens the transfer from both tabs; Ingreso does not have it.
-- **FW-168 (S) Autocomplete understands the usual dollar purchase** (owner, 2027-01-02)
-  - To check on Carlos's phone.
-  - Type: App.
-  - Summary: saying that Daniela took the pesos out and bought the dollars with half of them fills the usual option.
-  - Acceptance: "Daniela sacó 500000 pesos de la cuenta común para comprar 200 dólares" and "Daniela transfirió 500000
-    pesos a su Galicia y me pasó 200 dólares" both give 500.000 withdrawn and 250.000 used; "Daniela compró" are
-    still hers.
-- **FW-167 (S) Transfer out of the tabs** (owner, 2027-01-02)
-  - To check on both phones.
-  - Type: App.
-  - Summary: a new movement has three tabs, and a transfer opens from a link under them in Gasto.
-  - Acceptance: the link says "¿Transferiste ARS sin comprar USD?" and opens the same form, with its title; under
-    it, for both, "Solo si no se compraron USD. Si se compraron, usá Compra USD" leads to that tab and replaces the
-    hint shown only for Daniela; a message still opens it; history and corrections stay the same.
-  - Also: "Todo a dólares" (FW-166) is now "Compra directa de USD, sin transferir ARS".
 
 ## Phase 1: Cuentas (current), in order
 
