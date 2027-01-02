@@ -218,7 +218,7 @@ describe('dollars for Carlos and the rest for Daniela', () => {
     expect(options.map((option) => option.attributes('aria-pressed'))).toEqual(['true', 'false'])
     expect(options.map((option) => option.get('strong').text())).toEqual([
       'Transferencia ARS a Daniela + compra USD para Carlos',
-      'Todo a dólares',
+      'Compra directa de USD, sin transferir ARS',
     ])
     expect(options[0]?.get('small').text()).toBe(
       'Van a su Galicia y con la mitad compra los dólares',

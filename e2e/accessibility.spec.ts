@@ -115,6 +115,13 @@ test('Quick add asking about an earlier date has no accessibility violations', a
   await expectNoViolations(page)
 })
 
+test('Quick add with a transfer has no accessibility violations', async ({ page }) => {
+  await page.getByTestId('screen-quick-add').click()
+  await page.getByTestId('kind-draw').click()
+  await expect(page.getByTestId('transfer-note')).toBeVisible()
+  await expectNoViolations(page)
+})
+
 test('Quick add buying dollars has no accessibility violations', async ({ page }) => {
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-usd').click()

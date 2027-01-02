@@ -247,6 +247,7 @@ test('records dollars for Carlos out of a withdrawal and voids them at once', as
   await page.goto('/')
   await page.getByTestId('screen-quick-add').click()
   await page.getByTestId('kind-draw').click()
+  await expect(page.getByTestId('transfer-title')).toBeFocused()
   await page.getByTestId('preset-pool-to-her').click()
   await page.getByTestId('go-to-usd').click()
   await expect(page.getByTestId('kind-usd')).toBeFocused()

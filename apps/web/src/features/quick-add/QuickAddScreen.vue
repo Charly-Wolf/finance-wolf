@@ -42,15 +42,16 @@ const savebar = ref<HTMLElement | null>(null)
 const { more, showRest } = useMoreBelow(root, fields, savebar)
 const accounts = ref<Account[]>([])
 const opening = ref<LiveOpening | null>(null)
-const kinds = ['expense', 'income', 'usd', 'draw'] as const
+/** The tabs. A transfer is rare, so it opens from a link in Gasto instead. */
+const tabs = ['expense', 'income', 'usd'] as const
+type Kind = (typeof tabs)[number] | 'draw'
 /** The icon each kind has in Movimientos. */
 const icons = {
   expense: 'trendDown',
   income: 'trendUp',
   usd: 'usd-purchase',
-  draw: 'swap',
 } as const
-const kind = ref<(typeof kinds)[number]>('expense')
+const kind = ref<Kind>('expense')
 const form = ref<InstanceType<typeof MovementForm> | null>(null)
 const usdForm = ref<InstanceType<typeof UsdPurchaseForm> | null>(null)
 /** Undefined until read, or when it cannot be: the forms then leave a change unworded. */
@@ -151,16 +152,17 @@ function complete() {
   writing.value = false
 }
 
-function show(next: (typeof kinds)[number]) {
+function show(next: Kind) {
   kind.value = next
   formError.value = null
 }
 
-/** The button that was tapped goes away, so the focus moves to the tab it led to. */
-async function goToPurchase() {
-  show('usd')
+/** The button that was tapped goes away, so the focus moves to what it led to. */
+async function goTo(next: 'usd' | 'draw') {
+  show(next)
   await nextTick()
-  root.value?.querySelector<HTMLElement>('[data-testid="kind-usd"]')?.focus()
+  const reached = next === 'usd' ? 'kind-usd' : 'transfer-title'
+  root.value?.querySelector<HTMLElement>(`[data-testid="${reached}"]`)?.focus()
 }
 
 /** The form on screen, and how to build its request once it has an ID. */
@@ -293,7 +295,7 @@ defineExpose({
     <form class="quick-add__form" novalidate @submit.prevent="submit">
       <div class="kind" role="group" :aria-label="t('quickAdd.kind.label')">
         <button
-          v-for="option in kinds"
+          v-for="option in tabs"
           :key="option"
           type="button"
           :data-testid="`kind-${option}`"
@@ -305,6 +307,28 @@ defineExpose({
           <AppIcon :name="icons[option]" />
           {{ t(`quickAdd.kind.${option}`) }}
         </button>
+      </div>
+      <button
+        v-if="kind === 'expense'"
+        type="button"
+        class="to-transfer"
+        data-testid="kind-draw"
+        :disabled="submitting"
+        @click="goTo('draw')"
+      >
+        <AppIcon name="swap" />
+        <span>{{ t('quickAdd.toTransfer') }}</span>
+        <AppIcon name="chevron" />
+      </button>
+      <div v-else-if="kind === 'draw'" class="transfer">
+        <h2 data-testid="transfer-title" tabindex="-1">
+          <AppIcon name="swap" />{{ t('quickAdd.kind.draw') }}
+        </h2>
+        <p data-testid="transfer-note">
+          {{ t('quickAdd.transferNote') }}
+          <button type="button" data-testid="go-to-usd" :disabled="submitting" @click="goTo('usd')">
+            {{ t('quickAdd.kind.usd') }}</button>.
+        </p>
       </div>
       <p v-if="prefill?.kind === kind" class="filled" role="status">
         <AppIcon name="stars" />
@@ -339,7 +363,6 @@ defineExpose({
             :opening="opening"
             :debt="debt"
             @dirty="movementDirty = $event"
-            @buy-dollars="goToPurchase"
           />
         </KeepAlive>
       </div>
@@ -593,6 +616,63 @@ button {
 button:disabled {
   cursor: wait;
   opacity: 0.7;
+}
+
+.to-transfer {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--brand);
+  font-size: var(--font-m);
+  font-weight: 700;
+  text-align: left;
+}
+
+.to-transfer span {
+  flex: 1;
+}
+
+.to-transfer .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.transfer {
+  text-align: center;
+}
+
+.transfer h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  outline: none;
+  font-size: var(--font-l);
+  font-weight: 700;
+}
+
+.transfer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--font-m);
+}
+
+/* Inside a sentence: taller to tap than it looks. */
+.transfer p button {
+  margin: -14px -4px;
+  border: 0;
+  background: none;
+  padding: 14px 4px;
+  color: var(--brand);
+  font-size: inherit;
+  font-weight: 700;
 }
 
 .submit.blocked {

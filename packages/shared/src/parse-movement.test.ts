@@ -210,10 +210,49 @@ describe('other ways of saying it', () => {
     expect(found?.forWhom).toBeUndefined()
   })
 
+  it.each([
+    ['daniela sacó 500000 pesos de la cuenta común para comprar 200 dólares hoy', 'C'],
+    ['daniela sacó 500000 pesos de la cuenta común para comprar 200 dólares hoy', 'D'],
+    ['daniela transfirió 500000 pesos a su galicia y me pasó 200 dólares', 'C'],
+    ['daniela pasó 500 mil pesos a su galicia y compró 200 dólares', 'C'],
+    ['transferí 500000 pesos a mi galicia y te pasé 200 dólares', 'D'],
+    ['transferí 500000 pesos a mi galicia y le pasé 200 dólares a carlos', 'D'],
+  ] as const)('reads the pesos Daniela took out, half of them for dollars: %s (%s)', (text, by) => {
+    const found = parse(text, by)
+    expect(found).toMatchObject({ kind: 'fx', withdrawnMinor: 50_000_000, usdMinor: 20_000 })
+    expect(found?.arsMinor).toBeUndefined()
+    expect(found?.forWhom).toBeUndefined()
+    expect(found?.doubtful).toEqual([])
+  })
+
+  it.each([
+    'daniela compró 200 dólares por 250000 pesos',
+    'daniela sacó 500000 pesos para comprar 200 dólares para daniela',
+  ])('still gives Daniela the dollars that are hers: %s', (text) => {
+    expect(parse(text)).toMatchObject({ kind: 'fx', forWhom: 'D' })
+  })
+
+  it.each([
+    ['daniela me pasó 200 dólares', 'C'],
+    ['daniela transfirió 500000 pesos a su galicia', 'C'],
+    ['le pasé 50000 pesos a carlos', 'D'],
+    ['carlos transfirió 500000 pesos a su galicia y me pasó 200 dólares', 'D'],
+    ['le pasé 300000 pesos para comprar dólares', 'D'],
+    ['daniela me pasó 500000 pesos para comprar 200 dólares', 'C'],
+    ['te pasé 500000 pesos para comprar 200 dólares', 'D'],
+  ] as const)('does not take other money between them as a purchase: %s (%s)', (text, by) => {
+    expect(parse(text, by)).toBeUndefined()
+  })
+
   it('takes the pesos withdrawn as paid when all the dollars are for one', () => {
     const found = parse('saqué 500 mil pesos para comprar 300 dólares para daniela')
     expect(found).toMatchObject({ kind: 'fx', arsMinor: 50_000_000, forWhom: 'D' })
     expect(found?.withdrawnMinor).toBeUndefined()
+  })
+
+  it("does not take Carlos's own withdrawal as Daniela's", () => {
+    const found = parse('daniela me pasó 200 dólares y saqué 50000 pesos de la cuenta común')
+    expect(found).toMatchObject({ kind: 'transfer', doubtful: ['amount'] })
   })
 
   it('leaves unnamed the dollars someone bought for the writer', () => {

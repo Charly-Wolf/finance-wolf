@@ -223,6 +223,31 @@ function actorIn(text: string, author: Person): Person | undefined {
   return /\b(pague|gaste|compre|cambie|saque|retire)\b/.test(text) ? author : undefined
 }
 
+/** "me pasó 200 dólares", said by Carlos, or "te pasé 200 dólares", said by Daniela. */
+const handedDollars = {
+  C: /\bme (paso|dio|mando|transfirio) (?:(?!pesos|ars)\S+ ){0,6}?(usd|us\$|u\$s|dolar|dolares|verdes)(?!\S)/,
+  D: /\b(te|le) (pase|di|mande|transferi) (?:(?!pesos|ars)\S+ ){0,6}?(usd|us\$|u\$s|dolar|dolares|verdes)(?!\S)/,
+}
+
+/**
+ * Daniela moved common pesos to her account and bought dollars with them, or handed Carlos the
+ * dollars: the usual purchase, whose dollars are not hers unless the text says so.
+ */
+function danielaWithdrew(text: string, tokens: string[], author: Person, pesos: boolean): boolean {
+  const named = namedActors(text)
+  if (!pesos || (named.length ? named.join() !== 'D' : author !== 'D')) return false
+  const rest = text.replace(handedDollars[author], ' ')
+  // Pesos handed to the other one are not a withdrawal.
+  if (/\b(me|te|le) (pague|pago|transferi|transfirio|pase|paso|di|dio|mande|mando)\b/.test(rest)) {
+    return false
+  }
+  // "Daniela sacó", or "saqué" in her own message: "saqué" in his is Carlos's.
+  const took = named.length
+    ? /\b(saco|retiro|transfirio|paso)\b/
+    : /\b(saque|saco|retire|retiro|transferi|pase|paso)\b/
+  return took.test(rest) && (rest !== text || buysDollars(tokens))
+}
+
 /** The categories or concepts said in the text: in full, or else by their first word. */
 function named(
   accounts: readonly MessageAccount[],
@@ -291,13 +316,21 @@ export function parseMovement(
     ),
   )
   if (!amounts.length) return undefined
+  const byDaniela = danielaWithdrew(
+    text,
+    tokens,
+    author,
+    amounts.some((amount) => amount.currency === 'ARS'),
+  )
   // Money from one sibling to the other is not one of the movements read here.
-  if (/\ble (pague|pago|transferi|transfirio|pase|paso)\b/.test(text)) return undefined
+  if (!byDaniela && /\ble (pague|pago|transferi|transfirio|pase|paso)\b/.test(text))
+    return undefined
 
   const dollars = /\b(usd|dolar|dolares|verdes)\b|u\$s|us\$/.test(text)
   const bought = /\b(compre|compro|compra|compramos|cambie|cambio|cambiamos)\b/.test(text)
   // "saqué X para comprar dólares"
-  const withdrawing = /\b(saque|saco|sacamos|retire|retiro)\b/.test(text) && buysDollars(tokens)
+  const withdrawing =
+    byDaniela || (/\b(saque|saco|sacamos|retire|retiro)\b/.test(text) && buysDollars(tokens))
   const fx =
     withdrawing ||
     (bought &&
@@ -328,9 +361,9 @@ export function parseMovement(
     const rates = amounts.filter((amount) => amount.isRate)
     const sums = amounts.filter((amount) => !amount.isRate)
     // Dollars bought by someone named are theirs; "compré" alone does not say whose they are, and
-    // neither does what someone bought for the writer.
+    // neither does what someone bought for the writer or what Daniela took out.
     const forWriter = author === 'C' && /\bme (compro|compra|cambio)\b/.test(text)
-    const buyers = forWriter ? [] : namedActors(text)
+    const buyers = forWriter || byDaniela ? [] : namedActors(text)
     // Two buyers name nobody.
     let owner = forWhom ?? (buyers.length === 1 ? buyers[0] : undefined)
     const usd = sums.filter((amount) => amount.currency !== 'ARS')

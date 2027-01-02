@@ -133,7 +133,7 @@
       "uses": {
         "split": "Transferencia ARS a Daniela + compra USD para Carlos",
         "splitDetail": "Van a su Galicia y con la mitad compra los dólares",
-        "all": "Todo a dólares",
+        "all": "Compra directa de USD, sin transferir ARS",
         "allDetail": "Para Carlos, para Daniela o mitad cada uno"
       },
       "forWhom": "¿Para quién son?",
@@ -154,8 +154,8 @@
     "receiving": "¿Dónde entró?",
     "receivingDollars": "¿Quién recibió los dólares?",
     "drawAccount": "¿A qué cuenta?",
-    "drawDollars": "¿Con una parte se compraron dólares para Carlos? Cargá todo junto.",
-    "goToUsd": "Ir a Compra USD",
+    "toTransfer": "¿Transferiste ARS sin comprar USD?",
+    "transferNote": "Solo si no se compraron USD. Si se compraron, usá",
     "drawSource": "Pasa pesos de la cuenta común a una cuenta propia, por ejemplo mi Galicia o Deel.",
     "incomeSplit": "Se reparte 50 / 50.",
     "amount": "Importe",

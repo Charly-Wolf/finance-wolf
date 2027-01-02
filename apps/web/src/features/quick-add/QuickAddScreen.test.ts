@@ -557,13 +557,8 @@ describe('QuickAddScreen buying dollars', () => {
     const { wrapper } = await openDollars()
     const tabs = wrapper.findAll('.kind button')
 
-    expect(tabs.map((tab) => tab.text())).toEqual([
-      'Gasto',
-      'Ingreso',
-      'Compra USD',
-      'Transferencia',
-    ])
-    expect(tabs.map((tab) => tab.find('.icon, .drawing').exists())).toEqual(Array(4).fill(true))
+    expect(tabs.map((tab) => tab.text())).toEqual(['Gasto', 'Ingreso', 'Compra USD'])
+    expect(tabs.map((tab) => tab.find('.icon, .drawing').exists())).toEqual(Array(3).fill(true))
     expect(tabs[2]!.get('img').attributes('alt')).toBe('')
   })
 
@@ -615,20 +610,40 @@ describe('QuickAddScreen buying dollars', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
-  it("leads from Daniela's transfer to the dollar purchase", async () => {
+  it('opens a transfer from a link in Gasto, which has no tab', async () => {
     stubUsdApi()
     const wrapper = mountForm()
     await flushPromises()
-    const link = () => wrapper.find('[data-testid="go-to-usd"]')
-    await wrapper.get('[data-testid="preset-hers"]').trigger('click')
-    expect(link().exists()).toBe(false)
-    await wrapper.get('[data-testid="kind-draw"]').trigger('click')
-    await wrapper.get('[data-testid="preset-pool-to-me"]').trigger('click')
-    expect(link().exists()).toBe(false)
+    const link = () => wrapper.find('[data-testid="kind-draw"]')
+    expect(link().text()).toBe('¿Transferiste ARS sin comprar USD?')
+    for (const other of ['income', 'usd']) {
+      await wrapper.get(`[data-testid="kind-${other}"]`).trigger('click')
+      expect(link().exists()).toBe(false)
+    }
 
-    await wrapper.get('[data-testid="preset-pool-to-her"]').trigger('click')
-    expect(link().text()).toContain('Ir a Compra USD')
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    expect(wrapper.find('[data-testid="transfer-title"]').exists()).toBe(false)
     await link().trigger('click')
+    expect(link().exists()).toBe(false)
+    expect(wrapper.get('[data-testid="transfer-title"]').text()).toBe('Transferencia')
+    const pressed = wrapper.findAll('.kind button').map((tab) => tab.attributes('aria-pressed'))
+    expect(pressed).toEqual(['false', 'false', 'false'])
+
+    await wrapper.get('[data-testid="kind-expense"]').trigger('click')
+    expect(link().exists()).toBe(true)
+  })
+
+  it.each(['pool-to-me', 'pool-to-her'])('leads from a transfer (%s) to Compra USD', async (to) => {
+    stubUsdApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    await wrapper.get('[data-testid="kind-draw"]').trigger('click')
+    await wrapper.get(`[data-testid="preset-${to}"]`).trigger('click')
+
+    expect(wrapper.get('[data-testid="transfer-note"]').text()).toBe(
+      'Solo si no se compraron USD. Si se compraron, usá Compra USD.',
+    )
+    await wrapper.get('[data-testid="go-to-usd"]').trigger('click')
     await flushPromises()
 
     expect(wrapper.get('[data-testid="kind-usd"]').attributes('aria-pressed')).toBe('true')

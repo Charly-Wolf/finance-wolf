@@ -8,6 +8,16 @@ Current status: `KANBAN.md`. Phases: `docs/ROADMAP.md`.
 
 Newest first: a line per card and, under it, its bullets.
 
+- **FW-166 (S) Dollar purchase in two options** (owner, 2027-01-02; mockups approved with those of FW-167)
+  - Type: App.
+  - Summary: "Compra USD" first asks only whether part of the pesos or all of them bought dollars.
+  - Acceptance: "Transferencia ARS a Daniela + compra USD para Carlos" comes chosen; "Todo a dólares" shows Carlos, Daniela and
+    "Mitad cada uno" with none chosen, the amounts appear after choosing, and saving without choosing says so; a
+    correction or a message opens on its option; ledger entries and debt do not change.
+  - Also: every screen says ARS and USD in words and keeps AR$ and US$ for figures; the pesos field says "ARS usados
+    para comprar los USD".
+- **FW-165 (S) Stronger "more below" arrow** (owner, 2027-01-02)
+  - `--brand` border and double chevron that bobs, still with reduced motion.
 - **FW-153** The kind of each run on the board (checked by the owner, 2027-01-01)
   - Type: Tools.
   - Summary: CI, deploy and backup runs are told apart at a glance.
