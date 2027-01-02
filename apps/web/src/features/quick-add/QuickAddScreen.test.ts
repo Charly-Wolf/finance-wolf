@@ -1099,6 +1099,7 @@ describe('QuickAddScreen save bar', () => {
     await flushPromises()
     const arrow = wrapper.get('[data-testid="more-below"]')
     expect(arrow.attributes('aria-label')).toBe('Ver lo que sigue abajo')
+    expect(arrow.findComponent(AppIcon).props('name')).toBe('chevronsDown')
     await arrow.trigger('click')
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 214 }))
   })

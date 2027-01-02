@@ -19,6 +19,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-165 (S) Stronger "more below" arrow** (owner, 2027-01-02)
+  - `--brand` border and double chevron that bobs, still with reduced motion. To check on both phones.
+
 ## Phase 1: Cuentas (current), in order
 
 ### Part A: figures to trust

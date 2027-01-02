@@ -22,6 +22,7 @@ const props = defineProps<{
     | 'trendUp'
     | 'gear'
     | 'chevron'
+    | 'chevronsDown'
     | 'external'
     | 'copy'
     | 'check'
@@ -83,6 +84,9 @@ const logo = computed(() =>
     </template>
     <template v-else-if="name === 'chevron'">
       <path d="m9 18 6-6-6-6" />
+    </template>
+    <template v-else-if="name === 'chevronsDown'">
+      <path d="m7 6 5 5 5-5M7 13l5 5 5-5" />
     </template>
     <template v-else-if="name === 'gear'">
       <circle cx="12" cy="12" r="3" />

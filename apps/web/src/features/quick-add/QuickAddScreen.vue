@@ -352,7 +352,7 @@ defineExpose({
           :aria-label="t('quickAdd.moreBelow')"
           @click="showRest"
         >
-          <AppIcon name="chevron" />
+          <AppIcon name="chevronsDown" />
         </button>
         <IouEffect
           v-if="effect"
@@ -466,13 +466,28 @@ defineExpose({
   width: 44px;
   height: 44px;
   place-items: center;
+  border: 2px solid var(--brand);
   border-radius: 50%;
+  background: var(--card);
+  color: var(--brand);
   padding: 0;
   box-shadow: var(--shadow);
 }
 
 .more-below .icon {
-  transform: rotate(90deg);
+  animation: more-below-bob 1.2s ease-in-out infinite;
+}
+
+@keyframes more-below-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-below .icon {
+    animation: none;
+  }
 }
 
 .actions {
