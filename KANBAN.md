@@ -54,6 +54,17 @@ The mockups of FW-071A, FW-071B and FW-082 are approved together, before FW-082 
 base, with what `docs/ui-audit.md` takes from the old mockups. A mockup always matches the app: a card that changes a
 screen updates it in the same card. `A..` below are findings of that audit.
 
+- **FW-170 (S) Autocomplete knows who "she", "he" and "you" are** (owner, 2027-01-02)
+  - Type: App.
+  - Summary: words for the other sibling are read according to who is signed in, as are more spellings of Carlos.
+  - Acceptance:
+    - Written by Carlos, "para ella", "para vos" and "para mi hermana" are Daniela; written by Daniela, "para él",
+      "para vos" and "para mi hermano" are Carlos. Any other combination names nobody, so the form asks.
+    - "para el" without the accent is "him" only at the end of a sentence: "para el gas" names nobody.
+    - "para mi hermana" and "para mi hermano" are no longer read as "para mí".
+    - "compré" and "yo compré" dollars still give the usual option.
+    - "Carlos", "Charly", "Charlie" and "Charli" (as voice may write it) are the same person, each with a test.
+
 ### Part C: design system
 
 Inspired by the icon, without a redesign. It does not block closing the phase. The owner compared other palettes and kept
