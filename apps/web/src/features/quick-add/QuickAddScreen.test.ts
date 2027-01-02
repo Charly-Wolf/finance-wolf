@@ -610,16 +610,17 @@ describe('QuickAddScreen buying dollars', () => {
     expect(wrapper.emitted('saved')).toHaveLength(1)
   })
 
-  it('opens a transfer from a link in Gasto, which has no tab', async () => {
+  it('opens a transfer from a link in Gasto and Compra USD, as it has no tab', async () => {
     stubUsdApi()
     const wrapper = mountForm()
     await flushPromises()
     const link = () => wrapper.find('[data-testid="kind-draw"]')
     expect(link().text()).toBe('¿Transferiste ARS sin comprar USD?')
-    for (const other of ['income', 'usd']) {
-      await wrapper.get(`[data-testid="kind-${other}"]`).trigger('click')
-      expect(link().exists()).toBe(false)
-    }
+    await wrapper.get('[data-testid="kind-income"]').trigger('click')
+    expect(link().exists()).toBe(false)
+    await wrapper.get('[data-testid="kind-usd"]').trigger('click')
+    await link().trigger('click')
+    expect(wrapper.find('[data-testid="transfer-title"]').exists()).toBe(true)
 
     await wrapper.get('[data-testid="kind-expense"]').trigger('click')
     expect(wrapper.find('[data-testid="transfer-title"]').exists()).toBe(false)

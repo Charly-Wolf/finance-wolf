@@ -42,7 +42,7 @@ const savebar = ref<HTMLElement | null>(null)
 const { more, showRest } = useMoreBelow(root, fields, savebar)
 const accounts = ref<Account[]>([])
 const opening = ref<LiveOpening | null>(null)
-/** The tabs. A transfer is rare, so it opens from a link in Gasto instead. */
+/** The tabs. A transfer is rare, so it opens from a link in Gasto and Compra USD instead. */
 const tabs = ['expense', 'income', 'usd'] as const
 type Kind = (typeof tabs)[number] | 'draw'
 /** The icon each kind has in Movimientos. */
@@ -309,7 +309,7 @@ defineExpose({
         </button>
       </div>
       <button
-        v-if="kind === 'expense'"
+        v-if="kind === 'expense' || kind === 'usd'"
         type="button"
         class="to-transfer"
         data-testid="kind-draw"

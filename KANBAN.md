@@ -19,6 +19,11 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-169 (S) Transfer link in the dollar purchase too** (owner, 2027-01-02)
+  - To check on both phones.
+  - Type: App.
+  - Summary: "¿Transferiste ARS sin comprar USD?" also shows in Compra USD, in the same place as in Gasto.
+  - Acceptance: it opens the transfer from both tabs; Ingreso does not have it.
 - **FW-168 (S) Autocomplete understands the usual dollar purchase** (owner, 2027-01-02)
   - To check on Carlos's phone.
   - Type: App.
