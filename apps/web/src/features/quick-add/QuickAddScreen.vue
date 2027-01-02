@@ -27,14 +27,19 @@ import {
 import { buildQuickAddPreset, buildUsdPurchase } from '../../lib/quickAdd'
 import { keptEntrySaver, type EntrySaver } from '../../lib/entrySaver'
 import type { Prefill } from '../../lib/prefill'
+import AutoButton from './AutoButton.vue'
 import { readMessage } from './fromMessage'
 import MessageSheet from './MessageSheet.vue'
 import DuplicateSheet from './DuplicateSheet.vue'
+import { useMoreBelow } from './useMoreBelow'
 
 const emit = defineEmits<{ saved: [date: string] }>()
 const { t } = useI18n()
 const eurInUse = useEurInUse()
 const root = ref<HTMLElement | null>(null)
+const fields = ref<HTMLElement | null>(null)
+const savebar = ref<HTMLElement | null>(null)
+const { more, showRest } = useMoreBelow(root, fields, savebar)
 const accounts = ref<Account[]>([])
 const opening = ref<LiveOpening | null>(null)
 const kinds = ['expense', 'income', 'usd', 'draw'] as const
@@ -275,7 +280,6 @@ async function save(current: Reading) {
 }
 
 defineExpose({
-  openMessage,
   /** Something would be lost by leaving. */
   dirty: computed(() => movementDirty.value || usdDirty.value),
   busy: submitting,
@@ -310,7 +314,7 @@ defineExpose({
       </p>
       <!-- Kept alive so switching keeps what was typed; hidden required fields would block saving. -->
       <!-- Locked while saving: what is sent was read when the button was tapped. -->
-      <div data-testid="quick-add-fields" :inert="submitting">
+      <div ref="fields" data-testid="quick-add-fields" :inert="submitting">
         <KeepAlive>
           <UsdPurchaseForm
             v-if="kind === 'usd'"
@@ -339,7 +343,17 @@ defineExpose({
           />
         </KeepAlive>
       </div>
-      <div class="savebar">
+      <div ref="savebar" :class="['savebar', { more }]">
+        <button
+          v-if="more"
+          type="button"
+          class="more-below"
+          data-testid="more-below"
+          :aria-label="t('quickAdd.moreBelow')"
+          @click="showRest"
+        >
+          <AppIcon name="chevron" />
+        </button>
         <IouEffect
           v-if="effect"
           icon="scale"
@@ -350,16 +364,23 @@ defineExpose({
         <p v-if="loadFailed" class="message error">{{ t('quickAdd.loadError') }}</p>
         <p v-if="formError" class="message error">{{ t(formError) }}</p>
 
-        <!-- Without accounts the browser's required check would swallow the click silently. -->
-        <button
-          ref="submitButton"
-          class="submit"
-          data-testid="quick-add-submit"
-          :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
-          :disabled="loadingAccounts || submitting || (kind === 'usd' && usdForm?.blocked)"
-        >
-          {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
-        </button>
+        <div class="actions">
+          <AutoButton
+            :label="t('message.open')"
+            :caption="t('message.caption')"
+            @click="openMessage"
+          />
+          <!-- Without accounts the browser's required check would swallow the click silently. -->
+          <button
+            ref="submitButton"
+            class="submit"
+            data-testid="quick-add-submit"
+            :class="{ blocked: kind === 'usd' && usdForm?.blocked }"
+            :disabled="loadingAccounts || submitting || (kind === 'usd' && usdForm?.blocked)"
+          >
+            {{ submitting ? t('quickAdd.saving') : t('quickAdd.save') }}
+          </button>
+        </div>
       </div>
     </form>
     <MessageSheet
@@ -421,6 +442,42 @@ defineExpose({
   border-top: 1px solid var(--line);
   background: var(--bg);
   padding: 8px 16px 10px;
+}
+
+/* What is still below fades into the bar. */
+.savebar.more::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: 56px;
+  background: linear-gradient(transparent, var(--bg));
+  pointer-events: none;
+}
+
+/* Over the edge of the bar, on the right, where the thumb is. */
+.more-below {
+  position: absolute;
+  z-index: 1;
+  right: 24px;
+  bottom: calc(100% - 18px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+  box-shadow: var(--shadow);
+}
+
+.more-below .icon {
+  transform: rotate(90deg);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
 }
 
 .savebar :deep(.effect) {
@@ -540,7 +597,7 @@ button:disabled {
 }
 
 .submit {
-  width: 100%;
+  flex: 1;
   border-color: var(--brand);
   border-radius: var(--radius-panel);
   background: var(--brand);

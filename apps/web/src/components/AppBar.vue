@@ -14,13 +14,9 @@ defineProps<{
   menuLabel?: string | undefined
   /** Given, an arrow with this name takes the place of the brand. */
   backLabel?: string | undefined
-  /** Given with `closeLabel`, the violet button of the stars with this name. */
-  starsLabel?: string | undefined
-  /** The word under that button. */
-  starsCaption?: string | undefined
   icon?: 'wallet' | 'list' | 'file' | undefined
 }>()
-const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
+const emit = defineEmits<{ close: []; settings: []; back: [] }>()
 </script>
 
 <template>
@@ -55,21 +51,6 @@ const emit = defineEmits<{ close: []; settings: []; back: []; stars: [] }>()
         <p v-if="subtitle">{{ subtitle }}</p>
       </div>
     </div>
-    <button
-      v-if="closeLabel && starsLabel"
-      type="button"
-      class="stars"
-      data-testid="open-message"
-      :aria-label="starsLabel"
-      @click="emit('stars')"
-    >
-      <span class="stars__circle">
-        <AppIcon name="stars" />
-        <AppIcon name="pencil" />
-        <AppIcon name="mic" />
-      </span>
-      <span v-if="starsCaption" class="stars__caption">{{ starsCaption }}</span>
-    </button>
     <button
       v-if="person && menuLabel && !closeLabel"
       type="button"
@@ -167,93 +148,6 @@ h1 {
 
 .back :deep(.icon) {
   transform: rotate(180deg);
-}
-
-/* The one button in a colour of the logo, with its word under it. */
-.stars {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  color: var(--logo-violet);
-  font-size: var(--font-xs);
-  font-weight: 700;
-}
-
-.stars__circle {
-  position: relative;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--logo-violet);
-  color: var(--on-fill);
-}
-
-/* One icon at a time. */
-.stars .icon {
-  grid-area: 1 / 1;
-  opacity: 0;
-}
-
-.stars .icon:nth-of-type(1) {
-  opacity: 1;
-}
-
-.stars__circle::after {
-  content: 'BETA';
-  position: absolute;
-  top: -5px;
-  left: -14px;
-  border: 1px solid var(--warn);
-  border-radius: var(--radius-pill);
-  background: var(--warn-soft);
-  padding: 1px 6px;
-  color: var(--warn-text);
-  font-size: var(--font-xs);
-  font-weight: 700;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* In longhands: the build drops the duration of `animation: 6s infinite`. */
-  .stars .icon {
-    animation-name: icon-turn;
-    animation-duration: 6s;
-    animation-iteration-count: infinite;
-  }
-
-  /* 2 s each: a negative delay starts the others further into the loop. */
-  .stars .icon:nth-of-type(2) {
-    animation-delay: -4s;
-  }
-
-  .stars .icon:nth-of-type(3) {
-    animation-delay: -2s;
-  }
-}
-
-@keyframes icon-turn {
-  0%,
-  28%,
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-
-  33% {
-    opacity: 0;
-    transform: scale(0.4) rotate(40deg);
-  }
-
-  95% {
-    opacity: 0;
-    transform: scale(0.4) rotate(-40deg);
-  }
 }
 
 /* The avatar opens Ajustes; the gear says where it leads. */

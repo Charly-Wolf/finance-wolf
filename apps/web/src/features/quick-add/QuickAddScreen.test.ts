@@ -1,6 +1,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
+import MessageSheet from './MessageSheet.vue'
+import AutoButton from './AutoButton.vue'
+import AppIcon from '../../components/AppIcon.vue'
 import { createI18nInstance } from '../../i18n'
 import { forgetKeptSavers } from '../../lib/entrySaver'
 import { usdAccounts } from '../../lib/usdFixtures'
@@ -1053,5 +1056,50 @@ describe('QuickAddScreen, a possible duplicate', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+  })
+})
+
+describe('QuickAddScreen save bar', () => {
+  const rect = (edges: Partial<DOMRect>) => () => edges as DOMRect
+
+  it('holds the autocomplete button, which opens the message sheet', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+
+    const button = wrapper.get('.savebar [data-testid="open-message"]')
+    expect(button.text()).toBe('Auto')
+    expect(
+      wrapper
+        .getComponent(AutoButton)
+        .findAllComponents(AppIcon)
+        .map((icon) => icon.props('name')),
+    ).toEqual(['stars', 'pencil', 'mic'])
+    await button.trigger('click')
+    expect(wrapper.findComponent(MessageSheet).exists()).toBe(true)
+  })
+
+  it('shows an arrow only while fields are left under the bar, and scrolls to them', async () => {
+    stubApi()
+    const wrapper = mountForm()
+    await flushPromises()
+    const fields = wrapper.get('[data-testid="quick-add-fields"]').element
+    const bar = wrapper.get('.savebar').element
+    const scrollBy = vi.fn()
+    wrapper.element.scrollBy = scrollBy
+    bar.getBoundingClientRect = rect({ top: 600 })
+
+    fields.getBoundingClientRect = rect({ bottom: 590 })
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    expect(wrapper.find('[data-testid="more-below"]').exists()).toBe(false)
+
+    fields.getBoundingClientRect = rect({ bottom: 800 })
+    window.dispatchEvent(new Event('scroll'))
+    await flushPromises()
+    const arrow = wrapper.get('[data-testid="more-below"]')
+    expect(arrow.attributes('aria-label')).toBe('Ver lo que sigue abajo')
+    await arrow.trigger('click')
+    expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 214 }))
   })
 })

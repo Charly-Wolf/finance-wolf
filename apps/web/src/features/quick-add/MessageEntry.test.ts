@@ -40,8 +40,7 @@ async function open(text: string) {
     attachTo: document.body,
   })
   await flushPromises()
-  ;(wrapper.vm as unknown as { openMessage: () => void }).openMessage()
-  await flushPromises()
+  await wrapper.get('[data-testid="open-message"]').trigger('click')
   await wrapper.get('[data-testid="message-text"]').setValue(text)
   await wrapper.get('[role="dialog"]').trigger('submit')
   await flushPromises()

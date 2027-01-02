@@ -96,6 +96,7 @@
     "save": "Es otro, guardar igual"
   },
   "quickAdd": {
+    "moreBelow": "Ver lo que sigue abajo",
     "suggested": {
       "rent": "Alquiler casa Ezeiza {period}",
       "pension": "Pensión {period}",
@@ -868,8 +869,8 @@
     "recheckError": "El movimiento se guardó, pero no se pudo volver a verificar. Guardá otra vez."
   },
   "message": {
-    "open": "Autocompletado: decilo en una frase, beta",
-    "caption": "Autocompletado",
+    "open": "Auto: decilo en una frase, beta",
+    "caption": "Auto",
     "title": "Decilo en una frase",
     "placeholder": "Escribí o pegá",
     "paste": "Pegar",

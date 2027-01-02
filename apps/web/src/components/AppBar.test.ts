@@ -58,13 +58,4 @@ describe('AppBar', () => {
     expect(wrapper.emitted('back')).toHaveLength(1)
     expect(wrapper.find('[data-testid="open-settings"]').exists()).toBe(false)
   })
-
-  it('takes turns between stars, pencil and microphone in the message button', () => {
-    const wrapper = mount(AppBar, {
-      props: { title: 'x', subtitle: '', closeLabel: 'Cerrar', starsLabel: 'Autocompletado' },
-    })
-
-    const icons = wrapper.findAllComponents(AppIcon)
-    expect(icons.map((icon) => icon.props('name'))).toEqual(['close', 'stars', 'pencil', 'mic'])
-  })
 })

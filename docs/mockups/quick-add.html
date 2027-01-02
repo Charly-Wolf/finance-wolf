@@ -12,14 +12,19 @@
     .segmented.kinds > span { position: relative; flex: 1 1 auto; padding: 10px 4px; }
     .segmented.kinds > span + span::before { content: ''; position: absolute; top: calc(50% - 8px); left: -1px; width: 2px; height: 16px; border-radius: 1px; background: #aab1bd; }
     .segmented.kinds > span.on::before, .segmented.kinds > span.on + span::before { display: none; }
-    .stars-button { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--logo-violet); font-size: var(--font-xs); font-weight: 700; }
-    .stars { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); position: relative; }
+    .auto { position: relative; width: 68px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--radius-panel); background: var(--logo-violet); color: var(--on-fill); font-size: var(--font-xs); font-weight: 700; }
+    .stars { display: grid; }
+    .actions { display: flex; gap: 8px; }
+    .actions .btn { flex: 1; }
+    .savebar.more::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+    .more-below { position: absolute; z-index: 1; right: 24px; bottom: calc(100% - 18px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--text); }
+    .more-below .i { transform: rotate(90deg); }
     .stars .i { grid-area: 1 / 1; opacity: 0; animation: icon-turn 6s infinite; }
     .stars .i:nth-of-type(2) { animation-delay: -4s; }
     .stars .i:nth-of-type(3) { animation-delay: -2s; }
     @keyframes icon-turn { 0%, 28% { opacity: 1; transform: none; } 33% { opacity: 0; transform: scale(.4) rotate(40deg); } 95% { opacity: 0; transform: scale(.4) rotate(-40deg); } 100% { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .stars .i { animation: none; } .stars .i:nth-of-type(1) { opacity: 1; } }
-    .beta { position: absolute; left: -14px; top: -5px; padding: 1px 6px; border: 1px solid var(--warn); border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn-text); font-size: var(--font-xs); font-weight: 700; }
+    .beta { position: absolute; left: -6px; top: -9px; padding: 1px 6px; border: 1px solid var(--warn); border-radius: var(--radius-pill); background: var(--warn-soft); color: var(--warn-text); font-size: var(--font-xs); font-weight: 700; }
     .center { text-align: center; }
     .mic { margin: 0 auto; width: 140px; height: 140px; padding: 6px; border-radius: 50%; display: block; }
     .mic span { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: var(--logo-violet); color: var(--on-fill); }
@@ -62,7 +67,6 @@
   <div class="appbar entry">
     <a class="close" href="#discard" aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></a>
     <h1 style="font-size: var(--font-xl)">Nuevo movimiento</h1>
-    <a class="stars-button" href="#paste" aria-label="Autocompletado: decilo en una frase, beta"><span class="stars"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><svg class="i"><use href="#mic"/></svg><span class="beta">BETA</span></span>Autocompletado</a>
   </div>
 
   <div class="content" data-hide="from-message" style="padding-bottom:230px;gap:10px">
@@ -118,7 +122,8 @@
     <div class="field" data-show="turn"><label>Turno</label><div class="input "><span><span class="carlos bold">Carlos</span></span><svg class="i sm faint"><use href="#down"/></svg></div><span class="xs muted">Es tu turno y pagaste de tu cuenta: queda todo tuyo en vez de 50 / 50.</span></div>
   </div>
 
-  <div class="savebar">
+  <div class="savebar more">
+    <span class="more-below" aria-label="Ver lo que sigue abajo"><svg class="i"><use href="#chevron"/></svg></span>
     <div class="banner warn" data-show="saved-before"><svg class="i "><use href="#alert"/></svg><span>El movimiento anterior sí se guardó: no lo cargues otra vez. Si este es otro, guardalo.</span></div>
     <div class="effect" data-show="base paste paste-filled paste-unread paste-examples paste-recording paste-ending paste-sending paste-mic-error forgotten discard discard-unclear saved-before daniela new-category"><svg class="i "><use href="#scale"/></svg><div>Compartido y pagado con la cuenta común: la deuda no cambia.</div></div>
     <div class="effect" data-show="turn"><svg class="i "><use href="#scale"/></svg><div>Tuyo y pagado con tu cuenta: la deuda no cambia.</div></div>
@@ -132,7 +137,7 @@
     <div class="effect" data-show="usd-half"><svg class="i "><use href="#scale"/></svg><div>US$ 50,00 para cada uno: la deuda no cambia.</div></div>
     <div class="effect" data-show="draw"><svg class="i "><use href="#scale"/></svg><div>Transferencia a ti desde la cuenta común: la deuda de Daniela baja AR$&nbsp;10.000,00.</div></div>
     <div class="effect" data-show="draw-daniela"><svg class="i "><use href="#scale"/></svg><div>La deuda de Daniela sube AR$&nbsp;10.000,00.</div></div>
-    <a class="btn primary block" href="movements.html#saved">Guardar movimiento</a>
+    <div class="actions"><a class="auto" href="#paste" aria-label="Auto: decilo en una frase, beta"><span class="stars"><svg class="i"><use href="#stars"/></svg><svg class="i"><use href="#pencil"/></svg><svg class="i"><use href="#mic"/></svg></span>Auto<span class="beta">BETA</span></a><a class="btn primary block" href="movements.html#saved">Guardar movimiento</a></div>
   </div>
   <div class="content" data-show="from-message" style="padding-bottom:230px;gap:10px">
     <div class="segmented kinds" style="width:100%;margin:0 auto 10px"><span class="on"><i class="kind expense"><svg class="i"><use href="#trendDown"/></svg></i>Gasto</span><span><a href="#income"><i class="kind income"><svg class="i"><use href="#trendUp"/></svg></i>Ingreso</a></span><span><a href="#usd"><i class="kind fx"><img src="logos/usd-purchase.svg" alt=""></i>Compra USD</a></span><span><a href="#draw"><i class="kind draw"><svg class="i"><use href="#swap"/></svg></i>Transferencia</a></span></div>

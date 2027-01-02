@@ -19,6 +19,9 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-164 (S) Autocomplete beside Guardar and a "more below" arrow** (owner, 2027-01-02)
+  - The violet button moved from the app bar to the save bar, with "Auto"; fields left under the bar fade and an arrow scrolls to them. New movement only. To check on the phone.
+
 - **FW-163 (S) Default split for a dictated dollar purchase**
   - Type: App.
   - Summary: a message that names no owner for the dollars chooses "Carlos USD, Daniela ARS".
