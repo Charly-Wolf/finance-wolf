@@ -16,7 +16,7 @@ import { useI18n } from 'vue-i18n'
 import { focusFirstInvalid } from '../lib/focusFirstInvalid'
 import { useBeforeOpening } from '../composables/useBeforeOpening'
 import { useViewer } from '../composables/useViewer'
-import { accountKey, accountMessage } from '../lib/accounts'
+import { accountBrand, accountKey, accountMessage } from '../lib/accounts'
 import { fetchRotationTurn, type Account } from '../lib/api'
 import { debtPhrase } from '../lib/debtWording'
 import { presetIouDelta } from '../lib/iouEffect'
@@ -250,11 +250,11 @@ const usedIds = [
   transfer?.recipientAccountId,
 ]
 const isPlaceholder = (account: Account) => accountKey(account.code) === 'carlosUnreconciled'
-// Each one's dollars come first, the viewer's before the other's; then Carlos, common, Daniela.
+// The common account first; then each one's dollars, the viewer's before the other's, Carlos, Daniela.
 const fundingAccounts = computed(() => {
   const rank = (account: Account) => {
-    if (isOwnCommonAccount(account)) return account.owner === me.value ? 0 : 1
-    return { C: 2, P: 3, D: 4 }[account.owner ?? 'D']
+    if (isOwnCommonAccount(account)) return account.owner === me.value ? 1 : 2
+    return { P: 0, C: 3, D: 4 }[account.owner ?? 'D']
   }
   const assets = eligibleAccounts.value.filter((account) => account.kind === 'asset')
   // Carlos's placeholder is offered only where Carlos has nothing else, as with euros.
@@ -593,7 +593,11 @@ watch(suggested, () => {
 })
 
 function tiles(list: Account[]) {
-  return list.map((account) => ({ id: account.id, label: accountLabel(account) }))
+  return list.map((account) => ({
+    id: account.id,
+    label: accountLabel(account),
+    ...accountBrand(account.code),
+  }))
 }
 
 /** The preset and its accounts, whether or not all of them are chosen yet. */

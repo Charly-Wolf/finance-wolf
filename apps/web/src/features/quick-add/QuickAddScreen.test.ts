@@ -1,3 +1,4 @@
+import { tileName } from '../../components/tileName'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import QuickAddScreen from './QuickAddScreen.vue'
@@ -497,7 +498,7 @@ describe('QuickAddScreen', () => {
     const wrapper = mountForm()
     await flushPromises()
 
-    expect(wrapper.findAll('.option span').map((tile) => tile.text())).toEqual([
+    expect(wrapper.findAll('label.option').map(tileName)).toEqual([
       'Mi Galicia',
       'Mi Mercado Pago',
       'USD de Carlos',

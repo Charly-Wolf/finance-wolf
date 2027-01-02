@@ -18,7 +18,7 @@ import IouEffect from '../../components/IouEffect.vue'
 import FieldError from '../../components/FieldError.vue'
 import { useBeforeOpening } from '../../composables/useBeforeOpening'
 import { useViewer } from '../../composables/useViewer'
-import { accountKey } from '../../lib/accounts'
+import { accountBrand, accountKey } from '../../lib/accounts'
 import { presetIouDelta } from '../../lib/iouEffect'
 import { formatMoney, minorToAmountInput, parseAmountMinor } from '../../lib/money'
 import type { SettlementInput } from './balances'
@@ -155,6 +155,7 @@ function tiles(accounts: BalancesResponse['accounts']) {
   return accounts.map((account) => ({
     id: account.id,
     label: accountLabel(t, account.code, me.value),
+    ...accountBrand(account.code),
   }))
 }
 

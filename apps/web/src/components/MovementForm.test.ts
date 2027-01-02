@@ -1,3 +1,4 @@
+import { tileName } from './tileName'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createI18nInstance } from '../i18n'
@@ -315,11 +316,8 @@ describe("MovementForm with Daniela's dollars", () => {
       .trigger('click')
     const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
     // The pool holds no dollars, so there is no "Cuenta común" and no fund to take from.
-    expect(tiles.map((tile) => tile.text())).toEqual([
-      'Dólares de Daniela',
-      'Otros dólares de Daniela',
-    ])
-    expect(tiles.find((tile) => tile.find('input:checked').exists())?.text()).toBe(
+    expect(tiles.map(tileName)).toEqual(['Dólares de Daniela', 'Otros dólares de Daniela'])
+    expect(tileName(tiles.find((tile) => tile.find('input:checked').exists())!)).toBe(
       'Dólares de Daniela',
     )
     expect(wrapper.find('[data-testid="preset-pool-to-me"]').exists()).toBe(false)
@@ -343,7 +341,7 @@ describe("MovementForm with Daniela's dollars", () => {
       .trigger('click')
 
     const tiles = wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
-    expect(tiles.map((tile) => tile.text())).toEqual(['Mis dólares', 'Dólares de Daniela'])
+    expect(tiles.map(tileName)).toEqual(['Mis dólares', 'Dólares de Daniela'])
     expect(tiles[0]!.find('input:checked').exists()).toBe(true)
 
     // Saying for whom it was never changes who paid.
@@ -845,12 +843,9 @@ describe('MovementForm for a new expense', () => {
   ]
   const chips = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
     wrapper.findAll('label').filter((label) => label.find('[type="radio"]').exists())
-  const names = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
-    chips(wrapper).map((chip) => chip.text())
+  const names = (wrapper: ReturnType<typeof mountForm>['wrapper']) => chips(wrapper).map(tileName)
   const checked = (wrapper: ReturnType<typeof mountForm>['wrapper']) =>
-    chips(wrapper)
-      .find((chip) => chip.find('input:checked').exists())
-      ?.text()
+    tileName(chips(wrapper).find((chip) => chip.find('input:checked').exists())!)
 
   afterEach(() => {
     person.value = undefined
@@ -905,9 +900,9 @@ describe('MovementForm for a new expense', () => {
     const { wrapper } = mountForm({ accounts: all, initial: undefined })
 
     expect(names(wrapper)).toEqual([
+      'Cuenta común',
       'Mi Galicia',
       'Mi Mercado Pago',
-      'Cuenta común',
       'Galicia de Daniela',
     ])
   })
@@ -917,9 +912,9 @@ describe('MovementForm for a new expense', () => {
     const { wrapper } = mountForm({ accounts: all, initial: undefined })
 
     expect(names(wrapper)).toEqual([
+      'Cuenta común',
       'Galicia de Carlos',
       'Mercado Pago de Carlos',
-      'Cuenta común',
       'Mi Galicia',
     ])
   })

@@ -835,6 +835,11 @@
       "unknown_concept": "No se pudo guardar el concepto"
     }
   },
+  "bankNames": {
+    "common": "Común",
+    "galicia": "Galicia",
+    "mercadoPago": "Mercado Pago"
+  },
   "viewerAccounts": {
     "galicia": "Galicia de Carlos",
     "mercadoPago": "Mercado Pago de Carlos",

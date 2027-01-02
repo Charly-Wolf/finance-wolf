@@ -66,7 +66,8 @@ Reuse these before drawing a new one.
 | Piece | For | In the app |
 |-------|-----|------------|
 | App bar | The top of every screen: area icon, title, subtitle, and the pill with the gear and avatar that opens Ajustes. Tinted by area: `--money-soft` in Cuentas, `--bills-soft` in Facturas; plain `--bg` outside them. A close or back button can take the icon's place | `components/AppBar.vue` |
-| Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `features/history/SplitTag.vue` |
+| Initials, 18 px, filled | Whose a movement is: C, D, or both with D over C. With the name in the detail | `components/PersonInitials.vue`, `features/history/SplitTag.vue` |
+| Account choice | Choosing an account: a chip with the bank's logo (28 px), its short name ("Común", "Galicia", "Mercado Pago") and the initials of whose it is; without a bank, the name and the initials. The common account goes first. The chosen one looks like any other chosen option (`--brand` on `--brand-soft`). The full name is what gets read aloud | `components/AccountTiles.vue` |
 | Avatar, filled or soft | Who is using the app (34 px in the app bar, with the gear; 52 px in Ajustes); soft 26 px: who attends to a bill | `components/PersonAvatar.vue` |
 | Amount with its flag | Every amount in a list; the flag tells pesos from dollars. A second amount (what dollars cost) goes under it in `--muted`, `--font-m` | `features/history/MoneyText.vue` |
 | Income amount | Money in, in a list of movements: `--on-fill` on a filled `--ok` pill; plain if voided | `features/history/HistoryRow.vue` |

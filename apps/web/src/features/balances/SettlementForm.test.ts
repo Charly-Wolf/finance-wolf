@@ -1,3 +1,4 @@
+import { tileName } from '../../components/tileName'
 import type { BalancesResponse } from '@finance-wolf/shared'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -185,7 +186,7 @@ describe('SettlementForm', () => {
     const checked = wrapper
       .findAll('label')
       .filter((label) => label.find('input[type="radio"]:checked').exists())
-      .map((label) => label.text())
+      .map(tileName)
     expect(checked).toEqual(['USD de Carlos'])
   })
 })
@@ -268,7 +269,7 @@ describe('signed in as Daniela', () => {
 
     const effect = wrapper.get('[data-testid="settlement-effect"]').text().replace(/\s+/g, ' ')
     expect(effect).toMatch(/Carlos te queda debiendo AR\$ 30,00/)
-    expect(wrapper.text()).toContain('Galicia de Carlos')
+    expect(wrapper.find('input[aria-label="Galicia de Carlos"]').exists()).toBe(true)
   })
 })
 

@@ -28,6 +28,15 @@ Phases and exit criteria: `docs/ROADMAP.md`. Finished cards: `docs/archive/kanba
 
 ## Review
 
+- **FW-173 (S) Accounts are chosen by logo and owner** (owner, 2027-01-02)
+  - To check on both phones.
+  - Type: App.
+  - Summary: each account button shows its bank's logo, a short name and the owner's initials, common account first.
+  - Acceptance:
+    - "Común" (C and D overlapped), "Galicia" and "Mercado Pago" carry the official logo; dollars with no bank, text
+      and initial. Screen readers still hear the full name.
+    - The common account is first in every account choice, whoever it is for.
+    - The chosen one looks like any other chosen option.
 - **FW-169 (S) Transfer link in the dollar purchase too** (owner, 2027-01-02)
   - To check on both phones.
   - Type: App.

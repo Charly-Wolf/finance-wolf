@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accountKey, accountMessage } from './accounts'
+import { accountBrand, accountKey, accountMessage, commonFirst } from './accounts'
 
 describe('the name of Daniela’s pesos', () => {
   it.each(['quickAdd', 'balances', 'history', 'opening', 'obligations'])(
@@ -27,5 +27,27 @@ describe('accountKey', () => {
     ['X:Unknown:ARS', undefined],
   ])('maps %s to %s', (code, key) => {
     expect(accountKey(code)).toBe(key)
+  })
+})
+
+describe('how an account looks when choosing it', () => {
+  it.each([
+    ['P:BancoNacion:ARS', { bank: 'common', people: ['C', 'D'] }],
+    ['C:Galicia:ARS', { bank: 'galicia', people: ['C'] }],
+    ['C:MercadoPago:ARS', { bank: 'mercadoPago', people: ['C'] }],
+    ['D:Unreconciled:ARS', { bank: 'galicia', people: ['D'] }],
+    ['D:Unreconciled:USD', { people: ['D'] }],
+    ['C:BancoNacion:USD', { people: ['C'] }],
+  ])('%s', (code, brand) => {
+    expect(accountBrand(code)).toEqual(brand)
+  })
+
+  it('lists the common account first and keeps the rest in order', () => {
+    const codes = ['C:Galicia:ARS', 'C:MercadoPago:ARS', 'P:BancoNacion:ARS']
+    expect(commonFirst(codes.map((code) => ({ code }))).map(({ code }) => code)).toEqual([
+      'P:BancoNacion:ARS',
+      'C:Galicia:ARS',
+      'C:MercadoPago:ARS',
+    ])
   })
 })

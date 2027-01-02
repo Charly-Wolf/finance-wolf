@@ -1,3 +1,4 @@
+import { tileName } from '../../components/tileName'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ObligationsScreen from './ObligationsScreen.vue'
@@ -344,12 +345,12 @@ describe('ObligationsScreen', () => {
     await flushPromises()
     await wrapper.get(row).trigger('click')
 
-    expect(wrapper.findAll('label.option span').map((label) => label.text())).toEqual([
+    expect(wrapper.findAll('label.option').map(tileName)).toEqual([
+      'Cuenta común',
       'Mi Galicia',
       'Mi Mercado Pago',
       'USD de Carlos',
       'Cuenta por conciliar de Carlos',
-      'Cuenta común',
       'Galicia de Daniela',
       'D:Other:ARS',
       'X:Unknown:ARS',

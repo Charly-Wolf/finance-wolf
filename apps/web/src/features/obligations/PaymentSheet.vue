@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { accountBrand, commonFirst } from '../../lib/accounts'
 import { useToday } from '../../composables/useToday'
 import {
   isCommonForeignAccount,
@@ -41,12 +42,14 @@ const emit = defineEmits<{ close: []; submit: [request: Omit<PayObligationReques
 const { t } = useI18n()
 const { me } = useViewer()
 const fundingAccounts = computed(() =>
-  props.accounts.filter(
-    (account) =>
-      !account.archived &&
-      account.kind === 'asset' &&
-      account.currency === props.item.currency &&
-      !isCommonForeignAccount(account),
+  commonFirst(
+    props.accounts.filter(
+      (account) =>
+        !account.archived &&
+        account.kind === 'asset' &&
+        account.currency === props.item.currency &&
+        !isCommonForeignAccount(account),
+    ),
   ),
 )
 
@@ -131,6 +134,7 @@ const fundingOptions = computed(() =>
   fundingAccounts.value.map((account) => ({
     id: account.id,
     label: accountLabel(t, account.code, me.value),
+    ...accountBrand(account.code),
     detail: account.owner ? t(`obligations.accountOwners.${account.owner}`) : undefined,
   })),
 )
